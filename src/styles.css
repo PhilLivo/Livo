@@ -321,3 +321,13 @@ textarea { font: inherit; resize: vertical; }
 .doc-summary { font-size: 16px; line-height: 1.55; }
 .card.pad.steps, .card.pad.points { padding-left: 38px; gap: 8px; font-size: 15px; line-height: 1.45; display: flex; }
 .version-note { text-align: center; font-size: 13px; color: #8a938f; margin-top: 18px; }
+
+/* ---------- Erinnerungen ---------- */
+.reminders { margin-bottom: 14px; }
+.rem-head { display: flex; align-items: center; gap: 12px; }
+.rem-head h3 { font-size: 17px; }
+.rem-note { display: flex; gap: 8px; align-items: flex-start; background: #fff7e8; border-radius: 12px; padding: 10px 12px; font-size: 14px; line-height: 1.45; color: #6b4a12; }
+.rem-note svg { flex-shrink: 0; margin-top: 2px; }
+.rem-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 6px; }
+.rem-prompt { padding: 8px 8px 8px 12px; gap: 4px; margin-top: 18px; }
+.rem-prompt-main { flex: 1; display: flex; align-items: center; gap: 12px; min-width: 0; }

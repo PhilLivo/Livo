@@ -1,6 +1,7 @@
 import { Link, useNavigate } from 'react-router-dom'
 import { Bell, Check, ChevronRight, CalendarDays, FileText, Sparkles, Home as HomeIcon, FolderOpen, Users, FileSignature, Landmark, Plus } from 'lucide-react'
 import { Logo } from '../components/Logo'
+import { ReminderPrompt } from '../components/Reminders'
 import { useSheets } from '../components/Sheets'
 import { Avatar, Bar, HouseArt, ProgressRing, StatusPill } from '../components/ui'
 import { LIFE_EVENTS, useStore, type Project, type Task, type TaskKind } from '../data/store'
@@ -97,6 +98,8 @@ export default function Home() {
           <ChevronRight className="chev" />
         </button>
       )}
+
+      <ReminderPrompt onOpen={() => navigate('/profil')} />
 
       <div className="section-row">
         <h2 className="section-title">Deine aktuellen Lebensprojekte</h2>

@@ -7,6 +7,7 @@ import { LIFE_EVENTS, useStore, type Profile, type Project, type Task } from '..
 import { daysUntil, dueText, formatDate } from '../data/templates'
 import { byUrgency, ProjectArt } from './Home'
 import { ProfileFields } from './Onboarding'
+import { ReminderSettings } from '../components/Reminders'
 
 export function Page({ title, action, children }: { title: string; action?: ReactNode; children: ReactNode }) {
   const navigate = useNavigate()
@@ -240,6 +241,8 @@ export function ProfileScreen() {
         <div className="card stat"><strong>{tasks.length - done}</strong><span>Offen</span></div>
         <div className="card stat"><strong>{done}</strong><span>Erledigt</span></div>
       </div>
+
+      <ReminderSettings />
 
       <div className="card pad">
         <h3>Deine Daten</h3>

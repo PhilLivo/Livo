@@ -2,6 +2,16 @@ import { defineConfig, loadEnv, type Plugin, type Connect } from 'vite'
 import react from '@vitejs/plugin-react'
 import { Readable } from 'node:stream'
 import { handleAi } from './server/ai-core'
+import { handlePush, webPushSender, type KV } from './server/push-core'
+
+/** Lokaler Ersatz für Netlify Blobs (nur im Arbeitsspeicher). */
+const memory = new Map<string, unknown>()
+const memoryKV: KV = {
+  get: async <T,>(k: string) => (memory.get(k) as T) ?? null,
+  set: async (k, v) => { memory.set(k, v) },
+  delete: async (k) => { memory.delete(k) },
+  keys: async () => [...memory.keys()],
+}
 
 // Eindeutige Kennung pro Build. Die App vergleicht sie mit version.json auf dem Server.
 const BUILD_ID = new Date().toISOString()
@@ -18,14 +28,16 @@ function versionFile(): Plugin {
 /** Lokal (npm run dev / preview) dieselbe KI-Schnittstelle wie bei Netlify anbieten. */
 function localAiApi(env: Record<string, string>): Plugin {
   const middleware: Connect.NextHandleFunction = async (req, res, next) => {
-    if (!req.url?.startsWith('/api/ai')) return next()
+    if (!req.url?.startsWith('/api/ai') && !req.url?.startsWith('/api/push')) return next()
     const chunks: Buffer[] = []
     for await (const c of req) chunks.push(c as Buffer)
-    const request = new Request('http://localhost/api/ai', {
+    const request = new Request(`http://localhost${req.url}`, {
       method: req.method, headers: req.headers as Record<string, string>,
       body: req.method === 'POST' ? Buffer.concat(chunks) : undefined,
     })
-    const response = await handleAi(request, { apiKey: env.ANTHROPIC_API_KEY, baseURL: env.ANTHROPIC_BASE_URL })
+    const response = req.url.startsWith('/api/push')
+      ? await handlePush(request, memoryKV, (v) => webPushSender(v, 'https://localhost'))
+      : await handleAi(request, { apiKey: env.ANTHROPIC_API_KEY, baseURL: env.ANTHROPIC_BASE_URL })
     res.statusCode = response.status
     response.headers.forEach((v, k) => res.setHeader(k, v))
     if (response.body) Readable.fromWeb(response.body as import('node:stream/web').ReadableStream).pipe(res)

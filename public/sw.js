@@ -8,7 +8,7 @@ self.addEventListener('activate', (e) => e.waitUntil(
 ))
 self.addEventListener('fetch', (e) => {
   const url = new URL(e.request.url)
-  if (e.request.method !== 'GET' || url.origin !== location.origin || url.pathname.endsWith('version.json')) return
+  if (e.request.method !== 'GET' || url.origin !== location.origin || url.pathname.endsWith('version.json') || url.pathname.includes('/api/')) return
   e.respondWith(
     fetch(e.request, { cache: 'no-cache' })
       .then((res) => {
@@ -17,4 +17,30 @@ self.addEventListener('fetch', (e) => {
       })
       .catch(() => caches.match(e.request).then((r) => r || caches.match('./'))),
   )
+})
+
+// ---------- Erinnerungen (Push) ----------
+self.addEventListener('push', (e) => {
+  let d = {}
+  try { d = e.data ? e.data.json() : {} } catch { d = { body: e.data && e.data.text() } }
+  const jobs = [self.registration.showNotification(d.title || 'Livo', {
+    body: d.body || '',
+    icon: 'icon-192.png',
+    badge: 'icon-192.png',
+    tag: d.tag || 'livo',
+    data: { url: './' },
+  })]
+  // Zahl am App-Symbol
+  if (typeof d.badge === 'number' && self.navigator.setAppBadge) {
+    jobs.push((d.badge ? self.navigator.setAppBadge(d.badge) : self.navigator.clearAppBadge()).catch(() => {}))
+  }
+  e.waitUntil(Promise.all(jobs))
+})
+
+self.addEventListener('notificationclick', (e) => {
+  e.notification.close()
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((list) => {
+    const open = list.find((c) => 'focus' in c)
+    return open ? open.focus() : self.clients.openWindow('./')
+  }))
 })

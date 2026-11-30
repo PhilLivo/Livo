@@ -7,6 +7,7 @@ import { CalendarScreen, FamilyScreen, FinanceScreen, PlanScreen, ProfileScreen,
 import { AiPlanScreen, AssistantScreen, DocumentDetailScreen, DocumentsScreen } from './screens/AiScreens'
 import { SheetProvider, useSheets } from './components/Sheets'
 import { useStore } from './data/store'
+import { PushProvider } from './components/Reminders'
 
 const TABS = [
   { to: '/', label: 'Home', icon: HomeIcon, fill: true },
@@ -54,6 +55,7 @@ export default function App() {
 
   return (
     <SheetProvider>
+      <PushProvider>
       <div className="app">
         <ScrollToTop />
         <main>
@@ -74,6 +76,7 @@ export default function App() {
         </main>
         <TabBar />
       </div>
+      </PushProvider>
     </SheetProvider>
   )
 }

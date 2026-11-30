@@ -1,0 +1,237 @@
+/**
+ * Livo Erinnerungen (Web Push).
+ *
+ * - Die App meldet ihr Gerät an und schickt bei jeder Änderung die anstehenden Fristen.
+ * - Ein stündlicher Job (netlify/functions/push-digest.mts) prüft je Gerät, ob dort gerade
+ *   die gewünschte Uhrzeit ist, und schickt dann eine Zusammenfassung des Tages.
+ *
+ * Speicher und Versand sind austauschbar, damit sich das auch lokal testen lässt.
+ */
+import { generateVAPIDKeys, sendNotification, WebPushError, type PushSubscription } from 'web-push'
+
+// ---------- Typen ----------
+
+export interface Reminder { title: string; due: string; project?: string }
+
+export interface Device {
+  subscription: PushSubscription
+  hour: number // Uhrzeit (lokal), zu der die Zusammenfassung kommt
+  tz: string // z. B. Europe/Berlin
+  reminders: Reminder[]
+  lastDigest?: string // lokales Datum (yyyy-mm-dd) der letzten Zusammenfassung
+  updatedAt: string
+}
+
+export interface KV {
+  get<T>(key: string): Promise<T | null>
+  set(key: string, value: unknown): Promise<void>
+  delete(key: string): Promise<void>
+  keys(): Promise<string[]>
+}
+
+export interface Payload { title: string; body: string; badge: number; tag: string }
+export type Sender = (sub: PushSubscription, payload: Payload) => Promise<'ok' | 'gone'>
+
+interface Vapid { publicKey: string; privateKey: string }
+
+const DEVICE_PREFIX = 'device:'
+const VAPID_KEY = 'config:vapid'
+
+// ---------- VAPID-Schlüssel (werden beim ersten Aufruf erzeugt und gespeichert) ----------
+
+export async function getVapid(kv: KV): Promise<Vapid> {
+  const existing = await kv.get<Vapid>(VAPID_KEY)
+  if (existing) return existing
+  const keys = generateVAPIDKeys()
+  await kv.set(VAPID_KEY, keys)
+  return keys
+}
+
+export function webPushSender(vapid: Vapid, subject: string): Sender {
+  return async (subscription, payload) => {
+    try {
+      await sendNotification(subscription, JSON.stringify(payload), {
+        vapidDetails: { subject, publicKey: vapid.publicKey, privateKey: vapid.privateKey },
+        TTL: 60 * 60 * 12,
+        urgency: 'normal',
+      })
+      return 'ok'
+    } catch (err) {
+      // 404/410: Gerät hat Benachrichtigungen abbestellt oder die App gelöscht
+      if (err instanceof WebPushError && (err.statusCode === 404 || err.statusCode === 410)) return 'gone'
+      throw err
+    }
+  }
+}
+
+// ---------- Datum in der Zeitzone des Geräts ----------
+
+export function localNow(tz: string, now: Date) {
+  const parts = Object.fromEntries(
+    new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', hourCycle: 'h23' })
+      .formatToParts(now).map((p) => [p.type, p.value]),
+  )
+  return { date: `${parts.year}-${parts.month}-${parts.day}`, hour: Number(parts.hour) }
+}
+
+function addDays(iso: string, days: number) {
+  const d = new Date(`${iso}T12:00:00Z`)
+  d.setUTCDate(d.getUTCDate() + days)
+  return d.toISOString().slice(0, 10)
+}
+
+// ---------- Inhalt der Zusammenfassung ----------
+
+const list = (items: Reminder[]) => {
+  const names = items.slice(0, 3).map((r) => r.title)
+  return names.join(', ') + (items.length > 3 ? ` und ${items.length - 3} weitere` : '')
+}
+
+export function buildDigest(reminders: Reminder[], today: string): Payload | null {
+  const tomorrow = addDays(today, 1)
+  const overdue = reminders.filter((r) => r.due < today)
+  const dueToday = reminders.filter((r) => r.due === today)
+  const dueTomorrow = reminders.filter((r) => r.due === tomorrow)
+  const total = overdue.length + dueToday.length + dueTomorrow.length
+  if (!total) return null
+
+  let title: string
+  if (total === 1) {
+    const r = overdue[0] ?? dueToday[0] ?? dueTomorrow[0]
+    title = overdue.length ? `Überfällig: ${r.title}` : dueToday.length ? `Heute fällig: ${r.title}` : `Morgen fällig: ${r.title}`
+  } else if (overdue.length + dueToday.length) {
+    const n = overdue.length + dueToday.length
+    title = `${n} Aufgabe${n === 1 ? '' : 'n'} brauch${n === 1 ? 't' : 'en'} heute deine Aufmerksamkeit`
+  } else {
+    title = `Morgen ${dueTomorrow.length === 1 ? 'ist 1 Aufgabe' : `sind ${dueTomorrow.length} Aufgaben`} fällig`
+  }
+
+  const lines: string[] = []
+  if (total === 1) {
+    const r = overdue[0] ?? dueToday[0] ?? dueTomorrow[0]
+    lines.push(r.project ? `Aus „${r.project}“. Tippe, um sie zu erledigen.` : 'Tippe, um sie zu erledigen.')
+  } else {
+    if (overdue.length) lines.push(`Überfällig: ${list(overdue)}`)
+    if (dueToday.length) lines.push(`Heute: ${list(dueToday)}`)
+    if (dueTomorrow.length) lines.push(`Morgen: ${list(dueTomorrow)}`)
+  }
+  return { title, body: lines.join('\n'), badge: overdue.length + dueToday.length, tag: `digest-${today}` }
+}
+
+// ---------- Eingaben prüfen ----------
+
+const ID_RE = /^[a-z0-9]{16,64}$/
+
+class BadRequest extends Error {}
+
+function cleanReminders(input: unknown): Reminder[] {
+  if (!Array.isArray(input)) return []
+  return input.slice(0, 200).flatMap((r) => {
+    if (!r || typeof r.title !== 'string' || typeof r.due !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(r.due)) return []
+    return [{ title: r.title.slice(0, 140), due: r.due, project: typeof r.project === 'string' ? r.project.slice(0, 80) : undefined }]
+  })
+}
+
+function cleanSettings(body: Record<string, unknown>) {
+  const hour = Number(body.hour)
+  const tz = typeof body.tz === 'string' ? body.tz : 'Europe/Berlin'
+  try { new Intl.DateTimeFormat('de-DE', { timeZone: tz }) } catch { throw new BadRequest('Unbekannte Zeitzone.') }
+  if (!Number.isInteger(hour) || hour < 0 || hour > 23) throw new BadRequest('Ungültige Uhrzeit.')
+  return { hour, tz }
+}
+
+function deviceKey(body: Record<string, unknown>) {
+  if (typeof body.deviceId !== 'string' || !ID_RE.test(body.deviceId)) throw new BadRequest('Ungültige Geräte-ID.')
+  return DEVICE_PREFIX + body.deviceId
+}
+
+// ---------- HTTP-Schnittstelle: /api/push/{key|subscribe|sync|unsubscribe|test} ----------
+
+export async function handlePush(request: Request, kv: KV, makeSender: (v: Vapid) => Sender): Promise<Response> {
+  const json = (status: number, body: unknown) =>
+    new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } })
+  const action = new URL(request.url).pathname.split('/').filter(Boolean).pop()
+
+  try {
+    if (action === 'key' && request.method === 'GET') return json(200, { publicKey: (await getVapid(kv)).publicKey })
+    if (request.method !== 'POST') return json(405, { error: 'Nur POST erlaubt.' })
+
+    const text = await request.text()
+    if (text.length > 100_000) throw new BadRequest('Anfrage zu groß.')
+    const body = JSON.parse(text || '{}') as Record<string, unknown>
+    const key = deviceKey(body)
+
+    if (action === 'subscribe') {
+      const sub = body.subscription as PushSubscription | undefined
+      if (!sub?.endpoint?.startsWith('https://') || !sub.keys?.p256dh || !sub.keys?.auth) throw new BadRequest('Ungültiges Abo.')
+      const prev = await kv.get<Device>(key)
+      const device: Device = {
+        subscription: { endpoint: sub.endpoint, keys: { p256dh: sub.keys.p256dh, auth: sub.keys.auth } },
+        ...cleanSettings(body), reminders: cleanReminders(body.reminders),
+        lastDigest: prev?.lastDigest, updatedAt: new Date().toISOString(),
+      }
+      await kv.set(key, device)
+      return json(200, { ok: true })
+    }
+
+    if (action === 'sync') {
+      const device = await kv.get<Device>(key)
+      if (!device) return json(404, { error: 'Gerät nicht angemeldet.' })
+      await kv.set(key, { ...device, ...cleanSettings(body), reminders: cleanReminders(body.reminders), updatedAt: new Date().toISOString() })
+      return json(200, { ok: true })
+    }
+
+    if (action === 'unsubscribe') {
+      await kv.delete(key)
+      return json(200, { ok: true })
+    }
+
+    if (action === 'test') {
+      const device = await kv.get<Device>(key)
+      if (!device) return json(404, { error: 'Gerät nicht angemeldet.' })
+      const send = makeSender(await getVapid(kv))
+      const result = await send(device.subscription, {
+        title: 'Livo-Erinnerungen sind aktiv ✅',
+        body: `So sieht es aus, wenn Livo dich an Fristen erinnert. Deine tägliche Übersicht kommt um ${device.hour} Uhr.`,
+        badge: 0, tag: 'test',
+      })
+      if (result === 'gone') { await kv.delete(key); return json(410, { error: 'Benachrichtigungen sind auf diesem Gerät abgeschaltet.' }) }
+      return json(200, { ok: true })
+    }
+
+    return json(404, { error: 'Unbekannte Aktion.' })
+  } catch (err) {
+    if (err instanceof BadRequest || err instanceof SyntaxError) return json(400, { error: err.message })
+    console.error('Livo Push-Fehler:', err)
+    return json(500, { error: 'Interner Fehler beim Erinnerungsdienst.' })
+  }
+}
+
+// ---------- Stündlicher Job ----------
+
+export async function runDigest(kv: KV, makeSender: (v: Vapid) => Sender, now = new Date()) {
+  const send = makeSender(await getVapid(kv))
+  const stats = { devices: 0, sent: 0, skipped: 0, removed: 0, failed: 0 }
+  for (const key of await kv.keys()) {
+    if (!key.startsWith(DEVICE_PREFIX)) continue
+    stats.devices++
+    const device = await kv.get<Device>(key)
+    if (!device) continue
+    const { date, hour } = localNow(device.tz, now)
+    // Zur gewünschten Stunde senden, höchstens einmal pro Tag.
+    if (hour !== device.hour || device.lastDigest === date) { stats.skipped++; continue }
+    const payload = buildDigest(device.reminders, date)
+    try {
+      if (payload) {
+        const result = await send(device.subscription, payload)
+        if (result === 'gone') { await kv.delete(key); stats.removed++; continue }
+        stats.sent++
+      } else stats.skipped++
+      await kv.set(key, { ...device, lastDigest: date })
+    } catch (err) {
+      stats.failed++
+      console.error('Livo: Zusammenfassung fehlgeschlagen', err)
+    }
+  }
+  return stats
+}
