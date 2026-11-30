@@ -1,0 +1,177 @@
+import { createContext, useContext, useState, type ReactNode } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { Trash2, X } from 'lucide-react'
+import { KIND_LABEL, LIFE_EVENTS, useStore, type LifeEventType, type Project, type Task, type TaskKind, type TaskStatus } from '../data/store'
+import { TEMPLATES } from '../data/templates'
+
+type SheetState =
+  | { type: 'task'; task?: Task; defaults?: Partial<Task> }
+  | { type: 'project'; project?: Project }
+  | null
+
+interface Sheets {
+  openTask: (task?: Task, defaults?: Partial<Task>) => void
+  openProject: (project?: Project) => void
+}
+
+const SheetContext = createContext<Sheets | null>(null)
+export const useSheets = () => useContext(SheetContext)!
+
+export function SheetProvider({ children }: { children: ReactNode }) {
+  const [sheet, setSheet] = useState<SheetState>(null)
+  const close = () => setSheet(null)
+  return (
+    <SheetContext.Provider value={{
+      openTask: (task, defaults) => setSheet({ type: 'task', task, defaults }),
+      openProject: (project) => setSheet({ type: 'project', project }),
+    }}>
+      {children}
+      {sheet?.type === 'task' && <TaskSheet task={sheet.task} defaults={sheet.defaults} onClose={close} />}
+      {sheet?.type === 'project' && <ProjectSheet project={sheet.project} onClose={close} />}
+    </SheetContext.Provider>
+  )
+}
+
+function Sheet({ title, onClose, onSubmit, children }: { title: string; onClose: () => void; onSubmit: () => void; children: ReactNode }) {
+  return (
+    <div className="sheet-backdrop" onClick={onClose}>
+      <form className="sheet" onClick={(e) => e.stopPropagation()} onSubmit={(e) => { e.preventDefault(); onSubmit() }}>
+        <div className="sheet-head">
+          <h3>{title}</h3>
+          <button type="button" className="icon-btn" onClick={onClose} aria-label="Schließen"><X /></button>
+        </div>
+        {children}
+      </form>
+    </div>
+  )
+}
+
+/** Löschen mit Bestätigung direkt im Formular (kein Browser-Dialog). */
+function DeleteButton({ label, confirmText, onConfirm }: { label: string; confirmText: string; onConfirm: () => void }) {
+  const [ask, setAsk] = useState(false)
+  if (!ask) return <button type="button" className="btn-danger-link" onClick={() => setAsk(true)}><Trash2 size={18} /> {label}</button>
+  return (
+    <div className="confirm">
+      <p>{confirmText}</p>
+      <div className="confirm-row">
+        <button type="button" className="btn ghost" onClick={() => setAsk(false)}>Abbrechen</button>
+        <button type="button" className="btn danger" onClick={onConfirm}>Löschen</button>
+      </div>
+    </div>
+  )
+}
+
+function TaskSheet({ task, defaults, onClose }: { task?: Task; defaults?: Partial<Task>; onClose: () => void }) {
+  const { projects, addTask, updateTask, deleteTask } = useStore()
+  const init = { ...defaults, ...task }
+  const [title, setTitle] = useState(init.title ?? '')
+  const [note, setNote] = useState(init.note ?? '')
+  const [due, setDue] = useState(init.due ?? '')
+  const [kind, setKind] = useState<TaskKind>(init.kind ?? 'termin')
+  const [status, setStatus] = useState<TaskStatus>(init.status ?? 'offen')
+  const [projectId, setProjectId] = useState(init.projectId ?? projects[0]?.id ?? '')
+  const [error, setError] = useState('')
+
+  const save = () => {
+    if (!title.trim()) { setError('Bitte gib einen Titel ein.'); return }
+    const data = { title: title.trim(), note: note.trim() || undefined, due: due || undefined, kind, status, projectId }
+    if (task) updateTask(task.id, data)
+    else addTask(data)
+    onClose()
+  }
+
+  return (
+    <Sheet title={task ? 'Aufgabe bearbeiten' : 'Neue Aufgabe'} onClose={onClose} onSubmit={save}>
+      <label>Titel
+        <input id="task-title" autoFocus={!task} value={title} onChange={(e) => { setTitle(e.target.value); setError('') }} placeholder="z. B. Kita-Platz anfragen" />
+      </label>
+      {error && <p className="form-error">{error}</p>}
+      <div className="two">
+        <label>Frist<input id="task-due" type="date" value={due} onChange={(e) => setDue(e.target.value)} /></label>
+        <label>Art
+          <select id="task-kind" value={kind} onChange={(e) => setKind(e.target.value as TaskKind)}>
+            {Object.entries(KIND_LABEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+          </select>
+        </label>
+      </div>
+      <div className="two">
+        <label>Status
+          <select id="task-status" value={status} onChange={(e) => setStatus(e.target.value as TaskStatus)}>
+            <option value="offen">Offen</option>
+            <option value="geplant">Geplant</option>
+            <option value="erledigt">Erledigt</option>
+          </select>
+        </label>
+        <label>Lebensprojekt
+          <select id="task-project" value={projectId} onChange={(e) => setProjectId(e.target.value)}>
+            <option value="">Allgemein</option>
+            {projects.map((p) => <option key={p.id} value={p.id}>{p.title}</option>)}
+          </select>
+        </label>
+      </div>
+      <label>Notiz
+        <textarea id="task-note" rows={3} value={note} onChange={(e) => setNote(e.target.value)} placeholder="Unterlagen, Ansprechpartner, Links …" />
+      </label>
+      <button className="btn block" type="submit">{task ? 'Änderungen speichern' : 'Aufgabe anlegen'}</button>
+      {task && (
+        <DeleteButton label="Aufgabe löschen" confirmText={`„${task.title}“ wirklich löschen?`}
+          onConfirm={() => { deleteTask(task.id); onClose() }} />
+      )}
+    </Sheet>
+  )
+}
+
+export function EventPicker({ value, onChange }: { value: LifeEventType; onChange: (t: LifeEventType) => void }) {
+  return (
+    <div className="event-grid">
+      {(Object.keys(LIFE_EVENTS) as LifeEventType[]).map((t) => (
+        <button type="button" key={t} className={`event-chip${value === t ? ' on' : ''}`} onClick={() => onChange(t)}>
+          <span className="event-emoji">{LIFE_EVENTS[t].emoji}</span>{LIFE_EVENTS[t].label}
+        </button>
+      ))}
+    </div>
+  )
+}
+
+function ProjectSheet({ project, onClose }: { project?: Project; onClose: () => void }) {
+  const { addProject, updateProject, deleteProject, tasks } = useStore()
+  const navigate = useNavigate()
+  const [type, setType] = useState<LifeEventType>(project?.type ?? 'umzug')
+  const [title, setTitle] = useState(project?.title ?? '')
+  const [date, setDate] = useState(project?.date ?? '')
+  const [withTpl, setWithTpl] = useState(true)
+  const tplCount = TEMPLATES[type].length
+  const taskCount = project ? tasks.filter((t) => t.projectId === project.id).length : 0
+
+  const save = () => {
+    const data = { type, title: title.trim() || LIFE_EVENTS[type].defaultTitle, date: date || undefined }
+    if (project) { updateProject(project.id, data); onClose(); return }
+    const p = addProject(data, withTpl && tplCount > 0)
+    onClose()
+    navigate(`/projekt/${p.id}`)
+  }
+
+  return (
+    <Sheet title={project ? 'Projekt bearbeiten' : 'Neues Lebensprojekt'} onClose={onClose} onSubmit={save}>
+      {!project && <EventPicker value={type} onChange={setType} />}
+      <label>Name
+        <input id="project-title" value={title} onChange={(e) => setTitle(e.target.value)} placeholder={LIFE_EVENTS[type].defaultTitle} />
+      </label>
+      <label>{LIFE_EVENTS[type].dateLabel}
+        <input id="project-date" type="date" value={date} onChange={(e) => setDate(e.target.value)} />
+      </label>
+      {!project && tplCount > 0 && (
+        <label className="check-label">
+          <input id="project-template" type="checkbox" checked={withTpl} onChange={(e) => setWithTpl(e.target.checked)} />
+          <span>{tplCount} passende Aufgaben vorschlagen{date ? ', Fristen ab Stichtag berechnen' : ''}</span>
+        </label>
+      )}
+      <button className="btn block" type="submit">{project ? 'Änderungen speichern' : 'Projekt anlegen'}</button>
+      {project && (
+        <DeleteButton label="Projekt löschen"
+          confirmText={`„${project.title}“ und ${taskCount} Aufgabe${taskCount === 1 ? '' : 'n'} wirklich löschen?`}
+          onConfirm={() => { deleteProject(project.id); onClose(); navigate('/') }} />
+      )}
+    </Sheet>
+  )
+}

@@ -1,0 +1,270 @@
+/**
+ * Livo KI-Server: läuft bei Netlify als Edge Function (siehe netlify/edge-functions/ai.ts)
+ * und lokal über das Vite-Plugin in vite.config.ts.
+ *
+ * Der API-Schlüssel bleibt immer auf dem Server, nie in der App.
+ *
+ * Antwortformat: NDJSON-Stream, eine JSON-Zeile pro Ereignis:
+ *   {"t":"delta","text":"..."}   Textstück
+ *   {"t":"ping"}                 Lebenszeichen, während die KI nachdenkt
+ *   {"t":"done"}                 fertig
+ *   {"t":"error","message":"..."} Fehler (deutscher Text für die App)
+ */
+import Anthropic from '@anthropic-ai/sdk'
+
+const MODEL = 'claude-opus-5-5'
+const MAX_BODY_BYTES = 12 * 1024 * 1024
+
+// ---------- Eingaben aus der App ----------
+
+interface AppContext {
+  today: string
+  profile?: { name?: string; city?: string }
+  projects?: { id: string; title: string; type: string; date?: string }[]
+  tasks?: { title: string; due?: string; status: string; projectId: string; note?: string }[]
+}
+
+type AiRequest =
+  | { action: 'chat'; context: AppContext; messages: { role: 'user' | 'assistant'; text: string }[] }
+  | { action: 'plan'; context: AppContext; projectId: string; situation: string }
+  | { action: 'document'; context: AppContext; files: { mediaType: string; data: string }[]; hint?: string }
+
+// ---------- Prompts ----------
+
+const BASE = `Du bist der persönliche Assistent der App „Livo – Dein Leben. Unser Plan.“. Livo hilft Menschen in Deutschland bei Lebensereignissen wie Umzug, Geburt, Hochzeit, Jobwechsel und Trennung.
+
+So arbeitest du:
+- Antworte immer auf Deutsch, duze die Person, freundlich und klar. Einfache Sprache, keine Behörden-Floskeln.
+- Beziehe dich auf deutsche Regeln, Behörden und Fristen (z. B. Bürgeramt, Familienkasse, Agentur für Arbeit). Nenne Fristen konkret, wenn sie gesetzlich feststehen, und sag dazu, wenn sie je nach Stadt oder Einzelfall abweichen können.
+- Du ersetzt keine Rechts-, Steuer- oder Medizinberatung. Wenn es um viel Geld, Streit, Gesundheit oder rechtliche Folgen geht, empfiehl eine passende Stelle (z. B. Anwalt, Beratungsstelle, Krankenkasse).
+- Erfinde nichts. Wenn du etwas nicht sicher weißt, sag das.`
+
+const CHAT = `${BASE}
+
+Im Chat:
+- Halte Antworten kurz und gut lesbar fürs Handy: wenige kurze Absätze oder eine kurze Liste. Keine Tabellen, keine Überschriften, kein Markdown außer „- “ für Listen und **fett** für das Wichtigste.
+- Nutze den Kontext (Profil, Projekte, Aufgaben), um persönlich zu antworten. Verweise auf vorhandene Aufgaben mit ihrem Namen.
+- Wenn eine wichtige Aufgabe fehlt, schlage sie vor und sag, dass man sie über das grüne ＋ oder „KI-Aufgaben erstellen“ im Projekt anlegen kann.`
+
+const PLAN = `${BASE}
+
+Deine Aufgabe jetzt: Erstelle eine persönliche, vollständige Aufgabenliste für ein Lebensprojekt.
+- Berücksichtige die Situation, die die Person beschreibt, genau (Wohnort, Kinder, Auto, Haustiere, Arbeitgeber, Staatsangehörigkeit usw.). Lass weg, was nicht passt.
+- Übernimm keine Aufgaben, die schon in der Liste der vorhandenen Aufgaben stehen (auch nicht sinngemäß).
+- 6 bis 15 Aufgaben, sortiert nach Fälligkeit. Titel kurz und als Handlung („Wohnsitz beim Bürgeramt ummelden“).
+- note: 1–2 Sätze mit dem Wichtigsten (was mitbringen, wo, gesetzliche Frist). Leer lassen, wenn nichts Wichtiges zu sagen ist.
+- due: Datum im Format JJJJ-MM-TT, berechnet aus dem Stichtag und dem heutigen Datum. Liegt eine Frist schon in der Vergangenheit, setze sie auf heute. Ohne Stichtag nur Fristen setzen, die sich sicher ableiten lassen, sonst null.
+- kind: termin, dokument, vertrag oder behoerde.
+- hinweis: ein kurzer Satz an die Person, z. B. worauf sie besonders achten sollte.`
+
+const DOCUMENT = `${BASE}
+
+Deine Aufgabe jetzt: Die Person hat ein Schreiben fotografiert oder hochgeladen (z. B. Behördenbrief, Bescheid, Vertrag, Rechnung, Mahnung). Erkläre es so, dass man es ohne Vorwissen versteht.
+- titel: kurzer Name des Schreibens („Bescheid über Kindergeld“).
+- absender: wer hat es geschickt. Leer, wenn nicht erkennbar.
+- zusammenfassung: 2–4 Sätze in einfacher Sprache: Worum geht es, was bedeutet das für die Person?
+- wichtigePunkte: die wichtigsten Inhalte als kurze Stichpunkte (Beträge, Aktenzeichen, Bedingungen).
+- fristen: jede Frist oder jeden Termin aus dem Schreiben. datum im Format JJJJ-MM-TT. Bei relativen Fristen („innerhalb eines Monats nach Zugang“) rechne ab dem Briefdatum bzw. ab heute, wenn kein Datum erkennbar ist, und erkläre das in beschreibung. titel als Handlung formulieren („Widerspruch einlegen“).
+- naechsteSchritte: was die Person konkret tun sollte, in sinnvoller Reihenfolge.
+- dringlichkeit: hoch (Frist unter 14 Tagen, Geld- oder Rechtsfolgen), mittel oder niedrig.
+- Wenn das Bild unlesbar ist oder kein Schreiben zeigt, sag das in zusammenfassung und lass die Listen leer.`
+
+const PLAN_SCHEMA = {
+  type: 'object',
+  additionalProperties: false,
+  required: ['tasks', 'hinweis'],
+  properties: {
+    hinweis: { type: 'string' },
+    tasks: {
+      type: 'array',
+      items: {
+        type: 'object',
+        additionalProperties: false,
+        required: ['title', 'note', 'kind', 'due'],
+        properties: {
+          title: { type: 'string' },
+          note: { type: 'string' },
+          kind: { type: 'string', enum: ['termin', 'dokument', 'vertrag', 'behoerde'] },
+          due: { anyOf: [{ type: 'string', format: 'date' }, { type: 'null' }] },
+        },
+      },
+    },
+  },
+}
+
+const DOCUMENT_SCHEMA = {
+  type: 'object',
+  additionalProperties: false,
+  required: ['titel', 'absender', 'zusammenfassung', 'wichtigePunkte', 'fristen', 'naechsteSchritte', 'dringlichkeit'],
+  properties: {
+    titel: { type: 'string' },
+    absender: { type: 'string' },
+    zusammenfassung: { type: 'string' },
+    wichtigePunkte: { type: 'array', items: { type: 'string' } },
+    fristen: {
+      type: 'array',
+      items: {
+        type: 'object',
+        additionalProperties: false,
+        required: ['titel', 'datum', 'beschreibung'],
+        properties: {
+          titel: { type: 'string' },
+          datum: { anyOf: [{ type: 'string', format: 'date' }, { type: 'null' }] },
+          beschreibung: { type: 'string' },
+        },
+      },
+    },
+    naechsteSchritte: { type: 'array', items: { type: 'string' } },
+    dringlichkeit: { type: 'string', enum: ['hoch', 'mittel', 'niedrig'] },
+  },
+}
+
+// ---------- Hilfen ----------
+
+function contextText(c: AppContext, withTasks = true) {
+  const lines = [`Heutiges Datum: ${c.today}`]
+  if (c.profile?.name) lines.push(`Name: ${c.profile.name}`)
+  if (c.profile?.city) lines.push(`Wohnort: ${c.profile.city}`)
+  const projects = (c.projects ?? []).slice(0, 20)
+  if (projects.length) {
+    lines.push('Lebensprojekte:')
+    for (const p of projects) lines.push(`- ${p.title} (${p.type}${p.date ? `, Stichtag ${p.date}` : ''})`)
+  }
+  if (withTasks) {
+    const tasks = (c.tasks ?? []).slice(0, 150)
+    const title = (id: string) => projects.find((p) => p.id === id)?.title ?? 'Allgemein'
+    if (tasks.length) {
+      lines.push('Aufgaben:')
+      for (const t of tasks) lines.push(`- [${t.status}] ${t.title}${t.due ? ` (fällig ${t.due})` : ''} – ${title(t.projectId)}`)
+    } else lines.push('Noch keine Aufgaben angelegt.')
+  }
+  return lines.join('\n')
+}
+
+const SUPPORTED_IMAGES = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'] as const
+
+function buildRequest(req: AiRequest) {
+  // Fester Teil zuerst (zwischenspeicherbar), wechselnder Kontext danach.
+  const system = (prompt: string, ctx: string): Anthropic.Beta.BetaTextBlockParam[] => [
+    { type: 'text', text: prompt, cache_control: { type: 'ephemeral' } },
+    { type: 'text', text: `Kontext aus der App:\n${ctx}` },
+  ]
+
+  if (req.action === 'chat') {
+    const history = req.messages.filter((m) => m.text?.trim()).slice(-20)
+    while (history.length && history[0].role !== 'user') history.shift()
+    if (!history.length) throw new UserError('Die Nachricht ist leer.')
+    return {
+      system: system(CHAT, contextText(req.context)),
+      messages: history.map((m) => ({ role: m.role, content: m.text.slice(0, 8000) })) as Anthropic.Beta.BetaMessageParam[],
+      output_config: { effort: 'low' as const },
+    }
+  }
+
+  if (req.action === 'plan') {
+    const project = req.context.projects?.find((p) => p.id === req.projectId)
+    if (!project) throw new UserError('Projekt nicht gefunden.')
+    const existing = (req.context.tasks ?? []).filter((t) => t.projectId === project.id).map((t) => `- ${t.title}`).join('\n')
+    const text = `Lebensprojekt: ${project.title} (${project.type})
+Stichtag: ${project.date ?? 'noch keiner'}
+Situation in eigenen Worten: ${req.situation.trim().slice(0, 4000) || '(keine Angaben)'}
+
+Vorhandene Aufgaben in diesem Projekt:
+${existing || '(noch keine)'}`
+    return {
+      system: system(PLAN, contextText(req.context, false)),
+      messages: [{ role: 'user', content: text }] as Anthropic.Beta.BetaMessageParam[],
+      output_config: { effort: 'medium' as const, format: { type: 'json_schema' as const, schema: PLAN_SCHEMA } },
+    }
+  }
+
+  if (req.action === 'document') {
+    const files = (req.files ?? []).slice(0, 5)
+    if (!files.length) throw new UserError('Bitte wähle ein Foto oder eine PDF-Datei aus.')
+    const content: Anthropic.Beta.BetaContentBlockParam[] = files.map((f) => {
+      if (f.mediaType === 'application/pdf') {
+        return { type: 'document', source: { type: 'base64', media_type: 'application/pdf', data: f.data } }
+      }
+      if (!(SUPPORTED_IMAGES as readonly string[]).includes(f.mediaType)) throw new UserError('Dieses Dateiformat wird nicht unterstützt. Bitte nutze ein Foto (JPG/PNG) oder eine PDF.')
+      return { type: 'image', source: { type: 'base64', media_type: f.mediaType as (typeof SUPPORTED_IMAGES)[number], data: f.data } }
+    })
+    content.push({ type: 'text', text: `Bitte erkläre mir dieses Schreiben.${req.hint ? ` Meine Frage dazu: ${req.hint.slice(0, 1000)}` : ''}` })
+    return {
+      system: system(DOCUMENT, contextText(req.context, false)),
+      messages: [{ role: 'user', content }] as Anthropic.Beta.BetaMessageParam[],
+      output_config: { effort: 'medium' as const, format: { type: 'json_schema' as const, schema: DOCUMENT_SCHEMA } },
+    }
+  }
+
+  throw new UserError('Unbekannte Anfrage.')
+}
+
+class UserError extends Error {}
+
+function friendlyError(err: unknown): string {
+  if (err instanceof UserError) return err.message
+  if (err instanceof Anthropic.AuthenticationError) return 'Der KI-Schlüssel auf dem Server ist ungültig. Bitte in Netlify prüfen.'
+  if (err instanceof Anthropic.PermissionDeniedError) return 'Der KI-Zugang hat keine Berechtigung (z. B. kein Guthaben). Bitte in der Anthropic Console prüfen.'
+  if (err instanceof Anthropic.RateLimitError) return 'Gerade sind zu viele Anfragen unterwegs. Bitte versuche es in einer Minute noch einmal.'
+  if (err instanceof Anthropic.BadRequestError) return 'Die Anfrage konnte nicht verarbeitet werden. Ist die Datei vielleicht zu groß?'
+  if (err instanceof Anthropic.APIConnectionError) return 'Die KI ist gerade nicht erreichbar. Bitte versuche es gleich noch einmal.'
+  if (err instanceof Anthropic.APIError) return `Die KI hat einen Fehler gemeldet (${err.status ?? '?'}). Bitte später erneut versuchen.`
+  return 'Etwas ist schiefgelaufen. Bitte versuche es noch einmal.'
+}
+
+// ---------- Handler ----------
+
+export async function handleAi(request: Request, env: { apiKey?: string; baseURL?: string }): Promise<Response> {
+  const json = (status: number, body: unknown) =>
+    new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json; charset=utf-8' } })
+
+  if (request.method !== 'POST') return json(405, { error: 'Nur POST erlaubt.' })
+  if (!env.apiKey) return json(503, { error: 'Die KI ist auf dem Server noch nicht eingerichtet (ANTHROPIC_API_KEY fehlt).' })
+  if (Number(request.headers.get('content-length') ?? 0) > MAX_BODY_BYTES) return json(413, { error: 'Die Datei ist zu groß (max. ca. 8 MB).' })
+
+  let body: AiRequest
+  let params: ReturnType<typeof buildRequest>
+  try {
+    body = (await request.json()) as AiRequest
+    params = buildRequest(body)
+  } catch (err) {
+    return json(400, { error: err instanceof UserError ? err.message : 'Ungültige Anfrage.' })
+  }
+
+  const client = new Anthropic({ apiKey: env.apiKey, ...(env.baseURL ? { baseURL: env.baseURL } : {}) })
+  const encoder = new TextEncoder()
+
+  const stream = new ReadableStream<Uint8Array>({
+    async start(controller) {
+      const send = (obj: unknown) => controller.enqueue(encoder.encode(JSON.stringify(obj) + '\n'))
+      const ping = setInterval(() => send({ t: 'ping' }), 5000)
+      try {
+        const s = client.beta.messages.stream({
+          model: MODEL,
+          max_tokens: body.action === 'chat' ? 16000 : 32000,
+          // Bei einer Sicherheits-Ablehnung springt automatisch ein passendes Ersatzmodell ein.
+          betas: ['server-side-fallback-2026-07-01'],
+          fallbacks: 'default',
+          ...params,
+        })
+        for await (const event of s) {
+          if (event.type === 'content_block_delta' && event.delta.type === 'text_delta') send({ t: 'delta', text: event.delta.text })
+        }
+        const final = await s.finalMessage()
+        if (final.stop_reason === 'refusal') send({ t: 'error', message: 'Dazu kann ich leider nichts sagen. Bitte formuliere die Frage anders.' })
+        else if (final.stop_reason === 'max_tokens') send({ t: 'error', message: 'Die Antwort wurde zu lang und ist abgebrochen. Bitte versuche es mit weniger Inhalt.' })
+        else send({ t: 'done' })
+      } catch (err) {
+        console.error('Livo KI-Fehler:', err)
+        send({ t: 'error', message: friendlyError(err) })
+      } finally {
+        clearInterval(ping)
+        controller.close()
+      }
+    },
+  })
+
+  return new Response(stream, {
+    headers: { 'content-type': 'application/x-ndjson; charset=utf-8', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' },
+  })
+}

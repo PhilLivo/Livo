@@ -1,0 +1,48 @@
+import { defineConfig, loadEnv, type Plugin, type Connect } from 'vite'
+import react from '@vitejs/plugin-react'
+import { Readable } from 'node:stream'
+import { handleAi } from './server/ai-core'
+
+// Eindeutige Kennung pro Build. Die App vergleicht sie mit version.json auf dem Server.
+const BUILD_ID = new Date().toISOString()
+
+function versionFile(): Plugin {
+  return {
+    name: 'livo-version-file',
+    generateBundle() {
+      this.emitFile({ type: 'asset', fileName: 'version.json', source: JSON.stringify({ build: BUILD_ID }) })
+    },
+  }
+}
+
+/** Lokal (npm run dev / preview) dieselbe KI-Schnittstelle wie bei Netlify anbieten. */
+function localAiApi(env: Record<string, string>): Plugin {
+  const middleware: Connect.NextHandleFunction = async (req, res, next) => {
+    if (!req.url?.startsWith('/api/ai')) return next()
+    const chunks: Buffer[] = []
+    for await (const c of req) chunks.push(c as Buffer)
+    const request = new Request('http://localhost/api/ai', {
+      method: req.method, headers: req.headers as Record<string, string>,
+      body: req.method === 'POST' ? Buffer.concat(chunks) : undefined,
+    })
+    const response = await handleAi(request, { apiKey: env.ANTHROPIC_API_KEY, baseURL: env.ANTHROPIC_BASE_URL })
+    res.statusCode = response.status
+    response.headers.forEach((v, k) => res.setHeader(k, v))
+    if (response.body) Readable.fromWeb(response.body as import('node:stream/web').ReadableStream).pipe(res)
+    else res.end()
+  }
+  return {
+    name: 'livo-local-ai',
+    configureServer: (server) => { server.middlewares.use(middleware) },
+    configurePreviewServer: (server) => { server.middlewares.use(middleware) },
+  }
+}
+
+export default defineConfig(({ mode }) => {
+  const env = { ...process.env, ...loadEnv(mode, process.cwd(), '') } as Record<string, string>
+  return {
+    plugins: [react(), versionFile(), localAiApi(env)],
+    base: './',
+    define: { __BUILD_ID__: JSON.stringify(BUILD_ID) },
+  }
+})

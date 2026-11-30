@@ -1,0 +1,120 @@
+import type { Profile, Project, Task } from './store'
+import { todayISO } from './templates'
+
+/** Was die KI über deine Daten erfährt (nur das Nötigste, keine Fotos). */
+export function buildContext(profile: Profile | null, projects: Project[], tasks: Task[]) {
+  return {
+    today: todayISO(),
+    profile: profile ? { name: profile.name, city: profile.city } : undefined,
+    projects: projects.map(({ id, title, type, date }) => ({ id, title, type, date })),
+    tasks: tasks.map(({ title, due, status, projectId, note }) => ({ title, due, status, projectId, note })),
+  }
+}
+
+export class AiError extends Error {
+  notConfigured: boolean
+  constructor(message: string, notConfigured = false) { super(message); this.notConfigured = notConfigured }
+}
+
+/**
+ * Schickt eine Anfrage an den Livo-KI-Server und liefert den Text Stück für Stück.
+ * Gibt am Ende den vollständigen Text zurück.
+ */
+export async function askAi(body: object, onText?: (fullText: string) => void, signal?: AbortSignal): Promise<string> {
+  let res: Response
+  try {
+    res = await fetch('./api/ai', {
+      method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body), signal,
+    })
+  } catch {
+    throw new AiError('Keine Internetverbindung. Bitte versuche es erneut, wenn du online bist.')
+  }
+
+  if (res.status === 404) throw new AiError('Der KI-Server ist noch nicht eingerichtet.', true)
+  if (!res.ok || !res.body) {
+    let msg = 'Die KI ist gerade nicht erreichbar.'
+    try { msg = ((await res.json()) as { error?: string }).error ?? msg } catch { /* kein JSON */ }
+    throw new AiError(msg, res.status === 503)
+  }
+
+  const reader = res.body.getReader()
+  const decoder = new TextDecoder()
+  let buffer = ''
+  let text = ''
+  let done = false
+  while (true) {
+    const { value, done: end } = await reader.read()
+    if (end) break
+    buffer += decoder.decode(value, { stream: true })
+    let nl: number
+    while ((nl = buffer.indexOf('\n')) >= 0) {
+      const line = buffer.slice(0, nl).trim()
+      buffer = buffer.slice(nl + 1)
+      if (!line) continue
+      const ev = JSON.parse(line) as { t: string; text?: string; message?: string }
+      if (ev.t === 'delta' && ev.text) { text += ev.text; onText?.(text) }
+      else if (ev.t === 'error') throw new AiError(ev.message ?? 'Unbekannter Fehler.')
+      else if (ev.t === 'done') done = true
+    }
+  }
+  if (!done) throw new AiError('Die Verbindung wurde unterbrochen. Bitte versuche es noch einmal.')
+  return text
+}
+
+// ---------- Antworttypen ----------
+
+export interface PlanResult {
+  hinweis: string
+  tasks: { title: string; note: string; kind: Task['kind']; due: string | null }[]
+}
+
+export interface DocumentResult {
+  titel: string
+  absender: string
+  zusammenfassung: string
+  wichtigePunkte: string[]
+  fristen: { titel: string; datum: string | null; beschreibung: string }[]
+  naechsteSchritte: string[]
+  dringlichkeit: 'hoch' | 'mittel' | 'niedrig'
+}
+
+// ---------- Dateien für Uploads vorbereiten ----------
+
+function readAsBase64(blob: Blob): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const r = new FileReader()
+    r.onload = () => resolve(String(r.result).split(',')[1] ?? '')
+    r.onerror = reject
+    r.readAsDataURL(blob)
+  })
+}
+
+function loadImage(file: File): Promise<HTMLImageElement> {
+  return new Promise((resolve, reject) => {
+    const img = new Image()
+    img.onload = () => resolve(img)
+    img.onerror = () => reject(new AiError('Das Bild konnte nicht gelesen werden. Ist es ein JPG oder PNG?'))
+    img.src = URL.createObjectURL(file)
+  })
+}
+
+/** Fotos auf max. 1800 px verkleinern (spart Datenvolumen), PDFs unverändert. Dazu ein kleines Vorschaubild. */
+export async function prepareFile(file: File): Promise<{ mediaType: string; data: string; thumb?: string; name: string }> {
+  if (file.type === 'application/pdf') {
+    if (file.size > 8 * 1024 * 1024) throw new AiError('Die PDF ist zu groß (max. 8 MB).')
+    return { mediaType: 'application/pdf', data: await readAsBase64(file), name: file.name }
+  }
+  const img = await loadImage(file)
+  const draw = (max: number, quality: number) => {
+    const scale = Math.min(1, max / Math.max(img.width, img.height))
+    const c = document.createElement('canvas')
+    c.width = Math.round(img.width * scale)
+    c.height = Math.round(img.height * scale)
+    c.getContext('2d')!.drawImage(img, 0, 0, c.width, c.height)
+    return c.toDataURL('image/jpeg', quality)
+  }
+  const data = draw(1800, 0.85).split(',')[1]
+  const thumb = draw(240, 0.7)
+  URL.revokeObjectURL(img.src)
+  return { mediaType: 'image/jpeg', data, thumb, name: file.name }
+}
