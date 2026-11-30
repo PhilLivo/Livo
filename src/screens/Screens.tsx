@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react'
-import { useNavigate, useParams } from 'react-router-dom'
+import { Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { ArrowLeft, Check, ChevronRight, Pencil, Plus, Sparkles, Users } from 'lucide-react'
 import { useSheets } from '../components/Sheets'
 import { Bar, StatusPill } from '../components/ui'
@@ -127,18 +127,21 @@ export function ProjectScreen() {
 export function PlanScreen() {
   const { tasks } = useStore()
   const { openTask } = useSheets()
-  const [tab, setTab] = useState<'offen' | 'erledigt'>('offen')
+  const [params, setParams] = useSearchParams()
+  const tab = (params.get('ansicht') as 'offen' | 'kalender' | 'erledigt' | null) ?? 'offen'
+  const setTab = (t: 'offen' | 'kalender' | 'erledigt') => setParams(t === 'offen' ? {} : { ansicht: t }, { replace: true })
   const g = groupOpen(tasks)
   const done = tasks.filter((t) => t.status === 'erledigt')
   const openCount = tasks.length - done.length
 
   return (
     <Page title="Plan">
-      <div className="seg">
+      <div className="seg seg3">
         <button className={tab === 'offen' ? 'on' : ''} onClick={() => setTab('offen')}>Offen ({openCount})</button>
+        <button className={tab === 'kalender' ? 'on' : ''} onClick={() => setTab('kalender')}>Kalender</button>
         <button className={tab === 'erledigt' ? 'on' : ''} onClick={() => setTab('erledigt')}>Erledigt ({done.length})</button>
       </div>
-      {tab === 'offen' ? (
+      {tab === 'kalender' ? <CalendarList /> : tab === 'offen' ? (
         <>
           {openCount === 0 && <EmptyHint text={tasks.length ? 'Alles erledigt – stark!' : 'Noch keine Aufgaben angelegt.'} onAdd={() => openTask()} />}
           <Group title="Überfällig" tasks={g.overdue} showProject />
@@ -154,7 +157,7 @@ export function PlanScreen() {
   )
 }
 
-export function CalendarScreen() {
+function CalendarList() {
   const { tasks, projects } = useStore()
   const { openTask } = useSheets()
   const items: { day: string; task?: Task; project?: Project }[] = [
@@ -165,7 +168,7 @@ export function CalendarScreen() {
   items.forEach((i) => byDay.set(i.day, [...(byDay.get(i.day) ?? []), i]))
 
   return (
-    <Page title="Kalender">
+    <>
       {byDay.size === 0 && <EmptyHint text="Aufgaben mit Frist erscheinen hier." onAdd={() => openTask()} />}
       {[...byDay].map(([day, list]) => (
         <div key={day}>
@@ -179,7 +182,7 @@ export function CalendarScreen() {
           </div>
         </div>
       ))}
-    </Page>
+    </>
   )
 }
 
@@ -325,4 +328,9 @@ function BackgroundPicker() {
       </div>
     </>
   )
+}
+
+/** Alte Adresse /kalender führt zur Kalender-Ansicht im Plan */
+export function CalendarScreen() {
+  return <Navigate to="/plan?ansicht=kalender" replace />
 }

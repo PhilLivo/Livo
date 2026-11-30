@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 import { NavLink, Route, Routes, useLocation } from 'react-router-dom'
-import { BarChart3, CalendarDays, Home as HomeIcon, Plus, User } from 'lucide-react'
+import { CalendarDays, Home as HomeIcon, Plus, Sparkles, User } from 'lucide-react'
 import Home, { ProjectsScreen } from './screens/Home'
 import Onboarding from './screens/Onboarding'
 import { CalendarScreen, PlanScreen, ProjectScreen } from './screens/Screens'
@@ -19,9 +19,9 @@ import { disablePush, loadPushSettings } from './push'
 
 const TABS = [
   { to: '/', label: 'Home', icon: HomeIcon, fill: true },
-  { to: '/kalender', label: 'Kalender', icon: CalendarDays },
+  { to: '/plan', label: 'Plan', icon: CalendarDays },
   null,
-  { to: '/finanzen', label: 'Finanzen', icon: BarChart3 },
+  { to: '/assistent', label: 'KI', icon: Sparkles, fill: true },
   { to: '/profil', label: 'Profil', icon: User, fill: true },
 ]
 

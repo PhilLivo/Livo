@@ -946,6 +946,17 @@ body::before {
   border: 1px solid var(--border) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
 .g-chip svg { color: var(--muted); }
 
+/* Plan: drei Ansichten */
+.seg.seg3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+/* KI-Banner dezent */
+.g-ai { background: var(--glass-sheen), var(--glass) !important; border: 1px solid var(--glass-border) !important;
+  box-shadow: var(--glass-edge), var(--glass-shadow) !important; padding: 14px 12px 14px 16px; gap: 14px; }
+.g-ai-star { width: 40px; height: 40px; padding: 9px; border-radius: 50%; background: color-mix(in srgb, var(--mint) 12%, transparent); filter: none !important; }
+.g-ai-txt strong { font-size: 16px; }
+.g-ai-txt span { font-size: 13.5px; }
+.g-ai-go { width: 36px; height: 36px; background: transparent; color: var(--muted); }
+
 /* Leiste unten wie in der Vorlage */
 .tab { position: relative; }
 .tab.active { background: transparent !important; box-shadow: none !important; color: var(--mint) !important; }
