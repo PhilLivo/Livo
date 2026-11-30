@@ -256,6 +256,7 @@ export function ProfileScreen() {
           </div>
         )}
       </div>
+      <p className="version-note">Livo · Version vom {new Date(__BUILD_ID__).toLocaleString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })} Uhr</p>
     </Page>
   )
 }

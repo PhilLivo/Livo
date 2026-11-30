@@ -320,3 +320,4 @@ textarea { font: inherit; resize: vertical; }
 .doc-head > div { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
 .doc-summary { font-size: 16px; line-height: 1.55; }
 .card.pad.steps, .card.pad.points { padding-left: 38px; gap: 8px; font-size: 15px; line-height: 1.45; display: flex; }
+.version-note { text-align: center; font-size: 13px; color: #8a938f; margin-top: 18px; }
