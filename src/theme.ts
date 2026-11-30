@@ -15,7 +15,6 @@ export function applyTheme(mode: ThemeMode) {
   const isDark = mode === 'dark' || (mode === 'auto' && dark().matches)
   // Farbe der iPhone-Statusleiste / Browserleiste
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', isDark ? '#0f1513' : '#f6f9f7')
-  document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]')?.setAttribute('content', isDark ? 'black' : 'default')
 }
 
 export function saveTheme(mode: ThemeMode) {

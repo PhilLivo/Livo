@@ -58,7 +58,7 @@ input, select { font: inherit; }
   overflow-x: hidden;
 }
 main { padding-bottom: 110px; }
-.screen { padding: 20px 16px 24px; position: relative; }
+.screen { padding: calc(var(--safe-top) + 14px) 16px 24px; position: relative; }
 
 /* ---------- Kopfzeile ---------- */
 .topbar { display: flex; justify-content: space-between; align-items: center; padding-top: 8px; position: relative; z-index: 1; }
@@ -278,7 +278,7 @@ textarea { font: inherit; resize: vertical; }
 .empty .pill { margin-top: 4px; }
 
 /* ---------- Onboarding ---------- */
-.onboarding { min-height: 100vh; padding: calc(24px + env(safe-area-inset-top)) 20px 32px; display: flex; flex-direction: column; }
+.onboarding { min-height: 100vh; padding: calc(24px + var(--safe-top)) 20px 32px; display: flex; flex-direction: column; }
 .ob-head { display: flex; justify-content: space-between; align-items: center; }
 .ob-steps { display: flex; gap: 6px; }
 .ob-steps span { width: 28px; height: 6px; border-radius: 3px; background: var(--track); }
@@ -775,7 +775,7 @@ main { padding-bottom: 120px; }
 
 /* ---------- Startseite (Kacheln) ---------- */
 .hb-head { display: flex; align-items: center; gap: 10px; padding-top: 8px; }
-.hb-hi { font-family: 'Fraunces', Georgia, serif; font-weight: 800; font-size: clamp(24px, 7vw, 28px); letter-spacing: -.4px; line-height: 1.1; }
+.hb-hi { font-family: 'Fraunces', Georgia, serif; font-weight: 800; font-size: clamp(21px, 6.2vw, 27px); letter-spacing: -.4px; line-height: 1.1; }
 .hb-date { color: var(--muted); font-size: 14.5px; margin-top: 3px; }
 .hb-round { position: relative; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; flex-shrink: 0;
   background: var(--glass-sheen), var(--glass); border: 1px solid var(--glass-border); box-shadow: var(--glass-edge), var(--glass-shadow);
@@ -812,6 +812,20 @@ main { padding-bottom: 120px; }
 .hb-project p { font-size: 13.5px; color: var(--muted); margin: 2px 0 6px; }
 .hb-add { justify-content: center; gap: 8px; padding: 14px; font-weight: 600; color: var(--green-dark); }
 .hb-more { margin-top: 18px; }
+
+/* ---------- Bis ganz nach oben (hinter Uhrzeit & Dynamic Island) ---------- */
+:root { --safe-top: env(safe-area-inset-top, 0px); }
+/* Glasstreifen hinter der Statusleiste: Inhalt verschwimmt beim Scrollen darunter, Uhrzeit bleibt lesbar */
+body::before {
+  content: ''; position: fixed; top: 0; left: 0; right: 0; height: var(--safe-top); z-index: 30; pointer-events: none;
+  background: linear-gradient(180deg, var(--status-tint), transparent);
+  -webkit-backdrop-filter: saturate(180%) blur(14px); backdrop-filter: saturate(180%) blur(14px);
+  -webkit-mask-image: linear-gradient(180deg, #000 60%, transparent); mask-image: linear-gradient(180deg, #000 60%, transparent);
+}
+/* iOS zeigt Uhrzeit & Akku in Weiß – im hellen Modus sorgt ein dezenter grüner Schleier für Lesbarkeit */
+:root { --status-tint: rgba(12, 70, 46, 0.55); }
+:root[data-theme="dark"] { --status-tint: rgba(0, 0, 0, 0.25); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --status-tint: rgba(0, 0, 0, 0.25); } }
 
 /* Fremde Einblendungen (z. B. „Powered by Netlify“-Schild) ausblenden.
    Livo zeichnet alles innerhalb von #root, nichts außerhalb wird gebraucht. */
