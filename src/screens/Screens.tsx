@@ -280,7 +280,7 @@ function syncText(status: ReturnType<typeof useCloud>['status'], last: Date | nu
 
 /** Konto: Status des Online-Speichers, Abmelden, Konto löschen. */
 function AccountCard() {
-  const { session, status, lastSync, syncNow, signOut, deleteAccount } = useCloud()
+  const { session, status, lastSync, lastError, syncNow, signOut, deleteAccount } = useCloud()
   const [busy, setBusy] = useState<'' | 'out' | 'delete'>('')
   const [confirm, setConfirm] = useState(false)
   const [error, setError] = useState('')
@@ -297,6 +297,7 @@ function AccountCard() {
         <span>{syncText(status, lastSync)}</span>
         <RefreshCw size={16} />
       </button>
+      {status === 'error' && lastError && <p className="error-detail">Fehler: {lastError}</p>}
       <p className="muted small">Deine Daten liegen verschlüsselt auf Servern in der EU und sind auf allen Geräten verfügbar, auf denen du dich anmeldest.</p>
 
       <PasswordChange />

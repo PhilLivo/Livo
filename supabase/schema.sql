@@ -65,6 +65,11 @@ create table if not exists public.ai_usage (
   primary key (user_id, day)
 );
 
+-- ---------- Zugriffsrechte für die App (angemeldete Personen) ----------
+-- Neuere Supabase-Projekte vergeben diese Rechte nicht mehr automatisch.
+grant usage on schema public to anon, authenticated;
+grant select, insert, update, delete on public.profiles, public.projects, public.tasks, public.documents to authenticated;
+
 -- ---------- Zugriffsschutz ----------
 alter table public.profiles  enable row level security;
 alter table public.projects  enable row level security;

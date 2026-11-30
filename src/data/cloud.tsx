@@ -83,6 +83,7 @@ interface Cloud {
   firstSyncDone: boolean
   status: SyncStatus
   lastSync: Date | null
+  lastError: string
   syncNow: () => Promise<void>
   signOut: () => Promise<void>
   deleteAccount: () => Promise<void>
@@ -100,6 +101,7 @@ export function CloudProvider({ children, onSignedOut }: { children: ReactNode; 
   const [firstSyncDone, setFirstSyncDone] = useState(false)
   const [status, setStatus] = useState<SyncStatus>('idle')
   const [lastSync, setLastSync] = useState<Date | null>(null)
+  const [lastError, setLastError] = useState('')
   const running = useRef<Promise<void> | null>(null)
   const again = useRef(false)
 
@@ -130,9 +132,11 @@ export function CloudProvider({ children, onSignedOut }: { children: ReactNode; 
           storeRef.current.replaceState({ ...cur, tombstones: cur.tombstones.filter((t) => !done.has(`${t.table}:${t.id}`)) })
         }
       }
-      setStatus('ok'); setLastSync(new Date())
+      setStatus('ok'); setLastSync(new Date()); setLastError('')
     } catch (err) {
       console.warn('Livo Abgleich fehlgeschlagen', err)
+      const e = err as { code?: string; message?: string; status?: number }
+      setLastError([e?.code, e?.message].filter(Boolean).join(': ') || String(err))
       setStatus(navigator.onLine ? 'error' : 'offline')
     } finally {
       setFirstSyncDone(true)
@@ -191,7 +195,7 @@ export function CloudProvider({ children, onSignedOut }: { children: ReactNode; 
   }
 
   return (
-    <CloudContext.Provider value={{ session, ready, firstSyncDone, status, lastSync, syncNow, signOut, deleteAccount }}>
+    <CloudContext.Provider value={{ session, ready, firstSyncDone, status, lastSync, lastError, syncNow, signOut, deleteAccount }}>
       {children}
     </CloudContext.Provider>
   )
