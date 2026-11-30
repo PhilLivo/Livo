@@ -39,7 +39,9 @@ export function authErrorText(err: unknown): string {
   if (code === 'signup_disabled' || msg.includes('signups not allowed')) return 'Neue Konten sind gerade nicht möglich.'
   if (code === 'email_address_invalid' || (msg.includes('email') && msg.includes('invalid'))) return 'Bitte gib eine gültige E-Mail-Adresse ein.'
   if (msg.includes('fetch') || msg.includes('network')) return 'Keine Verbindung. Bitte prüfe dein Internet.'
-  return 'Das hat nicht geklappt. Bitte versuche es noch einmal.'
+  if (msg.includes('api key') || msg.includes('apikey')) return `Die App ist falsch mit dem Server verbunden (API-Schlüssel). [${e?.status ?? '?'}: ${e?.message ?? ''}]`
+  // Unbekannter Fehler: Originaltext anhängen, damit die Ursache erkennbar ist
+  return `Das hat nicht geklappt. Bitte versuche es noch einmal. [${e?.status ?? '?'} ${code}: ${e?.message ?? String(err)}]`.replace(/\s+\]/, ']')
 }
 
 // ---------- Datenbankzugriff ----------
