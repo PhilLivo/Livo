@@ -2,6 +2,8 @@ import { Link, useNavigate } from 'react-router-dom'
 import { Bell, Check, ChevronRight, CalendarDays, FileText, Sparkles, Home as HomeIcon, FolderOpen, Users, FileSignature, Landmark, Plus } from 'lucide-react'
 import { Logo } from '../components/Logo'
 import { ReminderPrompt } from '../components/Reminders'
+import { AssigneeChip } from './Family'
+import { useCloud } from '../data/cloud'
 import { useSheets } from '../components/Sheets'
 import { Avatar, Bar, HouseArt, ProgressRing, StatusPill } from '../components/ui'
 import { LIFE_EVENTS, useStore, type Project, type Task, type TaskKind } from '../data/store'
@@ -49,6 +51,7 @@ export function TaskCard({ t }: { t: Task }) {
         <h4>{t.title}</h4>
         <p>{dueText(t.due)}</p>
       </div>
+      <AssigneeChip task={t} />
       <StatusPill task={t} />
       <ChevronRight className="chev" size={22} />
     </button>
@@ -58,6 +61,7 @@ export function TaskCard({ t }: { t: Task }) {
 export default function Home() {
   const { profile, projects, tasks } = useStore()
   const { openProject, openTask } = useSheets()
+  const { family } = useCloud()
   const navigate = useNavigate()
 
   const done = tasks.filter((t) => t.status === 'erledigt').length
@@ -114,6 +118,7 @@ export default function Home() {
               <ProjectArt project={p} />
               <div className="project-body">
                 <h3>{p.title}</h3>
+                {p.ownerId && <span className="shared-tag">👥 Geteilt von {family.names[p.ownerId] ?? 'Familie'}</span>}
                 <p>{pt.length === 0 ? 'Noch keine Aufgaben' : openCount === 0 ? 'Alles erledigt 🎉' : `Noch ${openCount} Aufgabe${openCount === 1 ? '' : 'n'} offen`}</p>
                 <Bar value={pct} />
               </div>

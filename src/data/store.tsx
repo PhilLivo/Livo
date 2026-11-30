@@ -18,6 +18,7 @@ export interface Project {
   title: string
   type: LifeEventType
   date?: string // Stichtag (ISO yyyy-mm-dd)
+  ownerId?: string // gesetzt, wenn das Projekt jemand anderem gehört und mit mir geteilt ist
   budget?: number // Budget in Cent
   benefits?: Record<string, BenefitStatus> // Status der Zuschüsse / Spartipps
   updatedAt?: string // für den Abgleich zwischen Geräten
@@ -59,6 +60,7 @@ export interface Task {
   due?: string // ISO yyyy-mm-dd
   status: TaskStatus
   kind: TaskKind
+  assignee?: string // Konto-ID der zuständigen Person
   updatedAt?: string
 }
 

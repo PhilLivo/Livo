@@ -38,10 +38,11 @@ export function pushSupport(): PushSupport {
 }
 
 /** Nur offene Aufgaben mit Frist bis in 7 Tagen (inkl. überfälliger) gehen an den Erinnerungsdienst. */
-export function remindersFrom(tasks: Task[], projects: Project[]) {
+/** myId: nur Aufgaben ohne Zuständigkeit oder mit mir als zuständiger Person */
+export function remindersFrom(tasks: Task[], projects: Project[], myId?: string) {
   const limit = addDays(todayISO(), 7)
   return tasks
-    .filter((t) => t.status !== 'erledigt' && t.due && t.due <= limit)
+    .filter((t) => t.status !== 'erledigt' && t.due && t.due <= limit && (!t.assignee || !myId || t.assignee === myId))
     .sort((a, b) => a.due!.localeCompare(b.due!))
     .slice(0, 100)
     .map((t) => ({ title: t.title, due: t.due!, project: projects.find((p) => p.id === t.projectId)?.title }))

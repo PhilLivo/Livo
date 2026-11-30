@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { Trash2, X } from 'lucide-react'
 import { KIND_LABEL, LIFE_EVENTS, useStore, type LifeEventType, type Project, type Task, type TaskKind, type TaskStatus } from '../data/store'
 import { TEMPLATES } from '../data/templates'
+import { familyErrorText, useCloud } from '../data/cloud'
 
 type SheetState =
   | { type: 'task'; task?: Task; defaults?: Partial<Task> }
@@ -70,11 +71,17 @@ function TaskSheet({ task, defaults, onClose }: { task?: Task; defaults?: Partia
   const [kind, setKind] = useState<TaskKind>(init.kind ?? 'termin')
   const [status, setStatus] = useState<TaskStatus>(init.status ?? 'offen')
   const [projectId, setProjectId] = useState(init.projectId ?? projects[0]?.id ?? '')
+  const [assignee, setAssignee] = useState(init.assignee ?? '')
   const [error, setError] = useState('')
+  const { participants } = useCloud()
+  const project = projects.find((p) => p.id === projectId)
+  const people = project ? participants(project) : []
+  const showAssignee = people.length > 1
 
   const save = () => {
     if (!title.trim()) { setError('Bitte gib einen Titel ein.'); return }
-    const data = { title: title.trim(), note: note.trim() || undefined, due: due || undefined, kind, status, projectId }
+    const who = showAssignee && people.some((p) => p.id === assignee) ? assignee : undefined
+    const data = { title: title.trim(), note: note.trim() || undefined, due: due || undefined, kind, status, projectId, assignee: who }
     if (task) updateTask(task.id, data)
     else addTask(data)
     onClose()
@@ -109,6 +116,14 @@ function TaskSheet({ task, defaults, onClose }: { task?: Task; defaults?: Partia
           </select>
         </label>
       </div>
+      {showAssignee && (
+        <label>Wer kümmert sich?
+          <select id="task-assignee" value={assignee} onChange={(e) => setAssignee(e.target.value)}>
+            <option value="">Noch offen</option>
+            {people.map((p) => <option key={p.id} value={p.id}>{p.isMe ? `Ich (${p.name})` : p.name}</option>)}
+          </select>
+        </label>
+      )}
       <label>Notiz
         <textarea id="task-note" rows={3} value={note} onChange={(e) => setNote(e.target.value)} placeholder="Unterlagen, Ansprechpartner, Links …" />
       </label>
@@ -167,11 +182,24 @@ function ProjectSheet({ project, onClose }: { project?: Project; onClose: () => 
         </label>
       )}
       <button className="btn block" type="submit">{project ? 'Änderungen speichern' : 'Projekt anlegen'}</button>
-      {project && (
+      {project && project.ownerId && <LeaveButton project={project} onDone={() => { onClose(); navigate('/') }} />}
+      {project && !project.ownerId && (
         <DeleteButton label="Projekt löschen"
           confirmText={`„${project.title}“ und ${taskCount} Aufgabe${taskCount === 1 ? '' : 'n'} wirklich löschen?`}
           onConfirm={() => { deleteProject(project.id); onClose(); navigate('/') }} />
       )}
     </Sheet>
+  )
+}
+
+function LeaveButton({ project, onDone }: { project: Project; onDone: () => void }) {
+  const { leaveProject } = useCloud()
+  const [error, setError] = useState('')
+  return (
+    <>
+      <DeleteButton label="Projekt verlassen" confirmText={`„${project.title}“ verlassen? Die Daten bleiben bei der Person, die es geteilt hat.`}
+        onConfirm={async () => { try { await leaveProject(project); onDone() } catch (err) { setError(familyErrorText(err)) } }} />
+      {error && <p className="form-error">{error}</p>}
+    </>
   )
 }

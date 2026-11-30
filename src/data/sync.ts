@@ -20,7 +20,7 @@ export interface ExpenseRow {
 }
 export interface TaskRow {
   user_id: string; id: string; project_id: string; title: string; note: string | null; due: string | null
-  status: string; kind: string; updated_at: string; deleted_at: string | null
+  status: string; kind: string; updated_at: string; deleted_at: string | null; assignee?: string | null
 }
 export interface DocumentRow { user_id: string; id: string; data: Omit<SavedDocument, 'id' | 'createdAt' | 'updatedAt'>; created_at: string; updated_at: string; deleted_at: string | null }
 
@@ -41,12 +41,13 @@ export interface PushPlan {
 const EPOCH = '1970-01-01T00:00:00.000Z'
 const time = (iso?: string | null) => (iso ? Date.parse(iso) || 0 : 0)
 
-const toProject = (r: ProjectRow): Project => ({
+const toProject = (r: ProjectRow, userId: string): Project => ({
   id: r.id, title: r.title, type: r.type as Project['type'], date: r.date ?? undefined,
+  ...(r.user_id !== userId ? { ownerId: r.user_id } : {}),
   budget: r.budget_cents ?? undefined, benefits: r.benefits ?? undefined, updatedAt: r.updated_at,
 })
 const fromProject = (p: Project, userId: string): ProjectRow => ({
-  user_id: userId, id: p.id, title: p.title, type: p.type, date: p.date ?? null,
+  user_id: p.ownerId ?? userId, id: p.id, title: p.title, type: p.type, date: p.date ?? null,
   budget_cents: p.budget ?? null, benefits: p.benefits ?? null, updated_at: p.updatedAt ?? EPOCH, deleted_at: null,
 })
 
@@ -54,18 +55,20 @@ const toExpense = (r: ExpenseRow): Expense => ({
   id: r.id, projectId: r.project_id, title: r.title, amount: Number(r.amount_cents), category: r.category as Expense['category'],
   status: r.status as Expense['status'], date: r.date ?? undefined, note: r.note ?? undefined, updatedAt: r.updated_at,
 })
-const fromExpense = (e: Expense, userId: string): ExpenseRow => ({
-  user_id: userId, id: e.id, project_id: e.projectId, title: e.title, amount_cents: e.amount, category: e.category,
+const fromExpense = (e: Expense, ownerId: string): ExpenseRow => ({
+  user_id: ownerId, id: e.id, project_id: e.projectId, title: e.title, amount_cents: e.amount, category: e.category,
   status: e.status, date: e.date ?? null, note: e.note ?? null, updated_at: e.updatedAt ?? EPOCH, deleted_at: null,
 })
 
 const toTask = (r: TaskRow): Task => ({
   id: r.id, projectId: r.project_id, title: r.title, note: r.note ?? undefined, due: r.due ?? undefined,
-  status: r.status as Task['status'], kind: r.kind as Task['kind'], updatedAt: r.updated_at,
+  status: r.status as Task['status'], kind: r.kind as Task['kind'], ...(r.assignee ? { assignee: r.assignee } : {}), updatedAt: r.updated_at,
 })
-const fromTask = (t: Task, userId: string): TaskRow => ({
-  user_id: userId, id: t.id, project_id: t.projectId, title: t.title, note: t.note ?? null, due: t.due ?? null,
+const fromTask = (t: Task, ownerId: string): TaskRow => ({
+  user_id: ownerId, id: t.id, project_id: t.projectId, title: t.title, note: t.note ?? null, due: t.due ?? null,
   status: t.status, kind: t.kind, updated_at: t.updatedAt ?? EPOCH, deleted_at: null,
+  // Spalte nur mitschicken, wenn gesetzt (ältere Datenbanken ohne Update 3 bleiben kompatibel)
+  ...(t.assignee ? { assignee: t.assignee } : {}),
 })
 
 const toDocument = (r: DocumentRow): SavedDocument => ({ ...r.data, id: r.id, createdAt: r.created_at, updatedAt: r.updated_at })
@@ -84,6 +87,8 @@ const fromProfile = (p: Profile, userId: string): ProfileRow => ({
 function mergeTable<L extends { id: string; updatedAt?: string }, R extends { id: string; updated_at: string; deleted_at: string | null }>(
   table: SyncTable, local: L[], remote: R[], tombstones: Tombstone[],
   toLocal: (r: R) => L, toRow: (l: L) => R,
+  /** Nur lokal vorhandene Einträge, die nicht hochgeladen, sondern entfernt werden (z. B. Zugriff auf geteiltes Projekt beendet) */
+  dropLocalOnly: (l: L) => boolean = () => false,
 ) {
   const localById = new Map(local.map((l) => [l.id, l]))
   const remoteById = new Map(remote.map((r) => [r.id, r]))
@@ -111,6 +116,9 @@ function mergeTable<L extends { id: string; updatedAt?: string }, R extends { id
       // Auf diesem Gerät gelöscht
       if (r) { push.push({ ...r, updated_at: t!.at, deleted_at: t!.at }); keptTombstones.push(t!) }
       else doneTombstones.push(t!) // war nie in der Cloud
+    } else if (!r && dropLocalOnly(l!)) {
+      // Geteiltes Projekt nicht mehr sichtbar → hier entfernen statt hochladen
+      if (t) doneTombstones.push(t)
     } else {
       // Auf diesem Gerät neuer oder nur hier vorhanden
       result.push(l!)
@@ -122,10 +130,19 @@ function mergeTable<L extends { id: string; updatedAt?: string }, R extends { id
 }
 
 export function merge(local: State, remote: RemoteData, userId: string): { next: State; plan: PushPlan } {
-  const p = mergeTable('projects', local.projects, remote.projects, local.tombstones, toProject, (x) => fromProject(x, userId))
-  const t = mergeTable('tasks', local.tasks, remote.tasks, local.tombstones, toTask, (x) => fromTask(x, userId))
+  // Wem gehört welches Projekt? (geteilte Projekte gehören einer anderen Person)
+  const owner = new Map<string, string>()
+  for (const lp of local.projects) owner.set(lp.id, lp.ownerId ?? userId)
+  for (const rp of remote.projects) owner.set(rp.id, rp.user_id)
+  const ownerOf = (projectId: string) => owner.get(projectId) ?? userId
+  const visibleForeign = new Set(remote.projects.filter((r) => r.user_id !== userId && !r.deleted_at).map((r) => r.id))
+  const goneShared = (projectId: string) => ownerOf(projectId) !== userId && !visibleForeign.has(projectId)
+
+  const p = mergeTable('projects', local.projects, remote.projects, local.tombstones, (r) => toProject(r, userId), (x) => fromProject(x, userId),
+    (l) => !!l.ownerId && l.ownerId !== userId)
+  const t = mergeTable('tasks', local.tasks, remote.tasks, local.tombstones, toTask, (x) => fromTask(x, ownerOf(x.projectId)), (l) => goneShared(l.projectId))
   const d = mergeTable('documents', local.documents, remote.documents, local.tombstones, toDocument, (x) => fromDocument(x, userId))
-  const e = mergeTable('expenses', local.expenses ?? [], remote.expenses ?? [], local.tombstones, toExpense, (x) => fromExpense(x, userId))
+  const e = mergeTable('expenses', local.expenses ?? [], remote.expenses ?? [], local.tombstones, toExpense, (x) => fromExpense(x, ownerOf(x.projectId)), (l) => goneShared(l.projectId))
 
   let profile = local.profile
   let pushProfile: ProfileRow | null = null

@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
 import { Bell, BellOff, Check, Loader2, Share, X } from 'lucide-react'
 import { useStore } from '../data/store'
+import { useCloud } from '../data/cloud'
 import {
   disablePush, enablePush, loadPushSettings, pushSupport, remindersFrom, savePushSettings, sendTestPush, syncPush, updateAppBadge,
   type PushSettings,
@@ -13,6 +14,7 @@ const usePush = () => useContext(PushContext)!
 /** Hält Fristen und Zahl am App-Symbol automatisch aktuell. */
 export function PushProvider({ children }: { children: ReactNode }) {
   const { tasks, projects } = useStore()
+  const myId = useCloud().session?.user.id
   const [settings, setSettingsState] = useState(loadPushSettings)
   const setSettings = (s: PushSettings) => { savePushSettings(s); setSettingsState(s) }
   const last = useRef('')
@@ -21,7 +23,7 @@ export function PushProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (!settings.enabled) return
-    const reminders = remindersFrom(tasks, projects)
+    const reminders = remindersFrom(tasks, projects, myId)
     const sig = JSON.stringify([reminders, settings.hour])
     if (sig === last.current) return
     const t = setTimeout(async () => {
@@ -35,7 +37,7 @@ export function PushProvider({ children }: { children: ReactNode }) {
       } catch { /* offline: beim nächsten Mal */ }
     }, 1500)
     return () => clearTimeout(t)
-  }, [tasks, projects, settings])
+  }, [tasks, projects, settings, myId])
 
   return <PushContext.Provider value={{ settings, setSettings }}>{children}</PushContext.Provider>
 }

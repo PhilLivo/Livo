@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
-import { ArrowLeft, Check, ChevronRight, Pencil, Plus, Sparkles, UserPlus } from 'lucide-react'
+import { ArrowLeft, Check, ChevronRight, Pencil, Plus, Sparkles, Users } from 'lucide-react'
 import { useSheets } from '../components/Sheets'
 import { Avatar, Bar, StatusPill } from '../components/ui'
 import { LIFE_EVENTS, useStore, type Profile, type Project, type Task } from '../data/store'
@@ -9,6 +9,7 @@ import { byUrgency, ProjectArt } from './Home'
 import { ProfileFields } from './Onboarding'
 import { ReminderSettings } from '../components/Reminders'
 import { ProjectFinanceCard } from './Finance'
+import { AssigneeChip, People } from './Family'
 import { authErrorText, cloudEnabled, supabase, useCloud } from '../data/cloud'
 import { MIN_PASSWORD } from './AuthScreen'
 import { AlertTriangle, Cloud, CloudOff, KeyRound, Loader2, LogOut, RefreshCw } from 'lucide-react'
@@ -42,6 +43,7 @@ export function TaskRow({ t, showProject }: { t: Task; showProject?: boolean }) 
           <h4>{t.title}</h4>
           <p>{done ? 'Erledigt' : dueText(t.due)}{project ? ` · ${project.title}` : ''}</p>
         </div>
+        <AssigneeChip task={t} />
         {!done && <StatusPill task={t} />}
       </button>
     </div>
@@ -110,6 +112,7 @@ export function ProjectScreen() {
         <ChevronRight size={20} />
       </button>
       <ProjectFinanceCard project={p} />
+      {cloudEnabled && <ProjectPeople project={p} />}
       <button className="btn block" onClick={() => openTask(undefined, { projectId: p.id })}><Plus size={18} /> Aufgabe selbst hinzufügen</button>
 
       {pt.length === 0 && <div className="spacer"><EmptyHint text="Lege deine erste Aufgabe für dieses Projekt an." onAdd={() => openTask(undefined, { projectId: p.id })} /></div>}
@@ -181,22 +184,6 @@ export function CalendarScreen() {
   )
 }
 
-function Soon({ icon, title, text }: { icon: ReactNode; title: string; text: string }) {
-  return (
-    <div className="card empty">
-      <span className="task-icon tone-green">{icon}</span>
-      <h3>{title}</h3>
-      <p className="muted">{text}</p>
-      <span className="pill pill-geplant">Bald verfügbar</span>
-    </div>
-  )
-}
-
-export const FamilyScreen = () => (
-  <Page title="Familie">
-    <Soon icon={<UserPlus />} title="Gemeinsam planen" text="Lade Partner:in oder Familie ein und teilt Aufgaben und Dokumente." />
-  </Page>
-)
 
 export function ProfileScreen() {
   const { profile, saveProfile, tasks, projects, resetAll } = useStore()
@@ -353,5 +340,22 @@ function PasswordChange() {
       </div>
       {msg && <p className={msg.ok ? 'saved-note' : 'form-error'}>{msg.text}</p>}
     </form>
+  )
+}
+
+function ProjectPeople({ project }: { project: import('../data/store').Project }) {
+  const { participants } = useCloud()
+  const navigate = useNavigate()
+  const people = participants(project)
+  const owner = people.find((x) => x.isOwner)
+  return (
+    <button className="card fin-mini" onClick={() => navigate('/familie')}>
+      <span className="task-icon tone-orange"><Users size={22} /></span>
+      <div className="task-body">
+        <h4>{people.length > 1 ? 'Gemeinsam geplant' : 'Gemeinsam planen'}</h4>
+        <p>{project.ownerId ? `Geteilt von ${owner?.name ?? 'jemandem'}` : people.length > 1 ? `Mit ${people.filter((x) => !x.isMe).map((x) => x.name).join(', ')}` : 'Partner:in oder Familie einladen'}</p>
+      </div>
+      {people.length > 1 ? <People people={people} /> : <ChevronRight className="chev" size={20} />}
+    </button>
   )
 }

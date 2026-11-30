@@ -6,7 +6,7 @@
  */
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
 import { createClient, type Session, type SupabaseClient } from '@supabase/supabase-js'
-import { EMPTY, useStore } from './store'
+import { EMPTY, useStore, type Project } from './store'
 import { merge, planIsEmpty, type DocumentRow, type ExpenseRow, type ProfileRow, type ProjectRow, type PushPlan, type RemoteData, type TaskRow } from './sync'
 
 // Versehentlich mitkopierte Pfade (/rest/v1/ …), Schrägstriche und Leerzeichen entfernen
@@ -51,10 +51,11 @@ export function authErrorText(err: unknown): string {
 async function fetchRemote(db: SupabaseClient, userId: string): Promise<RemoteData> {
   const [profile, projects, tasks, documents, expenses] = await Promise.all([
     db.from('profiles').select('*').eq('id', userId).maybeSingle(),
-    db.from('projects').select('*').eq('user_id', userId),
-    db.from('tasks').select('*').eq('user_id', userId),
+    // Projekte, Aufgaben und Ausgaben: eigene UND mit mir geteilte (die Datenbank regelt, was sichtbar ist)
+    db.from('projects').select('*'),
+    db.from('tasks').select('*'),
     db.from('documents').select('*').eq('user_id', userId),
-    db.from('expenses').select('*').eq('user_id', userId),
+    db.from('expenses').select('*'),
   ])
   for (const r of [profile, projects, tasks, documents, expenses]) if (r.error) throw r.error
   return {
@@ -76,6 +77,21 @@ async function pushPlan(db: SupabaseClient, plan: PushPlan) {
   for (const r of await Promise.all(jobs)) if (r.error) throw r.error
 }
 
+// ---------- Familie ----------
+
+async function loadFamily(db: SupabaseClient, userId: string): Promise<Family> {
+  const m = await db.from('project_members').select('owner_id, project_id, member_id')
+  if (m.error) return NO_FAMILY // Datenbank-Update 3 noch nicht ausgeführt
+  const members = (m.data ?? []) as Membership[]
+  const ids = [...new Set(members.flatMap((x) => [x.owner_id, x.member_id]))].filter((id) => id !== userId)
+  const names: Record<string, string> = {}
+  if (ids.length) {
+    const p = await db.from('profiles').select('id, name').in('id', ids)
+    for (const row of (p.data ?? []) as { id: string; name: string }[]) names[row.id] = row.name || 'Ohne Namen'
+  }
+  return { supported: true, members, names }
+}
+
 // ---------- Kontext ----------
 
 export type SyncStatus = 'idle' | 'syncing' | 'ok' | 'offline' | 'error'
@@ -90,6 +106,38 @@ interface Cloud {
   syncNow: () => Promise<void>
   signOut: () => Promise<void>
   deleteAccount: () => Promise<void>
+  family: Family
+  reloadFamily: () => Promise<void>
+  /** Personen eines Projekts: Besitzer:in und Mitglieder */
+  participants: (p: Project) => Participant[]
+  createInvite: (projectId: string) => Promise<string>
+  acceptInvite: (code: string) => Promise<string>
+  removeMember: (projectId: string, memberId: string) => Promise<void>
+  leaveProject: (p: Project) => Promise<void>
+}
+
+export interface Membership { owner_id: string; project_id: string; member_id: string }
+export interface Family { supported: boolean; members: Membership[]; names: Record<string, string> }
+export interface Participant { id: string; name: string; isMe: boolean; isOwner: boolean }
+
+const NO_FAMILY: Family = { supported: false, members: [], names: {} }
+
+/** Lesbarer Code ohne leicht verwechselbare Zeichen (0/O, 1/I/L) */
+function makeCode() {
+  const abc = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'
+  return Array.from(crypto.getRandomValues(new Uint8Array(8)), (b) => abc[b % abc.length]).join('')
+}
+
+export function familyErrorText(err: unknown): string {
+  const m = ((err as { message?: string })?.message ?? '').toLowerCase()
+  if (m.includes('invite_not_found')) return 'Diesen Code gibt es nicht. Bitte prüfe die Schreibweise.'
+  if (m.includes('invite_used')) return 'Dieser Code wurde schon benutzt. Bitte lass dir einen neuen schicken.'
+  if (m.includes('invite_expired')) return 'Dieser Code ist abgelaufen (7 Tage). Bitte lass dir einen neuen schicken.'
+  if (m.includes('invite_own')) return 'Das ist deine eigene Einladung. Schick den Code an die Person, die mitmachen soll.'
+  if (m.includes('project_gone')) return 'Das Projekt gibt es nicht mehr.'
+  if (m.includes('accept_invite') || m.includes('project_members') || m.includes('invites') || m.includes('pgrst20')) return 'Familie ist noch nicht eingerichtet (Datenbank-Update 3 fehlt).'
+  if (m.includes('fetch') || m.includes('network')) return 'Keine Verbindung. Bitte prüfe dein Internet.'
+  return 'Das hat nicht geklappt. Bitte versuche es noch einmal.'
 }
 
 const CloudContext = createContext<Cloud | null>(null)
@@ -105,6 +153,7 @@ export function CloudProvider({ children, onSignedOut }: { children: ReactNode; 
   const [status, setStatus] = useState<SyncStatus>('idle')
   const [lastSync, setLastSync] = useState<Date | null>(null)
   const [lastError, setLastError] = useState('')
+  const [family, setFamily] = useState<Family>(NO_FAMILY)
   const running = useRef<Promise<void> | null>(null)
   const again = useRef(false)
 
@@ -136,6 +185,7 @@ export function CloudProvider({ children, onSignedOut }: { children: ReactNode; 
         }
       }
       setStatus('ok'); setLastSync(new Date()); setLastError('')
+      loadFamily(supabase, userId).then(setFamily).catch(() => setFamily(NO_FAMILY))
     } catch (err) {
       console.warn('Livo Abgleich fehlgeschlagen', err)
       const e = err as { code?: string; message?: string; status?: number }
@@ -180,6 +230,62 @@ export function CloudProvider({ children, onSignedOut }: { children: ReactNode; 
     for (const k of ['livo-chat-v1', 'livo-rem-prompt']) { try { localStorage.removeItem(k) } catch { /* egal */ } }
   }
 
+  const reloadFamily = async () => { if (supabase && userId) setFamily(await loadFamily(supabase, userId).catch(() => NO_FAMILY)) }
+
+  const participants = (p: Project): Participant[] => {
+    if (!userId) return []
+    const owner = p.ownerId ?? userId
+    const ids = [owner, ...family.members.filter((m) => m.owner_id === owner && m.project_id === p.id).map((m) => m.member_id)]
+    const myName = storeRef.current.snapshot().profile?.name ?? 'Ich'
+    return [...new Set(ids)].map((id) => ({
+      id, isMe: id === userId, isOwner: id === owner,
+      name: id === userId ? myName : family.names[id] ?? 'Unbekannt',
+    }))
+  }
+
+  const createInvite = async (projectId: string) => {
+    if (!supabase) throw new Error('offline')
+    // Projekt muss in der Cloud sein, bevor jemand beitreten kann
+    await syncNow()
+    for (let i = 0; i < 3; i++) {
+      const code = makeCode()
+      const { error } = await supabase.from('invites').insert({ code, project_id: projectId })
+      if (!error) return code
+      if (error.code !== '23505') throw error // 23505 = Code schon vergeben → neuer Versuch
+    }
+    throw new Error('Kein Code möglich')
+  }
+
+  const acceptInvite = async (code: string) => {
+    if (!supabase) throw new Error('offline')
+    const { data, error } = await supabase.rpc('accept_invite', { p_code: code.replace(/[\s-]/g, '') })
+    if (error) throw error
+    await syncNow(); await reloadFamily()
+    return (data as { title?: string })?.title ?? 'Projekt'
+  }
+
+  const removeMember = async (projectId: string, memberId: string) => {
+    if (!supabase || !userId) return
+    const { error } = await supabase.from('project_members').delete().match({ owner_id: userId, project_id: projectId, member_id: memberId })
+    if (error) throw error
+    await reloadFamily()
+  }
+
+  const leaveProject = async (p: Project) => {
+    if (!supabase || !userId || !p.ownerId) return
+    const { error } = await supabase.from('project_members').delete().match({ owner_id: p.ownerId, project_id: p.id, member_id: userId })
+    if (error) throw error
+    // Lokal entfernen, ohne Löschvermerke (die Daten gehören der anderen Person)
+    const cur = storeRef.current.snapshot()
+    storeRef.current.replaceState({
+      ...cur,
+      projects: cur.projects.filter((x) => x.id !== p.id),
+      tasks: cur.tasks.filter((t) => t.projectId !== p.id),
+      expenses: cur.expenses.filter((e) => e.projectId !== p.id),
+    })
+    await reloadFamily()
+  }
+
   const signOut = async () => {
     if (!supabase) return
     await syncNow().catch(() => {}) // letzte Änderungen sichern
@@ -198,7 +304,10 @@ export function CloudProvider({ children, onSignedOut }: { children: ReactNode; 
   }
 
   return (
-    <CloudContext.Provider value={{ session, ready, firstSyncDone, status, lastSync, lastError, syncNow, signOut, deleteAccount }}>
+    <CloudContext.Provider value={{
+      session, ready, firstSyncDone, status, lastSync, lastError, syncNow, signOut, deleteAccount,
+      family, reloadFamily, participants, createInvite, acceptInvite, removeMember, leaveProject,
+    }}>
       {children}
     </CloudContext.Provider>
   )

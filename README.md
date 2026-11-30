@@ -33,6 +33,12 @@ Einrichtung:
 - Kostenschätzung per KI (Aktion `costs` in `server/ai-core.ts`).
 - Datenbank: `supabase/update-2-finanzen.sql` (in `schema.sql` enthalten).
 
+## Familie
+
+- Lebensprojekte per Einladungscode teilen (7 Tage gültig, einmal verwendbar), Mitglieder entfernen, Projekt verlassen (`src/screens/Family.tsx`).
+- Aufgaben einer Person zuweisen („Wer kümmert sich?“); Erinnerungen nur für eigene oder offene Aufgaben.
+- Datenbank-Regeln: geteilte Projekte samt Aufgaben und Ausgaben sind für Mitglieder sichtbar, alles andere bleibt privat (`supabase/update-3-familie.sql`).
+
 ## Lokal starten
 
 ```bash
