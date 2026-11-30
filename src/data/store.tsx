@@ -40,6 +40,17 @@ export interface Expense {
   updatedAt?: string
 }
 
+export interface Contact {
+  id: string
+  name: string
+  role?: string // z. B. Vermieter, Hebamme, Umzugsfirma
+  phone?: string
+  email?: string
+  address?: string
+  note?: string
+  updatedAt?: string
+}
+
 export const EXPENSE_CATEGORIES: Record<ExpenseCategory, { label: string; emoji: string }> = {
   wohnen: { label: 'Wohnen & Miete', emoji: '🏠' },
   umzug: { label: 'Umzug & Transport', emoji: '🚚' },
@@ -92,7 +103,7 @@ export interface SavedDocument {
   updatedAt?: string
 }
 
-export type SyncTable = 'projects' | 'tasks' | 'documents' | 'expenses'
+export type SyncTable = 'projects' | 'tasks' | 'documents' | 'expenses' | 'contacts'
 /** Merkt sich Gelöschtes, bis der Server es erfahren hat. */
 export interface Tombstone { table: SyncTable; id: string; at: string }
 
@@ -102,6 +113,7 @@ export interface State {
   tasks: Task[]
   documents: SavedDocument[]
   expenses: Expense[]
+  contacts: Contact[]
   tombstones: Tombstone[]
   ownerId?: string // Konto, zu dem die Daten auf diesem Gerät gehören
 }
@@ -115,6 +127,8 @@ interface Store extends State {
   addExpenses: (list: Omit<Expense, 'id'>[]) => void
   updateExpense: (id: string, patch: Partial<Expense>) => void
   deleteExpense: (id: string) => void
+  saveContact: (c: Omit<Contact, 'id'> & { id?: string }) => void
+  deleteContact: (id: string) => void
   addTask: (t: Omit<Task, 'id'>) => void
   addTasks: (list: Omit<Task, 'id'>[]) => void
   addDocument: (d: Omit<SavedDocument, 'id' | 'createdAt'>) => SavedDocument
@@ -132,7 +146,7 @@ interface Store extends State {
 
 const StoreContext = createContext<Store | null>(null)
 const KEY = 'livo-state-v2'
-export const EMPTY: State = { profile: null, projects: [], tasks: [], documents: [], expenses: [], tombstones: [] }
+export const EMPTY: State = { profile: null, projects: [], tasks: [], documents: [], expenses: [], contacts: [], tombstones: [] }
 
 function load(): State {
   try {
@@ -189,6 +203,14 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     addExpenses: (list) => mutate((s) => ({ ...s, expenses: [...s.expenses, ...list.map((e) => ({ ...e, id: uid(), updatedAt: now() }))] })),
     updateExpense: (id, patch) => mutate((s) => ({
       ...s, expenses: s.expenses.map((e) => (e.id === id ? { ...e, ...patch, updatedAt: now() } : e)),
+    })),
+    saveContact: (c) => mutate((s) => {
+      const list = s.contacts ?? []
+      if (c.id && list.some((x) => x.id === c.id)) return { ...s, contacts: list.map((x) => (x.id === c.id ? { ...x, ...c, id: x.id, updatedAt: now() } : x)) }
+      return { ...s, contacts: [...list, { ...c, id: uid(), updatedAt: now() }] }
+    }),
+    deleteContact: (id) => mutate((s) => ({
+      ...s, contacts: (s.contacts ?? []).filter((c) => c.id !== id), tombstones: [...s.tombstones, ...tomb('contacts', [id])],
     })),
     deleteExpense: (id) => mutate((s) => ({
       ...s, expenses: s.expenses.filter((e) => e.id !== id), tombstones: [...s.tombstones, ...tomb('expenses', [id])],

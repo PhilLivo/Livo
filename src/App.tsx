@@ -6,6 +6,7 @@ import Onboarding from './screens/Onboarding'
 import { CalendarScreen, PlanScreen, ProjectScreen } from './screens/Screens'
 import { ProfileScreen, SettingsPage } from './screens/Settings'
 import { FamilyScreen } from './screens/Family'
+import { ContactsScreen } from './screens/Contacts'
 import { FinanceScreen, ProjectFinanceScreen } from './screens/Finance'
 import { AiPlanScreen, AssistantScreen, DocumentDetailScreen, DocumentsScreen } from './screens/AiScreens'
 import { SheetProvider, useSheets } from './components/Sheets'
@@ -97,6 +98,7 @@ function Gate() {
             <Route path="/dokumente/:id" element={<DocumentDetailScreen />} />
             <Route path="/ki-plan/:id" element={<AiPlanScreen />} />
             <Route path="/familie" element={<FamilyScreen />} />
+            <Route path="/kontakte" element={<ContactsScreen />} />
             <Route path="/finanzen" element={<FinanceScreen />} />
             <Route path="/finanzen/:id" element={<ProjectFinanceScreen />} />
             <Route path="/profil" element={<ProfileScreen />} />

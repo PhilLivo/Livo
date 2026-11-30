@@ -540,6 +540,27 @@ textarea { font: inherit; resize: vertical; }
 .freq-opt.on { border-color: var(--green); background: var(--green-soft); }
 .freq-opt.on strong { color: var(--green-dark); }
 
+/* ---------- Kontakte & Anlaufstellen ---------- */
+.office-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.places { display: flex; flex-direction: column; gap: 10px; margin-top: 10px; }
+.place { gap: 6px; box-shadow: none; }
+.place h4, .contact h4 { font-size: 16px; }
+.place-line { display: flex; gap: 6px; align-items: flex-start; font-size: 14px; color: var(--text-2); line-height: 1.4; }
+.place-line svg { flex-shrink: 0; margin-top: 2px; color: var(--muted); }
+.contact-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+.contact-actions .chip { display: inline-flex; align-items: center; gap: 5px; }
+.source { font-size: 12.5px; color: var(--muted-2); text-decoration: underline; }
+.places-foot { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 12.5px; color: var(--muted); }
+.places-foot .link-btn { display: inline-flex; align-items: center; gap: 4px; font-size: 14px; }
+.places-fallback { display: flex; flex-direction: column; gap: 8px; }
+.contact { gap: 4px; }
+.contact-head { display: flex; align-items: flex-start; gap: 8px; }
+.contact-note { font-size: 14px; color: var(--text-2); white-space: pre-line; overflow-wrap: anywhere; }
+.section-row-flex { display: flex; justify-content: space-between; align-items: center; }
+.section-row-flex .link-btn { display: inline-flex; align-items: center; gap: 4px; margin-top: 10px; }
+.office-link { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 12px; border-radius: 12px; background: var(--blue-soft); color: var(--blue); font-weight: 600; font-size: 14.5px; }
+.btn.small { padding: 8px 12px; font-size: 14px; }
+
 /* ---------- Einstellungen ---------- */
 .set-section { margin-top: 18px; }
 .set-title { font-size: 13px; font-weight: 600; color: var(--muted); text-transform: none; margin: 0 0 8px 14px; }

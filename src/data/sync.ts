@@ -5,7 +5,7 @@
  * Neue oder geänderte Einträge auf dem Gerät werden hochgeladen,
  * neuere Einträge aus der Cloud werden übernommen.
  */
-import type { Expense, Profile, Project, SavedDocument, State, SyncTable, Task, Tombstone } from './store'
+import type { Contact, Expense, Profile, Project, SavedDocument, State, SyncTable, Task, Tombstone } from './store'
 
 // ---------- Zeilen, wie sie in der Datenbank stehen ----------
 
@@ -24,7 +24,8 @@ export interface TaskRow {
 }
 export interface DocumentRow { user_id: string; id: string; data: Omit<SavedDocument, 'id' | 'createdAt' | 'updatedAt'>; created_at: string; updated_at: string; deleted_at: string | null }
 
-export interface RemoteData { profile: ProfileRow | null; projects: ProjectRow[]; tasks: TaskRow[]; documents: DocumentRow[]; expenses: ExpenseRow[] }
+export interface ContactRow { user_id: string; id: string; data: Omit<Contact, 'id' | 'updatedAt'>; updated_at: string; deleted_at: string | null }
+export interface RemoteData { profile: ProfileRow | null; projects: ProjectRow[]; tasks: TaskRow[]; documents: DocumentRow[]; expenses: ExpenseRow[]; contacts?: ContactRow[] }
 
 export interface PushPlan {
   profile: ProfileRow | null
@@ -32,6 +33,7 @@ export interface PushPlan {
   tasks: TaskRow[]
   documents: DocumentRow[]
   expenses: ExpenseRow[]
+  contacts: ContactRow[]
   /** Löschvermerke, die nach erfolgreichem Hochladen entfernt werden dürfen */
   doneTombstones: Tombstone[]
 }
@@ -50,6 +52,12 @@ const fromProject = (p: Project, userId: string): ProjectRow => ({
   user_id: p.ownerId ?? userId, id: p.id, title: p.title, type: p.type, date: p.date ?? null,
   budget_cents: p.budget ?? null, benefits: p.benefits ?? null, updated_at: p.updatedAt ?? EPOCH, deleted_at: null,
 })
+
+const toContact = (r: ContactRow): Contact => ({ ...r.data, id: r.id, updatedAt: r.updated_at })
+const fromContact = (c: Contact, userId: string): ContactRow => {
+  const { id, updatedAt, ...data } = c
+  return { user_id: userId, id, data, updated_at: updatedAt ?? EPOCH, deleted_at: null }
+}
 
 const toExpense = (r: ExpenseRow): Expense => ({
   id: r.id, projectId: r.project_id, title: r.title, amount: Number(r.amount_cents), category: r.category as Expense['category'],
@@ -157,7 +165,11 @@ export function merge(local: State, remote: RemoteData, userId: string): { next:
     const pos = new Map(prev.map((x, i) => [x.id, i]))
     return [...next].sort((a, b) => (pos.get(a.id) ?? Infinity) - (pos.get(b.id) ?? Infinity))
   }
-  const handled = new Set([...p.doneTombstones, ...t.doneTombstones, ...d.doneTombstones, ...e.doneTombstones])
+  // Kontakte nur abgleichen, wenn die Datenbank sie kennt (Update 4); sonst bleiben sie auf dem Gerät
+  const c = remote.contacts
+    ? mergeTable('contacts', local.contacts ?? [], remote.contacts, local.tombstones, toContact, (x) => fromContact(x, userId))
+    : { result: local.contacts ?? [], push: [] as ContactRow[], doneTombstones: [] as Tombstone[], pendingTombstones: [] as Tombstone[] }
+  const handled = new Set([...p.doneTombstones, ...t.doneTombstones, ...d.doneTombstones, ...e.doneTombstones, ...c.doneTombstones])
 
   return {
     next: {
@@ -168,13 +180,14 @@ export function merge(local: State, remote: RemoteData, userId: string): { next:
       tasks: order(local.tasks, t.result),
       documents: order(local.documents, d.result).sort((a, b) => b.createdAt.localeCompare(a.createdAt)),
       expenses: order(local.expenses ?? [], e.result),
+      contacts: order(local.contacts ?? [], c.result),
       tombstones: local.tombstones.filter((x) => !handled.has(x)),
     },
     plan: {
-      profile: pushProfile, projects: p.push, tasks: t.push, documents: d.push, expenses: e.push,
-      doneTombstones: [...p.pendingTombstones, ...t.pendingTombstones, ...d.pendingTombstones, ...e.pendingTombstones],
+      profile: pushProfile, projects: p.push, tasks: t.push, documents: d.push, expenses: e.push, contacts: c.push,
+      doneTombstones: [...p.pendingTombstones, ...t.pendingTombstones, ...d.pendingTombstones, ...e.pendingTombstones, ...c.pendingTombstones],
     },
   }
 }
 
-export const planIsEmpty = (p: PushPlan) => !p.profile && !p.projects.length && !p.tasks.length && !p.documents.length && !p.expenses.length
+export const planIsEmpty = (p: PushPlan) => !p.profile && !p.projects.length && !p.tasks.length && !p.documents.length && !p.expenses.length && !p.contacts.length

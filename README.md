@@ -39,6 +39,13 @@ Einrichtung:
 - Aufgaben einer Person zuweisen („Wer kümmert sich?“); Erinnerungen nur für eigene oder offene Aufgaben.
 - Datenbank-Regeln: geteilte Projekte samt Aufgaben und Ausgaben sind für Mitglieder sichtbar, alles andere bleibt privat (`supabase/update-3-familie.sql`).
 
+## Kontakte & Anlaufstellen
+
+- Bundesweite Anlaufstellen je Lebensereignis (`src/data/contacts.ts`).
+- Örtliche Stellen per KI mit Websuche (Aktion `places` in `server/ai-core.ts`), 30 Tage auf dem Gerät zwischengespeichert; ohne KI: Kartensuche und Behördennummer 115.
+- Knopf „Zuständiges Amt finden“ an passenden Aufgaben.
+- Eigene Kontakte, mit Cloud-Abgleich ab `supabase/update-4-kontakte.sql`.
+
 ## Lokal starten
 
 ```bash

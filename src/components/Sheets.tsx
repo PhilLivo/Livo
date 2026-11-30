@@ -4,6 +4,7 @@ import { Trash2, X } from 'lucide-react'
 import { KIND_LABEL, LIFE_EVENTS, useStore, type LifeEventType, type Project, type Task, type TaskKind, type TaskStatus } from '../data/store'
 import { TEMPLATES } from '../data/templates'
 import { familyErrorText, useCloud } from '../data/cloud'
+import { OfficeLink } from '../screens/Contacts'
 
 type SheetState =
   | { type: 'task'; task?: Task; defaults?: Partial<Task> }
@@ -93,6 +94,7 @@ function TaskSheet({ task, defaults, onClose }: { task?: Task; defaults?: Partia
         <input id="task-title" autoFocus={!task} value={title} onChange={(e) => { setTitle(e.target.value); setError('') }} placeholder="z. B. Kita-Platz anfragen" />
       </label>
       {error && <p className="form-error">{error}</p>}
+      <OfficeLink title={title} onGo={onClose} />
       <div className="two">
         <label>Frist<input id="task-due" type="date" value={due} onChange={(e) => setDue(e.target.value)} /></label>
         <label>Art

@@ -32,6 +32,7 @@ type AiRequest =
   | { action: 'plan'; context: AppContext; projectId: string; situation: string }
   | { action: 'document'; context: AppContext; files: { mediaType: string; data: string }[]; hint?: string }
   | { action: 'costs'; context: AppContext; projectId: string; situation: string; existing?: string[] }
+  | { action: 'places'; context: AppContext; city: string; office: string }
 
 // ---------- Prompts ----------
 
@@ -82,6 +83,16 @@ Deine Aufgabe jetzt: Schätze die typischen Kosten für ein Lebensprojekt in Deu
 - category: wohnen, umzug, einrichtung, gebuehren, versicherung, feier, kind, beratung oder sonstiges.
 - note: kurz, wovon der Preis abhängt oder eine typische Spanne („meist 600–1.500 € je nach Etage und Entfernung“).
 - hinweis: ein Satz mit dem wichtigsten Spartipp für diese Situation.`
+
+const PLACES = `${BASE}
+
+Deine Aufgabe jetzt: Finde mit der Websuche die zuständige Stelle für einen Wohnort in Deutschland.
+- Suche gezielt auf offiziellen Seiten (Stadt, Gemeinde, Landkreis, Land, Bund). Achte auf die Zuständigkeit: Kleine Gemeinden haben oft kein eigenes Amt, dann ist z. B. die Verwaltungsgemeinschaft, die Nachbarstadt oder das Landratsamt zuständig. Sag das in hinweis.
+- Gib nur Angaben wieder, die du auf den gefundenen Seiten gesehen hast. Erfinde keine Telefonnummern, Adressen oder Öffnungszeiten. Was du nicht findest, lässt du als leeren Text.
+- Antworte am Ende AUSSCHLIESSLICH mit einem JSON-Objekt in einem \`\`\`json-Block, ohne Text davor oder danach, in diesem Format:
+{"orte":[{"name":"","adresse":"","telefon":"","email":"","oeffnungszeiten":"","termin_url":"","webseite":"","quelle":""}],"hinweis":""}
+- orte: 1 bis 3 Einträge, der wahrscheinlich zuständigste zuerst. oeffnungszeiten kurz („Mo–Fr 8–12 Uhr, Do 14–18 Uhr“). termin_url nur, wenn es eine Online-Terminbuchung gibt. quelle: die URL, auf der du die Angaben gefunden hast.
+- hinweis: ein Satz, z. B. was man mitbringen sollte oder dass ein Termin nötig ist.`
 
 const COSTS_SCHEMA = {
   type: 'object',
@@ -232,6 +243,19 @@ ${existing || '(noch nichts)'}`
     }
   }
 
+  if (req.action === 'places') {
+    const city = String(req.city ?? '').trim().slice(0, 80)
+    const office = String(req.office ?? '').trim().slice(0, 80)
+    if (!city || !office) throw new UserError('Bitte gib einen Ort an.')
+    return {
+      system: system(PLACES, `Heutiges Datum: ${req.context.today}`),
+      messages: [{ role: 'user', content: `Wohnort: ${city}\nGesucht: ${office}` }] as Anthropic.Beta.BetaMessageParam[],
+      tools: [{ type: 'web_search_20260209' as const, name: 'web_search' as const, max_uses: 6,
+        user_location: { type: 'approximate' as const, country: 'DE', city, timezone: 'Europe/Berlin' } }],
+      output_config: { effort: 'medium' as const },
+    }
+  }
+
   if (req.action === 'document') {
     const files = (req.files ?? []).slice(0, 5)
     if (!files.length) throw new UserError('Bitte wähle ein Foto oder eine PDF-Datei aus.')
@@ -303,6 +327,23 @@ export async function handleAi(request: Request, env: { apiKey?: string; baseURL
       const send = (obj: unknown) => controller.enqueue(encoder.encode(JSON.stringify(obj) + '\n'))
       const ping = setInterval(() => send({ t: 'ping' }), 5000)
       try {
+        if (body.action === 'places') {
+          // Websuche: Die KI kann zwischendurch pausieren (pause_turn) – dann einfach weitermachen lassen.
+          const messages = [...params.messages]
+          let final: Anthropic.Beta.BetaMessage | null = null
+          for (let i = 0; i < 4; i++) {
+            final = await client.beta.messages.stream({
+              model: MODEL, max_tokens: 16000, betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default',
+              ...params, messages,
+            }).finalMessage()
+            if (final.stop_reason !== 'pause_turn') break
+            messages.push({ role: 'assistant', content: final.content as Anthropic.Beta.BetaContentBlockParam[] })
+          }
+          if (!final || final.stop_reason === 'refusal') { send({ t: 'error', message: 'Die Suche hat leider nicht geklappt.' }); return }
+          const text = final.content.flatMap((b) => (b.type === 'text' ? [b.text] : [])).join('')
+          send({ t: 'delta', text }); send({ t: 'done' })
+          return
+        }
         const s = client.beta.messages.stream({
           model: MODEL,
           max_tokens: body.action === 'chat' ? 16000 : 32000,

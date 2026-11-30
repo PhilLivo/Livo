@@ -1,5 +1,5 @@
 import { Link, useNavigate } from 'react-router-dom'
-import { Bell, Check, ChevronRight, CalendarDays, FileText, Sparkles, Home as HomeIcon, FolderOpen, Users, FileSignature, Landmark, Plus } from 'lucide-react'
+import { Bell, Check, ChevronRight, CalendarDays, FileText, Sparkles, FolderOpen, Users, FileSignature, Landmark, Plus, BookUser as Contact } from 'lucide-react'
 import { Logo } from '../components/Logo'
 import { ReminderPrompt } from '../components/Reminders'
 import { AssigneeChip } from './Family'
@@ -24,7 +24,7 @@ export const KIND_ICON: Record<TaskKind, { icon: typeof FileText; tone: string }
 }
 
 const QUICK = [
-  { to: '/', label: 'Mein Leben', icon: HomeIcon, active: true },
+  { to: '/kontakte', label: 'Kontakte', icon: Contact },
   { to: '/plan', label: 'Plan', icon: CalendarDays },
   { to: '/assistent', label: 'KI‑Assistent', icon: Sparkles },
   { to: '/dokumente', label: 'Dokumente', icon: FolderOpen },
@@ -160,9 +160,9 @@ export default function Home() {
       </Link>
 
       <nav className="quick">
-        {QUICK.map(({ to, label, icon: Icon, active }) => (
-          <Link key={label} to={to} className={`quick-item${active ? ' active' : ''}`}>
-            <Icon size={30} strokeWidth={active ? 2.2 : 1.8} fill={active ? 'currentColor' : 'none'} />
+        {QUICK.map(({ to, label, icon: Icon }) => (
+          <Link key={label} to={to} className="quick-item">
+            <Icon size={30} strokeWidth={1.8} />
             <span>{label}</span>
           </Link>
         ))}
