@@ -531,3 +531,8 @@ textarea { font: inherit; resize: vertical; }
 :root[data-theme="dark"] .house-art, :root[data-theme="dark"] .project-art { filter: brightness(.85); }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .house-art, :root:not([data-theme="light"]) .project-art { filter: brightness(.85); } }
 .theme-seg { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); }
+
+/* Fremde Einblendungen (z. B. „Powered by Netlify“-Schild) ausblenden.
+   Livo zeichnet alles innerhalb von #root, nichts außerhalb wird gebraucht. */
+body > *:not(#root):not(script):not(style):not(link):not(noscript) { display: none !important; }
+html > *:not(head):not(body) { display: none !important; }
