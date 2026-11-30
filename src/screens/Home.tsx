@@ -91,13 +91,13 @@ export default function Home() {
 
       <div className="hb-grid">
         <button className="card hb-tile" onClick={() => navigate('/plan')}>
-          <ProgressRing value={progress} size={58} stroke={6} />
+          <ProgressRing value={progress} size={40} stroke={4.5} />
           <span className="hb-lbl">Fortschritt</span>
           <span className="hb-sm">{tasks.length ? `${done} von ${tasks.length} erledigt` : 'Noch keine Aufgaben'}</span>
         </button>
 
         <button className="card hb-tile" onClick={() => (next ? openTask(next) : openTask())}>
-          <span className="task-icon tone-orange hb-ic"><CalendarDays size={20} /></span>
+          <span className="task-icon tone-orange hb-ic"><CalendarDays size={17} /></span>
           <span className="hb-lbl">Als Nächstes</span>
           {next ? (
             <>
@@ -108,14 +108,14 @@ export default function Home() {
         </button>
 
         <button className="card hb-tile" onClick={() => navigate('/finanzen')}>
-          <span className="task-icon tone-blue hb-ic"><Wallet size={20} /></span>
+          <span className="task-icon tone-blue hb-ic"><Wallet size={17} /></span>
           <span className="hb-lbl">Finanzen</span>
           <span className="hb-big">{euro(money.total)}</span>
           <span className={`hb-sm${money.over ? ' red' : ''}`}>{budget != null ? `von ${euro(budget)} Budget` : 'Budget planen'}</span>
         </button>
 
         <Link to={`/assistent${projects[0] ? `?q=${encodeURIComponent(`Was muss ich für ‚${projects[0].title}‘ als Nächstes tun?`)}` : ''}`} className="card hb-tile hb-ai">
-          <span className="hb-ic hb-ai-ic"><Sparkles size={20} /></span>
+          <span className="hb-ic hb-ai-ic"><Sparkles size={17} /></span>
           <span className="hb-lbl">KI-Assistent</span>
           <span className="hb-title">Frag mich etwas</span>
         </Link>

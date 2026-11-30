@@ -781,14 +781,14 @@ main { padding-bottom: 120px; }
   background: var(--glass-sheen), var(--glass); border: 1px solid var(--glass-border); box-shadow: var(--glass-edge), var(--glass-shadow);
   -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); }
 .hb-round .badge { top: -3px; right: -3px; }
-.hb-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 20px; }
-.hb-tile { flex-direction: column; align-items: flex-start; gap: 6px; padding: 14px; min-height: 148px; text-align: left; }
-.hb-tile .ring-label { font-size: 15px !important; }
-.hb-ic { width: 40px !important; height: 40px !important; margin-bottom: 2px; }
-.hb-lbl { font-size: 13px; font-weight: 600; color: var(--muted); margin-top: auto; }
-.hb-title { font-size: 15.5px; font-weight: 600; line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-.hb-big { font-size: 22px; font-weight: 700; letter-spacing: -.3px; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.hb-sm { font-size: 13px; color: var(--muted); }
+.hb-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 18px; }
+.hb-tile { flex-direction: column; align-items: flex-start; gap: 3px; padding: 12px 13px; min-height: 112px; text-align: left; border-radius: 22px !important; }
+.hb-tile .ring-label { font-size: 12px !important; }
+.hb-ic { width: 32px !important; height: 32px !important; margin-bottom: 4px; }
+.hb-lbl { font-size: 12.5px; font-weight: 600; color: var(--muted); margin-top: auto; }
+.hb-title { font-size: 14.5px; font-weight: 600; line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.hb-big { font-size: 19px; font-weight: 700; letter-spacing: -.3px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.hb-sm { font-size: 12.5px; color: var(--muted); }
 .hb-sm.red { color: var(--danger); font-weight: 600; }
 .hb-sm.orange { color: var(--orange-text); font-weight: 600; }
 .hb-ai { background: linear-gradient(150deg, #1d8a5e, #0b4a32) !important; color: #fff; border-color: rgba(255,255,255,.2) !important; position: relative; overflow: hidden; }
