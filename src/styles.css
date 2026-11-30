@@ -856,7 +856,8 @@ body::before {
 .btn:not(.ghost):not(.danger), .chip-good, .bubble.user, .chat-input button, .fab, .photo-badge, .person.me { color: var(--on-accent) !important; }
 .fab { background: var(--green) !important; border-color: color-mix(in srgb, var(--on-accent) 25%, transparent) !important;
   box-shadow: inset 0 1px 0 color-mix(in srgb, var(--on-accent) 30%, transparent), 0 10px 24px rgba(0, 0, 0, .3) !important; }
-.project-art, .house-art, .avatar img, .info-logo { filter: grayscale(1) !important; }
+.project-art, .house-art, .info-logo { filter: grayscale(1) !important; }
+.avatar img { filter: none !important; }
 .ai-cta { background: linear-gradient(180deg, color-mix(in srgb, var(--green) 85%, var(--on-accent)) 0%, var(--green) 60%) !important;
   color: var(--on-accent) !important; border-color: color-mix(in srgb, var(--on-accent) 20%, transparent) !important; }
 .ai-cta span { opacity: .8; }
