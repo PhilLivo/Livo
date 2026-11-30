@@ -1,6 +1,5 @@
 import { Link, useNavigate } from 'react-router-dom'
-import { Bell, Check, ChevronRight, CalendarDays, FileText, Sparkles, FolderOpen, Users, FileSignature, Landmark, Plus, BookUser as Contact } from 'lucide-react'
-import { Logo } from '../components/Logo'
+import { Bell, ChevronRight, CalendarDays, FileText, Sparkles, FolderOpen, Users, FileSignature, Landmark, Plus, Wallet, BookUser as Contact } from 'lucide-react'
 import { ReminderPrompt } from '../components/Reminders'
 import { AssigneeChip } from './Family'
 import { useCloud } from '../data/cloud'
@@ -8,6 +7,7 @@ import { useSheets } from '../components/Sheets'
 import { Avatar, Bar, HouseArt, ProgressRing, StatusPill } from '../components/ui'
 import { LIFE_EVENTS, useStore, type Project, type Task, type TaskKind } from '../data/store'
 import { daysUntil, dueText } from '../data/templates'
+import { euro, totals } from '../data/finance'
 
 function greeting() {
   const h = new Date().getHours()
@@ -23,13 +23,6 @@ export const KIND_ICON: Record<TaskKind, { icon: typeof FileText; tone: string }
   behoerde: { icon: Landmark, tone: 'green' },
 }
 
-const QUICK = [
-  { to: '/kontakte', label: 'Kontakte', icon: Contact },
-  { to: '/plan', label: 'Plan', icon: CalendarDays },
-  { to: '/assistent', label: 'KI‑Assistent', icon: Sparkles },
-  { to: '/dokumente', label: 'Dokumente', icon: FolderOpen },
-  { to: '/familie', label: 'Familie', icon: Users },
-]
 
 /** Offene Aufgaben nach Dringlichkeit: mit Frist zuerst (älteste zuerst), danach ohne Frist. */
 export function byUrgency(a: Task, b: Task) {
@@ -58,115 +51,110 @@ export function TaskCard({ t }: { t: Task }) {
   )
 }
 
+const MORE = [
+  { to: '/kontakte', label: 'Kontakte & Anlaufstellen', icon: Contact, tone: 'blue' },
+  { to: '/dokumente', label: 'Dokumente', icon: FolderOpen, tone: 'green' },
+  { to: '/familie', label: 'Familie & Teilen', icon: Users, tone: 'orange' },
+]
+
+const today = () => new Date().toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' })
+
 export default function Home() {
-  const { profile, projects, tasks } = useStore()
+  const { profile, projects, tasks, expenses } = useStore()
   const { openProject, openTask } = useSheets()
   const { family } = useCloud()
   const navigate = useNavigate()
 
   const done = tasks.filter((t) => t.status === 'erledigt').length
-  const progress = tasks.length ? (done / tasks.length) * 100 : 0
+  const progress = tasks.length ? Math.round((done / tasks.length) * 100) : 0
   const open = tasks.filter((t) => t.status !== 'erledigt').sort(byUrgency)
+  const next = open[0]
   const urgent = open.filter((t) => t.due && daysUntil(t.due) <= 3).length
   const firstName = profile?.name.split(' ')[0] ?? ''
+  const budget = projects.some((p) => p.budget != null) ? projects.reduce((a, p) => a + (p.budget ?? 0), 0) : undefined
+  const money = totals(expenses ?? [], budget)
+  const nextDue = next?.due ? daysUntil(next.due) : undefined
 
   return (
-    <div className="screen home">
-      <div className="leaf-deco" aria-hidden="true" />
-
-      <header className="topbar">
-        <Logo />
-        <div className="topbar-actions">
-          <button className="icon-btn" aria-label={`${urgent} dringende Aufgaben`} onClick={() => navigate('/plan')}>
-            <Bell size={30} strokeWidth={1.8} />
-            {urgent > 0 && <span className="badge">{urgent}</span>}
-          </button>
-          <Link to="/profil" aria-label="Profil"><Avatar profile={profile} /></Link>
+    <div className="screen home home-b">
+      <header className="hb-head">
+        <div className="grow">
+          <h1 className="hb-hi">{greeting()}, {firstName} <span className="wave">👋</span></h1>
+          <p className="hb-date">{today()}</p>
         </div>
+        <button className="hb-round" aria-label={`${urgent} dringende Aufgaben`} onClick={() => navigate('/plan')}>
+          <Bell size={22} strokeWidth={1.9} />
+          {urgent > 0 && <span className="badge">{urgent}</span>}
+        </button>
+        <Link to="/profil" aria-label="Profil"><Avatar profile={profile} size={44} /></Link>
       </header>
 
-      <section className="hello">
-        <h1>{greeting()}, {firstName}! <span className="wave">👋</span></h1>
-        <p>Was möchtest du heute erledigen?</p>
-      </section>
-
-      {tasks.length > 0 && (
-        <button className="card progress-card" onClick={() => navigate('/plan')}>
-          <ProgressRing value={progress} size={112} stroke={9} />
-          <div className="progress-body">
-            <h3>Dein Fortschritt</h3>
-            <span className="chip-good"><Check size={18} strokeWidth={3} /> {progress >= 100 ? 'Alles erledigt' : progress >= 50 ? 'Gut unterwegs' : 'Los geht’s'}</span>
-            <p>{done} von {tasks.length} Aufgaben erledigt</p>
-            <Bar value={progress} />
-          </div>
-          <ChevronRight className="chev" />
+      <div className="hb-grid">
+        <button className="card hb-tile" onClick={() => navigate('/plan')}>
+          <ProgressRing value={progress} size={58} stroke={6} />
+          <span className="hb-lbl">Fortschritt</span>
+          <span className="hb-sm">{tasks.length ? `${done} von ${tasks.length} erledigt` : 'Noch keine Aufgaben'}</span>
         </button>
-      )}
 
-      <ReminderPrompt onOpen={() => navigate('/profil')} />
+        <button className="card hb-tile" onClick={() => (next ? openTask(next) : openTask())}>
+          <span className="task-icon tone-orange hb-ic"><CalendarDays size={20} /></span>
+          <span className="hb-lbl">Als Nächstes</span>
+          {next ? (
+            <>
+              <span className="hb-title">{next.title}</span>
+              <span className={`hb-sm${nextDue !== undefined && nextDue < 0 ? ' red' : nextDue !== undefined && nextDue <= 1 ? ' orange' : ''}`}>{dueText(next.due)}</span>
+            </>
+          ) : <span className="hb-title">{tasks.length ? 'Alles erledigt 🎉' : 'Aufgabe anlegen'}</span>}
+        </button>
 
-      <div className="section-row">
-        <h2 className="section-title">Deine aktuellen Lebensprojekte</h2>
+        <button className="card hb-tile" onClick={() => navigate('/finanzen')}>
+          <span className="task-icon tone-blue hb-ic"><Wallet size={20} /></span>
+          <span className="hb-lbl">Finanzen</span>
+          <span className="hb-big">{euro(money.total)}</span>
+          <span className={`hb-sm${money.over ? ' red' : ''}`}>{budget != null ? `von ${euro(budget)} Budget` : 'Budget planen'}</span>
+        </button>
+
+        <Link to={`/assistent${projects[0] ? `?q=${encodeURIComponent(`Was muss ich für ‚${projects[0].title}‘ als Nächstes tun?`)}` : ''}`} className="card hb-tile hb-ai">
+          <span className="hb-ic hb-ai-ic"><Sparkles size={20} /></span>
+          <span className="hb-lbl">KI-Assistent</span>
+          <span className="hb-title">Frag mich etwas</span>
+        </Link>
       </div>
+
+      <ReminderPrompt onOpen={() => navigate('/einstellungen/erinnerungen')} />
+
+      <h2 className="hb-h2">Lebensprojekte</h2>
       <div className="task-list">
         {projects.map((p) => {
           const pt = tasks.filter((t) => t.projectId === p.id)
           const openCount = pt.filter((t) => t.status !== 'erledigt').length
           const pct = pt.length ? ((pt.length - openCount) / pt.length) * 100 : 0
           return (
-            <Link key={p.id} to={`/projekt/${p.id}`} className="card project-card">
+            <Link key={p.id} to={`/projekt/${p.id}`} className="card hb-project">
               <ProjectArt project={p} />
-              <div className="project-body">
+              <div className="grow">
                 <h3>{p.title}</h3>
-                {p.ownerId && <span className="shared-tag">👥 Geteilt von {family.names[p.ownerId] ?? 'Familie'}</span>}
-                <p>{pt.length === 0 ? 'Noch keine Aufgaben' : openCount === 0 ? 'Alles erledigt 🎉' : `Noch ${openCount} Aufgabe${openCount === 1 ? '' : 'n'} offen`}</p>
+                <p>{p.ownerId ? `👥 ${family.names[p.ownerId] ?? 'Familie'} · ` : ''}{pt.length === 0 ? 'Noch keine Aufgaben' : openCount === 0 ? 'Alles erledigt 🎉' : `${openCount} Aufgabe${openCount === 1 ? '' : 'n'} offen`}</p>
                 <Bar value={pct} />
               </div>
-              <ChevronRight className="chev" />
+              <ChevronRight className="chev" size={20} />
             </Link>
           )
         })}
-        <button className="card add-card" onClick={() => openProject()}>
-          <span className="task-icon tone-green"><Plus size={24} /></span>
-          <div className="task-body">
-            <h4>Neues Lebensprojekt</h4>
-            <p>Umzug, Geburt, Hochzeit, Jobwechsel …</p>
-          </div>
+        <button className="card add-card hb-add" onClick={() => openProject()}>
+          <Plus size={20} /> Neues Lebensprojekt
         </button>
       </div>
 
-      <h2 className="section-title">Das steht als Nächstes an</h2>
-      <div className="task-list">
-        {open.slice(0, 3).map((t) => <TaskCard key={t.id} t={t} />)}
-        {open.length === 0 && (
-          <button className="card add-card" onClick={() => openTask()}>
-            <span className="task-icon tone-orange"><Plus size={24} /></span>
-            <div className="task-body">
-              <h4>{tasks.length ? 'Alles erledigt!' : 'Erste Aufgabe anlegen'}</h4>
-              <p>Tippe hier oder auf das grüne ＋ unten.</p>
-            </div>
-          </button>
-        )}
-        {open.length > 3 && <Link to="/plan" className="more-link">Alle {open.length} offenen Aufgaben ansehen</Link>}
-      </div>
-
-      <Link to={`/assistent?q=${encodeURIComponent(projects[0] ? `Was muss ich für ‚${projects[0].title}‘ noch erledigen?` : 'Wobei kannst du mir helfen?')}`} className="ai-banner">
-        <Sparkles size={34} />
-        <div>
-          <strong>Frag deinen KI-Assistenten</strong>
-          <span>{projects[0] ? `„Was muss ich für ‚${projects[0].title}‘ noch erledigen?“` : '„Wobei kannst du mir helfen?“'}</span>
-        </div>
-        <span className="ai-go"><ChevronRight size={22} /></span>
-      </Link>
-
-      <nav className="quick">
-        {QUICK.map(({ to, label, icon: Icon }) => (
-          <Link key={label} to={to} className="quick-item">
-            <Icon size={30} strokeWidth={1.8} />
-            <span>{label}</span>
+      <div className="card set-group hb-more">
+        {MORE.map(({ to, label, icon: Icon, tone }) => (
+          <Link key={to} to={to} className="set-row">
+            <span className={`set-icon tone-${tone}`}><Icon size={18} /></span>
+            <span className="set-label">{label}</span>
+            <ChevronRight size={18} className="set-chev" />
           </Link>
         ))}
-      </nav>
+      </div>
     </div>
   )
 }

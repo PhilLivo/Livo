@@ -770,6 +770,37 @@ main { padding-bottom: 120px; }
 .bg-name { font-size: 14px; font-weight: 600; color: var(--muted); display: inline-flex; align-items: center; gap: 4px; }
 .bg-pick.on .bg-name { color: var(--green-dark); }
 
+/* ---------- Startseite (Kacheln) ---------- */
+.hb-head { display: flex; align-items: center; gap: 10px; padding-top: 8px; }
+.hb-hi { font-family: 'Fraunces', Georgia, serif; font-weight: 800; font-size: clamp(24px, 7vw, 28px); letter-spacing: -.4px; line-height: 1.1; }
+.hb-date { color: var(--muted); font-size: 14.5px; margin-top: 3px; }
+.hb-round { position: relative; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; flex-shrink: 0;
+  background: var(--glass); border: 1px solid var(--glass-border); box-shadow: var(--glass-edge), var(--glass-shadow);
+  -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); }
+.hb-round .badge { top: -3px; right: -3px; }
+.hb-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 20px; }
+.hb-tile { flex-direction: column; align-items: flex-start; gap: 6px; padding: 14px; min-height: 148px; text-align: left; }
+.hb-tile .ring-label { font-size: 15px !important; }
+.hb-ic { width: 40px !important; height: 40px !important; margin-bottom: 2px; }
+.hb-lbl { font-size: 13px; font-weight: 600; color: var(--muted); margin-top: auto; }
+.hb-title { font-size: 15.5px; font-weight: 600; line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.hb-big { font-size: 22px; font-weight: 700; letter-spacing: -.3px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.hb-sm { font-size: 13px; color: var(--muted); }
+.hb-sm.red { color: var(--danger); font-weight: 600; }
+.hb-sm.orange { color: var(--orange-text); font-weight: 600; }
+.hb-ai { background: linear-gradient(150deg, #1d8a5e, #0b4a32) !important; color: #fff; border-color: rgba(255,255,255,.2) !important; position: relative; overflow: hidden; }
+.hb-ai::after { content: ''; position: absolute; inset: 0 0 55% 0; background: linear-gradient(180deg, rgba(255,255,255,.16), transparent); pointer-events: none; }
+.hb-ai .hb-lbl { color: rgba(255,255,255,.85); }
+.hb-ai-ic { border-radius: 50%; background: rgba(255,255,255,.18); display: grid; place-items: center; }
+.home-b .rem-prompt { margin-top: 14px; }
+.hb-h2 { font-size: 15px; font-weight: 600; color: var(--muted); margin: 24px 4px 10px; }
+.hb-project { padding: 12px 14px; gap: 12px; }
+.hb-project .house-art, .hb-project .project-art { width: 56px; height: 56px; font-size: 28px; border-radius: 14px; }
+.hb-project h3 { font-size: 16px; font-weight: 600; }
+.hb-project p { font-size: 13.5px; color: var(--muted); margin: 2px 0 6px; }
+.hb-add { justify-content: center; gap: 8px; padding: 14px; font-weight: 600; color: var(--green-dark); }
+.hb-more { margin-top: 18px; }
+
 /* Fremde Einblendungen (z. B. „Powered by Netlify“-Schild) ausblenden.
    Livo zeichnet alles innerhalb von #root, nichts außerhalb wird gebraucht. */
 body > *:not(#root):not(script):not(style):not(link):not(noscript) { display: none !important; }
