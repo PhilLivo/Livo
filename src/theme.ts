@@ -26,5 +26,27 @@ export function saveTheme(mode: ThemeMode) {
 /** Beim Start anwenden und auf Wechsel des Geräts (z. B. abends automatisch dunkel) reagieren. */
 export function initTheme() {
   applyTheme(loadTheme())
+  applyBackground(loadBackground())
   dark().addEventListener?.('change', () => { if (loadTheme() === 'auto') applyTheme('auto') })
+}
+
+// ---------- Hintergrund ----------
+export type Background = 'salbei' | 'sand' | 'ozean'
+export const BACKGROUNDS: { id: Background; label: string }[] = [
+  { id: 'salbei', label: 'Salbei' },
+  { id: 'sand', label: 'Sand' },
+  { id: 'ozean', label: 'Ozean' },
+]
+const BG_KEY = 'livo-background'
+
+export function loadBackground(): Background {
+  try { const v = localStorage.getItem(BG_KEY); if (v === 'sand' || v === 'ozean') return v } catch { /* egal */ }
+  return 'salbei'
+}
+export function applyBackground(bg: Background) {
+  document.documentElement.setAttribute('data-bg', bg)
+}
+export function saveBackground(bg: Background) {
+  try { localStorage.setItem(BG_KEY, bg) } catch { /* egal */ }
+  applyBackground(bg)
 }

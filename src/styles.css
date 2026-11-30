@@ -639,7 +639,7 @@ body { background: var(--bg); }
     radial-gradient(42% 28% at 8% 34%, var(--blob2), transparent 70%),
     radial-gradient(36% 26% at 92% 62%, var(--blob3), transparent 70%),
     radial-gradient(48% 30% at 20% 92%, var(--blob4), transparent 70%),
-    var(--bg);
+    var(--bg-base, var(--bg));
 }
 .leaf-deco { opacity: .35; }
 
@@ -727,6 +727,48 @@ main { padding-bottom: 120px; }
 @media (prefers-reduced-transparency: reduce) {
   .card, .quick-item, .stat, .set-group, .tabbar, .sheet, .chat-input, .chip, .seg { background: var(--card) !important; -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
+
+/* ---------- Wählbare Hintergründe (je hell & dunkel) ---------- */
+:root[data-bg="salbei"], .bg-tile[data-bg="salbei"] {
+  --blob1: light-dark(rgba(52, 199, 133, 0.38), rgba(35, 147, 95, 0.40));
+  --blob2: light-dark(rgba(120, 214, 255, 0.34), rgba(40, 110, 170, 0.32));
+  --blob3: light-dark(rgba(255, 196, 140, 0.30), rgba(150, 90, 40, 0.20));
+  --blob4: light-dark(rgba(160, 230, 190, 0.40), rgba(30, 120, 90, 0.30));
+  --bg-base: light-dark(#f6f9f7, #0f1513);
+}
+:root[data-bg="sand"], .bg-tile[data-bg="sand"] {
+  --blob1: light-dark(rgba(255, 176, 120, 0.42), rgba(176, 98, 44, 0.32));
+  --blob2: light-dark(rgba(255, 223, 170, 0.55), rgba(130, 92, 40, 0.30));
+  --blob3: light-dark(rgba(242, 150, 140, 0.32), rgba(150, 60, 58, 0.24));
+  --blob4: light-dark(rgba(240, 205, 150, 0.50), rgba(120, 88, 44, 0.28));
+  --bg-base: light-dark(linear-gradient(160deg, #fbf5ec, #f6ece0), linear-gradient(160deg, #17120d, #120f0b));
+}
+:root[data-bg="ozean"], .bg-tile[data-bg="ozean"] {
+  --blob1: light-dark(rgba(90, 170, 255, 0.40), rgba(40, 100, 190, 0.38));
+  --blob2: light-dark(rgba(90, 220, 210, 0.38), rgba(20, 130, 130, 0.32));
+  --blob3: light-dark(rgba(170, 160, 255, 0.30), rgba(80, 70, 170, 0.26));
+  --blob4: light-dark(rgba(130, 200, 255, 0.42), rgba(30, 90, 150, 0.32));
+  --bg-base: light-dark(linear-gradient(180deg, #f1f7fc, #eaf3f8), linear-gradient(180deg, #0c1219, #0a1016));
+}
+.bg-title { margin-top: 14px; font-size: 16px; }
+.bg-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.bg-pick { display: flex; flex-direction: column; gap: 6px; align-items: center; }
+.bg-tile {
+  position: relative; width: 100%; aspect-ratio: 3 / 4; border-radius: 18px; overflow: hidden;
+  border: 2px solid var(--glass-border); box-shadow: var(--glass-edge), var(--glass-shadow);
+  background:
+    radial-gradient(60% 40% at 90% 10%, var(--blob1), transparent 70%),
+    radial-gradient(60% 40% at 5% 40%, var(--blob2), transparent 70%),
+    radial-gradient(55% 40% at 95% 70%, var(--blob3), transparent 70%),
+    radial-gradient(70% 40% at 20% 100%, var(--blob4), transparent 70%),
+    var(--bg-base);
+  display: flex; flex-direction: column; justify-content: center; gap: 6px; padding: 10px;
+}
+.bg-tile-card { display: block; height: 18px; border-radius: 7px; background: var(--glass); border: 1px solid var(--glass-border); }
+.bg-tile-card.short { width: 65%; }
+.bg-pick.on .bg-tile { border-color: var(--green); box-shadow: 0 0 0 2px color-mix(in srgb, var(--green) 35%, transparent), var(--glass-shadow); }
+.bg-name { font-size: 14px; font-weight: 600; color: var(--muted); display: inline-flex; align-items: center; gap: 4px; }
+.bg-pick.on .bg-name { color: var(--green-dark); }
 
 /* Fremde Einblendungen (z. B. „Powered by Netlify“-Schild) ausblenden.
    Livo zeichnet alles innerhalb von #root, nichts außerhalb wird gebraucht. */

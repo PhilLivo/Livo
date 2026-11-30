@@ -6,7 +6,7 @@ import { Bar, StatusPill } from '../components/ui'
 import { LIFE_EVENTS, useStore, type Project, type Task } from '../data/store'
 import { daysUntil, dueText, formatDate } from '../data/templates'
 import { byUrgency, ProjectArt } from './Home'
-import { loadTheme, saveTheme, type ThemeMode } from '../theme'
+import { BACKGROUNDS, loadBackground, loadTheme, saveBackground, saveTheme, type Background, type ThemeMode } from '../theme'
 import { ProjectFinanceCard } from './Finance'
 import { AssigneeChip, People } from './Family'
 import { authErrorText, cloudEnabled, supabase, useCloud } from '../data/cloud'
@@ -304,6 +304,25 @@ export function ThemeSettings() {
         <button className={mode === 'dark' ? 'on' : ''} onClick={() => pick('dark')}>🌙 Dunkel</button>
       </div>
       <p className="muted small">„Automatisch“ folgt der Einstellung deines iPhones – abends dunkel, wenn du das dort so eingestellt hast.</p>
+      <BackgroundPicker />
     </div>
+  )
+}
+
+function BackgroundPicker() {
+  const [bg, setBg] = useState<Background>(loadBackground)
+  return (
+    <>
+      <h3 className="bg-title">Hintergrund</h3>
+      <div className="bg-tiles" role="radiogroup" aria-label="Hintergrund">
+        {BACKGROUNDS.map((b) => (
+          <button key={b.id} role="radio" aria-checked={bg === b.id} className={`bg-pick${bg === b.id ? ' on' : ''}`}
+            onClick={() => { setBg(b.id); saveBackground(b.id) }}>
+            <span className="bg-tile" data-bg={b.id}><span className="bg-tile-card" /><span className="bg-tile-card short" /></span>
+            <span className="bg-name">{bg === b.id && <Check size={14} strokeWidth={3} />} {b.label}</span>
+          </button>
+        ))}
+      </div>
+    </>
   )
 }
