@@ -81,7 +81,7 @@ main { padding-bottom: 110px; }
 
 /* ---------- Begrüßung ---------- */
 .hello { margin: 34px 0 22px; position: relative; z-index: 1; }
-.hello h1 { font-family: 'Fraunces', Georgia, serif; font-weight: 800; font-size: clamp(30px, 9vw, 38px); letter-spacing: -0.8px; }
+.hello h1 { font-family: 'Inter', system-ui, sans-serif; font-weight: 800; font-size: clamp(30px, 9vw, 38px); letter-spacing: -0.8px; }
 .hello p { font-size: 17px; margin-top: 6px; color: var(--text-2); }
 .wave { display: inline-block; animation: wave 2.4s ease-in-out 1; transform-origin: 70% 70%; }
 @keyframes wave { 0%,60%,100% { transform: rotate(0) } 10%,30% { transform: rotate(14deg) } 20% { transform: rotate(-8deg) } }
@@ -284,7 +284,7 @@ textarea { font: inherit; resize: vertical; }
 .ob-steps span { width: 28px; height: 6px; border-radius: 3px; background: var(--track); }
 .ob-steps span.on { background: var(--green); }
 .ob-body { display: flex; flex-direction: column; gap: 16px; margin-top: 36px; }
-.ob-body h1 { font-family: 'Fraunces', Georgia, serif; font-weight: 800; font-size: clamp(30px, 8.5vw, 38px); letter-spacing: -0.8px; line-height: 1.1; }
+.ob-body h1 { font-family: 'Inter', system-ui, sans-serif; font-weight: 800; font-size: clamp(30px, 8.5vw, 38px); letter-spacing: -0.8px; line-height: 1.1; }
 .ob-lead { font-size: 17px; line-height: 1.5; color: var(--text-2); }
 .ob-small { font-size: 13.5px; color: var(--muted); text-align: center; }
 .ob-body label, .profile-fields label:not(.photo-pick) { display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600; color: var(--muted); }
@@ -377,7 +377,7 @@ textarea { font: inherit; resize: vertical; }
 /* ---------- Finanzen ---------- */
 .fin-hero { gap: 8px; }
 .fin-hero-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
-.fin-big { font-family: 'Fraunces', Georgia, serif; font-weight: 800; font-size: clamp(30px, 9vw, 40px); letter-spacing: -0.5px; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.fin-big { font-family: 'Inter', system-ui, sans-serif; font-weight: 800; font-size: clamp(30px, 9vw, 40px); letter-spacing: -0.5px; line-height: 1.1; font-variant-numeric: tabular-nums; }
 .budget-bar { position: relative; display: flex; height: 12px; border-radius: 999px; background: var(--track); overflow: hidden; margin-top: 6px; }
 .bb-paid { background: var(--green); }
 .bb-planned { background: repeating-linear-gradient(45deg, #9a9a9a 0 6px, #bdbdbd 6px 12px); }
@@ -756,7 +756,7 @@ main { padding-bottom: 120px; }
 
 /* ---------- Startseite (Kacheln) ---------- */
 .hb-head { display: flex; align-items: center; gap: 10px; padding-top: 8px; }
-.hb-hi { font-family: 'Fraunces', Georgia, serif; font-weight: 800; font-size: clamp(21px, 6.2vw, 27px); letter-spacing: -.4px; line-height: 1.1; }
+.hb-hi { font-family: 'Inter', system-ui, sans-serif; font-weight: 800; font-size: clamp(21px, 6.2vw, 27px); letter-spacing: -.4px; line-height: 1.1; }
 .hb-date { color: var(--muted); font-size: 14.5px; margin-top: 3px; }
 .hb-round { position: relative; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; flex-shrink: 0;
   background: var(--glass-sheen), var(--glass); border: 1px solid var(--glass-border); box-shadow: var(--glass-edge), var(--glass-shadow);
@@ -909,6 +909,74 @@ body::before {
 .tab.active::after { content: ''; position: absolute; bottom: 2px; left: 22%; right: 22%; height: 3px; border-radius: 2px; background: var(--mint); box-shadow: 0 0 8px var(--mint); }
 .fab { background: radial-gradient(circle at 35% 30%, #4fe3a2, #1aa46b 60%, #0e7a4f) !important; color: #fff !important;
   box-shadow: 0 0 0 4px color-mix(in srgb, var(--mint) 18%, transparent), 0 0 26px color-mix(in srgb, var(--mint) 45%, transparent), inset 0 1px 0 rgba(255,255,255,.4) !important; }
+
+/* =====================================================================
+   EINHEITLICHER STIL FÜR ALLE SEITEN (wie Startseite)
+   ===================================================================== */
+/* Überschriften */
+.page-head { margin-bottom: 20px; }
+.page-head h1 { font-size: 26px; font-weight: 700; letter-spacing: -.5px; }
+.section-title, .section-title.small, .hb-h2 { font-size: 17px !important; font-weight: 600; color: var(--text-2) !important; letter-spacing: -.2px; margin: 26px 2px 12px !important; }
+.section-title.small.overdue { color: var(--danger) !important; }
+.set-title { font-size: 14px; color: var(--text-2); margin-left: 6px; }
+h1, h2, h3, .fin-big, .ob-body h1, .hb-hi { font-family: 'Inter', system-ui, sans-serif !important; }
+.fin-big { font-weight: 700; letter-spacing: -.8px; }
+.ob-body h1 { font-weight: 700; letter-spacing: -.6px; }
+
+/* Karten: groß, rund, ruhig */
+.card { border-radius: 24px !important; }
+.card.pad { padding: 18px 18px; }
+.row, .task-card, .hb-project, .fin-project, .fin-mini, .add-card, .contact, .place, .benefit { border-radius: 22px !important; }
+.row, .task-card { padding: 14px 14px 14px 16px; gap: 14px; }
+
+/* Symbole: einheitlich grün getönte Kreise */
+.task-icon, .tone-green, .tone-blue, .tone-orange { background: color-mix(in srgb, var(--mint) 14%, transparent) !important; color: var(--mint) !important; }
+.set-icon { border-radius: 50% !important; }
+.tone-danger { background: var(--danger-soft) !important; color: var(--danger) !important; }
+.chev, .set-chev { color: var(--text) !important; opacity: .7; }
+
+/* Abhak-Kreise wie auf der Startseite */
+.check { width: 30px; height: 30px; border-width: 2px; border-color: var(--check); }
+.check.on { background: var(--mint); border-color: var(--mint); color: var(--bg); box-shadow: 0 0 10px color-mix(in srgb, var(--mint) 45%, transparent); }
+
+/* Fortschritt in Mint mit leichtem Leuchten */
+.bar { height: 6px; background: var(--track); }
+.bar-fill { background: var(--mint); box-shadow: 0 0 8px color-mix(in srgb, var(--mint) 45%, transparent); }
+.ring svg circle:last-child { stroke: var(--mint); }
+.bb-paid { background: var(--mint); }
+.dot.paid { background: var(--mint); }
+.cat-bar span { background: var(--mint); }
+
+/* Status-Etiketten */
+.pill { border-radius: 999px; font-weight: 600; }
+.pill-offen, .pill-geplant { background: color-mix(in srgb, var(--text) 8%, transparent); color: var(--text-2); }
+.pill-erledigt { background: color-mix(in srgb, var(--mint) 16%, transparent); color: var(--mint); }
+
+/* Knöpfe */
+.btn:not(.ghost):not(.danger) { background: radial-gradient(circle at 30% 25%, #4fe3a2, #1aa46b 60%, #0e7a4f) !important; color: #fff !important; border-radius: 18px;
+  box-shadow: 0 0 20px color-mix(in srgb, var(--mint) 28%, transparent), inset 0 1px 0 rgba(255,255,255,.35) !important; }
+.btn.ghost { border-radius: 18px; }
+.link-btn, .more-link { color: var(--mint); }
+.chip.on, .freq-opt.on, .event-chip.on, .bg-pick.on .bg-tile { border-color: var(--mint) !important; }
+.chip.on, .event-chip.on, .freq-opt.on { background: color-mix(in srgb, var(--mint) 14%, var(--glass)) !important; color: var(--text) !important; }
+.seg button.on { color: var(--mint); }
+
+/* KI-Hinweise im Stil des Startseiten-Banners */
+.ai-cta, .ai-banner { background: linear-gradient(100deg, color-mix(in srgb, var(--mint) 22%, transparent), color-mix(in srgb, var(--mint) 6%, transparent) 70%), var(--glass) !important;
+  color: var(--text) !important; border: 1px solid color-mix(in srgb, var(--mint) 55%, transparent) !important; border-radius: 24px !important;
+  box-shadow: 0 0 24px color-mix(in srgb, var(--mint) 16%, transparent), var(--glass-edge) !important; }
+.ai-cta > svg:first-child, .ai-banner > svg:first-child { color: var(--mint); filter: drop-shadow(0 0 8px color-mix(in srgb, var(--mint) 55%, transparent)); }
+.ai-cta span, .ai-banner span { color: var(--muted); opacity: 1 !important; }
+.ai-cta::after, .ai-banner::after { display: none; }
+.hint-box, .hint-inline, .saved-note { color: var(--mint) !important; }
+.hint-box, .hint-inline { background: color-mix(in srgb, var(--mint) 12%, transparent) !important; }
+
+/* Chat */
+.bubble.user { background: radial-gradient(circle at 30% 25%, #3ccf8e, #17945f) !important; color: #fff !important; }
+.bubble-icon { color: var(--mint); }
+
+/* Profil-Avatar mit Leuchtring auf allen Seiten */
+.profile .avatar, .info-logo { border: 2.5px solid var(--mint) !important; box-shadow: 0 0 16px color-mix(in srgb, var(--mint) 25%, transparent) !important; }
 
 /* Fremde Einblendungen (z. B. „Powered by Netlify“-Schild) ausblenden.
    Livo zeichnet alles innerhalb von #root, nichts außerhalb wird gebraucht. */
