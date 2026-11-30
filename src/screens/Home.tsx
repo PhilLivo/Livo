@@ -4,11 +4,11 @@ import { ReminderPrompt } from '../components/Reminders'
 import { AssigneeChip } from './Family'
 import { useCloud } from '../data/cloud'
 import { useSheets } from '../components/Sheets'
-import { Avatar, Bar, HouseArt, ProgressRing, StatusPill } from '../components/ui'
+import { Avatar, Bar, HouseArt, StatusPill } from '../components/ui'
 import { LIFE_EVENTS, useStore, type LifeEventType, type Project, type Task, type TaskKind } from '../data/store'
 import { LogoMark } from '../components/Logo'
 import { Page } from './Screens'
-import { daysUntil, dueText } from '../data/templates'
+import { daysUntil, dueText, formatDate, todayISO } from '../data/templates'
 
 function greeting() {
   const h = new Date().getHours()
@@ -72,8 +72,6 @@ export default function HomeScreen() {
   const { openProject, openTask } = useSheets()
   const navigate = useNavigate()
 
-  const done = tasks.filter((t) => t.status === 'erledigt').length
-  const progress = tasks.length ? Math.round((done / tasks.length) * 100) : 0
   const open = tasks.filter((t) => t.status !== 'erledigt').sort(byUrgency)
   const firstName = profile?.name.split(' ')[0] ?? ''
   const todayCount = open.filter((t) => t.due && daysUntil(t.due) <= 0).length
@@ -91,14 +89,7 @@ export default function HomeScreen() {
         <span className="g-rule" />
       </section>
 
-      <button className="card g-progress" onClick={() => navigate('/plan')}>
-        <ProgressRing value={progress} size={92} stroke={8} />
-        <span className="g-progress-txt">
-          <strong>Dein Fortschritt</strong>
-          <span>{tasks.length ? `${done} von ${tasks.length} Aufgaben` : 'Noch keine Aufgaben'}</span>
-        </span>
-        <ChevronRight size={22} className="g-chev" />
-      </button>
+      <PlanStatus />
 
       <div className="g-h2"><h2>Deine Lebensbereiche</h2><Link to="/projekte">Alle anzeigen <ChevronRight size={16} /></Link></div>
       {projects.length === 0 && <p className="g-empty">Womit möchtest du starten? Livo erstellt dir direkt einen passenden Plan.</p>}
@@ -142,6 +133,65 @@ export default function HomeScreen() {
         ))}
       </div>
     </div>
+  )
+}
+
+/** Welches Projekt steht im Fokus? Das mit dem nächsten Stichtag, sonst das mit den meisten offenen Aufgaben. */
+function focusProject(projects: Project[], tasks: Task[]) {
+  const open = (p: Project) => tasks.filter((t) => t.projectId === p.id && t.status !== 'erledigt').length
+  const withTasks = projects.filter((p) => tasks.some((t) => t.projectId === p.id))
+  const upcoming = withTasks.filter((p) => p.date && daysUntil(p.date) >= 0 && open(p) > 0).sort((a, b) => a.date!.localeCompare(b.date!))
+  return upcoming[0] ?? [...withTasks].sort((a, b) => open(b) - open(a))[0]
+}
+
+/** Fortschritt als „Bist du im Plan?“ – Soll: was bis heute fällig war, Ist: was erledigt ist */
+function PlanStatus() {
+  const { projects, tasks } = useStore()
+  const { openProject } = useSheets()
+  const navigate = useNavigate()
+  const p = focusProject(projects, tasks)
+
+  if (!p) return (
+    <button className="card g-plan" onClick={() => openProject()}>
+      <div className="g-plan-head"><span className="g-plan-st"><i>＋</i>Noch kein Plan</span></div>
+      <small className="g-plan-sub">Lege ein Lebensprojekt an – Livo zeigt dir dann, ob du im Plan bist.</small>
+    </button>
+  )
+
+  const today = todayISO()
+  const pt = tasks.filter((t) => t.projectId === p.id)
+  const done = pt.filter((t) => t.status === 'erledigt').length
+  const open = pt.length - done
+  const overdue = pt.filter((t) => t.status !== 'erledigt' && t.due && t.due < today).length
+  const soll = pt.length ? Math.round((pt.filter((t) => t.due && t.due < today).length / pt.length) * 100) : 0
+  const ist = pt.length ? Math.round((done / pt.length) * 100) : 0
+  const days = p.date ? daysUntil(p.date) : undefined
+
+  const state = open === 0 ? 'fertig' : overdue > 0 ? 'hinterher' : ist >= soll + 15 ? 'vorne' : 'imPlan'
+  const STATE = {
+    fertig: { icon: '🎉', text: 'Alles geschafft', cls: '' },
+    vorne: { icon: '🚀', text: 'Vorne dran', cls: '' },
+    imPlan: { icon: '✓', text: 'Im Plan', cls: '' },
+    hinterher: { icon: '!', text: `${overdue} hinterher`, cls: ' warn' },
+  }[state]
+  const when = days === undefined ? 'ohne Stichtag' : days > 1 ? `noch ${days} Tage` : days === 1 ? 'morgen' : days === 0 ? 'heute' : 'Stichtag vorbei'
+
+  return (
+    <button className={`card g-plan${STATE.cls}`} onClick={() => navigate(`/projekt/${p.id}`)}>
+      <div className="g-plan-head">
+        <span className="g-plan-st"><i>{STATE.icon}</i>{STATE.text}</span>
+        <small>{LIFE_EVENTS[p.type].label} · {when}</small>
+      </div>
+      <div className="g-tl">
+        {soll > 0 && soll < 100 && <span className="g-soll" style={{ left: `${soll}%` }}>Soll {soll} %</span>}
+        <div className="g-ist" style={{ width: `${ist}%` }} />
+        <div className="g-dot" style={{ left: `${Math.max(ist, 1.5)}%` }} />
+      </div>
+      <div className="g-tlx"><span>Start</span><span>Du: {ist} %</span><span>{p.date ? formatDate(p.date, { day: 'numeric', month: 'short' }) : 'Ziel'}</span></div>
+      <div className="g-plan-chips">
+        <span>✓ {done} erledigt</span><span>⏳ {open} offen</span>{overdue > 0 && <span className="red">⚠ {overdue} überfällig</span>}
+      </div>
+    </button>
   )
 }
 

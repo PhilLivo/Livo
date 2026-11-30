@@ -903,6 +903,28 @@ body::before {
 .home-g .rem-prompt { margin-top: 14px; }
 .g-more { margin-top: 18px; }
 
+/* Fortschritt: Bist du im Plan? */
+.g-plan { flex-direction: column; align-items: stretch; gap: 10px; padding: 18px 20px; border-radius: 28px !important; text-align: left; }
+.g-plan-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.g-plan-st { display: inline-flex; align-items: center; gap: 10px; font-size: 21px; font-weight: 700; color: var(--mint); white-space: nowrap; }
+.g-plan-st i { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-size: 15px;
+  background: color-mix(in srgb, var(--mint) 18%, transparent); box-shadow: 0 0 12px color-mix(in srgb, var(--mint) 25%, transparent); }
+.g-plan-head small, .g-plan-sub { color: var(--muted); font-size: 13.5px; text-align: right; white-space: nowrap; }
+.g-plan-sub { text-align: left; }
+.g-plan.warn .g-plan-st { color: var(--orange); }
+.g-plan.warn .g-plan-st i { background: color-mix(in srgb, var(--orange) 18%, transparent); box-shadow: none; }
+.g-tl { position: relative; height: 10px; border-radius: 6px; background: var(--track); margin: 26px 9px 4px; }
+.g-ist { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 6px; background: var(--mint); box-shadow: 0 0 10px color-mix(in srgb, var(--mint) 55%, transparent); transition: width .6s ease; }
+.g-plan.warn .g-ist { background: var(--orange); box-shadow: none; }
+.g-dot { position: absolute; top: 50%; width: 18px; height: 18px; margin: -9px 0 0 -9px; border-radius: 50%; background: var(--mint); border: 3px solid var(--bg); box-shadow: 0 0 10px var(--mint); transition: left .6s ease; }
+.g-plan.warn .g-dot { background: var(--orange); box-shadow: none; }
+.g-soll { position: absolute; top: -24px; transform: translateX(-50%); font-size: 11.5px; color: var(--muted); white-space: nowrap; }
+.g-soll::after { content: ''; position: absolute; left: 50%; top: 18px; width: 2px; height: 18px; background: var(--muted); opacity: .7; }
+.g-tlx { display: flex; justify-content: space-between; font-size: 12.5px; color: var(--muted); }
+.g-plan-chips { display: flex; gap: 8px; flex-wrap: wrap; }
+.g-plan-chips span { font-size: 13px; padding: 6px 10px; border-radius: 99px; background: color-mix(in srgb, var(--text) 7%, transparent); }
+.g-plan-chips span.red { color: var(--danger); background: color-mix(in srgb, var(--danger) 12%, transparent); }
+
 /* Lebensbereiche: aktive Projekte groß, weitere als Chips */
 .g-empty { color: var(--muted); font-size: 14.5px; margin: -4px 2px 12px; }
 .g-hero { padding: 18px; gap: 16px; border-radius: 26px !important; border-color: color-mix(in srgb, var(--mint) 45%, transparent) !important;
@@ -1003,3 +1025,4 @@ body > *:not(#root):not(script):not(style):not(link):not(noscript) { display: no
 html > *:not(head):not(body) { display: none !important; }
 .hb-tile .ring svg circle:last-child { stroke: var(--mint); }
 .hb-sm.wrap { white-space: normal; }
+.g-plan-sub { white-space: normal !important; }
