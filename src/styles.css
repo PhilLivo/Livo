@@ -580,6 +580,154 @@ textarea { font: inherit; resize: vertical; }
 .info-logo { width: 72px; height: 72px; border-radius: 18px; }
 .card.pad + .card.pad { margin-top: 12px; }
 
+/* =====================================================================
+   LIQUID GLASS – durchscheinende Flächen, Lichtkanten, schwebende Leiste
+   ===================================================================== */
+:root {
+  --glass: rgba(255, 255, 255, 0.52);
+  --glass-strong: rgba(255, 255, 255, 0.74);
+  --glass-soft: rgba(255, 255, 255, 0.34);
+  --glass-bar: rgba(255, 255, 255, 0.68);
+  --glass-sheet: rgba(248, 251, 249, 0.88);
+  --glass-border: rgba(255, 255, 255, 0.75);
+  --glass-edge: inset 0 1px 0 rgba(255, 255, 255, 0.95), inset 0 -1px 0 rgba(255, 255, 255, 0.25);
+  --glass-shadow: 0 10px 30px rgba(18, 70, 48, 0.10), 0 1px 3px rgba(18, 70, 48, 0.06);
+  --glass-blur: saturate(180%) blur(22px);
+  --blob1: rgba(52, 199, 133, 0.38);
+  --blob2: rgba(120, 214, 255, 0.34);
+  --blob3: rgba(255, 196, 140, 0.30);
+  --blob4: rgba(160, 230, 190, 0.40);
+}
+:root[data-theme="dark"] {
+  --glass: rgba(28, 38, 34, 0.50);
+  --glass-strong: rgba(30, 40, 36, 0.78);
+  --glass-soft: rgba(255, 255, 255, 0.06);
+  --glass-bar: rgba(24, 32, 29, 0.74);
+  --glass-sheet: rgba(22, 30, 27, 0.90);
+  --glass-border: rgba(255, 255, 255, 0.12);
+  --glass-edge: inset 0 1px 0 rgba(255, 255, 255, 0.14), inset 0 -1px 0 rgba(255, 255, 255, 0.03);
+  --glass-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+  --blob1: rgba(35, 147, 95, 0.40);
+  --blob2: rgba(40, 110, 170, 0.32);
+  --blob3: rgba(150, 90, 40, 0.20);
+  --blob4: rgba(30, 120, 90, 0.30);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --glass: rgba(28, 38, 34, 0.50);
+    --glass-strong: rgba(30, 40, 36, 0.78);
+    --glass-soft: rgba(255, 255, 255, 0.06);
+    --glass-bar: rgba(24, 32, 29, 0.74);
+    --glass-sheet: rgba(22, 30, 27, 0.90);
+    --glass-border: rgba(255, 255, 255, 0.12);
+    --glass-edge: inset 0 1px 0 rgba(255, 255, 255, 0.14), inset 0 -1px 0 rgba(255, 255, 255, 0.03);
+    --glass-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    --blob1: rgba(35, 147, 95, 0.40);
+    --blob2: rgba(40, 110, 170, 0.32);
+    --blob3: rgba(150, 90, 40, 0.20);
+    --blob4: rgba(30, 120, 90, 0.30);
+  }
+}
+
+/* Lebendiger Hintergrund, durch den das Glas scheint */
+body { background: var(--bg); }
+.app { background: transparent; isolation: isolate; }
+.app::before {
+  content: ''; position: fixed; inset: -10%; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(38% 30% at 88% 8%, var(--blob1), transparent 70%),
+    radial-gradient(42% 28% at 8% 34%, var(--blob2), transparent 70%),
+    radial-gradient(36% 26% at 92% 62%, var(--blob3), transparent 70%),
+    radial-gradient(48% 30% at 20% 92%, var(--blob4), transparent 70%),
+    var(--bg);
+}
+.leaf-deco { opacity: .35; }
+
+/* Glasflächen */
+.card, .quick-item, .stat, .set-group, .head-action, .chat-input, .file-chip, .freq-opt, .event-chip, .suggestion {
+  background: var(--glass) !important;
+  -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-border) !important;
+  box-shadow: var(--glass-edge), var(--glass-shadow) !important;
+}
+.card { border-radius: 26px; }
+.progress-card { background: var(--glass) !important; }
+.add-card { background: var(--glass-soft) !important; border-style: dashed !important; box-shadow: var(--glass-edge) !important; }
+.card .card, .place, .benefit { box-shadow: var(--glass-edge) !important; }
+.row.done, .expense.paid { opacity: .78; }
+
+/* Kleine Glaselemente */
+.chip, .btn.ghost, .seg, .pill, .person:not(.me), .stat {
+  -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
+}
+.chip { background: var(--glass) !important; border: 1px solid var(--glass-border) !important; box-shadow: var(--glass-edge); }
+.chip.on, .freq-opt.on, .event-chip.on { background: color-mix(in srgb, var(--green) 18%, var(--glass)) !important; border-color: color-mix(in srgb, var(--green) 55%, transparent) !important; }
+.seg { background: var(--glass-soft); border: 1px solid var(--glass-border); box-shadow: var(--glass-edge); }
+.seg button.on { background: var(--glass-strong); box-shadow: var(--glass-edge), 0 4px 12px rgba(0,0,0,.08); }
+.btn.ghost { background: var(--glass) !important; border: 1px solid var(--glass-border); box-shadow: var(--glass-edge); color: var(--text); }
+
+/* Glänzende Hauptknöpfe */
+.btn:not(.ghost):not(.danger), .chip-good, .chat-input button, .bubble.user, .photo-badge {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--green) 82%, white) 0%, var(--green) 55%, color-mix(in srgb, var(--green) 85%, black) 100%);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.45), inset 0 -1px 0 rgba(0,0,0,.12), 0 6px 18px color-mix(in srgb, var(--green) 35%, transparent);
+}
+.btn.danger { box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 6px 16px rgba(214, 58, 63, .3); }
+.ai-banner, .ai-cta { box-shadow: inset 0 1px 0 rgba(255,255,255,.25), 0 12px 30px rgba(11, 74, 50, .3) !important; border: 1px solid rgba(255,255,255,.18) !important; }
+.ai-banner::after, .ai-cta::after { content: ''; position: absolute; inset: 0 0 55% 0; border-radius: inherit; background: linear-gradient(180deg, rgba(255,255,255,.16), transparent); pointer-events: none; }
+.ai-cta { position: relative; overflow: hidden; }
+
+/* Eingabefelder */
+.sheet input, .sheet select, .sheet textarea, .field input, .field select, .field textarea, .ob-body input, .profile-fields input, .code-field, .budget-form input {
+  background: var(--glass-soft) !important; border: 1px solid var(--glass-border) !important; box-shadow: inset 0 1px 2px rgba(0,0,0,.06);
+}
+.sheet input:focus, .field input:focus, .field textarea:focus, .ob-body input:focus, .sheet textarea:focus { outline: 2px solid color-mix(in srgb, var(--green) 55%, transparent); outline-offset: 0; }
+
+/* Fenster von unten */
+.sheet-backdrop { background: rgba(10, 30, 20, 0.28); }
+.sheet {
+  background: var(--glass-sheet) !important;
+  -webkit-backdrop-filter: saturate(180%) blur(30px); backdrop-filter: saturate(180%) blur(30px);
+  border: 1px solid var(--glass-border); border-bottom: 0; box-shadow: var(--glass-edge), 0 -10px 40px rgba(0,0,0,.15);
+  border-radius: 30px 30px 0 0;
+}
+.sheet::before { content: ''; display: block; width: 40px; height: 5px; border-radius: 3px; background: var(--check); margin: -8px auto 4px; flex-shrink: 0; }
+
+/* Schwebende Glasleiste unten */
+main { padding-bottom: 120px; }
+.tabbar {
+  bottom: max(12px, env(safe-area-inset-bottom)); width: min(406px, calc(100% - 24px)); height: 72px;
+  padding: 6px 8px; border-radius: 30px;
+  background: var(--glass-bar) !important;
+  -webkit-backdrop-filter: saturate(200%) blur(26px); backdrop-filter: saturate(200%) blur(26px);
+  border: 1px solid var(--glass-border) !important;
+  box-shadow: var(--glass-edge), 0 12px 34px rgba(0, 0, 0, .16);
+}
+.tab { padding: 6px 0; border-radius: 22px; transition: background .2s; }
+.tab.active { background: color-mix(in srgb, var(--green) 14%, transparent); box-shadow: inset 0 1px 0 rgba(255,255,255,.35); }
+.tab svg { width: 26px; height: 26px; }
+.fab {
+  width: 64px; height: 64px; margin-top: -30px;
+  background: linear-gradient(180deg, #34c486 0%, #17845a 60%, #0f6a46 100%);
+  border: 1px solid rgba(255,255,255,.35);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.55), inset 0 -2px 4px rgba(0,0,0,.15), 0 10px 24px rgba(15, 106, 70, .4);
+}
+.chat-input { bottom: calc(max(12px, env(safe-area-inset-bottom)) + 84px); }
+.sticky-cta { bottom: calc(max(12px, env(safe-area-inset-bottom)) + 90px); }
+
+/* Kopfzeile: runde Glasknöpfe */
+.page-head .icon-btn:first-child, .topbar .icon-btn {
+  width: 44px; height: 44px; border-radius: 50%;
+  background: var(--glass); border: 1px solid var(--glass-border);
+  -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
+  box-shadow: var(--glass-edge), var(--glass-shadow);
+}
+.avatar { box-shadow: var(--glass-edge), var(--glass-shadow); border-color: var(--glass-border); }
+
+/* Weniger Effekte, wenn das Gerät „Transparenz reduzieren“ nutzt */
+@media (prefers-reduced-transparency: reduce) {
+  .card, .quick-item, .stat, .set-group, .tabbar, .sheet, .chat-input, .chip, .seg { background: var(--card) !important; -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+
 /* Fremde Einblendungen (z. B. „Powered by Netlify“-Schild) ausblenden.
    Livo zeichnet alles innerhalb von #root, nichts außerhalb wird gebraucht. */
 body > *:not(#root):not(script):not(style):not(link):not(noscript) { display: none !important; }
