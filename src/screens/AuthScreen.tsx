@@ -1,88 +1,86 @@
-import { useEffect, useState } from 'react'
-import { ArrowLeft, ArrowRight, Loader2, Lock, Mail } from 'lucide-react'
+import { useState } from 'react'
+import { Eye, EyeOff, Loader2, Lock, LogIn, UserPlus } from 'lucide-react'
 import { LogoMark } from '../components/Logo'
 import { authErrorText, supabase } from '../data/cloud'
 import { useStore } from '../data/store'
 
-/** Anmeldung ohne Passwort: E-Mail eingeben → Code aus der Mail eintippen. */
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+export const MIN_PASSWORD = 8
+
+/** Anmeldung bzw. Registrierung mit E-Mail und Passwort. */
 export default function AuthScreen() {
   const { profile, tasks } = useStore()
-  const [step, setStep] = useState<'email' | 'code'>('email')
+  const hasLocalData = !!profile || tasks.length > 0
+  const [mode, setMode] = useState<'signup' | 'login'>('signup')
   const [email, setEmail] = useState('')
-  const [code, setCode] = useState('')
+  const [password, setPassword] = useState('')
+  const [show, setShow] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
-  const [wait, setWait] = useState(0)
-  const hasLocalData = !!profile || tasks.length > 0
+  const [info, setInfo] = useState('')
 
-  useEffect(() => {
-    if (!wait) return
-    const t = setTimeout(() => setWait(wait - 1), 1000)
-    return () => clearTimeout(t)
-  }, [wait])
-
-  const sendCode = async () => {
+  const submit = async () => {
     const mail = email.trim().toLowerCase()
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail)) { setError('Bitte gib eine gültige E-Mail-Adresse ein.'); return }
-    setBusy(true); setError('')
-    const { error: err } = await supabase!.auth.signInWithOtp({ email: mail, options: { shouldCreateUser: true } })
-    setBusy(false)
-    if (err) { setError(authErrorText(err)); return }
-    setEmail(mail); setStep('code'); setCode(''); setWait(60)
+    if (!EMAIL_RE.test(mail)) { setError('Bitte gib eine gültige E-Mail-Adresse ein.'); return }
+    if (password.length < MIN_PASSWORD) { setError(`Das Passwort muss mindestens ${MIN_PASSWORD} Zeichen lang sein.`); return }
+    setBusy(true); setError(''); setInfo('')
+    if (mode === 'signup') {
+      const { data, error: err } = await supabase!.auth.signUp({ email: mail, password })
+      setBusy(false)
+      if (err) { setError(authErrorText(err)); return }
+      // Supabase meldet bei bereits vorhandener E-Mail (aus Datenschutzgründen) keinen Fehler, aber ein Konto ohne Identitäten
+      if (data.user && data.user.identities?.length === 0) { setMode('login'); setError('Für diese E-Mail gibt es schon ein Konto. Bitte melde dich an.'); return }
+      if (!data.session) setInfo('Fast geschafft: Bitte bestätige deine E-Mail-Adresse über den Link, den wir dir geschickt haben, und melde dich dann hier an.')
+      // Mit Sitzung schaltet die App automatisch weiter.
+    } else {
+      const { error: err } = await supabase!.auth.signInWithPassword({ email: mail, password })
+      setBusy(false)
+      if (err) setError(authErrorText(err))
+    }
   }
 
-  const verify = async () => {
-    const token = code.replace(/\D/g, '')
-    if (token.length < 6) { setError('Bitte gib den Code aus der E-Mail ein.'); return }
-    setBusy(true); setError('')
-    const { error: err } = await supabase!.auth.verifyOtp({ email, token, type: 'email' })
-    setBusy(false)
-    if (err) setError(authErrorText(err))
-    // Bei Erfolg schaltet die App automatisch weiter.
-  }
+  const switchMode = (m: 'signup' | 'login') => { setMode(m); setError(''); setInfo('') }
 
   return (
     <div className="onboarding auth">
       <div className="ob-head"><LogoMark size={56} /></div>
 
-      {step === 'email' ? (
-        <form className="ob-body" onSubmit={(e) => { e.preventDefault(); sendCode() }}>
-          <h1>{hasLocalData ? 'Sichere deine Daten' : 'Willkommen bei Livo'}</h1>
-          <p className="ob-lead">
-            {hasLocalData
-              ? 'Melde dich an, damit deine Projekte und Aufgaben sicher online gespeichert sind. Alles, was du schon eingetragen hast, wird übernommen.'
-              : 'Dein Begleiter für Umzug, Geburt, Hochzeit, Jobwechsel und Trennung. Melde dich mit deiner E-Mail-Adresse an, ganz ohne Passwort.'}
-          </p>
-          <label>E-Mail-Adresse
-            <input id="auth-email" type="email" inputMode="email" autoComplete="email" autoCapitalize="none" value={email}
-              onChange={(e) => { setEmail(e.target.value); setError('') }} placeholder="name@beispiel.de" />
-          </label>
-          {error && <p className="form-error">{error}</p>}
-          <button className="btn block big" type="submit" disabled={busy}>
-            {busy ? <Loader2 size={20} className="spin" /> : <Mail size={20} />} Code per E-Mail senden
-          </button>
-          <p className="ob-small"><Lock size={13} /> Deine Daten werden verschlüsselt übertragen und in der EU gespeichert.</p>
-        </form>
-      ) : (
-        <form className="ob-body" onSubmit={(e) => { e.preventDefault(); verify() }}>
-          <h1>Code eingeben</h1>
-          <p className="ob-lead">Wir haben dir einen Code an <strong>{email}</strong> geschickt. Schau auch im Spam-Ordner nach.</p>
-          <label>Code aus der E-Mail
-            <input id="auth-code" className="code-input" inputMode="numeric" autoComplete="one-time-code" maxLength={10} value={code}
-              onChange={(e) => { setCode(e.target.value.replace(/[^\d]/g, '')); setError('') }} placeholder="123456" autoFocus />
-          </label>
-          {error && <p className="form-error">{error}</p>}
-          <button className="btn block big" type="submit" disabled={busy}>
-            {busy ? <Loader2 size={20} className="spin" /> : <ArrowRight size={20} />} Anmelden
-          </button>
-          <div className="auth-links">
-            <button type="button" className="link-btn" onClick={() => { setStep('email'); setError('') }}><ArrowLeft size={16} /> Andere E-Mail</button>
-            <button type="button" className="link-btn" disabled={wait > 0 || busy} onClick={sendCode}>
-              {wait > 0 ? `Neuer Code in ${wait} s` : 'Code erneut senden'}
+      <form className="ob-body" onSubmit={(e) => { e.preventDefault(); submit() }}>
+        <h1>{hasLocalData && mode === 'signup' ? 'Sichere deine Daten' : mode === 'signup' ? 'Willkommen bei Livo' : 'Willkommen zurück'}</h1>
+        <p className="ob-lead">
+          {mode === 'login'
+            ? 'Melde dich mit deiner E-Mail-Adresse und deinem Passwort an.'
+            : hasLocalData
+              ? 'Erstelle ein Konto, damit deine Projekte und Aufgaben sicher online gespeichert sind. Alles, was du schon eingetragen hast, wird übernommen.'
+              : 'Dein Begleiter für Umzug, Geburt, Hochzeit, Jobwechsel und Trennung. Erstelle ein Konto, damit deine Daten auf allen Geräten sicher sind.'}
+        </p>
+
+        <div className="seg">
+          <button type="button" className={mode === 'signup' ? 'on' : ''} onClick={() => switchMode('signup')}>Konto erstellen</button>
+          <button type="button" className={mode === 'login' ? 'on' : ''} onClick={() => switchMode('login')}>Anmelden</button>
+        </div>
+
+        <label>E-Mail-Adresse
+          <input id="auth-email" type="email" inputMode="email" autoComplete="email" autoCapitalize="none" value={email}
+            onChange={(e) => { setEmail(e.target.value); setError('') }} placeholder="name@beispiel.de" />
+        </label>
+        <label>{mode === 'signup' ? `Passwort (mind. ${MIN_PASSWORD} Zeichen)` : 'Passwort'}
+          <span className="pw-field">
+            <input id="auth-password" type={show ? 'text' : 'password'} autoComplete={mode === 'signup' ? 'new-password' : 'current-password'}
+              value={password} onChange={(e) => { setPassword(e.target.value); setError('') }} />
+            <button type="button" onClick={() => setShow(!show)} aria-label={show ? 'Passwort verbergen' : 'Passwort anzeigen'}>
+              {show ? <EyeOff size={20} /> : <Eye size={20} />}
             </button>
-          </div>
-        </form>
-      )}
+          </span>
+        </label>
+        {error && <p className="form-error">{error}</p>}
+        {info && <p className="saved-note">{info}</p>}
+        <button className="btn block big" type="submit" disabled={busy}>
+          {busy ? <Loader2 size={20} className="spin" /> : mode === 'signup' ? <UserPlus size={20} /> : <LogIn size={20} />}
+          {mode === 'signup' ? ' Konto erstellen' : ' Anmelden'}
+        </button>
+        <p className="ob-small"><Lock size={13} /> Deine Daten werden verschlüsselt übertragen und in der EU gespeichert.</p>
+      </form>
     </div>
   )
 }

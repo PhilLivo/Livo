@@ -8,8 +8,9 @@ import { daysUntil, dueText, formatDate } from '../data/templates'
 import { byUrgency, ProjectArt } from './Home'
 import { ProfileFields } from './Onboarding'
 import { ReminderSettings } from '../components/Reminders'
-import { cloudEnabled, useCloud } from '../data/cloud'
-import { AlertTriangle, Cloud, CloudOff, Loader2, LogOut, RefreshCw } from 'lucide-react'
+import { authErrorText, cloudEnabled, supabase, useCloud } from '../data/cloud'
+import { MIN_PASSWORD } from './AuthScreen'
+import { AlertTriangle, Cloud, CloudOff, KeyRound, Loader2, LogOut, RefreshCw } from 'lucide-react'
 
 export function Page({ title, action, children }: { title: string; action?: ReactNode; children: ReactNode }) {
   const navigate = useNavigate()
@@ -298,6 +299,8 @@ function AccountCard() {
       </button>
       <p className="muted small">Deine Daten liegen verschlüsselt auf Servern in der EU und sind auf allen Geräten verfügbar, auf denen du dich anmeldest.</p>
 
+      <PasswordChange />
+
       <button className="btn ghost block" disabled={!!busy} onClick={async () => { setBusy('out'); await signOut(); }}>
         {busy === 'out' ? <Loader2 size={18} className="spin" /> : <LogOut size={18} />} Abmelden
       </button>
@@ -318,5 +321,38 @@ function AccountCard() {
         </div>
       )}
     </div>
+  )
+}
+
+function PasswordChange() {
+  const [open, setOpen] = useState(false)
+  const [pw, setPw] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null)
+  if (!open) return (
+    <>
+      <button className="btn ghost block" onClick={() => { setOpen(true); setMsg(null) }}><KeyRound size={18} /> Passwort ändern</button>
+      {msg?.ok && <p className="saved-note">{msg.text}</p>}
+    </>
+  )
+  return (
+    <form className="pw-change" onSubmit={async (e) => {
+      e.preventDefault()
+      if (pw.length < MIN_PASSWORD) { setMsg({ ok: false, text: `Mindestens ${MIN_PASSWORD} Zeichen.` }); return }
+      setBusy(true)
+      const { error } = await supabase!.auth.updateUser({ password: pw })
+      setBusy(false)
+      if (error) setMsg({ ok: false, text: authErrorText(error) })
+      else { setMsg({ ok: true, text: 'Passwort geändert.' }); setPw(''); setOpen(false) }
+    }}>
+      <label className="field">Neues Passwort
+        <input id="new-password" type="password" autoComplete="new-password" value={pw} onChange={(e) => { setPw(e.target.value); setMsg(null) }} />
+      </label>
+      <div className="rem-actions">
+        <button type="button" className="btn ghost" onClick={() => { setOpen(false); setPw('') }}>Abbrechen</button>
+        <button className="btn" disabled={busy}>{busy ? <Loader2 size={18} className="spin" /> : null} Speichern</button>
+      </div>
+      {msg && <p className={msg.ok ? 'saved-note' : 'form-error'}>{msg.text}</p>}
+    </form>
   )
 }

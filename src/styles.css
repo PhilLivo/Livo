@@ -346,3 +346,8 @@ textarea { font: inherit; resize: vertical; }
 .sync-row.warn { background: #fff7e8; color: #8a5a10; }
 .muted.small { font-size: 13px; }
 .confirm p svg { vertical-align: -3px; color: #c0262d; }
+.pw-field { display: flex; align-items: center; position: relative; }
+.pw-field input { padding-right: 48px !important; }
+.pw-field button { position: absolute; right: 6px; width: 40px; height: 40px; display: grid; place-items: center; color: var(--muted); }
+.auth .seg { margin: 2px 0; }
+.pw-change { display: flex; flex-direction: column; gap: 8px; }

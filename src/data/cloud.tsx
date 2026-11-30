@@ -29,11 +29,16 @@ export async function authHeaders(): Promise<Record<string, string>> {
 export function authErrorText(err: unknown): string {
   const e = err as { status?: number; code?: string; message?: string }
   const msg = (e?.message ?? '').toLowerCase()
-  if (e?.status === 429 || msg.includes('rate limit') || msg.includes('security purposes')) return 'Zu viele Versuche. Bitte warte eine Minute und probiere es dann noch einmal.'
-  if (msg.includes('expired') || msg.includes('invalid') || e?.code === 'otp_expired') return 'Der Code ist falsch oder abgelaufen. Bitte prüfe ihn oder fordere einen neuen an.'
-  if (msg.includes('email') && msg.includes('valid')) return 'Bitte gib eine gültige E-Mail-Adresse ein.'
+  const code = e?.code ?? ''
+  if (e?.status === 429 || code === 'over_request_rate_limit' || msg.includes('rate limit') || msg.includes('security purposes')) return 'Zu viele Versuche. Bitte warte eine Minute und probiere es dann noch einmal.'
+  if (code === 'invalid_credentials' || msg.includes('invalid login credentials')) return 'E-Mail-Adresse oder Passwort ist falsch.'
+  if (code === 'user_already_exists' || msg.includes('already registered')) return 'Für diese E-Mail gibt es schon ein Konto. Bitte melde dich an.'
+  if (code === 'email_not_confirmed' || msg.includes('email not confirmed')) return 'Bitte bestätige zuerst deine E-Mail-Adresse über den Link in der Mail.'
+  if (code === 'weak_password' || msg.includes('password should')) return 'Das Passwort ist zu schwach. Nimm mindestens 8 Zeichen, am besten mit Zahlen und Sonderzeichen.'
+  if (code === 'same_password') return 'Das neue Passwort muss sich vom alten unterscheiden.'
+  if (code === 'signup_disabled' || msg.includes('signups not allowed')) return 'Neue Konten sind gerade nicht möglich.'
+  if (code === 'email_address_invalid' || (msg.includes('email') && msg.includes('invalid'))) return 'Bitte gib eine gültige E-Mail-Adresse ein.'
   if (msg.includes('fetch') || msg.includes('network')) return 'Keine Verbindung. Bitte prüfe dein Internet.'
-  if (msg.includes('signups not allowed')) return 'Neue Anmeldungen sind gerade nicht möglich.'
   return 'Das hat nicht geklappt. Bitte versuche es noch einmal.'
 }
 
