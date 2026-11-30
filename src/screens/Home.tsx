@@ -1,5 +1,5 @@
 import { Link, useNavigate } from 'react-router-dom'
-import { Bell, ChevronRight, CalendarDays, FileText, Sparkles, FolderOpen, Users, FileSignature, Landmark, Plus, Wallet, BookUser as Contact } from 'lucide-react'
+import { Bell, ChevronRight, CalendarDays, FileText, Sparkles, FolderOpen, Users, FileSignature, Landmark, Plus, Coins, BookUser as Contact } from 'lucide-react'
 import { ReminderPrompt } from '../components/Reminders'
 import { AssigneeChip } from './Family'
 import { useCloud } from '../data/cloud'
@@ -57,6 +57,16 @@ const MORE = [
   { to: '/familie', label: 'Familie & Teilen', icon: Users, tone: 'orange' },
 ]
 
+/** Kurze Fristangabe für die Kachel */
+function shortDue(iso?: string) {
+  if (!iso) return 'Ohne Frist'
+  const n = daysUntil(iso)
+  if (n < 0) return 'Überfällig'
+  if (n === 0) return 'Heute fällig'
+  if (n === 1) return 'Morgen fällig'
+  return `Bis ${new Date(iso + 'T12:00').toLocaleDateString('de-DE', { day: 'numeric', month: 'short' })}`
+}
+
 const today = () => new Date().toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' })
 
 export default function Home() {
@@ -91,33 +101,45 @@ export default function Home() {
 
       <div className="hb-grid">
         <button className="card hb-tile" onClick={() => navigate('/plan')}>
-          <ProgressRing value={progress} size={40} stroke={4.5} />
-          <span className="hb-lbl">Fortschritt</span>
-          <span className="hb-sm">{tasks.length ? `${done} von ${tasks.length} erledigt` : 'Noch keine Aufgaben'}</span>
+          <span className="hb-vis"><ProgressRing value={progress} size={42} stroke={4} /></span>
+          <span className="hb-txt">
+            <span className="hb-head-t">Fortschritt</span>
+            <span className="hb-sm wrap">{tasks.length ? `${done} von ${tasks.length} erledigt` : 'Noch leer'}</span>
+          </span>
+          <ChevronRight size={16} className="hb-chev" />
         </button>
 
         <button className="card hb-tile" onClick={() => (next ? openTask(next) : openTask())}>
-          <span className="task-icon tone-orange hb-ic"><CalendarDays size={17} /></span>
-          <span className="hb-lbl">Als Nächstes</span>
-          {next ? (
-            <>
-              <span className="hb-title">{next.title}</span>
-              <span className={`hb-sm${nextDue !== undefined && nextDue < 0 ? ' red' : nextDue !== undefined && nextDue <= 1 ? ' orange' : ''}`}>{dueText(next.due)}</span>
-            </>
-          ) : <span className="hb-title">{tasks.length ? 'Alles erledigt 🎉' : 'Aufgabe anlegen'}</span>}
+          <span className="hb-vis hb-circle"><CalendarDays size={19} /></span>
+          <span className="hb-txt">
+            <span className="hb-lbl">Als Nächstes</span>
+            {next ? (
+              <>
+                <span className="hb-title">{next.title}</span>
+                <span className={`hb-sm${nextDue !== undefined && nextDue < 0 ? ' red' : nextDue !== undefined && nextDue <= 1 ? ' orange' : ''}`}>{shortDue(next.due)}</span>
+              </>
+            ) : <span className="hb-title">{tasks.length ? 'Alles erledigt 🎉' : 'Aufgabe anlegen'}</span>}
+          </span>
+          <ChevronRight size={16} className="hb-chev" />
         </button>
 
         <button className="card hb-tile" onClick={() => navigate('/finanzen')}>
-          <span className="task-icon tone-blue hb-ic"><Wallet size={17} /></span>
-          <span className="hb-lbl">Finanzen</span>
-          <span className="hb-big">{euro(money.total)}</span>
-          <span className={`hb-sm${money.over ? ' red' : ''}`}>{budget != null ? `von ${euro(budget)} Budget` : 'Budget planen'}</span>
+          <span className="hb-vis hb-circle"><Coins size={19} /></span>
+          <span className="hb-txt">
+            <span className="hb-lbl">Finanzen</span>
+            <span className="hb-big">{euro(money.total)}</span>
+            <span className={`hb-sm${money.over ? ' red' : ''}`}>{budget != null ? `von ${euro(budget)}` : 'Budget planen'}</span>
+          </span>
+          <ChevronRight size={16} className="hb-chev" />
         </button>
 
         <Link to={`/assistent${projects[0] ? `?q=${encodeURIComponent(`Was muss ich für ‚${projects[0].title}‘ als Nächstes tun?`)}` : ''}`} className="card hb-tile hb-ai">
-          <span className="hb-ic hb-ai-ic"><Sparkles size={17} /></span>
-          <span className="hb-lbl">KI-Assistent</span>
-          <span className="hb-title">Frag mich etwas</span>
+          <span className="hb-vis hb-circle"><Sparkles size={19} /></span>
+          <span className="hb-txt">
+            <span className="hb-lbl">KI-Assistent</span>
+            <span className="hb-title">Frag mich etwas</span>
+          </span>
+          <ChevronRight size={16} className="hb-chev" />
         </Link>
       </div>
 
