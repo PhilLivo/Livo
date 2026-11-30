@@ -903,6 +903,25 @@ body::before {
 .home-g .rem-prompt { margin-top: 14px; }
 .g-more { margin-top: 18px; }
 
+/* Lebensbereiche: aktive Projekte groß, weitere als Chips */
+.g-empty { color: var(--muted); font-size: 14.5px; margin: -4px 2px 12px; }
+.g-hero { padding: 18px; gap: 16px; border-radius: 26px !important; border-color: color-mix(in srgb, var(--mint) 45%, transparent) !important;
+  box-shadow: 0 0 22px color-mix(in srgb, var(--mint) 12%, transparent), var(--glass-edge), var(--glass-shadow) !important; }
+.g-hero-ic { width: 56px; height: 56px; border-radius: 18px; display: grid; place-items: center; flex-shrink: 0;
+  background: color-mix(in srgb, var(--mint) 16%, transparent); color: var(--mint); }
+.g-hero-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.g-hero-lbl { color: var(--muted); font-size: 13px; }
+.g-hero-txt strong { font-size: 17px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.g-hero-sub { color: var(--muted); font-size: 13.5px; }
+.g-hero-count { display: flex; flex-direction: column; align-items: flex-end; flex-shrink: 0; }
+.g-hero-count b { font-size: 36px; font-weight: 700; color: var(--mint); line-height: 1; letter-spacing: -1px; font-variant-numeric: tabular-nums;
+  text-shadow: 0 0 18px color-mix(in srgb, var(--mint) 40%, transparent); }
+.g-hero-count b.small { font-size: 24px; }
+.g-hero-count span { color: var(--muted); font-size: 13px; margin-top: 4px; }
+.g-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.g-chip { display: inline-flex; align-items: center; gap: 6px; padding: 10px 15px !important; font-size: 14.5px; font-weight: 600; color: var(--text) !important; border-radius: 999px !important; }
+.g-chip svg { color: var(--mint); }
+
 /* Leiste unten wie in der Vorlage */
 .tab { position: relative; }
 .tab.active { background: transparent !important; box-shadow: none !important; color: var(--mint) !important; }

@@ -78,13 +78,6 @@ export default function HomeScreen() {
   const firstName = profile?.name.split(' ')[0] ?? ''
   const todayCount = open.filter((t) => t.due && daysUntil(t.due) <= 0).length
 
-  const openArea = (type: LifeEventType) => {
-    const own = projects.filter((p) => p.type === type)
-    if (own.length === 1) navigate(`/projekt/${own[0].id}`)
-    else if (own.length > 1) navigate(`/projekte?art=${type}`)
-    else openProject(undefined, type)
-  }
-
   return (
     <div className="screen home-g">
       <header className="g-top">
@@ -108,17 +101,16 @@ export default function HomeScreen() {
       </button>
 
       <div className="g-h2"><h2>Deine Lebensbereiche</h2><Link to="/projekte">Alle anzeigen <ChevronRight size={16} /></Link></div>
-      <div className="g-areas">
-        {AREAS.map(({ type, icon: Icon }) => {
-          const count = projects.filter((p) => p.type === type).length
-          return (
-            <button key={type} className={`card g-area${count ? ' active' : ''}`} onClick={() => openArea(type)}>
-              <Icon size={30} strokeWidth={1.6} />
-              <span>{LIFE_EVENTS[type].label}</span>
-              {count > 0 && <i className="g-dot" aria-label="aktiv" />}
-            </button>
-          )
-        })}
+      {projects.length === 0 && <p className="g-empty">Womit möchtest du starten? Livo erstellt dir direkt einen passenden Plan.</p>}
+      <div className="task-list">
+        {projects.map((p) => <AreaHero key={p.id} project={p} />)}
+      </div>
+      <div className="g-chips">
+        {AREAS.filter(({ type }) => type === 'sonstiges' || !projects.some((p) => p.type === type)).map(({ type, icon: Icon }) => (
+          <button key={type} className="chip g-chip" onClick={() => openProject(undefined, type)}>
+            {projects.length === 0 ? <Icon size={16} /> : <Plus size={15} />} {LIFE_EVENTS[type].label}
+          </button>
+        ))}
       </div>
 
       <div className="g-h2"><h2>Deine nächsten Aufgaben</h2><Link to="/plan"><i className="g-live" />{todayCount ? 'Heute' : 'Alle'} <ChevronRight size={16} /></Link></div>
@@ -150,6 +142,30 @@ export default function HomeScreen() {
         ))}
       </div>
     </div>
+  )
+}
+
+/** Aktives Lebensprojekt groß, mit Countdown zum Stichtag */
+function AreaHero({ project: p }: { project: Project }) {
+  const { tasks } = useStore()
+  const { family } = useCloud()
+  const Icon = AREAS.find((a) => a.type === p.type)?.icon ?? Sparkle
+  const openCount = tasks.filter((t) => t.projectId === p.id && t.status !== 'erledigt').length
+  const days = p.date ? daysUntil(p.date) : undefined
+  let big: string, unit: string
+  if (days !== undefined && days > 0) { big = String(days); unit = days === 1 ? 'Tag' : 'Tage' }
+  else if (days === 0) { big = 'Heute'; unit = 'ist der Tag' }
+  else { big = String(openCount); unit = 'offen' }
+  return (
+    <Link to={`/projekt/${p.id}`} className="card g-hero">
+      <span className="g-hero-ic"><Icon size={26} strokeWidth={1.7} /></span>
+      <span className="g-hero-txt">
+        <span className="g-hero-lbl">{p.ownerId ? `👥 ${family.names[p.ownerId] ?? 'Familie'}` : 'Aktiv'} · {LIFE_EVENTS[p.type].label}</span>
+        <strong>{p.title}</strong>
+        <span className="g-hero-sub">{openCount === 0 ? 'Alles erledigt 🎉' : `${openCount} Aufgabe${openCount === 1 ? '' : 'n'} offen`}</span>
+      </span>
+      <span className="g-hero-count"><b className={big.length > 3 ? 'small' : ''}>{big}</b><span>{unit}</span></span>
+    </Link>
   )
 }
 
