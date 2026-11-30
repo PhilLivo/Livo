@@ -4,6 +4,7 @@
  */
 import type { Project, Task } from './data/store'
 import { addDays, todayISO } from './data/templates'
+import { authHeaders } from './data/cloud'
 
 const KEY = 'livo-push-v1'
 
@@ -51,7 +52,7 @@ const tz = () => Intl.DateTimeFormat().resolvedOptions().timeZone || 'Europe/Ber
 async function post(path: string, body: object) {
   let res: Response
   try {
-    res = await fetch(`./api/push/${path}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })
+    res = await fetch(`./api/push/${path}`, { method: 'POST', headers: { 'content-type': 'application/json', ...(await authHeaders()) }, body: JSON.stringify(body) })
   } catch { throw new Error('Keine Internetverbindung.') }
   if (res.status === 404 && path !== 'sync' && path !== 'test') throw new Error('Der Erinnerungsdienst ist noch nicht eingerichtet.')
   return res

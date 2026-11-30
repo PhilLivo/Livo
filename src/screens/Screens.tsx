@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { ArrowLeft, Check, ChevronRight, Pencil, Plus, Sparkles, UserPlus, Wallet } from 'lucide-react'
 import { useSheets } from '../components/Sheets'
@@ -8,6 +8,8 @@ import { daysUntil, dueText, formatDate } from '../data/templates'
 import { byUrgency, ProjectArt } from './Home'
 import { ProfileFields } from './Onboarding'
 import { ReminderSettings } from '../components/Reminders'
+import { cloudEnabled, useCloud } from '../data/cloud'
+import { AlertTriangle, Cloud, CloudOff, Loader2, LogOut, RefreshCw } from 'lucide-react'
 
 export function Page({ title, action, children }: { title: string; action?: ReactNode; children: ReactNode }) {
   const navigate = useNavigate()
@@ -244,22 +246,77 @@ export function ProfileScreen() {
 
       <ReminderSettings />
 
-      <div className="card pad">
-        <h3>Deine Daten</h3>
-        <p className="muted">Alles wird derzeit nur auf diesem Gerät gespeichert. Wenn du die App oder die Website-Daten in Safari löschst, sind sie weg. Konten mit Online-Speicher folgen.</p>
-        {!confirmReset ? (
-          <button className="btn-danger-link" onClick={() => setConfirmReset(true)}>Alle Daten löschen und neu starten</button>
-        ) : (
-          <div className="confirm">
-            <p>Profil, {projects.length} Projekte und {tasks.length} Aufgaben endgültig löschen?</p>
-            <div className="confirm-row">
-              <button className="btn ghost" onClick={() => setConfirmReset(false)}>Abbrechen</button>
-              <button className="btn danger" onClick={resetAll}>Alles löschen</button>
+      {cloudEnabled ? <AccountCard /> : (
+        <div className="card pad">
+          <h3>Deine Daten</h3>
+          <p className="muted">Alles wird derzeit nur auf diesem Gerät gespeichert. Wenn du die App oder die Website-Daten in Safari löschst, sind sie weg.</p>
+          {!confirmReset ? (
+            <button className="btn-danger-link" onClick={() => setConfirmReset(true)}>Alle Daten löschen und neu starten</button>
+          ) : (
+            <div className="confirm">
+              <p>Profil, {projects.length} Projekte und {tasks.length} Aufgaben endgültig löschen?</p>
+              <div className="confirm-row">
+                <button className="btn ghost" onClick={() => setConfirmReset(false)}>Abbrechen</button>
+                <button className="btn danger" onClick={resetAll}>Alles löschen</button>
+              </div>
             </div>
-          </div>
-        )}
-      </div>
+          )}
+        </div>
+      )}
       <p className="version-note">Livo · Version vom {new Date(__BUILD_ID__).toLocaleString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })} Uhr</p>
     </Page>
+  )
+}
+
+function syncText(status: ReturnType<typeof useCloud>['status'], last: Date | null) {
+  if (status === 'syncing') return 'Wird gespeichert …'
+  if (status === 'offline') return 'Offline – wird gespeichert, sobald du wieder online bist'
+  if (status === 'error') return 'Speichern hat nicht geklappt – wird erneut versucht'
+  if (!last) return 'Gespeichert in der Cloud'
+  const min = Math.round((Date.now() - last.getTime()) / 60000)
+  return `Gespeichert in der Cloud · ${min < 1 ? 'gerade eben' : `vor ${min} Min.`}`
+}
+
+/** Konto: Status des Online-Speichers, Abmelden, Konto löschen. */
+function AccountCard() {
+  const { session, status, lastSync, syncNow, signOut, deleteAccount } = useCloud()
+  const [busy, setBusy] = useState<'' | 'out' | 'delete'>('')
+  const [confirm, setConfirm] = useState(false)
+  const [error, setError] = useState('')
+  const [, tick] = useState(0)
+  useEffect(() => { const t = setInterval(() => tick((x) => x + 1), 30000); return () => clearInterval(t) }, [])
+  const problem = status === 'error' || status === 'offline'
+
+  return (
+    <div className="card pad account">
+      <h3>Dein Konto</h3>
+      <p className="muted">Angemeldet als <strong>{session?.user.email}</strong></p>
+      <button className={`sync-row${problem ? ' warn' : ''}`} onClick={() => syncNow()} aria-label="Jetzt speichern">
+        {status === 'syncing' ? <Loader2 size={18} className="spin" /> : problem ? <CloudOff size={18} /> : <Cloud size={18} />}
+        <span>{syncText(status, lastSync)}</span>
+        <RefreshCw size={16} />
+      </button>
+      <p className="muted small">Deine Daten liegen verschlüsselt auf Servern in der EU und sind auf allen Geräten verfügbar, auf denen du dich anmeldest.</p>
+
+      <button className="btn ghost block" disabled={!!busy} onClick={async () => { setBusy('out'); await signOut(); }}>
+        {busy === 'out' ? <Loader2 size={18} className="spin" /> : <LogOut size={18} />} Abmelden
+      </button>
+
+      {!confirm ? (
+        <button className="btn-danger-link" onClick={() => setConfirm(true)}>Konto löschen</button>
+      ) : (
+        <div className="confirm">
+          <p><AlertTriangle size={16} /> Dein Konto und <strong>alle</strong> Daten (Profil, Projekte, Aufgaben, Dokumente) werden endgültig gelöscht. Das kann nicht rückgängig gemacht werden.</p>
+          <div className="confirm-row">
+            <button className="btn ghost" onClick={() => { setConfirm(false); setError('') }} disabled={!!busy}>Abbrechen</button>
+            <button className="btn danger" disabled={!!busy} onClick={async () => {
+              setBusy('delete'); setError('')
+              try { await deleteAccount() } catch { setError('Das Konto konnte nicht gelöscht werden. Bitte prüfe deine Internetverbindung.'); setBusy('') }
+            }}>{busy === 'delete' ? <Loader2 size={18} className="spin" /> : null} Endgültig löschen</button>
+          </div>
+          {error && <p className="form-error">{error}</p>}
+        </div>
+      )}
+    </div>
   )
 }

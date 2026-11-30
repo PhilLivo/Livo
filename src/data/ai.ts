@@ -1,5 +1,6 @@
 import type { Profile, Project, Task } from './store'
 import { todayISO } from './templates'
+import { authHeaders } from './cloud'
 
 /** Was die KI über deine Daten erfährt (nur das Nötigste, keine Fotos). */
 export function buildContext(profile: Profile | null, projects: Project[], tasks: Task[]) {
@@ -24,13 +25,14 @@ export async function askAi(body: object, onText?: (fullText: string) => void, s
   let res: Response
   try {
     res = await fetch('./api/ai', {
-      method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body), signal,
+      method: 'POST', headers: { 'content-type': 'application/json', ...(await authHeaders()) }, body: JSON.stringify(body), signal,
     })
   } catch {
     throw new AiError('Keine Internetverbindung. Bitte versuche es erneut, wenn du online bist.')
   }
 
   if (res.status === 404) throw new AiError('Der KI-Server ist noch nicht eingerichtet.', true)
+  if (res.status === 401) throw new AiError('Bitte melde dich erneut an (Profil → Abmelden → wieder anmelden).')
   if (!res.ok || !res.body) {
     let msg = 'Die KI ist gerade nicht erreichbar.'
     try { msg = ((await res.json()) as { error?: string }).error ?? msg } catch { /* kein JSON */ }

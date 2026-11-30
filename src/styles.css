@@ -331,3 +331,18 @@ textarea { font: inherit; resize: vertical; }
 .rem-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 6px; }
 .rem-prompt { padding: 8px 8px 8px 12px; gap: 4px; margin-top: 18px; }
 .rem-prompt-main { flex: 1; display: flex; align-items: center; gap: 12px; min-width: 0; }
+
+/* ---------- Konto ---------- */
+.splash { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; min-height: 100vh; }
+.auth .ob-small { display: flex; align-items: center; justify-content: center; gap: 6px; }
+.code-input { font-size: 28px !important; letter-spacing: 0.3em; text-align: center; font-variant-numeric: tabular-nums; }
+.auth-links { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.auth-links .link-btn { display: inline-flex; align-items: center; gap: 4px; }
+.link-btn:disabled { color: var(--muted); }
+.account { gap: 10px; margin-bottom: 14px; }
+.account .btn.ghost { margin-top: 4px; }
+.sync-row { display: flex; align-items: center; gap: 8px; background: var(--green-soft); color: var(--green-dark); border-radius: 12px; padding: 10px 12px; font-size: 14px; font-weight: 500; }
+.sync-row span { flex: 1; }
+.sync-row.warn { background: #fff7e8; color: #8a5a10; }
+.muted.small { font-size: 13px; }
+.confirm p svg { vertical-align: -3px; color: #c0262d; }

@@ -1,0 +1,42 @@
+/**
+ * Prüft auf dem Server, ob eine Anfrage von einer angemeldeten Person kommt (Supabase).
+ * Ist Supabase nicht eingerichtet, ist die Prüfung aus (Livo läuft dann ohne Konten).
+ */
+export interface SupabaseEnv { url?: string; anonKey?: string }
+
+export type AuthResult = { ok: true; userId: string | null; token: string | null } | { ok: false; response: Response }
+
+const json = (status: number, body: unknown) =>
+  new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } })
+
+export async function verifyUser(request: Request, env: SupabaseEnv): Promise<AuthResult> {
+  if (!env.url || !env.anonKey) return { ok: true, userId: null, token: null }
+  const token = request.headers.get('authorization')?.match(/^Bearer\s+(.+)$/i)?.[1]
+  if (!token) return { ok: false, response: json(401, { error: 'Bitte melde dich an.' }) }
+  try {
+    const res = await fetch(`${env.url}/auth/v1/user`, { headers: { apikey: env.anonKey, authorization: `Bearer ${token}` } })
+    if (!res.ok) return { ok: false, response: json(401, { error: 'Deine Anmeldung ist abgelaufen. Bitte melde dich erneut an.' }) }
+    const user = (await res.json()) as { id?: string }
+    if (!user.id) return { ok: false, response: json(401, { error: 'Bitte melde dich an.' }) }
+    return { ok: true, userId: user.id, token }
+  } catch (err) {
+    console.error('Livo: Anmeldeprüfung fehlgeschlagen', err)
+    return { ok: false, response: json(503, { error: 'Die Anmeldung kann gerade nicht geprüft werden. Bitte versuche es gleich noch einmal.' }) }
+  }
+}
+
+/** Zählt eine KI-Anfrage für heute. Gibt den neuen Stand zurück oder null, wenn das Zählen nicht klappt. */
+export async function bumpAiUsage(env: SupabaseEnv, token: string): Promise<number | null> {
+  try {
+    const res = await fetch(`${env.url}/rest/v1/rpc/bump_ai_usage`, {
+      method: 'POST',
+      headers: { apikey: env.anonKey!, authorization: `Bearer ${token}`, 'content-type': 'application/json' },
+      body: '{}',
+    })
+    if (!res.ok) { console.error('Livo: KI-Zähler', res.status, await res.text()); return null }
+    return Number(await res.json())
+  } catch (err) {
+    console.error('Livo: KI-Zähler nicht erreichbar', err)
+    return null
+  }
+}

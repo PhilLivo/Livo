@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { addDays, TEMPLATES } from './templates'
 
 export type LifeEventType = 'umzug' | 'geburt' | 'hochzeit' | 'jobwechsel' | 'trennung' | 'sonstiges'
@@ -10,6 +10,7 @@ export interface Profile {
   city?: string
   photo?: string // data:-URL, verkleinert
   createdAt: string
+  updatedAt?: string
 }
 
 export interface Project {
@@ -17,6 +18,7 @@ export interface Project {
   title: string
   type: LifeEventType
   date?: string // Stichtag (ISO yyyy-mm-dd)
+  updatedAt?: string // für den Abgleich zwischen Geräten
 }
 
 export interface Task {
@@ -27,6 +29,7 @@ export interface Task {
   due?: string // ISO yyyy-mm-dd
   status: TaskStatus
   kind: TaskKind
+  updatedAt?: string
 }
 
 export const LIFE_EVENTS: Record<LifeEventType, { label: string; emoji: string; dateLabel: string; defaultTitle: string }> = {
@@ -54,9 +57,21 @@ export interface SavedDocument {
   fristen: { titel: string; datum: string | null; beschreibung: string }[]
   naechsteSchritte: string[]
   dringlichkeit: 'hoch' | 'mittel' | 'niedrig'
+  updatedAt?: string
 }
 
-interface State { profile: Profile | null; projects: Project[]; tasks: Task[]; documents: SavedDocument[] }
+export type SyncTable = 'projects' | 'tasks' | 'documents'
+/** Merkt sich Gelöschtes, bis der Server es erfahren hat. */
+export interface Tombstone { table: SyncTable; id: string; at: string }
+
+export interface State {
+  profile: Profile | null
+  projects: Project[]
+  tasks: Task[]
+  documents: SavedDocument[]
+  tombstones: Tombstone[]
+  ownerId?: string // Konto, zu dem die Daten auf diesem Gerät gehören
+}
 
 interface Store extends State {
   saveProfile: (p: Omit<Profile, 'createdAt'>) => void
@@ -71,24 +86,35 @@ interface Store extends State {
   deleteTask: (id: string) => void
   toggleTask: (id: string) => void
   resetAll: () => void
+  /** Für den Abgleich: aktueller Stand und Übernahme eines zusammengeführten Stands. */
+  snapshot: () => State
+  replaceState: (next: State) => void
+  /** Zählt nur Änderungen durch die Person (nicht durch den Abgleich). */
+  rev: number
 }
 
 const StoreContext = createContext<Store | null>(null)
 const KEY = 'livo-state-v2'
-const EMPTY: State = { profile: null, projects: [], tasks: [], documents: [] }
+export const EMPTY: State = { profile: null, projects: [], tasks: [], documents: [], tombstones: [] }
 
 function load(): State {
   try {
     const raw = localStorage.getItem(KEY)
-    if (raw) return { ...EMPTY, ...JSON.parse(raw) }
+    if (raw) return { ...EMPTY, ...JSON.parse(raw) } as State
   } catch { /* Speicher nicht verfügbar */ }
   return EMPTY
 }
 
-const uid = () => Math.random().toString(36).slice(2, 10)
+const uid = () => Array.from(crypto.getRandomValues(new Uint8Array(9)), (b) => (b % 36).toString(36)).join('') + Date.now().toString(36).slice(-3)
+const now = () => new Date().toISOString()
+const tomb = (table: SyncTable, ids: string[]): Tombstone[] => { const at = now(); return ids.map((id) => ({ table, id, at })) }
 
 export function StoreProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<State>(load)
+  const [rev, setRev] = useState(0)
+  const mutate = (fn: (s: State) => State) => { setState(fn); setRev((r) => r + 1) }
+  const ref = useRef(state)
+  ref.current = state
 
   useEffect(() => {
     try { localStorage.setItem(KEY, JSON.stringify(state)) } catch { /* z. B. Speicher voll */ }
@@ -96,43 +122,55 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   const value = useMemo<Store>(() => ({
     ...state,
-    saveProfile: (p) => setState((s) => ({
-      ...s, profile: { createdAt: s.profile?.createdAt ?? new Date().toISOString(), ...p },
+    saveProfile: (p) => mutate((s) => ({
+      ...s, profile: { createdAt: s.profile?.createdAt ?? now(), ...p, updatedAt: now() },
     })),
     addProject: (p, withTemplate) => {
-      const project: Project = { ...p, id: uid() }
+      const t0 = now()
+      const project: Project = { ...p, id: uid(), updatedAt: t0 }
       const tpl = withTemplate ? TEMPLATES[p.type] : []
       const tasks: Task[] = tpl.map((t) => ({
-        id: uid(), projectId: project.id, title: t.title, note: t.note, kind: t.kind, status: 'offen',
+        id: uid(), projectId: project.id, title: t.title, note: t.note, kind: t.kind, status: 'offen', updatedAt: t0,
         due: p.date && t.offset !== undefined ? addDays(p.date, t.offset) : undefined,
       }))
-      setState((s) => ({ ...s, projects: [...s.projects, project], tasks: [...s.tasks, ...tasks] }))
+      mutate((s) => ({ ...s, projects: [...s.projects, project], tasks: [...s.tasks, ...tasks] }))
       return project
     },
-    updateProject: (id, patch) => setState((s) => ({
-      ...s, projects: s.projects.map((p) => (p.id === id ? { ...p, ...patch } : p)),
+    updateProject: (id, patch) => mutate((s) => ({
+      ...s, projects: s.projects.map((p) => (p.id === id ? { ...p, ...patch, updatedAt: now() } : p)),
     })),
-    deleteProject: (id) => setState((s) => ({
-      ...s, projects: s.projects.filter((p) => p.id !== id), tasks: s.tasks.filter((t) => t.projectId !== id),
-    })),
-    addTask: (t) => setState((s) => ({ ...s, tasks: [...s.tasks, { ...t, id: uid() }] })),
-    addTasks: (list) => setState((s) => ({ ...s, tasks: [...s.tasks, ...list.map((t) => ({ ...t, id: uid() }))] })),
+    deleteProject: (id) => mutate((s) => {
+      const gone = s.tasks.filter((t) => t.projectId === id).map((t) => t.id)
+      return {
+        ...s, projects: s.projects.filter((p) => p.id !== id), tasks: s.tasks.filter((t) => t.projectId !== id),
+        tombstones: [...s.tombstones, ...tomb('projects', [id]), ...tomb('tasks', gone)],
+      }
+    }),
+    addTask: (t) => mutate((s) => ({ ...s, tasks: [...s.tasks, { ...t, id: uid(), updatedAt: now() }] })),
+    addTasks: (list) => mutate((s) => ({ ...s, tasks: [...s.tasks, ...list.map((t) => ({ ...t, id: uid(), updatedAt: now() }))] })),
     addDocument: (d) => {
-      const doc: SavedDocument = { ...d, id: uid(), createdAt: new Date().toISOString() }
-      setState((s) => ({ ...s, documents: [doc, ...s.documents] }))
+      const doc: SavedDocument = { ...d, id: uid(), createdAt: now(), updatedAt: now() }
+      mutate((s) => ({ ...s, documents: [doc, ...s.documents] }))
       return doc
     },
-    deleteDocument: (id) => setState((s) => ({ ...s, documents: s.documents.filter((d) => d.id !== id) })),
-    updateTask: (id, patch) => setState((s) => ({
-      ...s, tasks: s.tasks.map((t) => (t.id === id ? { ...t, ...patch } : t)),
+    deleteDocument: (id) => mutate((s) => ({
+      ...s, documents: s.documents.filter((d) => d.id !== id), tombstones: [...s.tombstones, ...tomb('documents', [id])],
     })),
-    deleteTask: (id) => setState((s) => ({ ...s, tasks: s.tasks.filter((t) => t.id !== id) })),
-    toggleTask: (id) => setState((s) => ({
+    updateTask: (id, patch) => mutate((s) => ({
+      ...s, tasks: s.tasks.map((t) => (t.id === id ? { ...t, ...patch, updatedAt: now() } : t)),
+    })),
+    deleteTask: (id) => mutate((s) => ({
+      ...s, tasks: s.tasks.filter((t) => t.id !== id), tombstones: [...s.tombstones, ...tomb('tasks', [id])],
+    })),
+    toggleTask: (id) => mutate((s) => ({
       ...s,
-      tasks: s.tasks.map((t) => (t.id === id ? { ...t, status: t.status === 'erledigt' ? 'offen' : 'erledigt' } : t)),
+      tasks: s.tasks.map((t) => (t.id === id ? { ...t, status: t.status === 'erledigt' ? 'offen' : 'erledigt', updatedAt: now() } : t)),
     })),
     resetAll: () => setState(EMPTY),
-  }), [state])
+    snapshot: () => ref.current,
+    replaceState: (next) => { ref.current = next; setState(next) },
+    rev,
+  }), [state, rev])
 
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>
 }

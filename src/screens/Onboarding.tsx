@@ -56,10 +56,10 @@ export function ProfileFields({ value, onChange }: {
   )
 }
 
-export default function Onboarding() {
+export default function Onboarding({ skipWelcome = false }: { skipWelcome?: boolean }) {
   const { saveProfile, addProject } = useStore()
   const navigate = useNavigate()
-  const [step, setStep] = useState(0)
+  const [step, setStep] = useState(skipWelcome ? 1 : 0)
   const [profile, setProfile] = useState<Omit<Profile, 'createdAt'>>({ name: '' })
   const [error, setError] = useState('')
   const [type, setType] = useState<LifeEventType>('umzug')

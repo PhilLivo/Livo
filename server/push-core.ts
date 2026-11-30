@@ -8,6 +8,7 @@
  * Speicher und Versand sind austauschbar, damit sich das auch lokal testen lässt.
  */
 import { generateVAPIDKeys, sendNotification, WebPushError, type PushSubscription } from 'web-push'
+import { verifyUser, type SupabaseEnv } from './auth'
 
 // ---------- Typen ----------
 
@@ -19,6 +20,7 @@ export interface Device {
   tz: string // z. B. Europe/Berlin
   reminders: Reminder[]
   lastDigest?: string // lokales Datum (yyyy-mm-dd) der letzten Zusammenfassung
+  userId?: string | null // Konto, zu dem das Gerät gehört
   updatedAt: string
 }
 
@@ -147,7 +149,7 @@ function deviceKey(body: Record<string, unknown>) {
 
 // ---------- HTTP-Schnittstelle: /api/push/{key|subscribe|sync|unsubscribe|test} ----------
 
-export async function handlePush(request: Request, kv: KV, makeSender: (v: Vapid) => Sender): Promise<Response> {
+export async function handlePush(request: Request, kv: KV, makeSender: (v: Vapid) => Sender, supabase: SupabaseEnv = {}): Promise<Response> {
   const json = (status: number, body: unknown) =>
     new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } })
   const action = new URL(request.url).pathname.split('/').filter(Boolean).pop()
@@ -155,6 +157,8 @@ export async function handlePush(request: Request, kv: KV, makeSender: (v: Vapid
   try {
     if (action === 'key' && request.method === 'GET') return json(200, { publicKey: (await getVapid(kv)).publicKey })
     if (request.method !== 'POST') return json(405, { error: 'Nur POST erlaubt.' })
+    const auth = await verifyUser(request, supabase)
+    if (!auth.ok) return auth.response
 
     const text = await request.text()
     if (text.length > 100_000) throw new BadRequest('Anfrage zu groß.')
@@ -168,7 +172,7 @@ export async function handlePush(request: Request, kv: KV, makeSender: (v: Vapid
       const device: Device = {
         subscription: { endpoint: sub.endpoint, keys: { p256dh: sub.keys.p256dh, auth: sub.keys.auth } },
         ...cleanSettings(body), reminders: cleanReminders(body.reminders),
-        lastDigest: prev?.lastDigest, updatedAt: new Date().toISOString(),
+        lastDigest: prev?.lastDigest, userId: auth.userId, updatedAt: new Date().toISOString(),
       }
       await kv.set(key, device)
       return json(200, { ok: true })
@@ -177,11 +181,14 @@ export async function handlePush(request: Request, kv: KV, makeSender: (v: Vapid
     if (action === 'sync') {
       const device = await kv.get<Device>(key)
       if (!device) return json(404, { error: 'Gerät nicht angemeldet.' })
+      if (device.userId && device.userId !== auth.userId) return json(403, { error: 'Dieses Gerät gehört zu einem anderen Konto.' })
       await kv.set(key, { ...device, ...cleanSettings(body), reminders: cleanReminders(body.reminders), updatedAt: new Date().toISOString() })
       return json(200, { ok: true })
     }
 
     if (action === 'unsubscribe') {
+      const device = await kv.get<Device>(key)
+      if (device?.userId && device.userId !== auth.userId) return json(403, { error: 'Dieses Gerät gehört zu einem anderen Konto.' })
       await kv.delete(key)
       return json(200, { ok: true })
     }
@@ -189,6 +196,7 @@ export async function handlePush(request: Request, kv: KV, makeSender: (v: Vapid
     if (action === 'test') {
       const device = await kv.get<Device>(key)
       if (!device) return json(404, { error: 'Gerät nicht angemeldet.' })
+      if (device.userId && device.userId !== auth.userId) return json(403, { error: 'Dieses Gerät gehört zu einem anderen Konto.' })
       const send = makeSender(await getVapid(kv))
       const result = await send(device.subscription, {
         title: 'Livo-Erinnerungen sind aktiv ✅',

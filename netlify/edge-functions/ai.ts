@@ -9,6 +9,7 @@ export default (request: Request) =>
   handleAi(request, {
     apiKey: Netlify.env.get('ANTHROPIC_API_KEY'),
     baseURL: Netlify.env.get('ANTHROPIC_BASE_URL'),
+    supabase: { url: Netlify.env.get('VITE_SUPABASE_URL'), anonKey: Netlify.env.get('VITE_SUPABASE_ANON_KEY') },
   })
 
 export const config = { path: '/api/ai' }

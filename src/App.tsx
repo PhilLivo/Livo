@@ -8,6 +8,10 @@ import { AiPlanScreen, AssistantScreen, DocumentDetailScreen, DocumentsScreen } 
 import { SheetProvider, useSheets } from './components/Sheets'
 import { useStore } from './data/store'
 import { PushProvider } from './components/Reminders'
+import { CloudProvider, cloudEnabled, useCloud } from './data/cloud'
+import AuthScreen from './screens/AuthScreen'
+import { LogoMark } from './components/Logo'
+import { disablePush, loadPushSettings } from './push'
 
 const TABS = [
   { to: '/', label: 'Home', icon: HomeIcon, fill: true },
@@ -48,10 +52,31 @@ function TabBar() {
   )
 }
 
-export default function App() {
-  const { profile } = useStore()
+/** Beim Abmelden Erinnerungen für dieses Gerät abbestellen, damit keine fremden Fristen ankommen. */
+async function turnOffPush() {
+  const settings = loadPushSettings()
+  if (settings.enabled) await disablePush(settings).catch(() => {})
+}
 
-  if (!profile) return <div className="app"><Onboarding /></div>
+function Splash({ text }: { text?: string }) {
+  return (
+    <div className="app splash">
+      <LogoMark size={72} />
+      {text && <p className="muted">{text}</p>}
+    </div>
+  )
+}
+
+function Gate() {
+  const { profile } = useStore()
+  const cloud = useCloud()
+
+  if (cloudEnabled) {
+    if (!cloud.ready) return <Splash />
+    if (!cloud.session) return <div className="app"><AuthScreen /></div>
+    if (!cloud.firstSyncDone) return <Splash text="Deine Daten werden geladen …" />
+  }
+  if (!profile) return <div className="app"><Onboarding skipWelcome={cloudEnabled} /></div>
 
   return (
     <SheetProvider>
@@ -79,4 +104,8 @@ export default function App() {
       </PushProvider>
     </SheetProvider>
   )
+}
+
+export default function App() {
+  return <CloudProvider onSignedOut={turnOffPush}><Gate /></CloudProvider>
 }

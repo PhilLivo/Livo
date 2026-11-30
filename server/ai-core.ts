@@ -11,9 +11,12 @@
  *   {"t":"error","message":"..."} Fehler (deutscher Text für die App)
  */
 import Anthropic from '@anthropic-ai/sdk'
+import { bumpAiUsage, verifyUser, type SupabaseEnv } from './auth.ts'
 
 const MODEL = 'claude-opus-5-5'
 const MAX_BODY_BYTES = 12 * 1024 * 1024
+/** Höchstzahl KI-Anfragen pro Person und Tag (Kostenschutz) */
+const DAILY_AI_LIMIT = 40
 
 // ---------- Eingaben aus der App ----------
 
@@ -214,13 +217,23 @@ function friendlyError(err: unknown): string {
 
 // ---------- Handler ----------
 
-export async function handleAi(request: Request, env: { apiKey?: string; baseURL?: string }): Promise<Response> {
+export async function handleAi(request: Request, env: { apiKey?: string; baseURL?: string; supabase?: SupabaseEnv }): Promise<Response> {
   const json = (status: number, body: unknown) =>
     new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json; charset=utf-8' } })
 
   if (request.method !== 'POST') return json(405, { error: 'Nur POST erlaubt.' })
   if (!env.apiKey) return json(503, { error: 'Die KI ist auf dem Server noch nicht eingerichtet (ANTHROPIC_API_KEY fehlt).' })
   if (Number(request.headers.get('content-length') ?? 0) > MAX_BODY_BYTES) return json(413, { error: 'Die Datei ist zu groß (max. ca. 8 MB).' })
+
+  // Nur angemeldete Personen (wenn Konten eingerichtet sind)
+  const auth = await verifyUser(request, env.supabase ?? {})
+  if (!auth.ok) return auth.response
+  if (auth.token && env.supabase) {
+    const used = await bumpAiUsage(env.supabase, auth.token)
+    if (used !== null && used > DAILY_AI_LIMIT) {
+      return json(429, { error: `Du hast heute schon ${DAILY_AI_LIMIT} KI-Anfragen gestellt. Morgen geht es weiter.` })
+    }
+  }
 
   let body: AiRequest
   let params: ReturnType<typeof buildRequest>

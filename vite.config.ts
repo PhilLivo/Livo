@@ -27,6 +27,7 @@ function versionFile(): Plugin {
 
 /** Lokal (npm run dev / preview) dieselbe KI-Schnittstelle wie bei Netlify anbieten. */
 function localAiApi(env: Record<string, string>): Plugin {
+  const supabaseEnv = { url: env.VITE_SUPABASE_URL, anonKey: env.VITE_SUPABASE_ANON_KEY }
   const middleware: Connect.NextHandleFunction = async (req, res, next) => {
     if (!req.url?.startsWith('/api/ai') && !req.url?.startsWith('/api/push')) return next()
     const chunks: Buffer[] = []
@@ -36,8 +37,8 @@ function localAiApi(env: Record<string, string>): Plugin {
       body: req.method === 'POST' ? Buffer.concat(chunks) : undefined,
     })
     const response = req.url.startsWith('/api/push')
-      ? await handlePush(request, memoryKV, (v) => webPushSender(v, 'https://localhost'))
-      : await handleAi(request, { apiKey: env.ANTHROPIC_API_KEY, baseURL: env.ANTHROPIC_BASE_URL })
+      ? await handlePush(request, memoryKV, (v) => webPushSender(v, 'https://localhost'), supabaseEnv)
+      : await handleAi(request, { apiKey: env.ANTHROPIC_API_KEY, baseURL: env.ANTHROPIC_BASE_URL, supabase: supabaseEnv })
     res.statusCode = response.status
     response.headers.forEach((v, k) => res.setHeader(k, v))
     if (response.body) Readable.fromWeb(response.body as import('node:stream/web').ReadableStream).pipe(res)

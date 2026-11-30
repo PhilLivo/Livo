@@ -12,6 +12,20 @@ Jeder Push auf `main` wird von Netlify automatisch gebaut und veröffentlicht. D
 - Bei Netlify läuft das als Edge Function unter `/api/ai` (`netlify/edge-functions/ai.ts`).
 - Der Schlüssel wird in Netlify unter „Environment variables“ als `ANTHROPIC_API_KEY` eingetragen und gelangt nie in die App.
 
+## Konten & Online-Speicher (Supabase)
+
+- Anmeldung ohne Passwort per 6-stelligem E-Mail-Code (`src/screens/AuthScreen.tsx`).
+- Abgleich Gerät ↔ Cloud mit „neueste Änderung gewinnt“, inkl. Löschungen (`src/data/sync.ts`, `src/data/cloud.tsx`).
+- Datenbank-Schema mit Zugriffsschutz (Row Level Security): `supabase/schema.sql`.
+- KI und Erinnerungen nehmen nur Anfragen angemeldeter Personen an (`server/auth.ts`), KI max. 40 Anfragen pro Person und Tag.
+- Ohne `VITE_SUPABASE_URL` / `VITE_SUPABASE_ANON_KEY` läuft Livo wie bisher nur auf dem Gerät.
+
+Einrichtung:
+1. Projekt auf supabase.com anlegen (Region: Frankfurt).
+2. SQL Editor → Inhalt von `supabase/schema.sql` ausführen.
+3. Authentication → Emails → Vorlage „Magic Link“: `{{ .Token }}` in den Text aufnehmen (der Code).
+4. In Netlify `VITE_SUPABASE_URL` und `VITE_SUPABASE_ANON_KEY` eintragen und neu veröffentlichen.
+
 ## Lokal starten
 
 ```bash

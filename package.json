@@ -12,6 +12,7 @@
   "dependencies": {
     "@anthropic-ai/sdk": "^1.14.0",
     "@netlify/blobs": "^11.1.12",
+    "@supabase/supabase-js": "^2.119.2",
     "lucide-react": "^0.460.0",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
