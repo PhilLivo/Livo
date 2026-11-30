@@ -16,13 +16,24 @@ export interface Reminder { title: string; due: string; project?: string }
 
 export interface Device {
   subscription: PushSubscription
-  hour: number // Uhrzeit (lokal), zu der die Zusammenfassung kommt
+  hour?: number // alt: eine feste Uhrzeit (nur noch für ältere Geräte)
+  times?: Frequency // wie oft am Tag erinnert wird
   tz: string // z. B. Europe/Berlin
   reminders: Reminder[]
   lastDigest?: string // lokales Datum (yyyy-mm-dd) der letzten Zusammenfassung
+  lastSlot?: string // „yyyy-mm-dd@hh“ der zuletzt verschickten Erinnerung
   userId?: string | null // Konto, zu dem das Gerät gehört
   updatedAt: string
 }
+
+/** Wie oft am Tag erinnert wird, und zu welchen Uhrzeiten (lokal, über den Tag verteilt) */
+export type Frequency = 2 | 5 | 7
+export const SCHEDULE: Record<Frequency, number[]> = {
+  2: [8, 18],
+  5: [8, 11, 14, 17, 20],
+  7: [8, 10, 12, 14, 16, 18, 20],
+}
+export const slotsOf = (d: Pick<Device, 'times' | 'hour'>) => (d.times ? SCHEDULE[d.times] : [d.hour ?? 8])
 
 export interface KV {
   get<T>(key: string): Promise<T | null>
@@ -89,11 +100,12 @@ const list = (items: Reminder[]) => {
   return names.join(', ') + (items.length > 3 ? ` und ${items.length - 3} weitere` : '')
 }
 
-export function buildDigest(reminders: Reminder[], today: string): Payload | null {
+/** first: erste Erinnerung des Tages (mit „morgen fällig“). Spätere nur, wenn heute noch etwas offen ist. */
+export function buildDigest(reminders: Reminder[], today: string, first = true): Payload | null {
   const tomorrow = addDays(today, 1)
   const overdue = reminders.filter((r) => r.due < today)
   const dueToday = reminders.filter((r) => r.due === today)
-  const dueTomorrow = reminders.filter((r) => r.due === tomorrow)
+  const dueTomorrow = first ? reminders.filter((r) => r.due === tomorrow) : []
   const total = overdue.length + dueToday.length + dueTomorrow.length
   if (!total) return null
 
@@ -135,11 +147,11 @@ function cleanReminders(input: unknown): Reminder[] {
 }
 
 function cleanSettings(body: Record<string, unknown>) {
-  const hour = Number(body.hour)
+  const times = Number(body.times)
   const tz = typeof body.tz === 'string' ? body.tz : 'Europe/Berlin'
   try { new Intl.DateTimeFormat('de-DE', { timeZone: tz }) } catch { throw new BadRequest('Unbekannte Zeitzone.') }
-  if (!Number.isInteger(hour) || hour < 0 || hour > 23) throw new BadRequest('Ungültige Uhrzeit.')
-  return { hour, tz }
+  if (!(times in SCHEDULE)) throw new BadRequest('Ungültige Häufigkeit.')
+  return { times: times as Frequency, tz, hour: undefined }
 }
 
 function deviceKey(body: Record<string, unknown>) {
@@ -200,7 +212,7 @@ export async function handlePush(request: Request, kv: KV, makeSender: (v: Vapid
       const send = makeSender(await getVapid(kv))
       const result = await send(device.subscription, {
         title: 'Livo-Erinnerungen sind aktiv ✅',
-        body: `So sieht es aus, wenn Livo dich an Fristen erinnert. Deine tägliche Übersicht kommt um ${device.hour} Uhr.`,
+        body: `So sieht es aus, wenn Livo dich an Fristen erinnert. Du wirst ${slotsOf(device).length}× am Tag erinnert, wenn etwas fällig ist (${slotsOf(device).join(', ')} Uhr).`,
         badge: 0, tag: 'test',
       })
       if (result === 'gone') { await kv.delete(key); return json(410, { error: 'Benachrichtigungen sind auf diesem Gerät abgeschaltet.' }) }
@@ -226,16 +238,17 @@ export async function runDigest(kv: KV, makeSender: (v: Vapid) => Sender, now = 
     const device = await kv.get<Device>(key)
     if (!device) continue
     const { date, hour } = localNow(device.tz, now)
-    // Zur gewünschten Stunde senden, höchstens einmal pro Tag.
-    if (hour !== device.hour || device.lastDigest === date) { stats.skipped++; continue }
-    const payload = buildDigest(device.reminders, date)
+    const slot = `${date}@${hour}`
+    // Nur zu den geplanten Uhrzeiten senden, jede höchstens einmal.
+    if (!slotsOf(device).includes(hour) || device.lastSlot === slot) { stats.skipped++; continue }
+    const payload = buildDigest(device.reminders, date, device.lastDigest !== date)
     try {
       if (payload) {
         const result = await send(device.subscription, payload)
         if (result === 'gone') { await kv.delete(key); stats.removed++; continue }
         stats.sent++
       } else stats.skipped++
-      await kv.set(key, { ...device, lastDigest: date })
+      await kv.set(key, { ...device, lastSlot: slot, ...(payload ? { lastDigest: date } : {}) })
     } catch (err) {
       stats.failed++
       console.error('Livo: Zusammenfassung fehlgeschlagen', err)

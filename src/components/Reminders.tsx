@@ -3,7 +3,7 @@ import { Bell, BellOff, Check, Loader2, Share, X } from 'lucide-react'
 import { useStore } from '../data/store'
 import { useCloud } from '../data/cloud'
 import {
-  disablePush, enablePush, loadPushSettings, pushSupport, remindersFrom, savePushSettings, sendTestPush, syncPush, updateAppBadge,
+  FREQUENCIES, disablePush, enablePush, loadPushSettings, pushSupport, remindersFrom, savePushSettings, sendTestPush, syncPush, updateAppBadge,
   type PushSettings,
 } from '../push'
 
@@ -24,7 +24,7 @@ export function PushProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (!settings.enabled) return
     const reminders = remindersFrom(tasks, projects, myId)
-    const sig = JSON.stringify([reminders, settings.hour])
+    const sig = JSON.stringify([reminders, settings.times])
     if (sig === last.current) return
     const t = setTimeout(async () => {
       try {
@@ -42,7 +42,6 @@ export function PushProvider({ children }: { children: ReactNode }) {
   return <PushContext.Provider value={{ settings, setSettings }}>{children}</PushContext.Provider>
 }
 
-const HOURS = [6, 7, 8, 9, 10, 12, 14, 17, 18, 19, 20, 21]
 
 /** Karte im Profil: Erinnerungen ein-/ausschalten, Uhrzeit, Test. */
 export function ReminderSettings() {
@@ -59,7 +58,7 @@ export function ReminderSettings() {
   }
   const turnOn = () => run(async () => {
     setSettings(await enablePush(settings, remindersFrom(tasks, projects)))
-    setMsg({ ok: true, text: `Erinnerungen sind an. Du bekommst täglich um ${settings.hour} Uhr eine Übersicht, wenn etwas fällig ist.` })
+    setMsg({ ok: true, text: `Erinnerungen sind an: ${settings.times}× am Tag, wenn etwas fällig ist.` })
   })
   const turnOff = () => run(async () => { setSettings(await disablePush(settings)); setMsg({ ok: true, text: 'Erinnerungen sind aus.' }) })
   const test = () => run(async () => { await sendTestPush(settings); setMsg({ ok: true, text: 'Test gesendet. Die Mitteilung sollte gleich erscheinen.' }) })
@@ -70,7 +69,7 @@ export function ReminderSettings() {
         <span className={`task-icon ${settings.enabled ? 'tone-green' : 'tone-orange'}`}>{settings.enabled ? <Bell size={22} /> : <BellOff size={22} />}</span>
         <div className="grow">
           <h3>Erinnerungen</h3>
-          <p className="muted">{settings.enabled ? `An · täglich um ${settings.hour} Uhr` : 'Aus'}</p>
+          <p className="muted">{settings.enabled ? `An · ${settings.times}× am Tag` : 'Aus'}</p>
         </div>
       </div>
 
@@ -82,12 +81,15 @@ export function ReminderSettings() {
 
       {support === 'ok' && (
         <>
-          <p className="muted">Livo meldet sich einmal am Tag, wenn Aufgaben überfällig, heute oder morgen fällig sind. An Tagen ohne Fristen bleibt es still.</p>
-          <label className="field">Uhrzeit
-            <select id="reminder-hour" value={settings.hour} disabled={busy} onChange={(e) => setSettings({ ...settings, hour: Number(e.target.value) })}>
-              {HOURS.map((h) => <option key={h} value={h}>{h}:00 Uhr</option>)}
-            </select>
-          </label>
+          <p className="muted">Livo meldet sich, wenn Aufgaben überfällig, heute oder morgen fällig sind. Die erste Erinnerung des Tages zeigt alles, spätere nur noch, was heute offen ist. Ohne Fristen bleibt es still.</p>
+          <div className="freq">
+            {FREQUENCIES.map((f) => (
+              <button key={f.times} type="button" className={`freq-opt${settings.times === f.times ? ' on' : ''}`} disabled={busy}
+                onClick={() => setSettings({ ...settings, times: f.times })}>
+                <strong>{f.label}</strong><span>{f.hours}</span>
+              </button>
+            ))}
+          </div>
           {settings.enabled ? (
             <div className="rem-actions">
               <button className="btn ghost" onClick={test} disabled={busy}>Test senden</button>

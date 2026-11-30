@@ -78,7 +78,7 @@ export function ProfileScreen() {
       </Section>
 
       <Section title="App">
-        <Row to="/einstellungen/erinnerungen" icon={<Bell size={18} />} tone="orange" label="Erinnerungen" value={push.enabled ? `${push.hour}:00 Uhr` : 'Aus'} />
+        <Row to="/einstellungen/erinnerungen" icon={<Bell size={18} />} tone="orange" label="Erinnerungen" value={push.enabled ? `${push.times}× am Tag` : 'Aus'} />
         <Row to="/einstellungen/darstellung" icon={<Moon size={18} />} tone="blue" label="Darstellung" value={THEME_LABEL[loadTheme()]} />
       </Section>
 

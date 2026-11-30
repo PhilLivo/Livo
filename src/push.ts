@@ -8,15 +8,21 @@ import { authHeaders } from './data/cloud'
 
 const KEY = 'livo-push-v1'
 
-export interface PushSettings { enabled: boolean; hour: number; deviceId: string }
+export type Frequency = 2 | 5 | 7
+export const FREQUENCIES: { times: Frequency; label: string; hours: string }[] = [
+  { times: 2, label: '2× am Tag', hours: '8 und 18 Uhr' },
+  { times: 5, label: '5× am Tag', hours: '8, 11, 14, 17 und 20 Uhr' },
+  { times: 7, label: '7× am Tag', hours: 'alle 2 Stunden von 8 bis 20 Uhr' },
+]
+export interface PushSettings { enabled: boolean; times: Frequency; deviceId: string }
 
 export function loadPushSettings(): PushSettings {
   try {
     const s = JSON.parse(localStorage.getItem(KEY) ?? 'null') as PushSettings | null
-    if (s?.deviceId) return s
+    if (s?.deviceId) return { ...s, times: ([2, 5, 7] as number[]).includes(s.times) ? s.times : 2 }
   } catch { /* nicht verfügbar */ }
   const id = Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, '0')).join('')
-  return { enabled: false, hour: 8, deviceId: id }
+  return { enabled: false, times: 2, deviceId: id }
 }
 
 export function savePushSettings(s: PushSettings) {
@@ -79,7 +85,7 @@ export async function enablePush(settings: PushSettings, reminders: ReturnType<t
   let sub = await reg.pushManager.getSubscription()
   if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: base64ToBytes(publicKey) })
 
-  const res = await post('subscribe', { deviceId: settings.deviceId, subscription: sub.toJSON(), hour: settings.hour, tz: tz(), reminders })
+  const res = await post('subscribe', { deviceId: settings.deviceId, subscription: sub.toJSON(), times: settings.times, tz: tz(), reminders })
   if (!res.ok) throw new Error(((await res.json().catch(() => ({}))) as { error?: string }).error ?? 'Anmeldung fehlgeschlagen.')
   const next = { ...settings, enabled: true }
   savePushSettings(next)
@@ -99,7 +105,7 @@ export async function disablePush(settings: PushSettings): Promise<PushSettings>
 
 /** Fristen und Uhrzeit an den Dienst schicken. Meldet false, wenn das Gerät neu angemeldet werden muss. */
 export async function syncPush(settings: PushSettings, reminders: ReturnType<typeof remindersFrom>) {
-  const res = await post('sync', { deviceId: settings.deviceId, hour: settings.hour, tz: tz(), reminders })
+  const res = await post('sync', { deviceId: settings.deviceId, times: settings.times, tz: tz(), reminders })
   return res.status !== 404
 }
 

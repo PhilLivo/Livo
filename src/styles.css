@@ -532,6 +532,14 @@ textarea { font: inherit; resize: vertical; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .house-art, :root:not([data-theme="light"]) .project-art { filter: brightness(.85); } }
 .theme-seg { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); }
 
+/* ---------- Häufigkeit der Erinnerungen ---------- */
+.freq { display: flex; flex-direction: column; gap: 8px; margin-top: 6px; }
+.freq-opt { display: flex; flex-direction: column; gap: 2px; padding: 12px 14px; border-radius: 14px; border: 1.5px solid var(--border); background: var(--card); }
+.freq-opt strong { font-size: 16px; }
+.freq-opt span { font-size: 13.5px; color: var(--muted); }
+.freq-opt.on { border-color: var(--green); background: var(--green-soft); }
+.freq-opt.on strong { color: var(--green-dark); }
+
 /* ---------- Einstellungen ---------- */
 .set-section { margin-top: 18px; }
 .set-title { font-size: 13px; font-weight: 600; color: var(--muted); text-transform: none; margin: 0 0 8px 14px; }
