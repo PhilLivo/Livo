@@ -3,7 +3,8 @@ import { NavLink, Route, Routes, useLocation } from 'react-router-dom'
 import { BarChart3, CalendarDays, Home as HomeIcon, Plus, User } from 'lucide-react'
 import Home from './screens/Home'
 import Onboarding from './screens/Onboarding'
-import { CalendarScreen, FamilyScreen, FinanceScreen, PlanScreen, ProfileScreen, ProjectScreen } from './screens/Screens'
+import { CalendarScreen, FamilyScreen, PlanScreen, ProfileScreen, ProjectScreen } from './screens/Screens'
+import { FinanceScreen, ProjectFinanceScreen } from './screens/Finance'
 import { AiPlanScreen, AssistantScreen, DocumentDetailScreen, DocumentsScreen } from './screens/AiScreens'
 import { SheetProvider, useSheets } from './components/Sheets'
 import { useStore } from './data/store'
@@ -95,6 +96,7 @@ function Gate() {
             <Route path="/ki-plan/:id" element={<AiPlanScreen />} />
             <Route path="/familie" element={<FamilyScreen />} />
             <Route path="/finanzen" element={<FinanceScreen />} />
+            <Route path="/finanzen/:id" element={<ProjectFinanceScreen />} />
             <Route path="/profil" element={<ProfileScreen />} />
             <Route path="*" element={<Home />} />
           </Routes>

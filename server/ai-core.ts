@@ -31,6 +31,7 @@ type AiRequest =
   | { action: 'chat'; context: AppContext; messages: { role: 'user' | 'assistant'; text: string }[] }
   | { action: 'plan'; context: AppContext; projectId: string; situation: string }
   | { action: 'document'; context: AppContext; files: { mediaType: string; data: string }[]; hint?: string }
+  | { action: 'costs'; context: AppContext; projectId: string; situation: string; existing?: string[] }
 
 // ---------- Prompts ----------
 
@@ -71,6 +72,39 @@ Deine Aufgabe jetzt: Die Person hat ein Schreiben fotografiert oder hochgeladen 
 - naechsteSchritte: was die Person konkret tun sollte, in sinnvoller Reihenfolge.
 - dringlichkeit: hoch (Frist unter 14 Tagen, Geld- oder Rechtsfolgen), mittel oder niedrig.
 - Wenn das Bild unlesbar ist oder kein Schreiben zeigt, sag das in zusammenfassung und lass die Listen leer.`
+
+const COSTS = `${BASE}
+
+Deine Aufgabe jetzt: Schätze die typischen Kosten für ein Lebensprojekt in Deutschland, passend zur beschriebenen Situation.
+- 5 bis 12 Kostenpunkte, die wirklich anfallen (keine Kleinigkeiten unter 20 €). Lass weg, was zur Situation nicht passt.
+- Übernimm keine Kostenpunkte, die die Person schon erfasst hat (Liste „Bereits erfasst“), auch nicht sinngemäß.
+- amount_eur: realistischer mittlerer Betrag in Euro (ganze Zahl), bezogen auf Region und Umfang. Lieber ehrlich als zu niedrig.
+- category: wohnen, umzug, einrichtung, gebuehren, versicherung, feier, kind, beratung oder sonstiges.
+- note: kurz, wovon der Preis abhängt oder eine typische Spanne („meist 600–1.500 € je nach Etage und Entfernung“).
+- hinweis: ein Satz mit dem wichtigsten Spartipp für diese Situation.`
+
+const COSTS_SCHEMA = {
+  type: 'object',
+  additionalProperties: false,
+  required: ['items', 'hinweis'],
+  properties: {
+    hinweis: { type: 'string' },
+    items: {
+      type: 'array',
+      items: {
+        type: 'object',
+        additionalProperties: false,
+        required: ['title', 'category', 'amount_eur', 'note'],
+        properties: {
+          title: { type: 'string' },
+          category: { type: 'string', enum: ['wohnen', 'umzug', 'einrichtung', 'gebuehren', 'versicherung', 'feier', 'kind', 'beratung', 'sonstiges'] },
+          amount_eur: { type: 'integer' },
+          note: { type: 'string' },
+        },
+      },
+    },
+  },
+}
 
 const PLAN_SCHEMA = {
   type: 'object',
@@ -178,6 +212,23 @@ ${existing || '(noch keine)'}`
       system: system(PLAN, contextText(req.context, false)),
       messages: [{ role: 'user', content: text }] as Anthropic.Beta.BetaMessageParam[],
       output_config: { effort: 'medium' as const, format: { type: 'json_schema' as const, schema: PLAN_SCHEMA } },
+    }
+  }
+
+  if (req.action === 'costs') {
+    const project = req.context.projects?.find((p) => p.id === req.projectId)
+    if (!project) throw new UserError('Projekt nicht gefunden.')
+    const existing = (req.existing ?? []).slice(0, 100).map((t) => `- ${String(t).slice(0, 120)}`).join('\n')
+    const text = `Lebensprojekt: ${project.title} (${project.type})
+Stichtag: ${project.date ?? 'noch keiner'}
+Situation in eigenen Worten: ${req.situation.trim().slice(0, 4000) || '(keine Angaben)'}
+
+Bereits erfasst:
+${existing || '(noch nichts)'}`
+    return {
+      system: system(COSTS, contextText(req.context, false)),
+      messages: [{ role: 'user', content: text }] as Anthropic.Beta.BetaMessageParam[],
+      output_config: { effort: 'medium' as const, format: { type: 'json_schema' as const, schema: COSTS_SCHEMA } },
     }
   }
 

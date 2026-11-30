@@ -120,3 +120,8 @@ export async function prepareFile(file: File): Promise<{ mediaType: string; data
   URL.revokeObjectURL(img.src)
   return { mediaType: 'image/jpeg', data, thumb, name: file.name }
 }
+
+export interface CostsResult {
+  hinweis: string
+  items: { title: string; category: import('./store').ExpenseCategory; amount_eur: number; note: string }[]
+}

@@ -26,6 +26,13 @@ Einrichtung:
 3. Authentication → Sign In / Providers → Email: „Confirm email“ ausschalten (ohne eigenen E-Mail-Versand).
 4. In Netlify `VITE_SUPABASE_URL` und `VITE_SUPABASE_ANON_KEY` eintragen und neu veröffentlichen.
 
+## Finanzen
+
+- Budget je Lebensprojekt, Ausgaben (geplant/bezahlt) mit Kategorien (`src/screens/Finance.tsx`).
+- „Geld, das dir zustehen kann“: Zuschüsse und Steuertipps je Lebensereignis (`src/data/finance.ts`).
+- Kostenschätzung per KI (Aktion `costs` in `server/ai-core.ts`).
+- Datenbank: `supabase/update-2-finanzen.sql` (in `schema.sql` enthalten).
+
 ## Lokal starten
 
 ```bash

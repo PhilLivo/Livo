@@ -5,25 +5,33 @@
  * Neue oder geänderte Einträge auf dem Gerät werden hochgeladen,
  * neuere Einträge aus der Cloud werden übernommen.
  */
-import type { Profile, Project, SavedDocument, State, SyncTable, Task, Tombstone } from './store'
+import type { Expense, Profile, Project, SavedDocument, State, SyncTable, Task, Tombstone } from './store'
 
 // ---------- Zeilen, wie sie in der Datenbank stehen ----------
 
 export interface ProfileRow { id: string; name: string; city: string | null; photo: string | null; created_at: string; updated_at: string }
-export interface ProjectRow { user_id: string; id: string; title: string; type: string; date: string | null; updated_at: string; deleted_at: string | null }
+export interface ProjectRow {
+  user_id: string; id: string; title: string; type: string; date: string | null
+  budget_cents: number | null; benefits: Project['benefits'] | null; updated_at: string; deleted_at: string | null
+}
+export interface ExpenseRow {
+  user_id: string; id: string; project_id: string; title: string; amount_cents: number; category: string
+  status: string; date: string | null; note: string | null; updated_at: string; deleted_at: string | null
+}
 export interface TaskRow {
   user_id: string; id: string; project_id: string; title: string; note: string | null; due: string | null
   status: string; kind: string; updated_at: string; deleted_at: string | null
 }
 export interface DocumentRow { user_id: string; id: string; data: Omit<SavedDocument, 'id' | 'createdAt' | 'updatedAt'>; created_at: string; updated_at: string; deleted_at: string | null }
 
-export interface RemoteData { profile: ProfileRow | null; projects: ProjectRow[]; tasks: TaskRow[]; documents: DocumentRow[] }
+export interface RemoteData { profile: ProfileRow | null; projects: ProjectRow[]; tasks: TaskRow[]; documents: DocumentRow[]; expenses: ExpenseRow[] }
 
 export interface PushPlan {
   profile: ProfileRow | null
   projects: ProjectRow[]
   tasks: TaskRow[]
   documents: DocumentRow[]
+  expenses: ExpenseRow[]
   /** Löschvermerke, die nach erfolgreichem Hochladen entfernt werden dürfen */
   doneTombstones: Tombstone[]
 }
@@ -33,9 +41,22 @@ export interface PushPlan {
 const EPOCH = '1970-01-01T00:00:00.000Z'
 const time = (iso?: string | null) => (iso ? Date.parse(iso) || 0 : 0)
 
-const toProject = (r: ProjectRow): Project => ({ id: r.id, title: r.title, type: r.type as Project['type'], date: r.date ?? undefined, updatedAt: r.updated_at })
+const toProject = (r: ProjectRow): Project => ({
+  id: r.id, title: r.title, type: r.type as Project['type'], date: r.date ?? undefined,
+  budget: r.budget_cents ?? undefined, benefits: r.benefits ?? undefined, updatedAt: r.updated_at,
+})
 const fromProject = (p: Project, userId: string): ProjectRow => ({
-  user_id: userId, id: p.id, title: p.title, type: p.type, date: p.date ?? null, updated_at: p.updatedAt ?? EPOCH, deleted_at: null,
+  user_id: userId, id: p.id, title: p.title, type: p.type, date: p.date ?? null,
+  budget_cents: p.budget ?? null, benefits: p.benefits ?? null, updated_at: p.updatedAt ?? EPOCH, deleted_at: null,
+})
+
+const toExpense = (r: ExpenseRow): Expense => ({
+  id: r.id, projectId: r.project_id, title: r.title, amount: Number(r.amount_cents), category: r.category as Expense['category'],
+  status: r.status as Expense['status'], date: r.date ?? undefined, note: r.note ?? undefined, updatedAt: r.updated_at,
+})
+const fromExpense = (e: Expense, userId: string): ExpenseRow => ({
+  user_id: userId, id: e.id, project_id: e.projectId, title: e.title, amount_cents: e.amount, category: e.category,
+  status: e.status, date: e.date ?? null, note: e.note ?? null, updated_at: e.updatedAt ?? EPOCH, deleted_at: null,
 })
 
 const toTask = (r: TaskRow): Task => ({
@@ -104,6 +125,7 @@ export function merge(local: State, remote: RemoteData, userId: string): { next:
   const p = mergeTable('projects', local.projects, remote.projects, local.tombstones, toProject, (x) => fromProject(x, userId))
   const t = mergeTable('tasks', local.tasks, remote.tasks, local.tombstones, toTask, (x) => fromTask(x, userId))
   const d = mergeTable('documents', local.documents, remote.documents, local.tombstones, toDocument, (x) => fromDocument(x, userId))
+  const e = mergeTable('expenses', local.expenses ?? [], remote.expenses ?? [], local.tombstones, toExpense, (x) => fromExpense(x, userId))
 
   let profile = local.profile
   let pushProfile: ProfileRow | null = null
@@ -118,7 +140,7 @@ export function merge(local: State, remote: RemoteData, userId: string): { next:
     const pos = new Map(prev.map((x, i) => [x.id, i]))
     return [...next].sort((a, b) => (pos.get(a.id) ?? Infinity) - (pos.get(b.id) ?? Infinity))
   }
-  const handled = new Set([...p.doneTombstones, ...t.doneTombstones, ...d.doneTombstones])
+  const handled = new Set([...p.doneTombstones, ...t.doneTombstones, ...d.doneTombstones, ...e.doneTombstones])
 
   return {
     next: {
@@ -128,13 +150,14 @@ export function merge(local: State, remote: RemoteData, userId: string): { next:
       projects: order(local.projects, p.result),
       tasks: order(local.tasks, t.result),
       documents: order(local.documents, d.result).sort((a, b) => b.createdAt.localeCompare(a.createdAt)),
+      expenses: order(local.expenses ?? [], e.result),
       tombstones: local.tombstones.filter((x) => !handled.has(x)),
     },
     plan: {
-      profile: pushProfile, projects: p.push, tasks: t.push, documents: d.push,
-      doneTombstones: [...p.pendingTombstones, ...t.pendingTombstones, ...d.pendingTombstones],
+      profile: pushProfile, projects: p.push, tasks: t.push, documents: d.push, expenses: e.push,
+      doneTombstones: [...p.pendingTombstones, ...t.pendingTombstones, ...d.pendingTombstones, ...e.pendingTombstones],
     },
   }
 }
 
-export const planIsEmpty = (p: PushPlan) => !p.profile && !p.projects.length && !p.tasks.length && !p.documents.length
+export const planIsEmpty = (p: PushPlan) => !p.profile && !p.projects.length && !p.tasks.length && !p.documents.length && !p.expenses.length

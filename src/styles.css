@@ -352,3 +352,56 @@ textarea { font: inherit; resize: vertical; }
 .auth .seg { margin: 2px 0; }
 .pw-change { display: flex; flex-direction: column; gap: 8px; }
 .error-detail { font-size: 12.5px; color: #8a5a10; background: #fffaf0; border-radius: 8px; padding: 6px 10px; overflow-wrap: anywhere; }
+
+/* ---------- Finanzen ---------- */
+.fin-hero { gap: 8px; }
+.fin-hero-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+.fin-big { font-family: 'Fraunces', Georgia, serif; font-weight: 800; font-size: clamp(30px, 9vw, 40px); letter-spacing: -0.5px; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.budget-bar { position: relative; display: flex; height: 12px; border-radius: 999px; background: var(--track); overflow: hidden; margin-top: 6px; }
+.bb-paid { background: var(--green); }
+.bb-planned { background: repeating-linear-gradient(45deg, #8cc9a9 0 6px, #a9d8bf 6px 12px); }
+.bb-limit { position: absolute; top: 0; bottom: 0; width: 3px; margin-left: -1px; background: #c0262d; }
+.figures { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 8px; }
+.figures div { display: flex; flex-direction: column; font-size: 12.5px; color: var(--muted); gap: 2px; }
+.figures strong { font-size: 16px; color: var(--text); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.figures .over strong, .figures .over { color: #c0262d; }
+.dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 5px; vertical-align: 0; }
+.dot.paid { background: var(--green); }
+.dot.planned { background: #8cc9a9; }
+.fin-project { padding: 14px; align-items: center; }
+.fin-project .project-body { gap: 6px; }
+.fin-hint { font-size: 13px; color: #8a5a10; font-weight: 500; }
+.fin-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 14px; }
+.budget-form { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 4px; }
+.budget-form .euro-input { flex: 1; min-width: 140px; }
+.euro-input { position: relative; display: flex; align-items: center; }
+.euro-input input { width: 100%; padding-right: 32px !important; font-variant-numeric: tabular-nums; }
+.euro-input span { position: absolute; right: 12px; color: var(--muted); font-weight: 600; pointer-events: none; }
+.budget-form input { font-size: 20px; padding: 10px 12px; border: 1px solid #dbe4df; border-radius: 12px; }
+.cats { gap: 10px; }
+.cat-row { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) auto; align-items: center; gap: 10px; font-size: 14px; }
+.cat-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cat-bar { height: 8px; background: var(--track); border-radius: 999px; overflow: hidden; }
+.cat-bar span { display: block; height: 100%; background: var(--green); border-radius: inherit; }
+.cat-sum { font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.expense .exp-emoji { font-size: 22px; }
+.exp-amount { font-variant-numeric: tabular-nums; white-space: nowrap; font-size: 16px; }
+.expense.paid .exp-amount { color: var(--green-dark); }
+.ki-costs { margin-top: 22px; gap: 10px; scroll-margin-top: 16px; }
+.ki-costs h3 { display: flex; align-items: center; gap: 8px; color: var(--green-dark); }
+.hint-inline { background: var(--green-soft); color: var(--green-dark); border-radius: 12px; padding: 10px 12px; font-size: 14px; line-height: 1.45; }
+.benefits { margin-top: 8px; }
+.benefit { flex-direction: column; align-items: stretch; gap: 0; padding: 0; }
+.benefit-head { display: flex; align-items: center; gap: 12px; padding: 12px 14px; width: 100%; }
+.benefit-head .task-body p { white-space: normal; }
+.benefit-icon { font-size: 26px; width: 40px; text-align: center; flex-shrink: 0; }
+.benefit-body { padding: 0 14px 14px; display: flex; flex-direction: column; gap: 8px; font-size: 14.5px; line-height: 1.45; }
+.benefit-status { display: flex; gap: 6px; flex-wrap: wrap; }
+.chip { padding: 8px 12px; border-radius: 999px; border: 1.5px solid var(--border); background: #fff; font-size: 13.5px; font-weight: 600; color: var(--muted); }
+.chip.on { border-color: var(--green); background: var(--green-soft); color: var(--green-dark); }
+.chev.rot { transform: rotate(90deg); transition: transform .2s; }
+.muted-card { opacity: .6; }
+.link-btn.ext { display: inline-flex; align-items: center; gap: 4px; }
+.fin-mini { padding: 12px; gap: 12px; margin-top: 10px; }
+.dot.free { background: var(--track); }
+.figures .over .dot.free { background: #c0262d; }

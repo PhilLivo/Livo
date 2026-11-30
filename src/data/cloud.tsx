@@ -7,7 +7,7 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
 import { createClient, type Session, type SupabaseClient } from '@supabase/supabase-js'
 import { EMPTY, useStore } from './store'
-import { merge, planIsEmpty, type DocumentRow, type ProfileRow, type ProjectRow, type PushPlan, type RemoteData, type TaskRow } from './sync'
+import { merge, planIsEmpty, type DocumentRow, type ExpenseRow, type ProfileRow, type ProjectRow, type PushPlan, type RemoteData, type TaskRow } from './sync'
 
 // Versehentlich mitkopierte Pfade (/rest/v1/ …), Schrägstriche und Leerzeichen entfernen
 const URL = (import.meta.env.VITE_SUPABASE_URL as string | undefined)?.trim()
@@ -49,18 +49,20 @@ export function authErrorText(err: unknown): string {
 // ---------- Datenbankzugriff ----------
 
 async function fetchRemote(db: SupabaseClient, userId: string): Promise<RemoteData> {
-  const [profile, projects, tasks, documents] = await Promise.all([
+  const [profile, projects, tasks, documents, expenses] = await Promise.all([
     db.from('profiles').select('*').eq('id', userId).maybeSingle(),
     db.from('projects').select('*').eq('user_id', userId),
     db.from('tasks').select('*').eq('user_id', userId),
     db.from('documents').select('*').eq('user_id', userId),
+    db.from('expenses').select('*').eq('user_id', userId),
   ])
-  for (const r of [profile, projects, tasks, documents]) if (r.error) throw r.error
+  for (const r of [profile, projects, tasks, documents, expenses]) if (r.error) throw r.error
   return {
     profile: profile.data as ProfileRow | null,
     projects: (projects.data ?? []) as ProjectRow[],
     tasks: (tasks.data ?? []) as TaskRow[],
     documents: (documents.data ?? []) as DocumentRow[],
+    expenses: (expenses.data ?? []) as ExpenseRow[],
   }
 }
 
@@ -70,6 +72,7 @@ async function pushPlan(db: SupabaseClient, plan: PushPlan) {
   if (plan.projects.length) jobs.push(db.from('projects').upsert(plan.projects, { onConflict: 'user_id,id' }))
   if (plan.tasks.length) jobs.push(db.from('tasks').upsert(plan.tasks, { onConflict: 'user_id,id' }))
   if (plan.documents.length) jobs.push(db.from('documents').upsert(plan.documents, { onConflict: 'user_id,id' }))
+  if (plan.expenses.length) jobs.push(db.from('expenses').upsert(plan.expenses, { onConflict: 'user_id,id' }))
   for (const r of await Promise.all(jobs)) if (r.error) throw r.error
 }
 

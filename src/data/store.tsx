@@ -18,7 +18,37 @@ export interface Project {
   title: string
   type: LifeEventType
   date?: string // Stichtag (ISO yyyy-mm-dd)
+  budget?: number // Budget in Cent
+  benefits?: Record<string, BenefitStatus> // Status der Zuschüsse / Spartipps
   updatedAt?: string // für den Abgleich zwischen Geräten
+}
+
+export type BenefitStatus = 'beantragt' | 'erhalten' | 'nicht-relevant'
+
+export type ExpenseCategory = 'wohnen' | 'umzug' | 'einrichtung' | 'gebuehren' | 'versicherung' | 'feier' | 'kind' | 'beratung' | 'sonstiges'
+
+export interface Expense {
+  id: string
+  projectId: string
+  title: string
+  amount: number // in Cent
+  category: ExpenseCategory
+  status: 'geplant' | 'bezahlt'
+  date?: string // yyyy-mm-dd
+  note?: string
+  updatedAt?: string
+}
+
+export const EXPENSE_CATEGORIES: Record<ExpenseCategory, { label: string; emoji: string }> = {
+  wohnen: { label: 'Wohnen & Miete', emoji: '🏠' },
+  umzug: { label: 'Umzug & Transport', emoji: '🚚' },
+  einrichtung: { label: 'Möbel & Einrichtung', emoji: '🛋️' },
+  gebuehren: { label: 'Gebühren & Ämter', emoji: '🏛️' },
+  versicherung: { label: 'Versicherungen', emoji: '🛡️' },
+  feier: { label: 'Feier & Geschenke', emoji: '🎉' },
+  kind: { label: 'Baby & Kind', emoji: '🍼' },
+  beratung: { label: 'Beratung & Anwalt', emoji: '⚖️' },
+  sonstiges: { label: 'Sonstiges', emoji: '📦' },
 }
 
 export interface Task {
@@ -60,7 +90,7 @@ export interface SavedDocument {
   updatedAt?: string
 }
 
-export type SyncTable = 'projects' | 'tasks' | 'documents'
+export type SyncTable = 'projects' | 'tasks' | 'documents' | 'expenses'
 /** Merkt sich Gelöschtes, bis der Server es erfahren hat. */
 export interface Tombstone { table: SyncTable; id: string; at: string }
 
@@ -69,6 +99,7 @@ export interface State {
   projects: Project[]
   tasks: Task[]
   documents: SavedDocument[]
+  expenses: Expense[]
   tombstones: Tombstone[]
   ownerId?: string // Konto, zu dem die Daten auf diesem Gerät gehören
 }
@@ -78,6 +109,10 @@ interface Store extends State {
   addProject: (p: Omit<Project, 'id'>, withTemplate: boolean) => Project
   updateProject: (id: string, patch: Partial<Project>) => void
   deleteProject: (id: string) => void
+  addExpense: (e: Omit<Expense, 'id'>) => void
+  addExpenses: (list: Omit<Expense, 'id'>[]) => void
+  updateExpense: (id: string, patch: Partial<Expense>) => void
+  deleteExpense: (id: string) => void
   addTask: (t: Omit<Task, 'id'>) => void
   addTasks: (list: Omit<Task, 'id'>[]) => void
   addDocument: (d: Omit<SavedDocument, 'id' | 'createdAt'>) => SavedDocument
@@ -95,7 +130,7 @@ interface Store extends State {
 
 const StoreContext = createContext<Store | null>(null)
 const KEY = 'livo-state-v2'
-export const EMPTY: State = { profile: null, projects: [], tasks: [], documents: [], tombstones: [] }
+export const EMPTY: State = { profile: null, projects: [], tasks: [], documents: [], expenses: [], tombstones: [] }
 
 function load(): State {
   try {
@@ -141,11 +176,21 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     })),
     deleteProject: (id) => mutate((s) => {
       const gone = s.tasks.filter((t) => t.projectId === id).map((t) => t.id)
+      const goneExp = s.expenses.filter((e) => e.projectId === id).map((e) => e.id)
       return {
         ...s, projects: s.projects.filter((p) => p.id !== id), tasks: s.tasks.filter((t) => t.projectId !== id),
-        tombstones: [...s.tombstones, ...tomb('projects', [id]), ...tomb('tasks', gone)],
+        expenses: s.expenses.filter((e) => e.projectId !== id),
+        tombstones: [...s.tombstones, ...tomb('projects', [id]), ...tomb('tasks', gone), ...tomb('expenses', goneExp)],
       }
     }),
+    addExpense: (e) => mutate((s) => ({ ...s, expenses: [...s.expenses, { ...e, id: uid(), updatedAt: now() }] })),
+    addExpenses: (list) => mutate((s) => ({ ...s, expenses: [...s.expenses, ...list.map((e) => ({ ...e, id: uid(), updatedAt: now() }))] })),
+    updateExpense: (id, patch) => mutate((s) => ({
+      ...s, expenses: s.expenses.map((e) => (e.id === id ? { ...e, ...patch, updatedAt: now() } : e)),
+    })),
+    deleteExpense: (id) => mutate((s) => ({
+      ...s, expenses: s.expenses.filter((e) => e.id !== id), tombstones: [...s.tombstones, ...tomb('expenses', [id])],
+    })),
     addTask: (t) => mutate((s) => ({ ...s, tasks: [...s.tasks, { ...t, id: uid(), updatedAt: now() }] })),
     addTasks: (list) => mutate((s) => ({ ...s, tasks: [...s.tasks, ...list.map((t) => ({ ...t, id: uid(), updatedAt: now() }))] })),
     addDocument: (d) => {

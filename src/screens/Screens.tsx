@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
-import { ArrowLeft, Check, ChevronRight, Pencil, Plus, Sparkles, UserPlus, Wallet } from 'lucide-react'
+import { ArrowLeft, Check, ChevronRight, Pencil, Plus, Sparkles, UserPlus } from 'lucide-react'
 import { useSheets } from '../components/Sheets'
 import { Avatar, Bar, StatusPill } from '../components/ui'
 import { LIFE_EVENTS, useStore, type Profile, type Project, type Task } from '../data/store'
@@ -8,6 +8,7 @@ import { daysUntil, dueText, formatDate } from '../data/templates'
 import { byUrgency, ProjectArt } from './Home'
 import { ProfileFields } from './Onboarding'
 import { ReminderSettings } from '../components/Reminders'
+import { ProjectFinanceCard } from './Finance'
 import { authErrorText, cloudEnabled, supabase, useCloud } from '../data/cloud'
 import { MIN_PASSWORD } from './AuthScreen'
 import { AlertTriangle, Cloud, CloudOff, KeyRound, Loader2, LogOut, RefreshCw } from 'lucide-react'
@@ -108,6 +109,7 @@ export function ProjectScreen() {
         <div><strong>Mit KI personalisieren</strong><span>Beschreibe deine Situation, Livo ergänzt passende Aufgaben.</span></div>
         <ChevronRight size={20} />
       </button>
+      <ProjectFinanceCard project={p} />
       <button className="btn block" onClick={() => openTask(undefined, { projectId: p.id })}><Plus size={18} /> Aufgabe selbst hinzufügen</button>
 
       {pt.length === 0 && <div className="spacer"><EmptyHint text="Lege deine erste Aufgabe für dieses Projekt an." onAdd={() => openTask(undefined, { projectId: p.id })} /></div>}
@@ -193,12 +195,6 @@ function Soon({ icon, title, text }: { icon: ReactNode; title: string; text: str
 export const FamilyScreen = () => (
   <Page title="Familie">
     <Soon icon={<UserPlus />} title="Gemeinsam planen" text="Lade Partner:in oder Familie ein und teilt Aufgaben und Dokumente." />
-  </Page>
-)
-
-export const FinanceScreen = () => (
-  <Page title="Finanzen">
-    <Soon icon={<Wallet />} title="Budget im Blick" text="Plane Kosten für Umzug, Hochzeit oder Baby und sieh, was schon ausgegeben ist." />
   </Page>
 )
 
@@ -297,7 +293,9 @@ function AccountCard() {
         <span>{syncText(status, lastSync)}</span>
         <RefreshCw size={16} />
       </button>
-      {status === 'error' && lastError && <p className="error-detail">Fehler: {lastError}</p>}
+      {status === 'error' && lastError && (/expenses|budget_cents|benefits|PGRST20[45]|42P01/.test(lastError)
+        ? <p className="error-detail"><strong>Datenbank-Update nötig:</strong> Bitte in Supabase im SQL Editor die Datei <code>supabase/update-2-finanzen.sql</code> ausführen. Bis dahin bleiben deine Daten sicher auf diesem Gerät. <br />({lastError})</p>
+        : <p className="error-detail">Fehler: {lastError}</p>)}
       <p className="muted small">Deine Daten liegen verschlüsselt auf Servern in der EU und sind auf allen Geräten verfügbar, auf denen du dich anmeldest.</p>
 
       <PasswordChange />
