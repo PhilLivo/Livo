@@ -93,13 +93,15 @@ export default function HomeScreen() {
 
       <div className="g-h2"><h2>Deine Lebensbereiche</h2><Link to="/projekte">Alle anzeigen <ChevronRight size={16} /></Link></div>
       {projects.length === 0 && <p className="g-empty">Womit möchtest du starten? Livo erstellt dir direkt einen passenden Plan.</p>}
-      <div className="task-list">
-        {projects.map((p) => <AreaHero key={p.id} project={p} />)}
-      </div>
+      {projects.length > 0 && (
+        <div className="card g-hero-group">
+          {projects.map((p) => <AreaHero key={p.id} project={p} />)}
+        </div>
+      )}
       <div className="g-chips">
-        {AREAS.filter(({ type }) => type === 'sonstiges' || !projects.some((p) => p.type === type)).map(({ type, icon: Icon }) => (
+        {AREAS.filter(({ type }) => type === 'sonstiges' || !projects.some((p) => p.type === type)).map(({ type }) => (
           <button key={type} className="chip g-chip" onClick={() => openProject(undefined, type)}>
-            {projects.length === 0 ? <Icon size={16} /> : <Plus size={15} />} {LIFE_EVENTS[type].label}
+            <Plus size={14} /> {LIFE_EVENTS[type].label}
           </button>
         ))}
       </div>
@@ -207,12 +209,11 @@ function AreaHero({ project: p }: { project: Project }) {
   else if (days === 0) { big = 'Heute'; unit = 'ist der Tag' }
   else { big = String(openCount); unit = 'offen' }
   return (
-    <Link to={`/projekt/${p.id}`} className="card g-hero">
-      <span className="g-hero-ic"><Icon size={26} strokeWidth={1.7} /></span>
+    <Link to={`/projekt/${p.id}`} className="g-hero">
+      <span className="g-hero-ic"><Icon size={20} strokeWidth={1.8} /></span>
       <span className="g-hero-txt">
-        <span className="g-hero-lbl">{p.ownerId ? `👥 ${family.names[p.ownerId] ?? 'Familie'}` : 'Aktiv'} · {LIFE_EVENTS[p.type].label}</span>
         <strong>{p.title}</strong>
-        <span className="g-hero-sub">{openCount === 0 ? 'Alles erledigt 🎉' : `${openCount} Aufgabe${openCount === 1 ? '' : 'n'} offen`}</span>
+        <span className="g-hero-sub">{p.ownerId ? `👥 ${family.names[p.ownerId] ?? 'Familie'} · ` : ''}{openCount === 0 ? 'Alles erledigt' : `${openCount} offen`}</span>
       </span>
       <span className="g-hero-count"><b className={big.length > 3 ? 'small' : ''}>{big}</b><span>{unit}</span></span>
     </Link>
