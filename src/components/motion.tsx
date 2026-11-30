@@ -61,3 +61,17 @@ export function useComplete() {
   }
   return { complete, leaving }
 }
+
+/** Wie weit ist gescrollt? 0 = oben, 1 = um „distance“ Pixel gescrollt (für schrumpfende Überschriften). */
+export function useScrollProgress(start = 8, distance = 48) {
+  const [p, setP] = useState(0)
+  useEffect(() => {
+    let raf = 0
+    const read = () => { raf = 0; setP(Math.min(1, Math.max(0, (window.scrollY - start) / distance))) }
+    const on = () => { if (!raf) raf = requestAnimationFrame(read) }
+    read()
+    window.addEventListener('scroll', on, { passive: true })
+    return () => { window.removeEventListener('scroll', on); cancelAnimationFrame(raf) }
+  }, [start, distance])
+  return p
+}

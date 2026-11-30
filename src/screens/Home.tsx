@@ -8,7 +8,7 @@ import { Avatar, Bar, StatusPill } from '../components/ui'
 import { LIFE_EVENTS, useStore, type LifeEventType, type Project, type Task, type TaskKind } from '../data/store'
 import { LogoMark } from '../components/Logo'
 import { EventArt } from '../components/ProjectArt'
-import { CountUp, useComplete } from '../components/motion'
+import { CountUp, useComplete, useScrollProgress } from '../components/motion'
 import { Page } from './Screens'
 import { daysUntil, dueText, formatDate, todayISO } from '../data/templates'
 
@@ -76,16 +76,22 @@ export default function HomeScreen() {
 
   const open = tasks.filter((t) => t.status !== 'erledigt').sort(byUrgency)
   const firstName = profile?.name.split(' ')[0] ?? ''
+  const scrollP = useScrollProgress(60, 80)
   const todayCount = open.filter((t) => t.due && daysUntil(t.due) <= 0).length
 
   return (
     <div className="screen home-g">
+      <div className={`nav-compact home${scrollP > 0.98 ? ' solid' : ''}`} style={{ ['--p' as string]: scrollP }} aria-hidden={scrollP < 0.5}>
+        <LogoMark size={26} />
+        <span className="nav-title">{greeting()}, {firstName}</span>
+        <Link to="/profil" aria-label="Profil" className="nav-action"><Avatar profile={profile} size={32} /></Link>
+      </div>
       <header className="g-top">
         <div className="g-brand"><LogoMark size={44} /><span className="g-word">LIVO</span></div>
         <Link to="/profil" aria-label="Profil" className="g-avatar"><Avatar profile={profile} size={52} /></Link>
       </header>
 
-      <section className="g-hello">
+      <section className="g-hello" style={{ ['--p' as string]: scrollP }}>
         <h1>{greeting()}, <span className="g-name">{firstName}</span></h1>
         <p>Dein Leben. Dein Plan.</p>
         <span className="g-rule" />

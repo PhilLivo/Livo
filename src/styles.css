@@ -1036,7 +1036,7 @@ h1, h2, h3, .fin-big, .ob-body h1, .hb-hi { font-family: 'Inter', system-ui, san
    BEWEGUNG
    ===================================================================== */
 /* Seitenübergänge */
-.page { animation-duration: .34s; animation-timing-function: cubic-bezier(.2, .8, .2, 1); animation-fill-mode: both; }
+.page { animation-duration: .34s; animation-timing-function: cubic-bezier(.2, .8, .2, 1); animation-fill-mode: backwards; }
 .page-forward { animation-name: pageIn; }
 .page-back { animation-name: pageBack; }
 .page-fade { animation-name: pageFade; animation-duration: .24s; }
@@ -1089,6 +1089,34 @@ h1, h2, h3, .fin-big, .ob-body h1, .hb-hi { font-family: 'Inter', system-ui, san
 .project-hero .event-art { width: 84px; height: 84px; border-radius: 22px; }
 .hb-project .event-art, .fin-project .event-art { width: 56px; height: 56px; border-radius: 16px; }
 .fam-head .event-art { width: 48px; height: 48px; border-radius: 14px; }
+
+/* =====================================================================
+   GROSSE ÜBERSCHRIFT, DIE BEIM SCROLLEN SCHRUMPFT (wie in Apple-Apps)
+   ===================================================================== */
+.nav-compact {
+  position: fixed; top: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 430px; z-index: 40;
+  display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; gap: 8px;
+  padding: calc(var(--safe-top) + 6px) 12px 8px; pointer-events: none;
+  background: color-mix(in srgb, var(--bg) calc(var(--p) * 72%), transparent);
+  -webkit-backdrop-filter: saturate(180%) blur(calc(var(--p) * 22px)); backdrop-filter: saturate(180%) blur(calc(var(--p) * 22px));
+  border-bottom: 1px solid color-mix(in srgb, var(--border) calc(var(--p) * 100%), transparent);
+  opacity: var(--p);
+}
+.nav-compact[aria-hidden="false"] { pointer-events: auto; }
+.nav-compact .icon-btn { width: 36px !important; height: 36px !important; }
+.nav-compact .icon-btn svg { width: 20px; height: 20px; }
+.nav-title { text-align: center; font-size: 17px; font-weight: 600; letter-spacing: -.2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  opacity: clamp(0, calc((var(--p) - .55) * 2.4), 1); transform: translateY(calc(clamp(0, calc(1 - var(--p)), 1) * 6px)); }
+/* Unterseiten: Knöpfe bleiben immer oben stehen, nur Hintergrund und kleiner Titel blenden ein */
+.nav-compact.pinned { opacity: 1; pointer-events: auto; }
+.page-head.large { margin: 46px 0 18px; display: block; }
+.page-head.large h1 { font-size: 30px; white-space: normal; overflow: visible; }
+.nav-action { display: flex; justify-content: flex-end; }
+.nav-action .head-action { width: 36px; height: 36px; }
+.nav-compact.home { grid-template-columns: 32px 1fr 32px; }
+/* Große Überschrift: wird beim Scrollen kleiner und blasser */
+.page-head h1 { transform-origin: left bottom; transform: scale(calc(1 - var(--p, 0) * .14)); opacity: clamp(0, calc(1 - var(--p, 0) * 1.5), 1); }
+.g-hello h1 { transform-origin: left center; transform: scale(calc(1 - var(--p, 0) * .1)); opacity: calc(1 - var(--p, 0) * .8); }
 
 /* Fremde Einblendungen (z. B. „Powered by Netlify“-Schild) ausblenden.
    Livo zeichnet alles innerhalb von #root, nichts außerhalb wird gebraucht. */

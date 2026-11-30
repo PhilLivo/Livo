@@ -8,7 +8,7 @@ import { daysUntil, dueText, formatDate } from '../data/templates'
 import { byUrgency, ProjectArt } from './Home'
 import { BACKGROUNDS, loadBackground, loadTheme, saveBackground, saveTheme, type Background, type ThemeMode } from '../theme'
 import { ProjectFinanceCard } from './Finance'
-import { useComplete } from '../components/motion'
+import { useComplete, useScrollProgress } from '../components/motion'
 import { AssigneeChip, People } from './Family'
 import { authErrorText, cloudEnabled, supabase, useCloud } from '../data/cloud'
 import { MIN_PASSWORD } from './AuthScreen'
@@ -16,12 +16,18 @@ import { AlertTriangle, Cloud, CloudOff, KeyRound, Loader2, LogOut, RefreshCw } 
 
 export function Page({ title, action, children }: { title: string; action?: ReactNode; children: ReactNode }) {
   const navigate = useNavigate()
+  const p = useScrollProgress(4, 44)
+  const back = <button className="icon-btn" onClick={() => navigate(-1)} aria-label="Zurück"><ArrowLeft /></button>
   return (
     <div className="screen">
-      <header className="page-head">
-        <button className="icon-btn" onClick={() => navigate(-1)} aria-label="Zurück"><ArrowLeft /></button>
+      {/* Kompakte Leiste, die beim Scrollen erscheint (wie in Apple-Apps) */}
+      <div className="nav-compact pinned" style={{ ['--p' as string]: p }}>
+        {back}
+        <span className="nav-title" aria-hidden={p < 0.6}>{title}</span>
+        <span className="nav-action">{action}</span>
+      </div>
+      <header className="page-head large" style={{ ['--p' as string]: p }}>
         <h1>{title}</h1>
-        {action}
       </header>
       {children}
     </div>
