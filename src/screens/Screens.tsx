@@ -8,6 +8,7 @@ import { daysUntil, dueText, formatDate } from '../data/templates'
 import { byUrgency, ProjectArt } from './Home'
 import { ProfileFields } from './Onboarding'
 import { ReminderSettings } from '../components/Reminders'
+import { loadTheme, saveTheme, type ThemeMode } from '../theme'
 import { ProjectFinanceCard } from './Finance'
 import { AssigneeChip, People } from './Family'
 import { authErrorText, cloudEnabled, supabase, useCloud } from '../data/cloud'
@@ -229,6 +230,7 @@ export function ProfileScreen() {
       </div>
 
       <ReminderSettings />
+      <ThemeSettings />
 
       {cloudEnabled ? <AccountCard /> : (
         <div className="card pad">
@@ -357,5 +359,21 @@ function ProjectPeople({ project }: { project: import('../data/store').Project }
       </div>
       {people.length > 1 ? <People people={people} /> : <ChevronRight className="chev" size={20} />}
     </button>
+  )
+}
+
+function ThemeSettings() {
+  const [mode, setMode] = useState<ThemeMode>(loadTheme)
+  const pick = (m: ThemeMode) => { setMode(m); saveTheme(m) }
+  return (
+    <div className="card pad reminders">
+      <h3>Darstellung</h3>
+      <div className="seg theme-seg">
+        <button className={mode === 'auto' ? 'on' : ''} onClick={() => pick('auto')}>Automatisch</button>
+        <button className={mode === 'light' ? 'on' : ''} onClick={() => pick('light')}>☀️ Hell</button>
+        <button className={mode === 'dark' ? 'on' : ''} onClick={() => pick('dark')}>🌙 Dunkel</button>
+      </div>
+      <p className="muted small">„Automatisch“ folgt der Einstellung deines iPhones – abends dunkel, wenn du das dort so eingestellt hast.</p>
+    </div>
   )
 }

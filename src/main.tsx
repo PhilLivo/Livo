@@ -5,6 +5,9 @@ import App from './App'
 import { StoreProvider } from './data/store'
 import './styles.css'
 import { startAutoUpdate } from './updater'
+import { initTheme } from './theme'
+
+initTheme()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
