@@ -2,12 +2,10 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { ArrowLeft, Check, ChevronRight, Pencil, Plus, Sparkles, Users } from 'lucide-react'
 import { useSheets } from '../components/Sheets'
-import { Avatar, Bar, StatusPill } from '../components/ui'
-import { LIFE_EVENTS, useStore, type Profile, type Project, type Task } from '../data/store'
+import { Bar, StatusPill } from '../components/ui'
+import { LIFE_EVENTS, useStore, type Project, type Task } from '../data/store'
 import { daysUntil, dueText, formatDate } from '../data/templates'
 import { byUrgency, ProjectArt } from './Home'
-import { ProfileFields } from './Onboarding'
-import { ReminderSettings } from '../components/Reminders'
 import { loadTheme, saveTheme, type ThemeMode } from '../theme'
 import { ProjectFinanceCard } from './Finance'
 import { AssigneeChip, People } from './Family'
@@ -186,74 +184,6 @@ export function CalendarScreen() {
 }
 
 
-export function ProfileScreen() {
-  const { profile, saveProfile, tasks, projects, resetAll } = useStore()
-  const [edit, setEdit] = useState(false)
-  const [draft, setDraft] = useState<Omit<Profile, 'createdAt'>>({ name: profile?.name ?? '', city: profile?.city, photo: profile?.photo })
-  const [error, setError] = useState('')
-  const [confirmReset, setConfirmReset] = useState(false)
-  const [saved, setSaved] = useState(false)
-  const done = tasks.filter((t) => t.status === 'erledigt').length
-
-  if (edit) return (
-    <Page title="Profil bearbeiten">
-      <form className="card pad" onSubmit={(e) => {
-        e.preventDefault()
-        if (!draft.name.trim()) { setError('Bitte gib deinen Namen ein.'); return }
-        saveProfile({ ...draft, name: draft.name.trim(), city: draft.city?.trim() || undefined })
-        setEdit(false); setSaved(true)
-      }}>
-        <ProfileFields value={draft} onChange={(v) => { setDraft(v); setError('') }} />
-        {error && <p className="form-error">{error}</p>}
-        <button className="btn block" type="submit">Speichern</button>
-        <button type="button" className="link-btn center" onClick={() => setEdit(false)}>Abbrechen</button>
-      </form>
-    </Page>
-  )
-
-  return (
-    <Page title="Profil">
-      <div className="card pad profile">
-        <Avatar profile={profile} size={72} />
-        <div className="grow">
-          <h3>{profile?.name}</h3>
-          <p className="muted">{profile?.city || 'Kein Wohnort angegeben'}</p>
-        </div>
-        <button className="icon-btn" onClick={() => { setDraft({ name: profile?.name ?? '', city: profile?.city, photo: profile?.photo }); setEdit(true); setSaved(false) }} aria-label="Profil bearbeiten"><Pencil size={20} /></button>
-      </div>
-      {saved && <p className="saved-note"><Check size={16} /> Profil gespeichert</p>}
-
-      <div className="stats">
-        <div className="card stat"><strong>{projects.length}</strong><span>Projekte</span></div>
-        <div className="card stat"><strong>{tasks.length - done}</strong><span>Offen</span></div>
-        <div className="card stat"><strong>{done}</strong><span>Erledigt</span></div>
-      </div>
-
-      <ReminderSettings />
-      <ThemeSettings />
-
-      {cloudEnabled ? <AccountCard /> : (
-        <div className="card pad">
-          <h3>Deine Daten</h3>
-          <p className="muted">Alles wird derzeit nur auf diesem Gerät gespeichert. Wenn du die App oder die Website-Daten in Safari löschst, sind sie weg.</p>
-          {!confirmReset ? (
-            <button className="btn-danger-link" onClick={() => setConfirmReset(true)}>Alle Daten löschen und neu starten</button>
-          ) : (
-            <div className="confirm">
-              <p>Profil, {projects.length} Projekte und {tasks.length} Aufgaben endgültig löschen?</p>
-              <div className="confirm-row">
-                <button className="btn ghost" onClick={() => setConfirmReset(false)}>Abbrechen</button>
-                <button className="btn danger" onClick={resetAll}>Alles löschen</button>
-              </div>
-            </div>
-          )}
-        </div>
-      )}
-      <p className="version-note">Livo · Version vom {new Date(__BUILD_ID__).toLocaleString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })} Uhr</p>
-    </Page>
-  )
-}
-
 function syncText(status: ReturnType<typeof useCloud>['status'], last: Date | null) {
   if (status === 'syncing') return 'Wird gespeichert …'
   if (status === 'offline') return 'Offline – wird gespeichert, sobald du wieder online bist'
@@ -264,7 +194,7 @@ function syncText(status: ReturnType<typeof useCloud>['status'], last: Date | nu
 }
 
 /** Konto: Status des Online-Speichers, Abmelden, Konto löschen. */
-function AccountCard() {
+export function AccountCard() {
   const { session, status, lastSync, lastError, syncNow, signOut, deleteAccount } = useCloud()
   const [busy, setBusy] = useState<'' | 'out' | 'delete'>('')
   const [confirm, setConfirm] = useState(false)
@@ -362,7 +292,7 @@ function ProjectPeople({ project }: { project: import('../data/store').Project }
   )
 }
 
-function ThemeSettings() {
+export function ThemeSettings() {
   const [mode, setMode] = useState<ThemeMode>(loadTheme)
   const pick = (m: ThemeMode) => { setMode(m); saveTheme(m) }
   return (

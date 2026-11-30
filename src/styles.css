@@ -532,6 +532,25 @@ textarea { font: inherit; resize: vertical; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .house-art, :root:not([data-theme="light"]) .project-art { filter: brightness(.85); } }
 .theme-seg { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); }
 
+/* ---------- Einstellungen ---------- */
+.set-section { margin-top: 18px; }
+.set-title { font-size: 13px; font-weight: 600; color: var(--muted); text-transform: none; margin: 0 0 8px 14px; }
+.set-group { flex-direction: column; align-items: stretch; gap: 0; padding: 0; overflow: hidden; }
+.set-row { display: flex; align-items: center; gap: 12px; padding: 12px 14px; min-height: 54px; width: 100%; }
+.set-row + .set-row, .set-group > * + * { border-top: 1px solid var(--border); }
+.set-row:active { background: var(--ghost); }
+.set-icon { width: 32px; height: 32px; border-radius: 9px; display: grid; place-items: center; flex-shrink: 0; }
+.tone-danger { background: var(--danger-soft); color: var(--danger); }
+.set-label { flex: 1; font-size: 16px; font-weight: 500; min-width: 0; }
+.set-label.danger { color: var(--danger); font-weight: 600; }
+.set-value { color: var(--muted); font-size: 14.5px; white-space: nowrap; }
+.set-chev { color: var(--muted-2); flex-shrink: 0; }
+.set-confirm { margin: 10px; }
+.profile .muted.small { margin-top: 2px; overflow-wrap: anywhere; }
+.info-card { align-items: center; text-align: center; }
+.info-logo { width: 72px; height: 72px; border-radius: 18px; }
+.card.pad + .card.pad { margin-top: 12px; }
+
 /* Fremde Einblendungen (z. B. „Powered by Netlify“-Schild) ausblenden.
    Livo zeichnet alles innerhalb von #root, nichts außerhalb wird gebraucht. */
 body > *:not(#root):not(script):not(style):not(link):not(noscript) { display: none !important; }
