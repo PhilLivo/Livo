@@ -9,8 +9,10 @@ import { createClient, type Session, type SupabaseClient } from '@supabase/supab
 import { EMPTY, useStore } from './store'
 import { merge, planIsEmpty, type DocumentRow, type ProfileRow, type ProjectRow, type PushPlan, type RemoteData, type TaskRow } from './sync'
 
-const URL = import.meta.env.VITE_SUPABASE_URL as string | undefined
-const KEY = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined
+// Versehentlich mitkopierte Pfade (/rest/v1/ …), Schrägstriche und Leerzeichen entfernen
+const URL = (import.meta.env.VITE_SUPABASE_URL as string | undefined)?.trim()
+  .replace(/\/(rest|auth|storage|functions)\/v1\/?.*$/i, '').replace(/\/+$/, '') || undefined
+const KEY = (import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined)?.trim() || undefined
 
 export const supabase: SupabaseClient | null = URL && KEY
   ? createClient(URL, KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false, storageKey: 'livo-auth' } })

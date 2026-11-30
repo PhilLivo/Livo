@@ -4,12 +4,18 @@
  */
 export interface SupabaseEnv { url?: string; anonKey?: string }
 
+/** Entfernt versehentlich mitkopierte Pfade wie /rest/v1/ und Leerzeichen. */
+export function normalizeSupabaseUrl(url?: string) {
+  return url?.trim().replace(/\/(rest|auth|storage|functions)\/v1\/?.*$/i, '').replace(/\/+$/, '') || undefined
+}
+
 export type AuthResult = { ok: true; userId: string | null; token: string | null } | { ok: false; response: Response }
 
 const json = (status: number, body: unknown) =>
   new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } })
 
-export async function verifyUser(request: Request, env: SupabaseEnv): Promise<AuthResult> {
+export async function verifyUser(request: Request, rawEnv: SupabaseEnv): Promise<AuthResult> {
+  const env = { url: normalizeSupabaseUrl(rawEnv.url), anonKey: rawEnv.anonKey?.trim() }
   if (!env.url || !env.anonKey) return { ok: true, userId: null, token: null }
   const token = request.headers.get('authorization')?.match(/^Bearer\s+(.+)$/i)?.[1]
   if (!token) return { ok: false, response: json(401, { error: 'Bitte melde dich an.' }) }
@@ -26,7 +32,8 @@ export async function verifyUser(request: Request, env: SupabaseEnv): Promise<Au
 }
 
 /** Zählt eine KI-Anfrage für heute. Gibt den neuen Stand zurück oder null, wenn das Zählen nicht klappt. */
-export async function bumpAiUsage(env: SupabaseEnv, token: string): Promise<number | null> {
+export async function bumpAiUsage(rawEnv: SupabaseEnv, token: string): Promise<number | null> {
+  const env = { url: normalizeSupabaseUrl(rawEnv.url), anonKey: rawEnv.anonKey?.trim() }
   try {
     const res = await fetch(`${env.url}/rest/v1/rpc/bump_ai_usage`, {
       method: 'POST',
