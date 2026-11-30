@@ -1,5 +1,5 @@
-import { useEffect } from 'react'
-import { NavLink, Route, Routes, useLocation } from 'react-router-dom'
+import { useEffect, useRef } from 'react'
+import { NavLink, Route, Routes, useLocation, useNavigationType } from 'react-router-dom'
 import { CalendarDays, Home as HomeIcon, Plus, Sparkles, User } from 'lucide-react'
 import Home, { ProjectsScreen } from './screens/Home'
 import Onboarding from './screens/Onboarding'
@@ -30,6 +30,18 @@ function ScrollToTop() {
   const { pathname } = useLocation()
   useEffect(() => { window.scrollTo(0, 0) }, [pathname])
   return null
+}
+
+/** Sanfter Übergang zwischen Seiten: vorwärts von rechts, zurück von links, Reiter-Wechsel weich eingeblendet */
+const TAB_PATHS = ['/', '/plan', '/assistent', '/profil']
+function PageTransition({ children }: { children: React.ReactNode }) {
+  const { pathname } = useLocation()
+  const type = useNavigationType()
+  const prev = useRef(pathname)
+  const isTab = TAB_PATHS.includes(pathname) && TAB_PATHS.includes(prev.current)
+  const cls = isTab ? 'page-fade' : type === 'POP' ? 'page-back' : 'page-forward'
+  useEffect(() => { prev.current = pathname }, [pathname])
+  return <div key={pathname} className={`page ${cls}`}>{children}</div>
 }
 
 function TabBar() {
@@ -88,6 +100,7 @@ function Gate() {
       <div className="app">
         <ScrollToTop />
         <main>
+          <PageTransition>
           <Routes>
             <Route path="/" element={<Home />} />
             <Route path="/projekt/:id" element={<ProjectScreen />} />
@@ -106,6 +119,7 @@ function Gate() {
             <Route path="/einstellungen/:section" element={<SettingsPage />} />
             <Route path="*" element={<Home />} />
           </Routes>
+          </PageTransition>
         </main>
         <TabBar />
       </div>

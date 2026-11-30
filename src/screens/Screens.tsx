@@ -8,6 +8,7 @@ import { daysUntil, dueText, formatDate } from '../data/templates'
 import { byUrgency, ProjectArt } from './Home'
 import { BACKGROUNDS, loadBackground, loadTheme, saveBackground, saveTheme, type Background, type ThemeMode } from '../theme'
 import { ProjectFinanceCard } from './Finance'
+import { useComplete } from '../components/motion'
 import { AssigneeChip, People } from './Family'
 import { authErrorText, cloudEnabled, supabase, useCloud } from '../data/cloud'
 import { MIN_PASSWORD } from './AuthScreen'
@@ -28,13 +29,14 @@ export function Page({ title, action, children }: { title: string; action?: Reac
 }
 
 export function TaskRow({ t, showProject }: { t: Task; showProject?: boolean }) {
-  const { toggleTask, projects } = useStore()
+  const { projects } = useStore()
+  const { complete, leaving } = useComplete()
   const { openTask } = useSheets()
-  const done = t.status === 'erledigt'
+  const done = t.status === 'erledigt' || leaving === t.id
   const project = showProject ? projects.find((p) => p.id === t.projectId) : undefined
   return (
-    <div className={`card row${done ? ' done' : ''}`}>
-      <button className={`check${done ? ' on' : ''}`} onClick={() => toggleTask(t.id)} aria-label={done ? 'Als offen markieren' : 'Als erledigt markieren'}>
+    <div className={`card row${done ? ' done' : ''}${leaving === t.id ? ' leaving' : ''}`}>
+      <button className={`check${done ? ' on' : ''}`} onClick={() => complete(t)} aria-label={done ? 'Als offen markieren' : 'Als erledigt markieren'}>
         {done && <Check size={16} strokeWidth={3} />}
       </button>
       <button className="row-main" onClick={() => openTask(t)}>

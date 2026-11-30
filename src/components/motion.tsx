@@ -1,0 +1,63 @@
+import { useEffect, useRef, useState } from 'react'
+import { useStore, type Task } from '../data/store'
+
+const reduced = () => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+/** Zahl zählt beim ersten Anzeigen bzw. bei Änderung kurz hoch. */
+export function CountUp({ value, format = (n) => String(Math.round(n)), duration = 700 }: {
+  value: number; format?: (n: number) => string; duration?: number
+}) {
+  const [shown, setShown] = useState(reduced() ? value : 0)
+  const from = useRef(reduced() ? value : 0)
+  useEffect(() => {
+    if (reduced()) { setShown(value); return }
+    const start = performance.now(); const a = from.current; const b = value
+    let raf = 0
+    const tick = (t: number) => {
+      const k = Math.min(1, (t - start) / duration)
+      const e = 1 - Math.pow(1 - k, 3) // weich auslaufen
+      setShown(a + (b - a) * e)
+      if (k < 1) raf = requestAnimationFrame(tick); else from.current = b
+    }
+    raf = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(raf)
+  }, [value, duration])
+  return <>{format(shown)}</>
+}
+
+/** Konfetti über den ganzen Bildschirm (kurz, ohne Bibliothek). */
+export function celebrate() {
+  if (reduced()) return
+  const box = document.createElement('div')
+  box.className = 'confetti'
+  const colors = ['#3ddc97', '#22b573', '#9be15d', '#2ec4b6', '#f2f5f3', '#f0c56a']
+  for (let i = 0; i < 70; i++) {
+    const s = document.createElement('i')
+    const x = Math.random() * 100
+    s.style.left = `${x}vw`
+    s.style.background = colors[i % colors.length]
+    s.style.setProperty('--dx', `${(Math.random() - 0.5) * 160}px`)
+    s.style.setProperty('--rot', `${Math.random() * 720 - 360}deg`)
+    s.style.animationDelay = `${Math.random() * 0.25}s`
+    s.style.animationDuration = `${1.4 + Math.random() * 0.9}s`
+    s.style.width = `${6 + Math.random() * 6}px`
+    s.style.height = `${8 + Math.random() * 8}px`
+    box.appendChild(s)
+  }
+  document.body.appendChild(box)
+  setTimeout(() => box.remove(), 2600)
+}
+
+/** Abhaken mit kurzer Animation; beim letzten offenen Punkt eines Projekts gibt es Konfetti. */
+export function useComplete() {
+  const { tasks, toggleTask } = useStore()
+  const [leaving, setLeaving] = useState<string | null>(null)
+  const complete = (t: Task) => {
+    if (t.status === 'erledigt') { toggleTask(t.id); return }
+    const last = t.projectId && tasks.filter((x) => x.projectId === t.projectId && x.status !== 'erledigt').length === 1
+    setLeaving(t.id)
+    try { (navigator as Navigator & { vibrate?: (n: number) => void }).vibrate?.(12) } catch { /* egal */ }
+    setTimeout(() => { toggleTask(t.id); setLeaving(null); if (last) celebrate() }, reduced() ? 0 : 420)
+  }
+  return { complete, leaving }
+}

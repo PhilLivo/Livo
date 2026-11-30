@@ -1,12 +1,14 @@
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
-import { ArrowRight, Baby, Briefcase, ChevronRight, CalendarDays, FileText, Gem, Handshake, Home, FolderOpen, Users, FileSignature, Landmark, Plus, Sparkle, Wallet, BookUser as Contact } from 'lucide-react'
+import { ArrowRight, Baby, Briefcase, ChevronRight, CalendarDays, FileText, Gem, Handshake, Home, FolderOpen, Users, FileSignature, Landmark, Plus, Sparkle, Wallet, Check, BookUser as Contact } from 'lucide-react'
 import { ReminderPrompt } from '../components/Reminders'
 import { AssigneeChip } from './Family'
 import { useCloud } from '../data/cloud'
 import { useSheets } from '../components/Sheets'
-import { Avatar, Bar, HouseArt, StatusPill } from '../components/ui'
+import { Avatar, Bar, StatusPill } from '../components/ui'
 import { LIFE_EVENTS, useStore, type LifeEventType, type Project, type Task, type TaskKind } from '../data/store'
 import { LogoMark } from '../components/Logo'
+import { EventArt } from '../components/ProjectArt'
+import { CountUp, useComplete } from '../components/motion'
 import { Page } from './Screens'
 import { daysUntil, dueText, formatDate, todayISO } from '../data/templates'
 
@@ -31,8 +33,7 @@ export function byUrgency(a: Task, b: Task) {
 }
 
 export function ProjectArt({ project }: { project: Project }) {
-  if (project.type === 'umzug') return <HouseArt />
-  return <span className={`project-art art-${project.type}`}>{LIFE_EVENTS[project.type].emoji}</span>
+  return <EventArt type={project.type} />
 }
 
 export function TaskCard({ t }: { t: Task }) {
@@ -188,9 +189,9 @@ function PlanStatus() {
       <div className="g-tl">
         {soll > 0 && soll < 100 && <span className="g-soll" style={{ left: `${soll}%` }}>Soll {soll} %</span>}
         <div className="g-ist" style={{ width: `${ist}%` }} />
-        <div className="g-dot" style={{ left: `${Math.max(ist, 1.5)}%` }} />
+        <div className="g-dot" style={{ left: `${Math.max(ist, 1.5)}%`, ['--to' as string]: `${Math.max(ist, 1.5)}%` }} />
       </div>
-      <div className="g-tlx"><span>Start</span><span>Du: {ist} %</span><span>{p.date ? formatDate(p.date, { day: 'numeric', month: 'short' }) : 'Ziel'}</span></div>
+      <div className="g-tlx"><span>Start</span><span>Du: <CountUp value={ist} /> %</span><span>{p.date ? formatDate(p.date, { day: 'numeric', month: 'short' }) : 'Ziel'}</span></div>
       <div className="g-plan-chips">
         <span>✓ {done} erledigt</span><span>⏳ {open} offen</span>{overdue > 0 && <span className="red">⚠ {overdue} überfällig</span>}
       </div>
@@ -202,8 +203,8 @@ function PlanStatus() {
 function AreaHero({ project: p }: { project: Project }) {
   const { tasks } = useStore()
   const { family } = useCloud()
-  const Icon = AREAS.find((a) => a.type === p.type)?.icon ?? Sparkle
-  const openCount = tasks.filter((t) => t.projectId === p.id && t.status !== 'erledigt').length
+  const pt = tasks.filter((t) => t.projectId === p.id)
+  const openCount = pt.filter((t) => t.status !== 'erledigt').length
   const days = p.date ? daysUntil(p.date) : undefined
   let big: string, unit: string
   if (days !== undefined && days > 0) { big = String(days); unit = days === 1 ? 'Tag' : 'Tage' }
@@ -211,24 +212,24 @@ function AreaHero({ project: p }: { project: Project }) {
   else { big = String(openCount); unit = 'offen' }
   return (
     <Link to={`/projekt/${p.id}`} className="g-hero">
-      <span className="g-hero-ic"><Icon size={20} strokeWidth={1.8} /></span>
+      <EventArt type={p.type} size={44} />
       <span className="g-hero-txt">
         <strong>{p.title}</strong>
-        <span className="g-hero-sub">{p.ownerId ? `👥 ${family.names[p.ownerId] ?? 'Familie'} · ` : ''}{openCount === 0 ? 'Alles erledigt' : `${openCount} offen`}</span>
+        <span className="g-hero-sub">{p.ownerId ? `👥 ${family.names[p.ownerId] ?? 'Familie'} · ` : ''}{pt.length === 0 ? 'Noch keine Aufgaben' : openCount === 0 ? 'Alles erledigt' : `${openCount} offen`}</span>
       </span>
-      <span className="g-hero-count"><b className={big.length > 3 ? 'small' : ''}>{big}</b><span>{unit}</span></span>
+      <span className="g-hero-count"><b className={big.length > 3 ? 'small' : ''}>{/^\d+$/.test(big) ? <CountUp value={Number(big)} /> : big}</b><span>{unit}</span></span>
     </Link>
   )
 }
 
 function NextTask({ t }: { t: Task }) {
-  const { toggleTask } = useStore()
+  const { complete, leaving } = useComplete()
   const { openTask } = useSheets()
   const n = t.due ? daysUntil(t.due) : undefined
   const when = n === undefined ? 'Ohne Frist' : n < 0 ? 'Überfällig' : n === 0 ? 'Heute' : n === 1 ? 'Morgen' : dueText(t.due)
   return (
-    <div className="card g-task">
-      <button className="g-check" onClick={() => toggleTask(t.id)} aria-label="Als erledigt markieren" />
+    <div className={`card g-task${leaving === t.id ? ' leaving' : ''}`}>
+      <button className={`g-check${leaving === t.id ? ' on' : ''}`} onClick={() => complete(t)} aria-label="Als erledigt markieren">{leaving === t.id && <Check size={16} strokeWidth={3} />}</button>
       <button className="g-task-txt" onClick={() => openTask(t)}>
         <strong>{t.title}</strong>
         <span className={n !== undefined && n < 0 ? 'red' : ''}><CalendarDays size={15} /> {when}</span>

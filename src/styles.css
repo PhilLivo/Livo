@@ -1032,6 +1032,64 @@ h1, h2, h3, .fin-big, .ob-body h1, .hb-hi { font-family: 'Inter', system-ui, san
 /* Profil-Avatar mit Leuchtring auf allen Seiten */
 .profile .avatar, .info-logo { border: 2.5px solid var(--mint) !important; box-shadow: 0 0 16px color-mix(in srgb, var(--mint) 25%, transparent) !important; }
 
+/* =====================================================================
+   BEWEGUNG
+   ===================================================================== */
+/* Seitenübergänge */
+.page { animation-duration: .34s; animation-timing-function: cubic-bezier(.2, .8, .2, 1); animation-fill-mode: both; }
+.page-forward { animation-name: pageIn; }
+.page-back { animation-name: pageBack; }
+.page-fade { animation-name: pageFade; animation-duration: .24s; }
+@keyframes pageIn { from { opacity: 0; transform: translateX(28px); } to { opacity: 1; transform: none; } }
+@keyframes pageBack { from { opacity: 0; transform: translateX(-28px); } to { opacity: 1; transform: none; } }
+@keyframes pageFade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+/* Antippen: Karten und Knöpfe geben leicht nach */
+.card, .btn, .chip, .g-chip, .tab, .fab, .set-row, .g-ai, .hb-round, .icon-btn, .g-check, .check {
+  transition: transform .18s cubic-bezier(.2, .8, .2, 1), background-color .2s, border-color .2s, opacity .2s; }
+.card:active, .btn:active, .chip:active, .g-ai:active, .set-row:active, .icon-btn:active { transform: scale(.975); }
+.fab:active { transform: scale(.92); }
+.tab:active { transform: scale(.92); }
+.card:has(.g-check:active, .check:active) { transform: none; }
+
+/* Abhaken: Kreis springt, Aufgabe gleitet weg */
+.g-check.on { background: var(--mint); border-color: var(--mint); color: var(--bg); animation: checkPop .38s cubic-bezier(.3, 1.6, .5, 1); box-shadow: 0 0 12px color-mix(in srgb, var(--mint) 55%, transparent); }
+.check.on { animation: checkPop .38s cubic-bezier(.3, 1.6, .5, 1); }
+@keyframes checkPop { 0% { transform: scale(.7); } 60% { transform: scale(1.18); } 100% { transform: scale(1); } }
+.leaving { animation: leave .42s cubic-bezier(.4, 0, .2, 1) both; pointer-events: none; }
+.leaving strong, .leaving h4 { text-decoration: line-through; text-decoration-color: var(--mint); }
+@keyframes leave { 0%, 35% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateX(40px) scale(.97); } }
+
+/* Fortschrittsbalken wächst beim Öffnen */
+.g-ist { animation: grow .9s cubic-bezier(.2, .8, .2, 1) both; transform-origin: left; }
+@keyframes grow { from { transform: scaleX(0); } }
+.g-dot { animation: dotIn .9s cubic-bezier(.2, .8, .2, 1) both; }
+@keyframes dotIn { from { left: 0; } to { left: var(--to); } }
+.bar-fill { animation: grow .8s cubic-bezier(.2, .8, .2, 1) both; transform-origin: left; }
+.ring svg circle:last-child { transition: stroke-dashoffset .9s cubic-bezier(.2, .8, .2, 1); }
+
+/* Konfetti */
+.confetti { position: fixed; inset: 0; pointer-events: none; z-index: 200; overflow: hidden; }
+.confetti i { position: absolute; top: -20px; border-radius: 2px; animation-name: fall; animation-timing-function: cubic-bezier(.25, .6, .45, 1); animation-fill-mode: forwards; }
+@keyframes fall { to { transform: translate(var(--dx), 105vh) rotate(var(--rot)); opacity: .9; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .page, .leaving, .g-ist, .g-dot, .bar-fill, .check.on, .g-check.on { animation: none !important; }
+  .card:active, .btn:active, .fab:active, .tab:active { transform: none; }
+}
+
+/* =====================================================================
+   PROJEKTBILDER: Linien-Illustrationen in Mint
+   ===================================================================== */
+.event-art { width: 64px; height: 64px; border-radius: 18px; display: grid; place-items: center; flex-shrink: 0; color: var(--mint);
+  background: radial-gradient(circle at 30% 20%, color-mix(in srgb, var(--mint) 26%, transparent), color-mix(in srgb, var(--mint) 8%, transparent) 70%);
+  border: 1px solid color-mix(in srgb, var(--mint) 25%, transparent); box-shadow: inset 0 1px 0 rgba(255,255,255,.12); }
+.event-art svg { width: 66%; height: 66%; filter: drop-shadow(0 0 6px color-mix(in srgb, var(--mint) 35%, transparent)); }
+.g-hero .event-art { border-radius: 50%; }
+.project-hero .event-art { width: 84px; height: 84px; border-radius: 22px; }
+.hb-project .event-art, .fin-project .event-art { width: 56px; height: 56px; border-radius: 16px; }
+.fam-head .event-art { width: 48px; height: 48px; border-radius: 14px; }
+
 /* Fremde Einblendungen (z. B. „Powered by Netlify“-Schild) ausblenden.
    Livo zeichnet alles innerhalb von #root, nichts außerhalb wird gebraucht. */
 body > *:not(#root):not(script):not(style):not(link):not(noscript) { display: none !important; }

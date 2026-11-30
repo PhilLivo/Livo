@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { Check, ChevronRight, ExternalLink, Loader2, Pencil, Plus, Sparkles, Trash2, Wallet, X } from 'lucide-react'
 import { Page } from './Screens'
+import { CountUp } from '../components/motion'
 import { ProjectArt } from './Home'
 import { EXPENSE_CATEGORIES, LIFE_EVENTS, useStore, type BenefitStatus, type Expense, type ExpenseCategory, type Project } from '../data/store'
 import { BENEFITS, euro, euroInput, parseEuro, projectExpenses, totals } from '../data/finance'
@@ -42,7 +43,7 @@ export function FinanceScreen() {
     <Page title="Finanzen">
       <div className="card pad fin-hero">
         <p className="muted">Alle Lebensprojekte</p>
-        <p className="fin-big">{euro(all.total)}</p>
+        <p className="fin-big"><CountUp value={all.total} format={(n) => euro(Math.round(n))} /></p>
         <p className="muted">{all.budget != null ? `von ${euro(all.budget)} Budget verplant` : 'Kosten insgesamt (bezahlt + geplant)'}</p>
         <BudgetBar paid={all.paid} planned={all.planned} budget={all.budget} />
         <Figures t={all} />
@@ -98,7 +99,7 @@ export function ProjectFinanceScreen() {
           <div>
             <p className="muted">{LIFE_EVENTS[p.type].emoji} Budget</p>
             {editBudget ? <BudgetForm project={p} onDone={() => setEditBudget(false)} /> : (
-              <p className="fin-big">{p.budget != null ? euro(p.budget) : <button className="link-btn" onClick={() => setEditBudget(true)}>Budget festlegen</button>}</p>
+              <p className="fin-big">{p.budget != null ? <CountUp value={p.budget} format={(n) => euro(Math.round(n / 100) * 100)} /> : <button className="link-btn" onClick={() => setEditBudget(true)}>Budget festlegen</button>}</p>
             )}
           </div>
           {!editBudget && p.budget != null && <button className="icon-btn head-action" onClick={() => setEditBudget(true)} aria-label="Budget ändern"><Pencil size={18} /></button>}
