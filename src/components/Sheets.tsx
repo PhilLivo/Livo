@@ -8,12 +8,12 @@ import { OfficeLink } from '../screens/Contacts'
 
 type SheetState =
   | { type: 'task'; task?: Task; defaults?: Partial<Task> }
-  | { type: 'project'; project?: Project }
+  | { type: 'project'; project?: Project; presetType?: LifeEventType }
   | null
 
 interface Sheets {
   openTask: (task?: Task, defaults?: Partial<Task>) => void
-  openProject: (project?: Project) => void
+  openProject: (project?: Project, type?: LifeEventType) => void
 }
 
 const SheetContext = createContext<Sheets | null>(null)
@@ -25,11 +25,11 @@ export function SheetProvider({ children }: { children: ReactNode }) {
   return (
     <SheetContext.Provider value={{
       openTask: (task, defaults) => setSheet({ type: 'task', task, defaults }),
-      openProject: (project) => setSheet({ type: 'project', project }),
+      openProject: (project, presetType) => setSheet({ type: 'project', project, presetType }),
     }}>
       {children}
       {sheet?.type === 'task' && <TaskSheet task={sheet.task} defaults={sheet.defaults} onClose={close} />}
-      {sheet?.type === 'project' && <ProjectSheet project={sheet.project} onClose={close} />}
+      {sheet?.type === 'project' && <ProjectSheet project={sheet.project} presetType={sheet.presetType} onClose={close} />}
     </SheetContext.Provider>
   )
 }
@@ -150,10 +150,10 @@ export function EventPicker({ value, onChange }: { value: LifeEventType; onChang
   )
 }
 
-function ProjectSheet({ project, onClose }: { project?: Project; onClose: () => void }) {
+function ProjectSheet({ project, presetType, onClose }: { project?: Project; presetType?: LifeEventType; onClose: () => void }) {
   const { addProject, updateProject, deleteProject, tasks } = useStore()
   const navigate = useNavigate()
-  const [type, setType] = useState<LifeEventType>(project?.type ?? 'umzug')
+  const [type, setType] = useState<LifeEventType>(project?.type ?? presetType ?? 'umzug')
   const [title, setTitle] = useState(project?.title ?? '')
   const [date, setDate] = useState(project?.date ?? '')
   const [withTpl, setWithTpl] = useState(true)

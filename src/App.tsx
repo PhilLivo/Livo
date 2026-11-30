@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 import { NavLink, Route, Routes, useLocation } from 'react-router-dom'
 import { BarChart3, CalendarDays, Home as HomeIcon, Plus, User } from 'lucide-react'
-import Home from './screens/Home'
+import Home, { ProjectsScreen } from './screens/Home'
 import Onboarding from './screens/Onboarding'
 import { CalendarScreen, PlanScreen, ProjectScreen } from './screens/Screens'
 import { ProfileScreen, SettingsPage } from './screens/Settings'
@@ -92,6 +92,7 @@ function Gate() {
             <Route path="/" element={<Home />} />
             <Route path="/projekt/:id" element={<ProjectScreen />} />
             <Route path="/plan" element={<PlanScreen />} />
+            <Route path="/projekte" element={<ProjectsScreen />} />
             <Route path="/kalender" element={<CalendarScreen />} />
             <Route path="/assistent" element={<AssistantScreen />} />
             <Route path="/dokumente" element={<DocumentsScreen />} />
