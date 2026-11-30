@@ -14,7 +14,7 @@ export function applyTheme(mode: ThemeMode) {
   if (mode === 'auto') root.removeAttribute('data-theme'); else root.setAttribute('data-theme', mode)
   const isDark = mode === 'dark' || (mode === 'auto' && dark().matches)
   // Farbe der iPhone-Statusleiste / Browserleiste
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', isDark ? '#0f1513' : '#f6f9f7')
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', isDark ? '#000000' : '#f5f5f5')
 }
 
 export function saveTheme(mode: ThemeMode) {
@@ -32,9 +32,9 @@ export function initTheme() {
 // ---------- Hintergrund ----------
 export type Background = 'salbei' | 'sand' | 'ozean'
 export const BACKGROUNDS: { id: Background; label: string }[] = [
-  { id: 'salbei', label: 'Salbei' },
-  { id: 'sand', label: 'Sand' },
-  { id: 'ozean', label: 'Ozean' },
+  { id: 'salbei', label: 'Pur' },
+  { id: 'sand', label: 'Nebel' },
+  { id: 'ozean', label: 'Kontrast' },
 ]
 const BG_KEY = 'livo-background'
 
