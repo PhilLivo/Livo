@@ -1280,3 +1280,8 @@ html > *:not(head):not(body) { display: none !important; }
 .yn button.on { background: var(--green); color: var(--on-accent); }
 .check-label input[type="checkbox"] { width: 22px !important; height: 22px; min-width: 0; padding: 0 !important; flex: none; margin: 0; }
 .check-label span { flex: 1; min-width: 0; }
+.situation-card { display: flex; flex-direction: column; gap: 12px; }
+.situation-diff { display: flex; flex-direction: column; gap: 4px; font-size: 14px; }
+.situation-diff p { margin: 0; display: flex; align-items: center; gap: 6px; }
+.diff-add { color: var(--mint); }
+.diff-remove { color: var(--muted); text-decoration: line-through; }

@@ -6,6 +6,7 @@ export interface TemplateTask {
   need?: string   // nur weglassen, wenn diese Frage mit „Nein“ beantwortet wurde
   only?: string   // nur aufnehmen, wenn diese Frage mit „Ja“ beantwortet wurde
   unless?: string // weglassen, wenn diese Frage mit „Ja“ beantwortet wurde
+  was?: string    // früherer Titel (ältere Projekte)
 }
 
 // ---------- Datumshilfen (lokale Zeit, Format yyyy-mm-dd) ----------
@@ -59,7 +60,7 @@ export const TEMPLATES: Record<LifeEventType, TemplateTask[]> = {
     { title: 'Bank, Versicherungen & Arbeitgeber informieren', kind: 'dokument', offset: 14 },
     { title: 'Hund bei der neuen Gemeinde anmelden (Hundesteuer)', kind: 'behoerde', offset: 14, only: 'hund', note: 'Und bei der alten Gemeinde abmelden. Haftpflicht über neue Adresse informieren.' },
     { title: 'Hausarzt und Zahnarzt am neuen Ort suchen', kind: 'termin', offset: 30, only: 'stadt' },
-    { title: 'Kfz ummelden', kind: 'behoerde', offset: 30, need: 'auto', note: 'Adresse im Fahrzeugschein ändern lassen. Das Kennzeichen darfst du meist behalten.' },
+    { title: 'Kfz ummelden', was: 'Kfz ummelden (falls vorhanden)', kind: 'behoerde', offset: 30, need: 'auto', note: 'Adresse im Fahrzeugschein ändern lassen. Das Kennzeichen darfst du meist behalten.' },
     { title: 'Kaution zurückfordern', kind: 'vertrag', offset: 60, only: 'miete', note: 'Der Vermieter darf sich einige Monate Zeit lassen, muss aber abrechnen.' },
   ],
   geburt: [
@@ -90,13 +91,13 @@ export const TEMPLATES: Record<LifeEventType, TemplateTask[]> = {
     { title: 'Trauringe auswählen', kind: 'termin', offset: -90 },
     { title: 'Traugespräch mit Pfarrer:in führen', kind: 'termin', offset: -60, only: 'kirche' },
     { title: 'Steuerklassen prüfen', kind: 'behoerde', offset: 30, need: 'beruf', note: 'Nach der Hochzeit seid ihr automatisch in Klasse 4/4. Wechsel zu 3/5 kann sich bei unterschiedlichem Gehalt lohnen.' },
-    { title: 'Personalausweis und Reisepass mit neuem Namen beantragen', kind: 'behoerde', offset: 30, need: 'name' },
+    { title: 'Personalausweis und Reisepass mit neuem Namen beantragen', was: 'Bei Namensänderung: Ausweis neu beantragen', kind: 'behoerde', offset: 30, need: 'name' },
     { title: 'Bank, Versicherungen & Arbeitgeber informieren', kind: 'dokument', offset: 45 },
   ],
   jobwechsel: [
     { title: 'Neuen Arbeitsvertrag prüfen und unterschreiben', kind: 'vertrag', offset: -90 },
     { title: 'Kündigungsfrist prüfen und kündigen', kind: 'vertrag', offset: -90, need: 'kuendigen' },
-    { title: 'Bei der Agentur für Arbeit arbeitsuchend melden', kind: 'behoerde', offset: -90, need: 'luecke', note: 'Spätestens 3 Monate vorher bzw. innerhalb von 3 Tagen nach Kenntnis. Sonst droht eine Sperrzeit.' },
+    { title: 'Bei der Agentur für Arbeit arbeitsuchend melden', was: 'Falls Lücke: bei der Agentur für Arbeit arbeitsuchend melden', kind: 'behoerde', offset: -90, need: 'luecke', note: 'Spätestens 3 Monate vorher bzw. innerhalb von 3 Tagen nach Kenntnis. Sonst droht eine Sperrzeit.' },
     { title: 'Umzugskosten mit dem neuen Arbeitgeber klären', kind: 'vertrag', offset: -60, only: 'umzug', note: 'Viele Arbeitgeber beteiligen sich. Den Rest kannst du von der Steuer absetzen.' },
     { title: 'Krankenversicherung für die Zeit ohne Job klären', kind: 'vertrag', offset: -30, only: 'luecke' },
     { title: 'Resturlaub klären', kind: 'dokument', offset: -30 },

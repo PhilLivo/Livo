@@ -9,6 +9,7 @@ import { byUrgency, ProjectArt } from './Home'
 import { ACCENTS, BACKGROUNDS, loadAccent, saveAccent, type Accent, loadBackground, loadTheme, saveBackground, saveTheme, type Background, type ThemeMode } from '../theme'
 import { ProjectFinanceCard } from './Finance'
 import { useComplete, useScrollProgress } from '../components/motion'
+import { SituationCard } from '../components/Situation'
 import { usePlan } from '../data/plan'
 import { AssigneeChip, People } from './Family'
 import { authErrorText, cloudEnabled, supabase, useCloud } from '../data/cloud'
@@ -119,6 +120,7 @@ export function ProjectScreen() {
         <div><strong>Mit KI personalisieren</strong><span>Beschreibe deine Situation, Livo ergänzt passende Aufgaben.</span></div>
         <ChevronRight size={20} />
       </button>
+      <SituationCard project={p} />
       {p.type === 'geburt' && (
         <button className="card row calc-cta" onClick={() => navigate('/rechner/elterngeld')}>
           <span className="set-icon tone-green"><Baby size={18} /></span>

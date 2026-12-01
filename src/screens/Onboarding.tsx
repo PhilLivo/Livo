@@ -6,7 +6,7 @@ import { EventPicker } from '../components/Sheets'
 import { Avatar } from '../components/ui'
 import { LIFE_EVENTS, useStore, type LifeEventType, type Profile } from '../data/store'
 import { templateFor, type Answers } from '../data/templates'
-import { SituationQuestions } from '../components/Situation'
+import { saveAnswers, SituationQuestions } from '../components/Situation'
 
 /** Verkleinert ein Foto auf 256 px, damit es in den lokalen Speicher passt. */
 function resizePhoto(file: File): Promise<string> {
@@ -72,6 +72,7 @@ export default function Onboarding({ skipWelcome = false }: { skipWelcome?: bool
     saveProfile({ ...profile, name: profile.name.trim(), city: profile.city?.trim() || undefined })
     if (withProject) {
       const p = addProject({ type, title: LIFE_EVENTS[type].defaultTitle, date: date || undefined }, true, answers)
+      saveAnswers(p.id, answers)
       navigate(`/projekt/${p.id}`)
     } else navigate('/')
   }

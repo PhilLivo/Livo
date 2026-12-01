@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { Trash2, X } from 'lucide-react'
 import { KIND_LABEL, LIFE_EVENTS, useStore, type LifeEventType, type Project, type Task, type TaskKind, type TaskStatus } from '../data/store'
 import { templateFor, type Answers } from '../data/templates'
-import { SituationQuestions } from './Situation'
+import { saveAnswers, SituationQuestions } from './Situation'
 import { familyErrorText, useCloud } from '../data/cloud'
 import { OfficeLink } from '../screens/Contacts'
 import { FREE, usePlan } from '../data/plan'
@@ -169,6 +169,7 @@ function ProjectSheet({ project, presetType, onClose }: { project?: Project; pre
     if (project) { updateProject(project.id, data); onClose(); return }
     if (projects.filter((x) => !x.ownerId).length >= FREE.projects && !plan.require('projekte')) { onClose(); return }
     const p = addProject(data, withTpl && tplCount > 0, answers)
+    saveAnswers(p.id, answers)
     onClose()
     navigate(`/projekt/${p.id}`)
   }
