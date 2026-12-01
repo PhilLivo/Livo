@@ -1170,3 +1170,21 @@ html > *:not(head):not(body) { display: none !important; }
 /* KI-Chat: Eingabefeld liegt immer über dem Verlauf, Verlauf hält Abstand */
 .chat-input { z-index: 25; }
 .chat { padding-bottom: 170px; }
+
+/* ===== IMPRESSUM & KONTAKT ===== */
+.legal { display: flex; flex-direction: column; gap: 12px; }
+.legal h3 { font-size: 15px; margin: 0 0 6px; display: flex; align-items: center; gap: 8px; }
+.legal p { margin: 0; line-height: 1.55; color: var(--text); font-size: 14.5px; }
+.legal a { color: var(--mint); word-break: break-all; }
+.contact-form { display: flex; flex-direction: column; gap: 10px; }
+.contact-form label { display: flex; flex-direction: column; gap: 6px; font-size: 13.5px; color: var(--muted); }
+.contact-form textarea { resize: vertical; min-height: 96px; font: inherit; }
+.legal-link { background: none; border: 0; color: var(--muted); font-size: 13px; text-decoration: underline; margin: 4px auto 0; padding: 6px; cursor: pointer; }
+.legal-overlay {
+  position: fixed; inset: 0; z-index: 100; overflow-y: auto; background: var(--app-bg, var(--bg));
+  padding: calc(var(--safe-top, env(safe-area-inset-top)) + 12px) 16px calc(env(safe-area-inset-bottom) + 24px);
+}
+.legal-overlay-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+.legal-overlay-head h2 { margin: 0; }
+.contact-form input, .contact-form textarea { font-size: 16px; font-weight: 400; color: var(--text); padding: 12px; border: 1px solid var(--glass-border); border-radius: 12px; background: var(--glass-soft); box-shadow: inset 0 1px 2px rgba(0,0,0,.06); width: 100%; min-width: 0; }
+.contact-form input:focus, .contact-form textarea:focus { outline: 2px solid color-mix(in srgb, var(--green) 55%, transparent); outline-offset: 0; }

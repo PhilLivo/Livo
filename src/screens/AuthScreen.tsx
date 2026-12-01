@@ -3,6 +3,7 @@ import { Eye, EyeOff, Loader2, Lock, LogIn, UserPlus } from 'lucide-react'
 import { LogoMark } from '../components/Logo'
 import { authErrorText, supabase } from '../data/cloud'
 import { useStore } from '../data/store'
+import { ImpressumOverlay } from './Legal'
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 export const MIN_PASSWORD = 8
@@ -39,6 +40,7 @@ export default function AuthScreen() {
     }
   }
 
+  const [legal, setLegal] = useState(false)
   const switchMode = (m: 'signup' | 'login') => { setMode(m); setError(''); setInfo('') }
 
   return (
@@ -80,7 +82,9 @@ export default function AuthScreen() {
           {mode === 'signup' ? ' Konto erstellen' : ' Anmelden'}
         </button>
         <p className="ob-small"><Lock size={13} /> Deine Daten werden verschlüsselt übertragen und in der EU gespeichert.</p>
+        <button type="button" className="legal-link" onClick={() => setLegal(true)}>Impressum</button>
       </form>
+      {legal && <ImpressumOverlay onClose={() => setLegal(false)} />}
     </div>
   )
 }

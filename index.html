@@ -18,6 +18,10 @@
   </head>
   <body>
     <div id="root"></div>
+    <!-- Damit Netlify das Kontaktformular erkennt (wird nicht angezeigt) -->
+    <form name="kontakt" data-netlify="true" netlify-honeypot="bot-field" hidden>
+      <input name="name" /><input name="email" /><textarea name="nachricht"></textarea><input name="bot-field" />
+    </form>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
