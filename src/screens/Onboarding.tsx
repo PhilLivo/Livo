@@ -5,7 +5,8 @@ import { LogoMark } from '../components/Logo'
 import { EventPicker } from '../components/Sheets'
 import { Avatar } from '../components/ui'
 import { LIFE_EVENTS, useStore, type LifeEventType, type Profile } from '../data/store'
-import { TEMPLATES } from '../data/templates'
+import { templateFor, type Answers } from '../data/templates'
+import { SituationQuestions } from '../components/Situation'
 
 /** Verkleinert ein Foto auf 256 px, damit es in den lokalen Speicher passt. */
 function resizePhoto(file: File): Promise<string> {
@@ -64,11 +65,13 @@ export default function Onboarding({ skipWelcome = false }: { skipWelcome?: bool
   const [error, setError] = useState('')
   const [type, setType] = useState<LifeEventType>('umzug')
   const [date, setDate] = useState('')
+  const [answers, setAnswers] = useState<Answers>({})
+  const count = templateFor(type, answers).length
 
   const finish = (withProject: boolean) => {
     saveProfile({ ...profile, name: profile.name.trim(), city: profile.city?.trim() || undefined })
     if (withProject) {
-      const p = addProject({ type, title: LIFE_EVENTS[type].defaultTitle, date: date || undefined }, true)
+      const p = addProject({ type, title: LIFE_EVENTS[type].defaultTitle, date: date || undefined }, true, answers)
       navigate(`/projekt/${p.id}`)
     } else navigate('/')
   }
@@ -107,12 +110,13 @@ export default function Onboarding({ skipWelcome = false }: { skipWelcome?: bool
         <form className="ob-body" onSubmit={(e) => { e.preventDefault(); finish(true) }}>
           <h1>Was steht bei dir an, {profile.name.trim()}?</h1>
           <p className="ob-lead">Wähle dein erstes Lebensprojekt. Livo schlägt dir passende Aufgaben vor, die du jederzeit ändern kannst.</p>
-          <EventPicker value={type} onChange={setType} />
+          <EventPicker value={type} onChange={(t) => { setType(t); setAnswers({}) }} />
           <label><span>{LIFE_EVENTS[type].dateLabel} <span className="opt">(optional, für Fristen)</span></span>
             <input id="ob-date" type="date" value={date} onChange={(e) => setDate(e.target.value)} />
           </label>
+          <SituationQuestions type={type} value={answers} onChange={setAnswers} />
           <button className="btn block big" type="submit">
-            {TEMPLATES[type].length ? `Los geht’s mit ${TEMPLATES[type].length} Aufgaben` : 'Projekt anlegen'} <ArrowRight size={20} />
+            {count ? `Los geht’s mit ${count} Aufgaben` : 'Projekt anlegen'} <ArrowRight size={20} />
           </button>
           <button type="button" className="link-btn center" onClick={() => finish(false)}>Überspringen, ich starte leer</button>
         </form>

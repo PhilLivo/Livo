@@ -1267,3 +1267,16 @@ html > *:not(head):not(body) { display: none !important; }
 .accent-dot { background-origin: border-box !important; width: 44px; height: 44px; border-radius: 50%; border: 3px solid transparent; box-shadow: 0 0 0 1px var(--glass-border); transition: transform .2s; display: grid; place-items: center; color: #fff; }
 .accent-pick.on .accent-dot { border-color: var(--bg); box-shadow: 0 0 0 2.5px var(--mint); transform: scale(1.05); }
 .accent-pick.on { color: var(--text); }
+
+/* ===== RÜCKFRAGEN ZUR SITUATION ===== */
+.situation { display: flex; flex-direction: column; gap: 8px; text-align: left; }
+.situation-title { font-weight: 600; font-size: 15px; margin: 4px 0 0; }
+.situation-title .opt { font-weight: 400; color: var(--muted); }
+.situation-list { display: flex; flex-direction: column; background: var(--glass-soft); border: 1px solid var(--glass-border); border-radius: 16px; overflow: hidden; }
+.situation-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 10px 10px 14px; font-size: 15px; line-height: 1.3; }
+.situation-row + .situation-row { border-top: 1px solid var(--glass-border); }
+.yn { display: inline-flex; flex: none; background: var(--seg); border-radius: 10px; padding: 3px; gap: 2px; }
+.yn button { min-width: 48px; padding: 7px 10px; border-radius: 8px; font-size: 14px; font-weight: 600; color: var(--muted); transition: background .15s, color .15s; }
+.yn button.on { background: var(--green); color: var(--on-accent); }
+.check-label input[type="checkbox"] { width: 22px !important; height: 22px; min-width: 0; padding: 0 !important; flex: none; margin: 0; }
+.check-label span { flex: 1; min-width: 0; }

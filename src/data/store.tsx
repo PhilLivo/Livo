@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import { addDays, TEMPLATES } from './templates'
+import { addDays, templateFor, type Answers } from './templates'
 
 export type LifeEventType = 'umzug' | 'geburt' | 'hochzeit' | 'jobwechsel' | 'trennung' | 'sonstiges'
 export type TaskStatus = 'offen' | 'geplant' | 'erledigt'
@@ -120,7 +120,7 @@ export interface State {
 
 interface Store extends State {
   saveProfile: (p: Omit<Profile, 'createdAt'>) => void
-  addProject: (p: Omit<Project, 'id'>, withTemplate: boolean) => Project
+  addProject: (p: Omit<Project, 'id'>, withTemplate: boolean, answers?: Answers) => Project
   updateProject: (id: string, patch: Partial<Project>) => void
   deleteProject: (id: string) => void
   addExpense: (e: Omit<Expense, 'id'>) => void
@@ -176,10 +176,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     saveProfile: (p) => mutate((s) => ({
       ...s, profile: { createdAt: s.profile?.createdAt ?? now(), ...p, updatedAt: now() },
     })),
-    addProject: (p, withTemplate) => {
+    addProject: (p, withTemplate, answers) => {
       const t0 = now()
       const project: Project = { ...p, id: uid(), updatedAt: t0 }
-      const tpl = withTemplate ? TEMPLATES[p.type] : []
+      const tpl = withTemplate ? templateFor(p.type, answers) : []
       const tasks: Task[] = tpl.map((t) => ({
         id: uid(), projectId: project.id, title: t.title, note: t.note, kind: t.kind, status: 'offen', updatedAt: t0,
         due: p.date && t.offset !== undefined ? addDays(p.date, t.offset) : undefined,

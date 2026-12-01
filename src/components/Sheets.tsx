@@ -2,7 +2,8 @@ import { createContext, useContext, useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Trash2, X } from 'lucide-react'
 import { KIND_LABEL, LIFE_EVENTS, useStore, type LifeEventType, type Project, type Task, type TaskKind, type TaskStatus } from '../data/store'
-import { TEMPLATES } from '../data/templates'
+import { templateFor, type Answers } from '../data/templates'
+import { SituationQuestions } from './Situation'
 import { familyErrorText, useCloud } from '../data/cloud'
 import { OfficeLink } from '../screens/Contacts'
 import { FREE, usePlan } from '../data/plan'
@@ -158,22 +159,23 @@ function ProjectSheet({ project, presetType, onClose }: { project?: Project; pre
   const [title, setTitle] = useState(project?.title ?? '')
   const [date, setDate] = useState(project?.date ?? '')
   const [withTpl, setWithTpl] = useState(true)
+  const [answers, setAnswers] = useState<Answers>({})
   const plan = usePlan()
-  const tplCount = TEMPLATES[type].length
+  const tplCount = templateFor(type, answers).length
   const taskCount = project ? tasks.filter((t) => t.projectId === project.id).length : 0
 
   const save = () => {
     const data = { type, title: title.trim() || LIFE_EVENTS[type].defaultTitle, date: date || undefined }
     if (project) { updateProject(project.id, data); onClose(); return }
     if (projects.filter((x) => !x.ownerId).length >= FREE.projects && !plan.require('projekte')) { onClose(); return }
-    const p = addProject(data, withTpl && tplCount > 0)
+    const p = addProject(data, withTpl && tplCount > 0, answers)
     onClose()
     navigate(`/projekt/${p.id}`)
   }
 
   return (
     <Sheet title={project ? 'Projekt bearbeiten' : 'Neues Lebensprojekt'} onClose={onClose} onSubmit={save}>
-      {!project && <EventPicker value={type} onChange={setType} />}
+      {!project && <EventPicker value={type} onChange={(t) => { setType(t); setAnswers({}) }} />}
       <label>Name
         <input id="project-title" value={title} onChange={(e) => setTitle(e.target.value)} placeholder={LIFE_EVENTS[type].defaultTitle} />
       </label>
@@ -186,6 +188,7 @@ function ProjectSheet({ project, presetType, onClose }: { project?: Project; pre
           <span>{tplCount} passende Aufgaben vorschlagen{date ? ', Fristen ab Stichtag berechnen' : ''}</span>
         </label>
       )}
+      {!project && withTpl && <SituationQuestions type={type} value={answers} onChange={setAnswers} />}
       <button className="btn block" type="submit">{project ? 'Änderungen speichern' : 'Projekt anlegen'}</button>
       {project && project.ownerId && <LeaveButton project={project} onDone={() => { onClose(); navigate('/') }} />}
       {project && !project.ownerId && (
