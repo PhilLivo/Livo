@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom'
-import { ArrowLeft, Check, ChevronRight, Pencil, Plus, Sparkles, Users } from 'lucide-react'
+import { ArrowLeft, Baby, Check, ChevronRight, Pencil, Plus, Sparkles, Users } from 'lucide-react'
 import { useSheets } from '../components/Sheets'
 import { Bar, StatusPill } from '../components/ui'
 import { LIFE_EVENTS, useStore, type Project, type Task } from '../data/store'
@@ -119,6 +119,13 @@ export function ProjectScreen() {
         <div><strong>Mit KI personalisieren</strong><span>Beschreibe deine Situation, Livo ergänzt passende Aufgaben.</span></div>
         <ChevronRight size={20} />
       </button>
+      {p.type === 'geburt' && (
+        <button className="card row calc-cta" onClick={() => navigate('/rechner/elterngeld')}>
+          <span className="set-icon tone-green"><Baby size={18} /></span>
+          <div className="task-body"><h4>Elterngeld berechnen</h4><p>Wie viel bekommst du im Monat?</p></div>
+          <ChevronRight size={18} />
+        </button>
+      )}
       <ProjectFinanceCard project={p} />
       {cloudEnabled && <ProjectPeople project={p} />}
       <button className="btn block" onClick={() => openTask(undefined, { projectId: p.id })}><Plus size={18} /> Aufgabe selbst hinzufügen</button>
