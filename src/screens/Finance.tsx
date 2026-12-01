@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom'
 import { Check, ChevronRight, ExternalLink, Loader2, Pencil, Plus, Sparkles, Trash2, Wallet, X } from 'lucide-react'
 import { Page } from './Screens'
 import { CountUp } from '../components/motion'
+import { usePlan } from '../data/plan'
 import { ProjectArt } from './Home'
 import { EXPENSE_CATEGORIES, LIFE_EVENTS, useStore, type BenefitStatus, type Expense, type ExpenseCategory, type Project } from '../data/store'
 import { BENEFITS, euro, euroInput, parseEuro, projectExpenses, totals } from '../data/finance'
@@ -258,6 +259,7 @@ function ExpenseSheet({ project, expense, onClose }: { project: Project; expense
 // ---------- KI-Kostenschätzung ----------
 
 function CostEstimate({ project }: { project: Project }) {
+  const plan = usePlan()
   const { profile, projects, tasks, expenses, addExpenses } = useStore()
   const [situation, setSituation] = useState('')
   const [busy, setBusy] = useState(false)
@@ -267,6 +269,7 @@ function CostEstimate({ project }: { project: Project }) {
   const [added, setAdded] = useState(0)
 
   const run = async () => {
+    if (!plan.require('kosten')) return
     setBusy(true); setError(null); setResult(null); setAdded(0)
     try {
       const text = await askAi({

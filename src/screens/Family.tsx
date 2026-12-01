@@ -6,6 +6,7 @@ import { ProjectArt } from './Home'
 import { cloudEnabled, familyErrorText, useCloud, type Participant } from '../data/cloud'
 import { LIFE_EVENTS, useStore, type Project, type Task } from '../data/store'
 import { initials } from '../components/ui'
+import { usePlan } from '../data/plan'
 
 /** Kleine runde Namenskürzel der Beteiligten */
 export function People({ people, max = 4 }: { people: Participant[]; max?: number }) {
@@ -81,6 +82,7 @@ function JoinCard() {
 }
 
 function OwnProject({ project }: { project: Project }) {
+  const plan = usePlan()
   const { participants, createInvite, removeMember } = useCloud()
   const people = participants(project)
   const others = people.filter((p) => !p.isMe)
@@ -91,6 +93,7 @@ function OwnProject({ project }: { project: Project }) {
   const [confirm, setConfirm] = useState<string | null>(null)
 
   const invite = async () => {
+    if (!plan.require('familie')) return
     setBusy(true); setError('')
     try { setCode(await createInvite(project.id)) } catch (err) { setError(familyErrorText(err)) } finally { setBusy(false) }
   }

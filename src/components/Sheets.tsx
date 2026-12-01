@@ -5,6 +5,7 @@ import { KIND_LABEL, LIFE_EVENTS, useStore, type LifeEventType, type Project, ty
 import { TEMPLATES } from '../data/templates'
 import { familyErrorText, useCloud } from '../data/cloud'
 import { OfficeLink } from '../screens/Contacts'
+import { FREE, usePlan } from '../data/plan'
 
 type SheetState =
   | { type: 'task'; task?: Task; defaults?: Partial<Task> }
@@ -151,18 +152,20 @@ export function EventPicker({ value, onChange }: { value: LifeEventType; onChang
 }
 
 function ProjectSheet({ project, presetType, onClose }: { project?: Project; presetType?: LifeEventType; onClose: () => void }) {
-  const { addProject, updateProject, deleteProject, tasks } = useStore()
+  const { projects, addProject, updateProject, deleteProject, tasks } = useStore()
   const navigate = useNavigate()
   const [type, setType] = useState<LifeEventType>(project?.type ?? presetType ?? 'umzug')
   const [title, setTitle] = useState(project?.title ?? '')
   const [date, setDate] = useState(project?.date ?? '')
   const [withTpl, setWithTpl] = useState(true)
+  const plan = usePlan()
   const tplCount = TEMPLATES[type].length
   const taskCount = project ? tasks.filter((t) => t.projectId === project.id).length : 0
 
   const save = () => {
     const data = { type, title: title.trim() || LIFE_EVENTS[type].defaultTitle, date: date || undefined }
     if (project) { updateProject(project.id, data); onClose(); return }
+    if (projects.filter((x) => !x.ownerId).length >= FREE.projects && !plan.require('projekte')) { onClose(); return }
     const p = addProject(data, withTpl && tplCount > 0)
     onClose()
     navigate(`/projekt/${p.id}`)

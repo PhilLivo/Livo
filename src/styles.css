@@ -1118,6 +1118,48 @@ h1, h2, h3, .fin-big, .ob-body h1, .hb-hi { font-family: 'Inter', system-ui, san
 .page-head h1 { transform-origin: left bottom; transform: scale(calc(1 - var(--p, 0) * .14)); opacity: clamp(0, calc(1 - var(--p, 0) * 1.5), 1); }
 .g-hello h1 { transform-origin: left center; transform: scale(calc(1 - var(--p, 0) * .1)); opacity: calc(1 - var(--p, 0) * .8); }
 
+/* =====================================================================
+   LIVO ABO
+   ===================================================================== */
+.abo-reason { flex-direction: row !important; align-items: flex-start; gap: 12px; margin-bottom: 12px; border-color: color-mix(in srgb, var(--mint) 45%, transparent) !important; }
+.abo-reason-ic { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; flex-shrink: 0; background: color-mix(in srgb, var(--mint) 14%, transparent); color: var(--mint); }
+.abo-reason strong { font-size: 16px; } .abo-reason p { color: var(--muted); font-size: 14px; line-height: 1.45; margin-top: 2px; }
+.abo-now { gap: 2px !important; }
+.abo-now.active { border-color: color-mix(in srgb, var(--mint) 45%, transparent) !important; }
+.abo-now-lbl { color: var(--muted); font-size: 13px; }
+.abo-now-name { display: inline-flex; align-items: center; gap: 8px; font-size: 24px; font-weight: 700; letter-spacing: -.4px; }
+.abo-now.active .abo-now-name { color: var(--mint); }
+.abo-now-sub { color: var(--muted); font-size: 14px; }
+.abo-seg { margin: 18px 0 12px; }
+.abo-save { font-size: 11.5px; font-weight: 700; color: var(--mint); margin-left: 4px; }
+.abo-plans { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.abo-plan { position: relative; gap: 4px !important; padding: 18px 14px !important; }
+.abo-plan.featured { border-color: color-mix(in srgb, var(--mint) 55%, transparent) !important; box-shadow: 0 0 22px color-mix(in srgb, var(--mint) 14%, transparent), var(--glass-edge) !important; }
+.abo-plan.current { border-color: var(--mint) !important; }
+.abo-badge { position: absolute; top: 12px; right: 12px; font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 99px; background: var(--mint); color: var(--bg); }
+.abo-plan-ic { width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; background: color-mix(in srgb, var(--mint) 14%, transparent); color: var(--mint); margin-bottom: 6px; }
+.abo-plan h3 { font-size: 17px; }
+.abo-plan-desc { color: var(--muted); font-size: 13px; line-height: 1.4; min-height: 36px; }
+.abo-price { margin-top: 8px; font-size: 13px; color: var(--muted); }
+.abo-price b { font-size: 20px; color: var(--text); font-weight: 700; letter-spacing: -.3px; }
+.abo-price-sub { font-size: 12px; color: var(--muted); margin-bottom: 8px; }
+.abo-plan .btn { padding: 10px 8px; font-size: 14px; margin-top: auto; }
+.abo-current { display: inline-flex; align-items: center; gap: 6px; color: var(--mint); font-weight: 700; margin-top: auto; padding: 10px 0; }
+.abo-pending { margin-top: 12px; gap: 10px !important; }
+.abo-pending p { font-size: 14.5px; line-height: 1.45; }
+.abo-trial { margin-top: 14px; }
+.abo-table { flex-direction: column; align-items: stretch; gap: 0; padding: 4px 0 !important; overflow: hidden; }
+.abo-row { display: grid; grid-template-columns: minmax(0, 1.7fr) repeat(3, minmax(0, 1fr)); align-items: center; gap: 4px; padding: 10px 14px; font-size: 13px; text-align: center; }
+.abo-row + .abo-row { border-top: 1px solid var(--border); }
+.abo-row.head { font-weight: 700; font-size: 13px; color: var(--muted); }
+.abo-row.head span:nth-child(3) { color: var(--mint); }
+.abo-feat { text-align: left; font-size: 13.5px; }
+.abo-yes { color: var(--mint); justify-self: center; }
+.abo-no { color: var(--muted-2); }
+.abo-val { font-size: 12px; color: var(--text-2); line-height: 1.25; }
+.abo-code { padding: 14px !important; }
+.abo-reset { display: block; margin: 18px auto 0; }
+
 /* Fremde Einblendungen (z. B. „Powered by Netlify“-Schild) ausblenden.
    Livo zeichnet alles innerhalb von #root, nichts außerhalb wird gebraucht. */
 body > *:not(#root):not(script):not(style):not(link):not(noscript) { display: none !important; }
@@ -1125,3 +1167,6 @@ html > *:not(head):not(body) { display: none !important; }
 .hb-tile .ring svg circle:last-child { stroke: var(--mint); }
 .hb-sm.wrap { white-space: normal; }
 .g-plan-sub { white-space: normal !important; }
+/* KI-Chat: Eingabefeld liegt immer über dem Verlauf, Verlauf hält Abstand */
+.chat-input { z-index: 25; }
+.chat { padding-bottom: 170px; }

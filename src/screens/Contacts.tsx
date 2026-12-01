@@ -6,6 +6,7 @@ import { useStore, type Contact, type LifeEventType } from '../data/store'
 import { AiError, askAi, buildContext } from '../data/ai'
 import { cachedPlaces, mapsUrl, NATIONAL, OFFICES, officeForTask, parsePlaces, storePlaces, telUrl, type OfficeType, type Place, type PlacesResult } from '../data/contacts'
 import { formatDate } from '../data/templates'
+import { usePlan } from '../data/plan'
 
 const CITY_KEY = 'livo-places-city'
 
@@ -87,12 +88,14 @@ function placeToContact(p: Place, o: OfficeType): Partial<Contact> {
 }
 
 function PlacesSearch({ city, office, onSave }: { city: string; office: OfficeType; onSave: (p: Place) => void }) {
+  const plan = usePlan()
   const { profile, projects, tasks } = useStore()
   const [result, setResult] = useState<PlacesResult | null>(() => cachedPlaces(city, office.id))
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<AiError | null>(null)
 
   const search = async () => {
+    if (!plan.require('aemter')) return
     setBusy(true); setError(null)
     try {
       const text = await askAi({ action: 'places', context: buildContext(profile, projects, tasks), city, office: office.query })

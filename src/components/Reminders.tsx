@@ -2,6 +2,7 @@ import { createContext, useContext, useEffect, useRef, useState, type ReactNode 
 import { Bell, BellOff, Check, Loader2, Share, X } from 'lucide-react'
 import { useStore } from '../data/store'
 import { useCloud } from '../data/cloud'
+import { usePlan } from '../data/plan'
 import {
   FREQUENCIES, disablePush, enablePush, loadPushSettings, pushSupport, remindersFrom, savePushSettings, sendTestPush, syncPush, updateAppBadge,
   type PushSettings,
@@ -45,6 +46,7 @@ export function PushProvider({ children }: { children: ReactNode }) {
 
 /** Karte im Profil: Erinnerungen ein-/ausschalten, Uhrzeit, Test. */
 export function ReminderSettings() {
+  const plan = usePlan()
   const { tasks, projects } = useStore()
   const { settings, setSettings } = usePush()
   const [busy, setBusy] = useState(false)
@@ -85,7 +87,7 @@ export function ReminderSettings() {
           <div className="freq">
             {FREQUENCIES.map((f) => (
               <button key={f.times} type="button" className={`freq-opt${settings.times === f.times ? ' on' : ''}`} disabled={busy}
-                onClick={() => setSettings({ ...settings, times: f.times })}>
+                onClick={() => { if (f.times > 2 && !plan.require('erinnerungen')) return; setSettings({ ...settings, times: f.times }) }}>
                 <strong>{f.label}</strong><span>{f.hours}</span>
               </button>
             ))}

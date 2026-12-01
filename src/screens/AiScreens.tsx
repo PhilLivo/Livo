@@ -5,6 +5,7 @@ import { Page } from './Screens'
 import { KIND_LABEL, LIFE_EVENTS, useStore, type SavedDocument } from '../data/store'
 import { AiError, askAi, buildContext, prepareFile, type DocumentResult, type PlanResult } from '../data/ai'
 import { dueText, formatDate } from '../data/templates'
+import { FREE, usePlan } from '../data/plan'
 
 // ---------- kleine Bausteine ----------
 
@@ -64,6 +65,7 @@ const CHAT_KEY = 'livo-chat-v1'
 const loadChat = (): Msg[] => { try { return JSON.parse(localStorage.getItem(CHAT_KEY) ?? '[]') } catch { return [] } }
 
 export function AssistantScreen() {
+  const plan = usePlan()
   const { profile, projects, tasks } = useStore()
   const [params] = useSearchParams()
   const [msgs, setMsgs] = useState<Msg[]>(loadChat)
@@ -79,6 +81,7 @@ export function AssistantScreen() {
   const send = async (q: string, history = msgs) => {
     const text = q.trim()
     if (!text || busy) return
+    if (!plan.useKi()) return
     const next: Msg[] = [...history, { role: 'user', text }]
     setMsgs(next); setInput(''); setError(null); setBusy(true)
     try {
@@ -156,6 +159,7 @@ const SITUATION_HINT: Record<string, string> = {
 }
 
 export function AiPlanScreen() {
+  const plan = usePlan()
   const { id } = useParams()
   const navigate = useNavigate()
   const { profile, projects, tasks, addTasks } = useStore()
@@ -170,6 +174,7 @@ export function AiPlanScreen() {
   if (!project) return <Page title="KI-Aufgaben"><p className="muted">Projekt nicht gefunden.</p></Page>
 
   const run = async () => {
+    if (!plan.require('ki-plan')) return
     setBusy(true); setError(null); setResult(null); setFound(0)
     try {
       const text = await askAi(
@@ -242,6 +247,7 @@ const URGENCY: Record<SavedDocument['dringlichkeit'], { label: string; cls: stri
 }
 
 export function DocumentsScreen() {
+  const plan = usePlan()
   const { documents, profile, projects, tasks, addDocument } = useStore()
   const navigate = useNavigate()
   const fileInput = useRef<HTMLInputElement>(null)
@@ -261,6 +267,7 @@ export function DocumentsScreen() {
   }
 
   const analyse = async () => {
+    if (documents.length >= FREE.documents && !plan.require('brief')) return
     setBusy(true); setError(null)
     try {
       const text = await askAi({

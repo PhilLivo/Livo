@@ -9,6 +9,7 @@ import { byUrgency, ProjectArt } from './Home'
 import { BACKGROUNDS, loadBackground, loadTheme, saveBackground, saveTheme, type Background, type ThemeMode } from '../theme'
 import { ProjectFinanceCard } from './Finance'
 import { useComplete, useScrollProgress } from '../components/motion'
+import { usePlan } from '../data/plan'
 import { AssigneeChip, People } from './Family'
 import { authErrorText, cloudEnabled, supabase, useCloud } from '../data/cloud'
 import { MIN_PASSWORD } from './AuthScreen'
@@ -321,6 +322,7 @@ export function ThemeSettings() {
 }
 
 function BackgroundPicker() {
+  const plan = usePlan()
   const [bg, setBg] = useState<Background>(loadBackground)
   return (
     <>
@@ -328,7 +330,7 @@ function BackgroundPicker() {
       <div className="bg-tiles" role="radiogroup" aria-label="Hintergrund">
         {BACKGROUNDS.map((b) => (
           <button key={b.id} role="radio" aria-checked={bg === b.id} className={`bg-pick${bg === b.id ? ' on' : ''}`}
-            onClick={() => { setBg(b.id); saveBackground(b.id) }}>
+            onClick={() => { if (b.id !== BACKGROUNDS[0].id && !plan.require('design')) return; setBg(b.id); saveBackground(b.id) }}>
             <span className="bg-tile" data-bg={b.id}><span className="bg-tile-card" /><span className="bg-tile-card short" /></span>
             <span className="bg-name">{bg === b.id && <Check size={14} strokeWidth={3} />} {b.label}</span>
           </button>

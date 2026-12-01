@@ -5,6 +5,8 @@ import Home, { ProjectsScreen } from './screens/Home'
 import Onboarding from './screens/Onboarding'
 import { CalendarScreen, PlanScreen, ProjectScreen } from './screens/Screens'
 import { ProfileScreen, SettingsPage } from './screens/Settings'
+import { AboScreen } from './screens/Abo'
+import { PlanProvider } from './data/plan'
 import { FamilyScreen } from './screens/Family'
 import { ContactsScreen } from './screens/Contacts'
 import { FinanceScreen, ProjectFinanceScreen } from './screens/Finance'
@@ -95,6 +97,7 @@ function Gate() {
   if (!profile) return <div className="app"><Onboarding skipWelcome={cloudEnabled} /></div>
 
   return (
+    <PlanProvider>
     <SheetProvider>
       <PushProvider>
       <div className="app">
@@ -116,6 +119,7 @@ function Gate() {
             <Route path="/finanzen" element={<FinanceScreen />} />
             <Route path="/finanzen/:id" element={<ProjectFinanceScreen />} />
             <Route path="/profil" element={<ProfileScreen />} />
+            <Route path="/einstellungen/abo" element={<AboScreen />} />
             <Route path="/einstellungen/:section" element={<SettingsPage />} />
             <Route path="*" element={<Home />} />
           </Routes>
@@ -125,6 +129,7 @@ function Gate() {
       </div>
       </PushProvider>
     </SheetProvider>
+    </PlanProvider>
   )
 }
 

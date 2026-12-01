@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import {
-  Bell, Check, ChevronRight, Download, Info, LogOut, Moon, Pencil, ShieldCheck, Trash2, UserRound, Users,
+  Bell, Check, Crown, ChevronRight, Download, Info, LogOut, Moon, Pencil, ShieldCheck, Trash2, UserRound, Users,
 } from 'lucide-react'
 import { AccountCard, Page, ThemeSettings } from './Screens'
 import { ProfileFields } from './Onboarding'
@@ -11,6 +11,7 @@ import { cloudEnabled, useCloud } from '../data/cloud'
 import { useStore, type Profile } from '../data/store'
 import { loadPushSettings } from '../push'
 import { loadTheme } from '../theme'
+import { usePlan } from '../data/plan'
 
 // ---------- Bausteine einer Einstellungsliste ----------
 
@@ -48,6 +49,7 @@ export function ProfileScreen() {
   const navigate = useNavigate()
   const [confirmOut, setConfirmOut] = useState(false)
   const done = tasks.filter((t) => t.status === 'erledigt').length
+  const plan = usePlan()
   const push = loadPushSettings()
   const sharedCount = cloud.family.members.length
   const syncProblem = cloud.status === 'error' || cloud.status === 'offline'
@@ -69,6 +71,11 @@ export function ProfileScreen() {
         <div className="card stat"><strong>{tasks.length - done}</strong><span>Offen</span></div>
         <div className="card stat"><strong>{done}</strong><span>Erledigt</span></div>
       </div>
+
+      <Section title="Abo">
+        <Row to="/einstellungen/abo" icon={<Crown size={18} />} label="Livo Abo"
+          value={plan.tier === 'free' ? 'Free' : plan.tier === 'plus' ? (plan.source === 'test' ? `Plus · ${plan.daysLeft} T.` : 'Plus') : 'Familie'} />
+      </Section>
 
       <Section title="Konto">
         <Row to="/einstellungen/profil" icon={<UserRound size={18} />} label="Profil bearbeiten" />
