@@ -1,11 +1,11 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Camera, ArrowRight } from 'lucide-react'
+import { Camera, ArrowLeft, ArrowRight } from 'lucide-react'
 import { LogoMark } from '../components/Logo'
 import { EventPicker } from '../components/Sheets'
 import { Avatar } from '../components/ui'
 import { LIFE_EVENTS, useStore, type LifeEventType, type Profile } from '../data/store'
-import { templateFor, type Answers } from '../data/templates'
+import { QUESTIONS, templateFor, type Answers } from '../data/templates'
 import { saveAnswers, SituationQuestions } from '../components/Situation'
 
 /** Verkleinert ein Foto auf 256 px, damit es in den lokalen Speicher passt. */
@@ -81,7 +81,7 @@ export default function Onboarding({ skipWelcome = false }: { skipWelcome?: bool
     <div className="onboarding">
       <div className="ob-head">
         <LogoMark size={56} />
-        <div className="ob-steps">{[0, 1, 2].map((i) => <span key={i} className={i <= step ? 'on' : ''} />)}</div>
+        <div className="ob-steps">{[0, 1, 2, 3].map((i) => <span key={i} className={i <= step ? 'on' : ''} />)}</div>
       </div>
 
       {step === 0 && (
@@ -108,18 +108,28 @@ export default function Onboarding({ skipWelcome = false }: { skipWelcome?: bool
       )}
 
       {step === 2 && (
-        <form className="ob-body" onSubmit={(e) => { e.preventDefault(); finish(true) }}>
+        <form className="ob-body" onSubmit={(e) => { e.preventDefault(); if (QUESTIONS[type].length) setStep(3); else finish(true) }}>
           <h1>Was steht bei dir an, {profile.name.trim()}?</h1>
           <p className="ob-lead">Wähle dein erstes Lebensprojekt. Livo schlägt dir passende Aufgaben vor, die du jederzeit ändern kannst.</p>
           <EventPicker value={type} onChange={(t) => { setType(t); setAnswers({}) }} />
           <label><span>{LIFE_EVENTS[type].dateLabel} <span className="opt">(optional, für Fristen)</span></span>
             <input id="ob-date" type="date" value={date} onChange={(e) => setDate(e.target.value)} />
           </label>
-          <SituationQuestions type={type} value={answers} onChange={setAnswers} />
           <button className="btn block big" type="submit">
-            {count ? `Los geht’s mit ${count} Aufgaben` : 'Projekt anlegen'} <ArrowRight size={20} />
+            {QUESTIONS[type].length ? 'Weiter' : 'Projekt anlegen'} <ArrowRight size={20} />
           </button>
           <button type="button" className="link-btn center" onClick={() => finish(false)}>Überspringen, ich starte leer</button>
+        </form>
+      )}
+
+      {step === 3 && (
+        <form className="ob-body" onSubmit={(e) => { e.preventDefault(); finish(true) }}>
+          <button type="button" className="ob-back" onClick={() => setStep(2)}><ArrowLeft size={18} /> Zurück</button>
+          <h1>Kurz zu deiner Situation</h1>
+          <p className="ob-lead">{LIFE_EVENTS[type].emoji} {LIFE_EVENTS[type].label}: Ein paar Fragen, damit Livo nur Aufgaben vorschlägt, die wirklich zu dir passen.</p>
+          <SituationQuestions type={type} value={answers} onChange={setAnswers} bare />
+          <button className="btn block big" type="submit">Los geht’s mit {count} Aufgaben <ArrowRight size={20} /></button>
+          <button type="button" className="link-btn center" onClick={() => { setAnswers({}); finish(true) }}>Fragen überspringen</button>
         </form>
       )}
     </div>

@@ -4,13 +4,13 @@ import { addDays, QUESTIONS, TEMPLATES, templateFor, type Answers } from '../dat
 import { useStore, type LifeEventType, type Project } from '../data/store'
 
 /** Kurze Ja/Nein-Fragen, damit die vorgeschlagenen Aufgaben zur Situation passen. */
-export function SituationQuestions({ type, value, onChange }: { type: LifeEventType; value: Answers; onChange: (a: Answers) => void }) {
+export function SituationQuestions({ type, value, onChange, bare }: { type: LifeEventType; value: Answers; onChange: (a: Answers) => void; bare?: boolean }) {
   const qs = QUESTIONS[type]
   if (!qs.length) return null
   const set = (id: string, v: boolean) => onChange({ ...value, [id]: value[id] === v ? undefined : v })
   return (
     <div className="situation">
-      <p className="situation-title">Kurz zu deiner Situation <span className="opt">(optional)</span></p>
+      {!bare && <p className="situation-title">Kurz zu deiner Situation <span className="opt">(optional)</span></p>}
       <div className="situation-list">
         {qs.map((q) => (
           <div key={q.id} className="situation-row">
