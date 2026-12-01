@@ -6,7 +6,7 @@ import { Bar, StatusPill } from '../components/ui'
 import { LIFE_EVENTS, useStore, type Project, type Task } from '../data/store'
 import { daysUntil, dueText, formatDate } from '../data/templates'
 import { byUrgency, ProjectArt } from './Home'
-import { BACKGROUNDS, loadBackground, loadTheme, saveBackground, saveTheme, type Background, type ThemeMode } from '../theme'
+import { ACCENTS, BACKGROUNDS, loadAccent, saveAccent, type Accent, loadBackground, loadTheme, saveBackground, saveTheme, type Background, type ThemeMode } from '../theme'
 import { ProjectFinanceCard } from './Finance'
 import { useComplete, useScrollProgress } from '../components/motion'
 import { usePlan } from '../data/plan'
@@ -323,8 +323,28 @@ export function ThemeSettings() {
         <button className={mode === 'dark' ? 'on' : ''} onClick={() => pick('dark')}>🌙 Dunkel</button>
       </div>
       <p className="muted small">„Automatisch“ folgt der Einstellung deines iPhones – abends dunkel, wenn du das dort so eingestellt hast.</p>
+      <AccentPicker />
       <BackgroundPicker />
     </div>
+  )
+}
+
+function AccentPicker() {
+  const plan = usePlan()
+  const [accent, setAccent] = useState<Accent>(loadAccent)
+  return (
+    <>
+      <h3 className="bg-title">Farbe</h3>
+      <div className="accent-picks" role="radiogroup" aria-label="Farbe">
+        {ACCENTS.map((a) => (
+          <button key={a.id} role="radio" aria-checked={accent === a.id} className={`accent-pick${accent === a.id ? ' on' : ''}`}
+            onClick={() => { if (a.id !== 'gruen' && !plan.require('design')) return; setAccent(a.id); saveAccent(a.id) }}>
+            <span className="accent-dot" style={{ background: a.color }}>{accent === a.id && <Check size={18} strokeWidth={3} />}</span>
+            {a.label}
+          </button>
+        ))}
+      </div>
+    </>
   )
 }
 

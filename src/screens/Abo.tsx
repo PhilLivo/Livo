@@ -15,7 +15,7 @@ const FEATURES: { text: string; free: boolean | string; plus: boolean | string; 
   { text: 'Ämtersuche vor Ort', free: false, plus: true, familie: true },
   { text: 'Kosten mit KI schätzen', free: false, plus: true, familie: true },
   { text: 'Erinnerungen', free: '2× am Tag', plus: 'bis 7× am Tag', familie: 'bis 7× am Tag' },
-  { text: 'Alle Hintergründe', free: false, plus: true, familie: true },
+  { text: 'Alle Farben & Hintergründe', free: false, plus: true, familie: true },
   { text: 'Familie & Teilen (bis 5 Personen)', free: false, plus: false, familie: true },
 ]
 
