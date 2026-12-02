@@ -60,3 +60,21 @@ npm run dev
 - `src/data/store.tsx` – Daten (derzeit nur auf dem Gerät gespeichert)
 - `src/data/templates.ts` – Aufgabenvorlagen je Lebensereignis
 - `src/data/ai.ts` – Verbindung der App zum KI-Server
+
+## Update 5: Abo und Einstellungen im Konto
+
+1. In Supabase: **SQL Editor → New query** → Inhalt von `supabase/update-5-abo.sql` einfügen → **Run**.
+2. Freischalt-Codes **nicht** ins Repository schreiben (es ist öffentlich), sondern direkt im SQL Editor anlegen:
+
+```sql
+insert into public.redeem_codes (code, tier, days, max_uses, note)
+values ('MEIN-GEHEIMER-CODE', 'familie', null, 1, 'für mich');
+```
+
+- `tier`: `plus` oder `familie`
+- `days`: Laufzeit in Tagen, `null` = unbegrenzt
+- `max_uses`: wie oft der Code eingelöst werden darf, `null` = beliebig oft
+
+Danach gilt das Abo im Konto auf allen Geräten. Die KI-Grenzen (Free: 5 Fragen und 1 Brief im Monat;
+KI-Plan, Kosten und Ämtersuche nur mit Plus; für alle max. 40 Anfragen am Tag) prüft der Server.
+Farbe, Hintergrund und die Antworten zur Situation werden ebenfalls im Konto gespeichert.

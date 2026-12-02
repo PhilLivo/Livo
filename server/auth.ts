@@ -47,3 +47,23 @@ export async function bumpAiUsage(rawEnv: SupabaseEnv, token: string): Promise<n
     return null
   }
 }
+
+export interface AiUse { allowed: boolean; reason?: 'daily' | 'plus' | 'limit'; tier?: string }
+
+/** Prüft und zählt eine KI-Anfrage nach Abo (Update 5). null = Funktion fehlt noch → alter Zähler. */
+export async function aiUse(rawEnv: SupabaseEnv, token: string, kind: string): Promise<AiUse | null> {
+  const env = { url: normalizeSupabaseUrl(rawEnv.url), anonKey: rawEnv.anonKey?.trim() }
+  try {
+    const res = await fetch(`${env.url}/rest/v1/rpc/ai_use`, {
+      method: 'POST',
+      headers: { apikey: env.anonKey!, authorization: `Bearer ${token}`, 'content-type': 'application/json' },
+      body: JSON.stringify({ p_kind: kind }),
+    })
+    if (res.status === 404) return null
+    if (!res.ok) { console.error('Livo: ai_use', res.status, await res.text()); return null }
+    return (await res.json()) as AiUse
+  } catch (err) {
+    console.error('Livo: ai_use nicht erreichbar', err)
+    return null
+  }
+}

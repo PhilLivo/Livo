@@ -1,3 +1,4 @@
+import { markSettingsChanged } from './data/settingsEvents'
 /** Darstellung: automatisch (wie das Gerät), hell oder dunkel. Pro Gerät gespeichert. */
 export type ThemeMode = 'auto' | 'light' | 'dark'
 const KEY = 'livo-theme'
@@ -49,6 +50,7 @@ export function applyBackground(bg: Background) {
 export function saveBackground(bg: Background) {
   try { localStorage.setItem(BG_KEY, bg) } catch { /* egal */ }
   applyBackground(bg)
+  markSettingsChanged()
 }
 
 // ---------- Akzentfarbe ----------
@@ -71,4 +73,5 @@ export function applyAccent(a: Accent) {
 export function saveAccent(a: Accent) {
   try { localStorage.setItem(ACCENT_KEY, a) } catch { /* egal */ }
   applyAccent(a)
+  markSettingsChanged()
 }

@@ -1,0 +1,62 @@
+/**
+ * Einstellungen im Konto: Farbe, Hintergrund und Antworten zur Situation.
+ * Wer zuletzt geändert hat, gewinnt (Gerät oder Konto).
+ */
+import { useEffect } from 'react'
+import { supabase } from './cloud'
+import { applyAccent, applyBackground, loadAccent, loadBackground, type Accent, type Background } from '../theme'
+import { SETTINGS_EVENT, SETTINGS_TIME_KEY } from './settingsEvents'
+import type { Answers } from './templates'
+
+interface SettingsData { accent?: Accent; background?: Background; answers?: Record<string, Answers> }
+
+const ANSWER_PREFIX = 'livo-situation-'
+
+function localTime(): string | null { try { return localStorage.getItem(SETTINGS_TIME_KEY) } catch { return null } }
+
+function collect(): SettingsData {
+  const answers: Record<string, Answers> = {}
+  try {
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i)!
+      if (k.startsWith(ANSWER_PREFIX)) answers[k.slice(ANSWER_PREFIX.length)] = JSON.parse(localStorage.getItem(k) || '{}')
+    }
+  } catch { /* egal */ }
+  return { accent: loadAccent(), background: loadBackground(), answers }
+}
+
+function apply(d: SettingsData, time: string) {
+  try {
+    if (d.accent) { localStorage.setItem('livo-accent', d.accent); applyAccent(d.accent) }
+    if (d.background) { localStorage.setItem('livo-background', d.background); applyBackground(d.background) }
+    for (const [id, a] of Object.entries(d.answers ?? {})) localStorage.setItem(ANSWER_PREFIX + id, JSON.stringify(a))
+    localStorage.setItem(SETTINGS_TIME_KEY, time)
+  } catch { /* egal */ }
+}
+
+async function push() {
+  if (!supabase) return
+  const time = localTime() ?? new Date().toISOString()
+  const { error } = await supabase.from('user_settings').upsert({ data: collect(), updated_at: time })
+  if (error && !/does not exist|schema cache|PGRST205|42P01/i.test(`${error.code} ${error.message}`)) console.warn('Livo: Einstellungen', error.message)
+}
+
+/** Nach dem Anmelden abgleichen und spätere Änderungen hochladen. */
+export function useSettingsSync(userId: string | undefined) {
+  useEffect(() => {
+    if (!supabase || !userId) return
+    let cancelled = false
+    let timer: ReturnType<typeof setTimeout> | undefined
+    ;(async () => {
+      const { data, error } = await supabase!.from('user_settings').select('data, updated_at').maybeSingle()
+      if (cancelled || error) return // Tabelle fehlt (Update 5) oder offline: einfach lokal weiter
+      const row = data as { data: SettingsData; updated_at: string } | null
+      const mine = localTime()
+      if (row && (!mine || Date.parse(row.updated_at) > Date.parse(mine))) apply(row.data, row.updated_at)
+      else if (mine) await push()
+    })()
+    const onChange = () => { clearTimeout(timer); timer = setTimeout(push, 1000) }
+    window.addEventListener(SETTINGS_EVENT, onChange)
+    return () => { cancelled = true; clearTimeout(timer); window.removeEventListener(SETTINGS_EVENT, onChange) }
+  }, [userId])
+}

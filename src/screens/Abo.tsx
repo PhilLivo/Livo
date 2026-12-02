@@ -35,6 +35,11 @@ export function AboScreen() {
   const [code, setCode] = useState('')
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null)
   const [pending, setPending] = useState<Tier | null>(null)
+  const [busy, setBusy] = useState(false)
+  const trial = async () => {
+    setBusy(true); const err = await plan.startTrial(); setBusy(false); setPending(null)
+    setMsg(err ? { ok: false, text: err } : { ok: true, text: 'Plus ist 7 Tage freigeschaltet. Viel Spaß!' })
+  }
 
   const price = (t: 'plus' | 'familie') => yearly ? PRICES[t].year : PRICES[t].month
   const perMonth = (t: 'plus' | 'familie') => PRICES[t].year / 12
@@ -87,14 +92,14 @@ export function AboScreen() {
         <div className="card pad abo-pending">
           <p><strong>{TIER_NAME[pending]}</strong> kannst du bald direkt hier buchen – die Bezahlung kommt mit der App-Store-Version.</p>
           {!plan.trialUsed && !plan.isPlus
-            ? <button className="btn block" onClick={() => { plan.startTrial(); setPending(null); setMsg({ ok: true, text: 'Plus ist 7 Tage freigeschaltet. Viel Spaß!' }) }}><Gift size={18} /> Stattdessen 7 Tage Plus gratis testen</button>
+            ? <button className="btn block" onClick={trial} disabled={busy}><Gift size={18} /> Stattdessen 7 Tage Plus gratis testen</button>
             : <p className="muted small">Hast du einen Code? Gib ihn unten ein.</p>}
           <button className="link-btn center" onClick={() => setPending(null)}>Schließen</button>
         </div>
       )}
 
       {!plan.isPlus && !plan.trialUsed && !pending && (
-        <button className="btn block big abo-trial" onClick={() => { plan.startTrial(); setMsg({ ok: true, text: 'Plus ist 7 Tage freigeschaltet. Viel Spaß!' }) }}>
+        <button className="btn block big abo-trial" onClick={trial} disabled={busy}>
           <Gift size={20} /> 7 Tage Plus gratis testen
         </button>
       )}
@@ -111,22 +116,22 @@ export function AboScreen() {
 
       {/* Code */}
       <h2 className="section-title small">Code einlösen</h2>
-      <form className="card pad abo-code" onSubmit={(e) => {
+      <form className="card pad abo-code" onSubmit={async (e) => {
         e.preventDefault()
-        const err = plan.redeem(code)
+        setBusy(true); const err = await plan.redeem(code); setBusy(false)
         setMsg(err ? { ok: false, text: err } : { ok: true, text: 'Code eingelöst – dein Abo ist freigeschaltet.' })
         if (!err) setCode('')
       }}>
         <div className="join-row">
           <input id="abo-code" className="code-field" value={code} onChange={(e) => { setCode(e.target.value.toUpperCase()); setMsg(null) }} placeholder="CODE" autoCapitalize="characters" autoComplete="off" />
-          <button className="btn">Einlösen</button>
+          <button className="btn" disabled={busy}>Einlösen</button>
         </div>
       </form>
 
       {plan.isPlus && (
-        <button className="btn-danger-link abo-reset" onClick={() => { plan.reset(); setMsg({ ok: true, text: 'Du nutzt wieder Livo Free.' }) }}>Zurück zu Livo Free</button>
+        <button className="btn-danger-link abo-reset" onClick={async () => { await plan.reset(); setMsg({ ok: true, text: 'Du nutzt wieder Livo Free.' }) }}>Zurück zu Livo Free</button>
       )}
-      <p className="privacy">Preise inkl. MwSt. Abos verlängern sich automatisch und sind jederzeit kündbar. Die Buchung ist in dieser Testversion noch nicht möglich; Freischaltung gilt nur auf diesem Gerät.</p>
+      <p className="privacy">Preise inkl. MwSt. Abos verlängern sich automatisch und sind jederzeit kündbar. Die Buchung ist in dieser Testversion noch nicht möglich. {plan.inAccount ? 'Dein Abo gilt für dein Konto auf allen Geräten.' : 'Die Freischaltung gilt nur auf diesem Gerät.'}</p>
     </Page>
   )
 }

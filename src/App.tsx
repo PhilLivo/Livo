@@ -16,6 +16,7 @@ import { useStore } from './data/store'
 import { PushProvider } from './components/Reminders'
 import { CloudProvider, cloudEnabled, useCloud } from './data/cloud'
 import { ElterngeldScreen, RechnerScreen } from './screens/Rechner'
+import { useSettingsSync } from './data/settings'
 import AuthScreen, { NewPasswordScreen } from './screens/AuthScreen'
 import { LogoMark } from './components/Logo'
 import { disablePush, loadPushSettings } from './push'
@@ -89,6 +90,7 @@ function Splash({ text }: { text?: string }) {
 function Gate() {
   const { profile } = useStore()
   const cloud = useCloud()
+  useSettingsSync(cloud.session?.user.id)
 
   if (cloudEnabled) {
     if (!cloud.ready) return <Splash />

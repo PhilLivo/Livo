@@ -11,12 +11,18 @@
  *   {"t":"error","message":"..."} Fehler (deutscher Text für die App)
  */
 import Anthropic from '@anthropic-ai/sdk'
-import { bumpAiUsage, verifyUser, type SupabaseEnv } from './auth.ts'
+import { aiUse, bumpAiUsage, verifyUser, type SupabaseEnv } from './auth.ts'
 
 const MODEL = 'claude-opus-5-5'
 const MAX_BODY_BYTES = 12 * 1024 * 1024
 /** Höchstzahl KI-Anfragen pro Person und Tag (Kostenschutz) */
 const DAILY_AI_LIMIT = 40
+/** Welche Abo-Funktion eine KI-Aktion braucht (für die Abo-Seite in der App) */
+const PLAN_FEATURE: Record<string, string> = { chat: 'ki', document: 'brief', plan: 'ki-plan', costs: 'kosten', places: 'aemter' }
+const LIMIT_TEXT: Record<string, string> = {
+  chat: 'Deine 5 kostenlosen KI-Fragen für diesen Monat sind aufgebraucht.',
+  document: 'Dein kostenloser Brief für diesen Monat ist aufgebraucht.',
+}
 
 // ---------- Eingaben aus der App ----------
 
@@ -303,13 +309,6 @@ export async function handleAi(request: Request, env: { apiKey?: string; baseURL
   // Nur angemeldete Personen (wenn Konten eingerichtet sind)
   const auth = await verifyUser(request, env.supabase ?? {})
   if (!auth.ok) return auth.response
-  if (auth.token && env.supabase) {
-    const used = await bumpAiUsage(env.supabase, auth.token)
-    if (used !== null && used > DAILY_AI_LIMIT) {
-      return json(429, { error: `Du hast heute schon ${DAILY_AI_LIMIT} KI-Anfragen gestellt. Morgen geht es weiter.` })
-    }
-  }
-
   let body: AiRequest
   let params: ReturnType<typeof buildRequest>
   try {
@@ -317,6 +316,23 @@ export async function handleAi(request: Request, env: { apiKey?: string; baseURL
     params = buildRequest(body)
   } catch (err) {
     return json(400, { error: err instanceof UserError ? err.message : 'Ungültige Anfrage.' })
+  }
+
+  // Grenzen je nach Abo (auf dem Server, damit sie sich nicht umgehen lassen)
+  if (auth.token && env.supabase) {
+    const kind = body.action === 'chat' ? 'chat' : body.action
+    const use = await aiUse(env.supabase, auth.token, kind)
+    if (use && !use.allowed) {
+      if (use.reason === 'daily') return json(429, { error: `Du hast heute schon ${DAILY_AI_LIMIT} KI-Anfragen gestellt. Morgen geht es weiter.` })
+      const grund = PLAN_FEATURE[kind] ?? 'ki'
+      return json(402, { error: use.reason === 'limit' ? LIMIT_TEXT[kind] ?? 'Dein kostenloses Kontingent ist aufgebraucht.' : 'Diese Funktion gibt es mit Livo Plus.', grund })
+    }
+    if (!use) {
+      const used = await bumpAiUsage(env.supabase, auth.token)
+      if (used !== null && used > DAILY_AI_LIMIT) {
+        return json(429, { error: `Du hast heute schon ${DAILY_AI_LIMIT} KI-Anfragen gestellt. Morgen geht es weiter.` })
+      }
+    }
   }
 
   const client = new Anthropic({ apiKey: env.apiKey, ...(env.baseURL ? { baseURL: env.baseURL } : {}) })

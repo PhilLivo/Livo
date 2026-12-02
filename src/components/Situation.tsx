@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Check, ChevronRight, Minus, Plus, SlidersHorizontal } from 'lucide-react'
 import { addDays, QUESTIONS, TEMPLATES, templateFor, type Answers } from '../data/templates'
 import { useStore, type LifeEventType, type Project } from '../data/store'
+import { markSettingsChanged } from '../data/settingsEvents'
 
 /** Kurze Ja/Nein-Fragen, damit die vorgeschlagenen Aufgaben zur Situation passen. */
 export function SituationQuestions({ type, value, onChange, bare }: { type: LifeEventType; value: Answers; onChange: (a: Answers) => void; bare?: boolean }) {
@@ -32,6 +33,7 @@ export function loadAnswers(projectId: string): Answers {
 }
 export function saveAnswers(projectId: string, a: Answers) {
   try { localStorage.setItem(keyFor(projectId), JSON.stringify(a)) } catch { /* egal */ }
+  markSettingsChanged()
 }
 
 /** Karte in der Projektansicht: Situation nachträglich anpassen, Aufgaben ergänzen oder entfernen. */

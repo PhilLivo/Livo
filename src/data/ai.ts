@@ -35,7 +35,10 @@ export async function askAi(body: object, onText?: (fullText: string) => void, s
   if (res.status === 401) throw new AiError('Bitte melde dich erneut an (Profil → Abmelden → wieder anmelden).')
   if (!res.ok || !res.body) {
     let msg = 'Die KI ist gerade nicht erreichbar.'
-    try { msg = ((await res.json()) as { error?: string }).error ?? msg } catch { /* kein JSON */ }
+    let grund: string | undefined
+    try { const j = (await res.json()) as { error?: string; grund?: string }; msg = j.error ?? msg; grund = j.grund } catch { /* kein JSON */ }
+    // Abo nötig: die App öffnet die Abo-Seite
+    if (res.status === 402) window.dispatchEvent(new CustomEvent('livo-plan-required', { detail: grund }))
     throw new AiError(msg, res.status === 503)
   }
 
