@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import { addDays, templateFor, type Answers } from './templates'
+import { templateDue, templateFor, type Answers } from './templates'
 
 export type LifeEventType = 'umzug' | 'geburt' | 'hochzeit' | 'jobwechsel' | 'trennung' | 'hauskauf' | 'ausbildung' | 'rente' | 'pflege' | 'todesfall' | 'sonstiges'
 export type TaskStatus = 'offen' | 'geplant' | 'erledigt'
@@ -187,7 +187,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       const tpl = withTemplate ? templateFor(p.type, answers) : []
       const tasks: Task[] = tpl.map((t) => ({
         id: uid(), projectId: project.id, title: t.title, note: t.note, kind: t.kind, status: 'offen', updatedAt: t0,
-        due: p.date && t.offset !== undefined ? addDays(p.date, t.offset) : undefined,
+        due: templateDue(p.date, t.offset),
       }))
       mutate((s) => ({ ...s, projects: [...s.projects, project], tasks: [...s.tasks, ...tasks] }))
       return project

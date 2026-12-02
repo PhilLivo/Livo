@@ -268,3 +268,11 @@ export function templateFor(type: LifeEventType, answers: Answers = {}): Templat
     (!t.only || answers[t.only] === true) &&
     (!t.unless || answers[t.unless] !== true))
 }
+
+/** Frist aus der Vorlage; liegt sie beim Anlegen schon in der Vergangenheit, gilt „heute“ (niemand ist am ersten Tag im Rückstand). */
+export function templateDue(date: string | undefined, offset: number | undefined): string | undefined {
+  if (!date || offset === undefined) return undefined
+  const due = addDays(date, offset)
+  const today = todayISO()
+  return due < today ? today : due
+}

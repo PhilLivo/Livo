@@ -1365,3 +1365,31 @@ html > *:not(head):not(body) { display: none !important; }
     --grad1: #ffffff; --grad2: #dfe3e1; --grad3: #b9bfbc;
   }
 }
+
+/* ===== NACH DEM TEST MIT TESTPERSONEN ===== */
+/* Statuskarte: auf kleinen Handys umbrechen statt abschneiden */
+.g-plan-head { flex-wrap: wrap; row-gap: 4px; }
+.g-plan-head small { margin-left: auto; white-space: normal !important; }
+/* Kleine Handys: Überschriften und „Alle anzeigen“ nebeneinander halten */
+@media (max-width: 360px) {
+  .g-h2 h2 { font-size: 19px; }
+  .g-h2 a { font-size: 13.5px; }
+}
+/* Größere Tippflächen (mind. 44 px) ohne das Aussehen zu ändern */
+.check, .g-check { position: relative; }
+.check::after, .g-check::after { content: ''; position: absolute; inset: -8px; }
+.g-h2 a { padding: 10px 0 10px 8px; margin: -10px 0; }
+.rem-prompt .icon-btn { width: 40px; height: 40px; }
+/* Lesbarkeit: Kontrast und Mindestgröße */
+.privacy, .link-btn { color: var(--muted) !important; }
+.g-soll { font-size: 12.5px !important; }
+.abo-badge, .abo-save { font-size: 12px !important; }
+/* Grün im hellen Modus etwas dunkler, damit Text gut lesbar ist (Kontrast ≥ 4,5:1) */
+:root[data-theme="light"]:not([data-accent]) { --mint: #0b7a4d; --green-dark: #0b6b44; }
+@media (prefers-color-scheme: light) { :root:not([data-theme="dark"]):not([data-accent]) { --mint: #0b7a4d; --green-dark: #0b6b44; } }
+/* Aufgabentitel: zwei Zeilen statt abgeschnitten */
+.g-task-txt strong, .task-body h4 { white-space: normal !important; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.proj-tools-title { margin-top: 22px; }
+.more-link { padding-top: 12px !important; padding-bottom: 12px !important; }
+.g-h2 a { white-space: nowrap; }
+@media (max-width: 360px) { .hide-xs { display: none; } }

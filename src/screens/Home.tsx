@@ -88,7 +88,7 @@ export default function HomeScreen() {
 
   return (
     <div className="screen home-g">
-      <div className={`nav-compact home${scrollP > 0.98 ? ' solid' : ''}`} style={{ ['--p' as string]: scrollP }} aria-hidden={scrollP < 0.5}>
+      <div className={`nav-compact home${scrollP > 0.98 ? ' solid' : ''}`} style={{ ['--p' as string]: scrollP }} aria-hidden={scrollP < 0.5} inert={scrollP < 0.5}>
         <LogoMark size={26} />
         <span className="nav-title">{greeting()}, {firstName}</span>
         <Link to="/profil" aria-label="Profil" className="nav-action"><Avatar profile={profile} size={32} /></Link>
@@ -106,7 +106,7 @@ export default function HomeScreen() {
 
       <PlanStatus />
 
-      <div className="g-h2"><h2>Deine Lebensbereiche</h2><Link to="/projekte">Alle anzeigen <ChevronRight size={16} /></Link></div>
+      <div className="g-h2"><h2>Deine Lebensbereiche</h2><Link to="/projekte">Alle<span className="hide-xs"> anzeigen</span> <ChevronRight size={16} /></Link></div>
       {projects.length === 0 && <p className="g-empty">Womit möchtest du starten? Livo erstellt dir direkt einen passenden Plan.</p>}
       {projects.length > 0 && (
         <div className="card g-hero-group">
@@ -190,15 +190,15 @@ function PlanStatus() {
     fertig: { icon: '🎉', text: 'Alles geschafft', cls: '' },
     vorne: { icon: '🚀', text: 'Vorne dran', cls: '' },
     imPlan: { icon: '✓', text: 'Im Plan', cls: '' },
-    hinterher: { icon: '!', text: `${overdue} hinterher`, cls: ' warn' },
+    hinterher: { icon: '!', text: p.type === 'todesfall' ? `${overdue} dringend` : `${overdue} hinterher`, cls: ' warn' },
   }[state]
-  const when = days === undefined ? 'ohne Stichtag' : days > 1 ? `noch ${days} Tage` : days === 1 ? 'morgen' : days === 0 ? 'heute' : 'Stichtag vorbei'
+  const when = p.type === 'todesfall' ? (days !== undefined && days < 0 ? `seit ${-days} Tag${days === -1 ? '' : 'en'}` : '') : days === undefined ? 'ohne Stichtag' : days > 1 ? `noch ${days} Tage` : days === 1 ? 'morgen' : days === 0 ? 'heute' : 'Stichtag vorbei'
 
   return (
     <button className={`card g-plan${STATE.cls}`} onClick={() => navigate(`/projekt/${p.id}`)}>
       <div className="g-plan-head">
         <span className="g-plan-st"><i>{STATE.icon}</i>{STATE.text}</span>
-        <small>{LIFE_EVENTS[p.type].label} · {when}</small>
+        <small>{LIFE_EVENTS[p.type].label}{when ? ` · ${when}` : ''}</small>
       </div>
       <div className="g-tl">
         {soll > 0 && soll < 100 && <span className="g-soll" style={{ left: `${soll}%` }}>Soll {soll} %</span>}

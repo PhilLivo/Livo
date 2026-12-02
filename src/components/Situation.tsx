@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Check, ChevronRight, Minus, Plus, SlidersHorizontal } from 'lucide-react'
-import { addDays, QUESTIONS, TEMPLATES, templateFor, type Answers } from '../data/templates'
+import { QUESTIONS, TEMPLATES, templateDue, templateFor, type Answers } from '../data/templates'
 import { useStore, type LifeEventType, type Project } from '../data/store'
 import { markSettingsChanged } from '../data/settingsEvents'
 
@@ -54,7 +54,7 @@ export function SituationCard({ project }: { project: Project }) {
   const apply = () => {
     addTasks(toAdd.map((t) => ({
       projectId: project.id, title: t.title, note: t.note, kind: t.kind, status: 'offen' as const,
-      due: project.date && t.offset !== undefined ? addDays(project.date, t.offset) : undefined,
+      due: templateDue(project.date, t.offset),
     })))
     toRemove.forEach((t) => deleteTask(t.id))
     saveAnswers(project.id, answers)

@@ -116,6 +116,15 @@ export function ProjectScreen() {
         </div>
       </div>
 
+      <button className="btn ghost block" onClick={() => openTask(undefined, { projectId: p.id })}><Plus size={18} /> Aufgabe selbst hinzufügen</button>
+
+      {pt.length === 0 && <div className="spacer"><EmptyHint text="Lege deine erste Aufgabe für dieses Projekt an." onAdd={() => openTask(undefined, { projectId: p.id })} /></div>}
+      <Group title="Überfällig" tasks={g.overdue} />
+      <Group title="Nächste 7 Tage" tasks={g.week} />
+      <Group title="Später" tasks={g.later} />
+      <Group title="Ohne Frist" tasks={g.noDue} />
+
+      <h2 className="section-title small proj-tools-title">Werkzeuge</h2>
       <button className="card ai-cta" onClick={() => navigate(`/ki-plan/${p.id}`)}>
         <Sparkles size={26} />
         <div><strong>Mit KI personalisieren</strong><span>Beschreibe deine Situation, Livo ergänzt passende Aufgaben.</span></div>
@@ -132,13 +141,6 @@ export function ProjectScreen() {
       )}
       <ProjectFinanceCard project={p} />
       {cloudEnabled && <ProjectPeople project={p} />}
-      <button className="btn block" onClick={() => openTask(undefined, { projectId: p.id })}><Plus size={18} /> Aufgabe selbst hinzufügen</button>
-
-      {pt.length === 0 && <div className="spacer"><EmptyHint text="Lege deine erste Aufgabe für dieses Projekt an." onAdd={() => openTask(undefined, { projectId: p.id })} /></div>}
-      <Group title="Überfällig" tasks={g.overdue} />
-      <Group title="Nächste 7 Tage" tasks={g.week} />
-      <Group title="Später" tasks={g.later} />
-      <Group title="Ohne Frist" tasks={g.noDue} />
       <Group title="Erledigt" tasks={done} />
     </Page>
   )
