@@ -342,7 +342,7 @@ function AccentPicker() {
       <div className="accent-picks" role="radiogroup" aria-label="Farbe">
         {ACCENTS.map((a) => (
           <button key={a.id} role="radio" aria-checked={accent === a.id} className={`accent-pick${accent === a.id ? ' on' : ''}`}
-            onClick={() => { if (a.id !== 'gruen' && !plan.require('design')) return; setAccent(a.id); saveAccent(a.id) }}>
+            onClick={() => { if (a.id !== 'gruen' && a.id !== 'schwarz' && !plan.require('design')) return; setAccent(a.id); saveAccent(a.id) }}>
             <span className="accent-dot" style={{ background: a.color }}>{accent === a.id && <Check size={18} strokeWidth={3} />}</span>
             {a.label}
           </button>

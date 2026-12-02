@@ -34,7 +34,7 @@ export const FEATURE_TEXT: Record<Feature, { title: string; text: string; tier: 
   kosten: { title: 'Kosten mit KI schätzen', text: 'Livo schätzt typische Kosten für deine Situation – mit Plus.', tier: 'plus' },
   familie: { title: 'Gemeinsam planen', text: 'Lade bis zu 5 Personen ein und teilt Projekte, Aufgaben und Finanzen – mit Livo Familie.', tier: 'familie' },
   erinnerungen: { title: 'Häufigere Erinnerungen', text: 'Kostenlos erinnert dich Livo 2× am Tag. Mit Plus wählst du 5× oder 7×.', tier: 'plus' },
-  design: { title: 'Alle Farben & Hintergründe', text: 'Mit Plus wählst du Blau, Pink oder Schwarz und jeden Hintergrund für deine App.', tier: 'plus' },
+  design: { title: 'Alle Farben & Hintergründe', text: 'Mit Plus wählst du zusätzlich Blau oder Pink und jeden Hintergrund für deine App.', tier: 'plus' },
 }
 
 const KEY = 'livo-plan-v1'
