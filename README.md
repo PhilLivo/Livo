@@ -78,3 +78,17 @@ values ('MEIN-GEHEIMER-CODE', 'familie', null, 1, 'für mich');
 Danach gilt das Abo im Konto auf allen Geräten. Die KI-Grenzen (Free: 5 Fragen und 1 Brief im Monat;
 KI-Plan, Kosten und Ämtersuche nur mit Plus; für alle max. 40 Anfragen am Tag) prüft der Server.
 Farbe, Hintergrund und die Antworten zur Situation werden ebenfalls im Konto gespeichert.
+
+## Update 6: Admin-Rolle
+
+1. In Supabase: **SQL Editor → New query** → Inhalt von `supabase/update-6-admin.sql` → **Run**.
+2. Admin festlegen (nicht ins Repository schreiben):
+
+```sql
+insert into public.admins (user_id)
+select id from auth.users where lower(email) = lower('deine@mail.de')
+on conflict do nothing;
+```
+
+Admins haben immer Livo Familie, 200 statt 40 KI-Anfragen pro Tag und sehen im Profil den Bereich
+**Admin → Statistik & Codes** (nur Zahlen, keine persönlichen Daten; Codes anlegen und deaktivieren).

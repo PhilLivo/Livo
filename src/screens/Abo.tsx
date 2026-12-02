@@ -60,7 +60,7 @@ export function AboScreen() {
         <span className="abo-now-sub">
           {plan.tier === 'free' ? `${Math.max(0, FREE.kiPerMonth - kiUsedThisMonth())} von ${FREE.kiPerMonth} KI-Fragen diesen Monat übrig`
             : plan.source === 'test' ? `Testzeitraum · noch ${plan.daysLeft} Tag${plan.daysLeft === 1 ? '' : 'e'}`
-              : plan.source === 'code' ? 'Per Code freigeschaltet' : 'Aktiv'}
+              : plan.source === 'code' ? 'Per Code freigeschaltet' : plan.source === 'admin' ? 'Admin · alle Funktionen' : 'Aktiv'}
         </span>
       </div>
 
@@ -128,7 +128,7 @@ export function AboScreen() {
         </div>
       </form>
 
-      {plan.isPlus && (
+      {plan.isPlus && !plan.isAdmin && (
         <button className="btn-danger-link abo-reset" onClick={async () => { await plan.reset(); setMsg({ ok: true, text: 'Du nutzt wieder Livo Free.' }) }}>Zurück zu Livo Free</button>
       )}
       <p className="privacy">Preise inkl. MwSt. Abos verlängern sich automatisch und sind jederzeit kündbar. Die Buchung ist in dieser Testversion noch nicht möglich. {plan.inAccount ? 'Dein Abo gilt für dein Konto auf allen Geräten.' : 'Die Freischaltung gilt nur auf diesem Gerät.'}</p>

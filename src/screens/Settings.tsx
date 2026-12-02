@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import {
-  Bell, Check, Crown, ChevronRight, Download, FileText, Info, MessageSquareHeart, Shield, LogOut, Moon, Pencil, ShieldCheck, Trash2, UserRound, Users,
+  BarChart3, Bell, Check, Crown, ChevronRight, Download, FileText, Info, MessageSquareHeart, Shield, LogOut, Moon, Pencil, ShieldCheck, Trash2, UserRound, Users,
 } from 'lucide-react'
 import { AccountCard, Page, ThemeSettings } from './Screens'
 import { ProfileFields } from './Onboarding'
@@ -13,6 +13,7 @@ import { loadPushSettings } from '../push'
 import { loadTheme } from '../theme'
 import { usePlan } from '../data/plan'
 import { DatenschutzScreen, FeedbackScreen, ImpressumScreen } from './Legal'
+import { AdminScreen } from './Admin'
 
 // ---------- Bausteine einer Einstellungsliste ----------
 
@@ -75,8 +76,14 @@ export function ProfileScreen() {
 
       <Section title="Abo">
         <Row to="/einstellungen/abo" icon={<Crown size={18} />} label="Livo Abo"
-          value={plan.tier === 'free' ? 'Free' : plan.tier === 'plus' ? (plan.source === 'test' ? `Plus · ${plan.daysLeft} T.` : 'Plus') : 'Familie'} />
+          value={plan.isAdmin ? 'Admin' : plan.tier === 'free' ? 'Free' : plan.tier === 'plus' ? (plan.source === 'test' ? `Plus · ${plan.daysLeft} T.` : 'Plus') : 'Familie'} />
       </Section>
+
+      {plan.isAdmin && (
+        <Section title="Admin">
+          <Row to="/einstellungen/admin" icon={<BarChart3 size={18} />} tone="blue" label="Statistik & Codes" />
+        </Section>
+      )}
 
       <Section title="Konto">
         <Row to="/einstellungen/profil" icon={<UserRound size={18} />} label="Profil bearbeiten" />
@@ -133,6 +140,7 @@ export function SettingsPage() {
     case 'impressum': return <ImpressumScreen />
     case 'datenschutz': return <DatenschutzScreen />
     case 'feedback': return <FeedbackPage />
+    case 'admin': return <AdminScreen />
     default: return <Page title="Einstellungen"><p className="muted">Diese Seite gibt es nicht.</p></Page>
   }
 }

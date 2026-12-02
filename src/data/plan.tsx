@@ -15,7 +15,7 @@ import { supabase, useCloud } from './cloud'
 export type Tier = 'free' | 'plus' | 'familie'
 export type Feature = 'projekte' | 'ki' | 'ki-plan' | 'brief' | 'aemter' | 'kosten' | 'familie' | 'erinnerungen' | 'design'
 
-interface PlanState { tier: Tier; until?: string; source?: 'test' | 'code' | string; trialUsed?: boolean }
+interface PlanState { tier: Tier; until?: string; source?: 'test' | 'code' | string; trialUsed?: boolean; admin?: boolean }
 
 export const PRICES = {
   plus: { month: 4.99, year: 39.99 },
@@ -63,6 +63,8 @@ interface Plan extends PlanState {
   daysLeft?: number
   /** true: Abo liegt im Konto (alle Geräte) */
   inAccount: boolean
+  /** Livo-Admin (Statistik, Codes verwalten) */
+  isAdmin: boolean
   startTrial: () => Promise<string | null> // Fehlertext oder null
   redeem: (code: string) => Promise<string | null>
   reset: () => Promise<void>
@@ -103,6 +105,16 @@ export function PlanProvider({ children }: { children: ReactNode }) {
 
   const refresh = useCallback(async () => {
     if (!supabase || !userId) { setRemote(null); return }
+    // Ab Update 6: Abo inkl. Admin-Kennzeichen in einem Aufruf
+    const mine = await supabase.rpc('my_plan')
+    if (!mine.error && mine.data) {
+      const r = mine.data as { tier: Tier; until: string | null; source: string | null; trial_used: boolean; admin: boolean }
+      const active = r.tier !== 'free' && (!r.until || Date.parse(r.until) > now())
+      setRemote(active
+        ? { tier: r.tier, until: r.until ?? undefined, source: r.source ?? undefined, trialUsed: r.trial_used, admin: r.admin }
+        : { tier: 'free', trialUsed: r.trial_used, admin: r.admin })
+      return
+    }
     const { data, error } = await supabase.from('subscriptions').select('tier, until, source, trial_used').maybeSingle()
     if (error) { if (isMissing(error)) setRemote(null); return }
     const row = data as { tier: Tier; until: string | null; source: string | null; trial_used: boolean } | null
@@ -135,7 +147,7 @@ export function PlanProvider({ children }: { children: ReactNode }) {
   }
 
   const value: Plan = {
-    ...state, isPlus, isFamily, trialUsed, daysLeft, inAccount,
+    ...state, isPlus, isFamily, trialUsed, daysLeft, inAccount, isAdmin: inAccount && !!remote?.admin,
     startTrial: async () => {
       if (inAccount) { try { await rpc('start_trial'); return null } catch (e) { return errorText(e) } }
       try { localStorage.setItem('livo-trial-used', '1') } catch { /* egal */ }
