@@ -11,16 +11,23 @@ import { StoreProvider } from './data/store'
 import './styles.css'
 import { startAutoUpdate } from './updater'
 import { initTheme } from './theme'
+import PublicLegal from './screens/PublicLegal'
 
 initTheme()
 
+// Öffentliche Rechtstexte direkt über die Adresse erreichbar (ohne Anmeldung)
+const legal = location.pathname.replace(/\/+$/, '').toLowerCase()
+const publicPage = legal === '/datenschutz' ? 'datenschutz' : legal === '/impressum' ? 'impressum' : null
+
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <MemoryRouter>
-      <StoreProvider>
-        <App />
-      </StoreProvider>
-    </MemoryRouter>
+    {publicPage ? <PublicLegal page={publicPage} /> : (
+      <MemoryRouter>
+        <StoreProvider>
+          <App />
+        </StoreProvider>
+      </MemoryRouter>
+    )}
   </StrictMode>,
 )
 

@@ -1589,3 +1589,10 @@ input[type="date"]::-webkit-datetime-edit { padding: 0; }
 .adm-pill { flex: none; font-size: 13px; font-weight: 600; padding: 8px 12px; border-radius: 99px; background: var(--track); color: var(--muted); min-height: 36px; }
 .adm-pill.on { background: color-mix(in srgb, var(--mint) 16%, transparent); color: var(--mint); }
 .adm-new { display: flex; flex-direction: column; gap: 12px; margin-bottom: 12px; }
+
+/* ===== ÖFFENTLICHE RECHTSTEXTE ===== */
+.public-legal { max-width: 720px; margin: 0 auto; padding: 28px 20px 60px; }
+.public-legal header { display: flex; align-items: center; gap: 10px; font-size: 20px; margin-bottom: 20px; }
+.public-legal h1 { font-size: 30px; margin: 0 0 16px; }
+.public-legal-links { margin-top: 24px; text-align: center; }
+.public-legal-links a { color: var(--mint); }

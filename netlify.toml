@@ -5,3 +5,24 @@
 
 [build.environment]
   NODE_VERSION = "22"
+
+# Öffentliche Rechtstexte (z. B. für Google Play)
+[[redirects]]
+  from = "/datenschutz/"
+  to = "/datenschutz"
+  status = 301
+
+[[redirects]]
+  from = "/impressum/"
+  to = "/impressum"
+  status = 301
+
+[[redirects]]
+  from = "/datenschutz"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/impressum"
+  to = "/index.html"
+  status = 200
