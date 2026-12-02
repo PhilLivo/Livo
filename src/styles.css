@@ -1462,3 +1462,106 @@ input[type="date"]::-webkit-date-and-time-value { text-align: left; margin: 0; m
 input[type="date"]::-webkit-datetime-edit { padding: 0; }
 .two > label { min-width: 0; }
 .sheet select, .field select { height: 52px; }
+
+/* =====================================================================
+   LIQUID GLASS – untere Leiste (angelehnt an iOS 26)
+   ===================================================================== */
+:root {
+  --lg-fill: rgba(255, 255, 255, .52);
+  --lg-rim-hi: rgba(255, 255, 255, .95);
+  --lg-rim-lo: rgba(255, 255, 255, .25);
+  --lg-shadow: 0 10px 30px rgba(20, 40, 30, .14), 0 2px 6px rgba(20, 40, 30, .08);
+  --lg-lens: rgba(255, 255, 255, .7);
+  --lg-lens-shadow: 0 2px 10px rgba(20, 40, 30, .12);
+  --lg-ink: #3b4541;
+}
+:root[data-theme="dark"] {
+  --lg-fill: rgba(28, 32, 30, .42);
+  --lg-rim-hi: rgba(255, 255, 255, .55);
+  --lg-rim-lo: rgba(255, 255, 255, .08);
+  --lg-shadow: 0 14px 36px rgba(0, 0, 0, .5), 0 2px 8px rgba(0, 0, 0, .3);
+  --lg-lens: rgba(255, 255, 255, .13);
+  --lg-lens-shadow: 0 2px 12px rgba(0, 0, 0, .3);
+  --lg-ink: #c9d1cd;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --lg-fill: rgba(28, 32, 30, .42);
+    --lg-rim-hi: rgba(255, 255, 255, .55);
+    --lg-rim-lo: rgba(255, 255, 255, .08);
+    --lg-shadow: 0 14px 36px rgba(0, 0, 0, .5), 0 2px 8px rgba(0, 0, 0, .3);
+    --lg-lens: rgba(255, 255, 255, .13);
+    --lg-lens-shadow: 0 2px 12px rgba(0, 0, 0, .3);
+    --lg-ink: #c9d1cd;
+  }
+}
+
+.lg-dock {
+  position: fixed; z-index: 10; left: 50%; transform: translateX(-50%);
+  bottom: max(12px, env(safe-area-inset-bottom));
+  width: min(430px, calc(100% - 24px));
+  display: flex; align-items: center; gap: 10px; pointer-events: none;
+}
+.lg-dock > * { pointer-events: auto; }
+
+/* Gemeinsame Glas-Oberfläche: klar, stark weichgezeichnet, mit Lichtkante */
+.lg-bar, .lg-fab {
+  position: relative; isolation: isolate;
+  background:
+    radial-gradient(120% 80% at 50% -20%, rgba(255, 255, 255, .28), transparent 60%),
+    var(--lg-fill);
+  -webkit-backdrop-filter: blur(16px) saturate(200%) brightness(1.06);
+  backdrop-filter: blur(16px) saturate(200%) brightness(1.06);
+  box-shadow:
+    inset 0 1px 1px var(--lg-rim-hi),
+    inset 0 -1px 1px var(--lg-rim-lo),
+    var(--lg-shadow);
+}
+/* Lichtkante rundherum, oben links und unten rechts heller (wie gebrochenes Licht) */
+.lg-bar::before, .lg-fab::before {
+  content: ''; position: absolute; inset: 0; border-radius: inherit; padding: 1px; pointer-events: none; z-index: 2;
+  background: linear-gradient(135deg, var(--lg-rim-hi), var(--lg-rim-lo) 30%, transparent 50%, var(--lg-rim-lo) 70%, var(--lg-rim-hi));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+
+.lg-bar {
+  flex: 1; min-width: 0; height: 64px; padding: 4px; border-radius: 999px;
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.lg-lens {
+  position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc((100% - 8px) / 4); border-radius: 999px; z-index: 0;
+  background: var(--lg-lens);
+  box-shadow: inset 0 1px 1px var(--lg-rim-hi), inset 0 -1px 1px var(--lg-rim-lo), var(--lg-lens-shadow);
+  transition: transform .5s cubic-bezier(.34, 1.45, .55, 1);
+}
+.lg-tab {
+  position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  border-radius: 999px; color: var(--lg-ink); font-size: 11px; font-weight: 600; letter-spacing: .1px;
+  -webkit-tap-highlight-color: transparent; transition: color .25s, transform .2s;
+}
+.lg-tab svg { width: 24px; height: 24px; }
+.lg-tab.active { color: var(--mint); }
+.lg-tab:active { transform: scale(.9); }
+
+.lg-fab {
+  flex: none; width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center;
+  color: var(--on-accent);
+  background:
+    radial-gradient(120% 90% at 50% -10%, rgba(255, 255, 255, .45), transparent 55%),
+    linear-gradient(180deg, color-mix(in srgb, var(--grad1) 88%, transparent), color-mix(in srgb, var(--grad3) 92%, transparent));
+  -webkit-tap-highlight-color: transparent; transition: transform .25s cubic-bezier(.34, 1.45, .55, 1);
+}
+.lg-fab svg { position: relative; z-index: 1; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .18)); }
+.lg-fab:active { transform: scale(.9); }
+
+/* Wer in iOS „Transparenz reduzieren“ eingeschaltet hat, bekommt eine ruhige, deckende Leiste */
+@media (prefers-reduced-transparency: reduce) {
+  .lg-bar { background: var(--card); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+@media (prefers-reduced-motion: reduce) { .lg-lens, .lg-fab, .lg-tab { transition: none; } }
+/* Etwas mehr Weichzeichnung, damit Text darunter die Beschriftung nicht stört */
+.lg-bar, .lg-fab { -webkit-backdrop-filter: blur(22px) saturate(200%) brightness(1.04); backdrop-filter: blur(22px) saturate(200%) brightness(1.04); }
+:root { --lg-fill: rgba(255, 255, 255, .6); }
+:root[data-theme="dark"] { --lg-fill: rgba(24, 28, 26, .56); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --lg-fill: rgba(24, 28, 26, .56); } }

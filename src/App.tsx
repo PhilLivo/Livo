@@ -83,27 +83,35 @@ function PageTransition({ children }: { children: React.ReactNode }) {
   return <div key={pathname} className={`page ${cls}`}>{children}</div>
 }
 
+/** Welcher Tab gehört zur aktuellen Seite? (Unterseiten zählen zu ihrem Bereich) */
+function activeTab(path: string) {
+  if (path.startsWith('/plan') || path.startsWith('/kalender')) return 1
+  if (path.startsWith('/assistent')) return 2
+  if (path.startsWith('/profil') || path.startsWith('/einstellungen')) return 3
+  return 0
+}
+
+/** Untere Leiste im Liquid-Glass-Stil: Glaskapsel mit gleitender Linse, „+“ separat daneben */
 function TabBar() {
   const { openTask } = useSheets()
+  const { pathname } = useLocation()
+  const tabs = TABS.filter((t): t is NonNullable<typeof t> => !!t)
+  const current = activeTab(pathname)
   return (
-    <nav className="tabbar">
-      {TABS.map((tab) =>
-        tab ? (
-          <NavLink key={tab.to} to={tab.to} end className={({ isActive }) => `tab${isActive ? ' active' : ''}`}>
-            {({ isActive }) => (
-              <>
-                <tab.icon size={30} strokeWidth={isActive ? 2.2 : 1.8} fill={isActive && tab.fill ? 'currentColor' : 'none'} />
-                <span>{tab.label}</span>
-              </>
-            )}
+    <div className="lg-dock">
+      <nav className="lg-bar" aria-label="Hauptnavigation">
+        <span className="lg-lens" style={{ transform: `translateX(${current * 100}%)` }} aria-hidden="true" />
+        {tabs.map((tab, i) => (
+          <NavLink key={tab.to} to={tab.to} end={tab.to === '/'} className={`lg-tab${i === current ? ' active' : ''}`} aria-current={i === current ? 'page' : undefined}>
+            <tab.icon size={24} strokeWidth={i === current ? 2.2 : 1.8} fill={i === current && tab.fill ? 'currentColor' : 'none'} />
+            <span>{tab.label}</span>
           </NavLink>
-        ) : (
-          <button key="add" className="fab" onClick={() => openTask()} aria-label="Aufgabe hinzufügen">
-            <Plus size={38} strokeWidth={2.4} />
-          </button>
-        ),
-      )}
-    </nav>
+        ))}
+      </nav>
+      <button className="lg-fab" onClick={() => openTask()} aria-label="Aufgabe hinzufügen">
+        <Plus size={30} strokeWidth={2.4} />
+      </button>
+    </div>
   )
 }
 
