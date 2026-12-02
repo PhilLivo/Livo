@@ -961,7 +961,7 @@ body::before {
 .tab { position: relative; }
 .tab.active { background: transparent !important; box-shadow: none !important; color: var(--mint) !important; }
 .tab.active::after { content: ''; position: absolute; bottom: 2px; left: 22%; right: 22%; height: 3px; border-radius: 2px; background: var(--mint); box-shadow: 0 0 8px var(--mint); }
-.fab { background: radial-gradient(circle at 35% 30%, var(--grad1), var(--grad2) 60%, var(--grad3)) !important; color: #fff !important;
+.fab { background: radial-gradient(circle at 35% 30%, var(--grad1), var(--grad2) 60%, var(--grad3)) !important; color: var(--on-accent) !important;
   box-shadow: 0 0 0 4px color-mix(in srgb, var(--mint) 18%, transparent), 0 0 26px color-mix(in srgb, var(--mint) 45%, transparent), inset 0 1px 0 rgba(255,255,255,.4) !important; }
 
 /* =====================================================================
@@ -1007,7 +1007,7 @@ h1, h2, h3, .fin-big, .ob-body h1, .hb-hi { font-family: 'Inter', system-ui, san
 .pill-erledigt { background: color-mix(in srgb, var(--mint) 16%, transparent); color: var(--mint); }
 
 /* Knöpfe */
-.btn:not(.ghost):not(.danger) { background: radial-gradient(circle at 30% 25%, var(--grad1), var(--grad2) 60%, var(--grad3)) !important; color: #fff !important; border-radius: 18px;
+.btn:not(.ghost):not(.danger) { background: radial-gradient(circle at 30% 25%, var(--grad1), var(--grad2) 60%, var(--grad3)) !important; color: var(--on-accent) !important; border-radius: 18px;
   box-shadow: 0 0 20px color-mix(in srgb, var(--mint) 28%, transparent), inset 0 1px 0 rgba(255,255,255,.35) !important; }
 .btn.ghost { border-radius: 18px; }
 .link-btn, .more-link { color: var(--mint); }
@@ -1026,7 +1026,7 @@ h1, h2, h3, .fin-big, .ob-body h1, .hb-hi { font-family: 'Inter', system-ui, san
 .hint-box, .hint-inline { background: color-mix(in srgb, var(--mint) 12%, transparent) !important; }
 
 /* Chat */
-.bubble.user { background: radial-gradient(circle at 30% 25%, #3ccf8e, #17945f) !important; color: #fff !important; }
+.bubble.user { background: radial-gradient(circle at 30% 25%, var(--grad1), var(--grad2)) !important; color: var(--on-accent) !important; }
 .bubble-icon { color: var(--mint); }
 
 /* Profil-Avatar mit Leuchtring auf allen Seiten */
@@ -1339,3 +1339,29 @@ html > *:not(head):not(body) { display: none !important; }
   .letter-paper { position: absolute; inset: 0 auto auto 0; width: 100%; box-shadow: none; border: 0; padding: 0; font-size: 11pt; }
 }
 .letter-actions .btn:nth-child(2):last-child { grid-column: 1 / -1; }
+
+/* ---------- Akzent Schwarz: hell = schwarz, dunkel = weiß (Schwarz-Weiß-Look) ---------- */
+:root[data-accent="schwarz"] {
+  --green: #141716; --green-dark: #000000; --green-soft: #e9ecea; --green-border: #cfd5d2; --mint: #141716; --on-accent: #ffffff;
+  --blue: #141716; --blue-soft: #e9ecea; --glow1: #e9ecea; --warn-bg: #f1f3f2; --warn-text: #222826;
+  --acc-rgb: 60,66,63; --acc2-rgb: 40,44,42; --acc3-rgb: 30,33,32; --acc4-rgb: 90,96,93;
+  --aurora-dark: #0a0b0b; --aurora-light: #f2f3f3;
+  --logo1: #5b625e; --logo2: #0d0f0e; --logo3: #2a2e2c; --logo4: #000000;
+  --grad1: #4a504d; --grad2: #1c1f1e; --grad3: #000000;
+}
+:root[data-theme="dark"][data-accent="schwarz"] {
+  --green: #e9ecea; --green-dark: #ffffff; --green-soft: #1a1d1c; --green-border: #343937; --mint: #f1f4f2; --on-accent: #0b0d0c;
+  --blue: #f1f4f2; --blue-soft: #1a1d1c; --warn-bg: #121414; --warn-text: #e6eae8;
+  --acc-rgb: 230,235,232; --acc2-rgb: 190,196,193; --acc3-rgb: 160,166,163; --acc4-rgb: 140,146,143;
+  --logo1: #ffffff; --logo2: #9aa29e; --logo3: #f1f4f2; --logo4: #8a918d;
+  --grad1: #ffffff; --grad2: #dfe3e1; --grad3: #b9bfbc;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"])[data-accent="schwarz"] {
+    --green: #e9ecea; --green-dark: #ffffff; --green-soft: #1a1d1c; --green-border: #343937; --mint: #f1f4f2; --on-accent: #0b0d0c;
+    --blue: #f1f4f2; --blue-soft: #1a1d1c; --warn-bg: #121414; --warn-text: #e6eae8;
+    --acc-rgb: 230,235,232; --acc2-rgb: 190,196,193; --acc3-rgb: 160,166,163; --acc4-rgb: 140,146,143;
+    --logo1: #ffffff; --logo2: #9aa29e; --logo3: #f1f4f2; --logo4: #8a918d;
+    --grad1: #ffffff; --grad2: #dfe3e1; --grad3: #b9bfbc;
+  }
+}

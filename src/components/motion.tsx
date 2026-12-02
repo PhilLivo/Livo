@@ -32,6 +32,7 @@ export function celebrate() {
   box.className = 'confetti'
   const accent = document.documentElement.getAttribute('data-accent')
   const colors = accent === 'blau' ? ['#5aa2ff', '#2f7ff0', '#8ecbff', '#6c7dff', '#f2f5f3', '#f0c56a']
+    : accent === 'schwarz' ? ['#ffffff', '#9aa29e', '#2a2e2c', '#d4d8d6', '#f0c56a', '#5b625e']
     : accent === 'pink' ? ['#ff6fae', '#e0478b', '#ffb3d1', '#c77dff', '#f2f5f3', '#f0c56a']
     : ['#3ddc97', '#22b573', '#9be15d', '#2ec4b6', '#f2f5f3', '#f0c56a']
   for (let i = 0; i < 70; i++) {

@@ -54,16 +54,17 @@ export function saveBackground(bg: Background) {
 }
 
 // ---------- Akzentfarbe ----------
-export type Accent = 'gruen' | 'blau' | 'pink'
+export type Accent = 'gruen' | 'blau' | 'pink' | 'schwarz'
 export const ACCENTS: { id: Accent; label: string; color: string }[] = [
   { id: 'gruen', label: 'Grün', color: 'linear-gradient(135deg, #5ee6a8, #17845a)' },
   { id: 'blau', label: 'Blau', color: 'linear-gradient(135deg, #7db8ff, #1d5fc4)' },
   { id: 'pink', label: 'Pink', color: 'linear-gradient(135deg, #ff8fc0, #b8236a)' },
+  { id: 'schwarz', label: 'Schwarz', color: 'linear-gradient(135deg, #5b625e, #000000)' },
 ]
 const ACCENT_KEY = 'livo-accent'
 
 export function loadAccent(): Accent {
-  try { const v = localStorage.getItem(ACCENT_KEY); if (v === 'blau' || v === 'pink') return v } catch { /* egal */ }
+  try { const v = localStorage.getItem(ACCENT_KEY); if (v === 'blau' || v === 'pink' || v === 'schwarz') return v } catch { /* egal */ }
   return 'gruen'
 }
 export function applyAccent(a: Accent) {
