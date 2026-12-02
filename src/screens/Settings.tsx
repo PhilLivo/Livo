@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import {
-  Bell, Check, Crown, ChevronRight, Download, FileText, Info, LogOut, Moon, Pencil, ShieldCheck, Trash2, UserRound, Users,
+  Bell, Check, Crown, ChevronRight, Download, FileText, Info, MessageSquareHeart, Shield, LogOut, Moon, Pencil, ShieldCheck, Trash2, UserRound, Users,
 } from 'lucide-react'
 import { AccountCard, Page, ThemeSettings } from './Screens'
 import { ProfileFields } from './Onboarding'
@@ -12,7 +12,7 @@ import { useStore, type Profile } from '../data/store'
 import { loadPushSettings } from '../push'
 import { loadTheme } from '../theme'
 import { usePlan } from '../data/plan'
-import { ImpressumScreen } from './Legal'
+import { DatenschutzScreen, FeedbackScreen, ImpressumScreen } from './Legal'
 
 // ---------- Bausteine einer Einstellungsliste ----------
 
@@ -93,7 +93,9 @@ export function ProfileScreen() {
       <Section title="Daten & Info">
         <Row to="/einstellungen/daten" icon={<Download size={18} />} label="Meine Daten" />
         <Row to="/einstellungen/info" icon={<Info size={18} />} tone="blue" label="Über Livo" value={version().slice(0, 10)} />
-          <Row to="/einstellungen/impressum" icon={<FileText size={18} />} tone="blue" label="Impressum" />
+        <Row to="/einstellungen/feedback" icon={<MessageSquareHeart size={18} />} label="Feedback & Problem melden" />
+        <Row to="/einstellungen/datenschutz" icon={<Shield size={18} />} tone="blue" label="Datenschutz" />
+        <Row to="/einstellungen/impressum" icon={<FileText size={18} />} tone="blue" label="Impressum" />
       </Section>
 
       {cloudEnabled && cloud.session && (
@@ -129,8 +131,15 @@ export function SettingsPage() {
     case 'daten': return <DataPage />
     case 'info': return <InfoPage />
     case 'impressum': return <ImpressumScreen />
+    case 'datenschutz': return <DatenschutzScreen />
+    case 'feedback': return <FeedbackPage />
     default: return <Page title="Einstellungen"><p className="muted">Diese Seite gibt es nicht.</p></Page>
   }
+}
+
+function FeedbackPage() {
+  const cloud = useCloud()
+  return <FeedbackScreen email={cloud.session?.user.email} version={version()} />
 }
 
 function EditProfile() {
@@ -225,6 +234,8 @@ function InfoPage() {
         <h3>Hinweis</h3>
         <p className="muted">Livo gibt allgemeine Hinweise und ersetzt keine Rechts-, Steuer- oder Finanzberatung. Fristen und Beträge können sich ändern. Im Zweifel bei der zuständigen Stelle nachfragen.</p>
       </div>
+      <Link to="/einstellungen/feedback" className="btn block">Feedback geben</Link>
+      <Link to="/einstellungen/datenschutz" className="btn ghost block">Datenschutz</Link>
       <Link to="/einstellungen/impressum" className="btn ghost block">Impressum & Kontakt</Link>
     </Page>
   )

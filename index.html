@@ -12,15 +12,15 @@
     <meta name="apple-mobile-web-app-title" content="Livo" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <title>Livo – Dein Leben. Unser Plan.</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   </head>
   <body>
     <div id="root"></div>
     <!-- Damit Netlify das Kontaktformular erkennt (wird nicht angezeigt) -->
     <form name="kontakt" data-netlify="true" netlify-honeypot="bot-field" hidden>
       <input name="name" /><input name="email" /><textarea name="nachricht"></textarea><input name="bot-field" />
+    </form>
+    <form name="feedback" data-netlify="true" netlify-honeypot="bot-field" hidden>
+      <input name="art" /><textarea name="nachricht"></textarea><input name="email" /><input name="version" /><input name="geraet" /><input name="bot-field" />
     </form>
     <script type="module" src="/src/main.tsx"></script>
   </body>
