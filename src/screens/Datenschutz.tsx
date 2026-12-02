@@ -57,19 +57,24 @@ export function DatenschutzContent() {
         <p>Wenn du Erinnerungen einschaltest, gibt dein Gerät eine Push-Adresse an Livo weiter. Die Mitteilungen werden über den Push-Dienst deines Geräts zugestellt, also Apple, Google oder Mozilla. Rechtsgrundlage ist deine Einwilligung (Art. 6 Abs. 1 lit. a DSGVO), die du jederzeit durch Ausschalten der Erinnerungen widerrufen kannst.</p>
       </S>
 
-      <S title="9. Speicher auf deinem Gerät">
+      <S title="9. Kalender, Musterbriefe und Rechner">
+        <p><strong>Fristen in den Kalender:</strong> Für die Kalenderdatei werden Titel, Notizen und Fristen deiner offenen Aufgaben einmalig über unseren Hoster Netlify an dein Gerät zurückgegeben. Dabei wird nichts gespeichert. Die Termine landen danach in deinem eigenen Kalender.</p>
+        <p><strong>Musterbriefe und Rechner:</strong> Was du dort eingibst, z. B. Adresse, Empfänger oder Einkommen, bleibt nur auf diesem Gerät und wird nicht an Livo übertragen.</p>
+      </S>
+
+      <S title="10. Speicher auf deinem Gerät">
         <p>Livo legt Daten im Speicher deines Browsers ab, z. B. deine Einstellungen, Farbe, Abo-Status und eine Kopie deiner Inhalte für die Nutzung ohne Internet. Das ist technisch nötig (§ 25 Abs. 2 TDDDG). Es werden keine Cookies zu Werbe- oder Analysezwecken verwendet. Schriftarten werden direkt von Livo geladen, nicht von Google.</p>
       </S>
 
-      <S title="10. Kontakt- und Feedback-Formular">
+      <S title="11. Kontakt- und Feedback-Formular">
         <p>Wenn du mir schreibst, verarbeite ich deine Angaben nur, um deine Anfrage zu beantworten oder Livo zu verbessern (Art. 6 Abs. 1 lit. b bzw. f DSGVO). Beim Feedback werden zusätzlich die App-Version und der Gerätetyp mitgeschickt. Die Nachrichten lösche ich, sobald sie erledigt sind.</p>
       </S>
 
-      <S title="11. Wie lange Daten gespeichert werden">
+      <S title="12. Wie lange Daten gespeichert werden">
         <p>Deine Inhalte bleiben gespeichert, bis du sie löschst oder dein Konto löschst. Beim Löschen des Kontos werden alle Inhalte auf dem Server entfernt. Technische Protokolle löscht der Hoster nach kurzer Zeit automatisch.</p>
       </S>
 
-      <S title="12. Deine Rechte">
+      <S title="13. Deine Rechte">
         <p>Du hast das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung, Datenübertragbarkeit und Widerspruch (Art. 15–21 DSGVO). Vieles kannst du direkt in der App erledigen:</p>
         <ul>
           <li><strong>Herunterladen:</strong> Profil → Meine Daten</li>
@@ -78,7 +83,11 @@ export function DatenschutzContent() {
         <p>Für alles andere schreib mir einfach. Erteilte Einwilligungen kannst du jederzeit für die Zukunft widerrufen. Außerdem kannst du dich bei einer Datenschutz-Aufsichtsbehörde beschweren, z. B. bei der Behörde deines Bundeslandes.</p>
       </S>
 
-      <S title="13. Alter">
+      <S title="14. Statistik für den Betrieb">
+        <p>Für den Betrieb wertet Livo nur Gesamtzahlen aus, z. B. wie viele Konten, Projekte oder KI-Anfragen es gibt. Diese Zahlen lassen keine Rückschlüsse auf einzelne Personen zu (Art. 6 Abs. 1 lit. f DSGVO). Es gibt kein Tracking und keine Analyse-Dienste.</p>
+      </S>
+
+      <S title="15. Alter">
         <p>Livo richtet sich an Personen ab 16 Jahren.</p>
       </S>
     </div>
