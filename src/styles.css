@@ -1304,3 +1304,38 @@ html > *:not(head):not(body) { display: none !important; }
 .reset-steps { display: flex; flex-direction: column; gap: 12px; text-align: left; }
 .reset-steps p { display: flex; gap: 10px; align-items: flex-start; margin: 0; font-size: 15px; line-height: 1.45; }
 .reset-steps svg { color: var(--mint); flex: none; margin-top: 2px; }
+
+/* ===== CHECKLISTE „WAS MITBRINGEN?“ ===== */
+.checklist { display: flex; flex-direction: column; gap: 2px; background: var(--glass-soft); border: 1px solid var(--glass-border); border-radius: 16px; padding: 12px 12px 10px; }
+.checklist-head { display: flex; align-items: center; gap: 8px; margin: 0 0 6px; font-weight: 600; font-size: 15px; color: var(--text); }
+.checklist-head svg { color: var(--mint); }
+.checklist-head span { margin-left: auto; font-size: 13px; color: var(--muted); font-weight: 500; }
+.checklist-item { display: flex; align-items: flex-start; gap: 10px; text-align: left; padding: 7px 2px; font-size: 15px; font-weight: 400; color: var(--text); line-height: 1.35; }
+.checklist-item.done { color: var(--muted); text-decoration: line-through; }
+.checklist-box { width: 20px; height: 20px; flex: none; border-radius: 6px; border: 1.5px solid var(--check); display: grid; place-items: center; margin-top: 1px; }
+.checklist-item.done .checklist-box { background: var(--green); border-color: var(--green); color: var(--on-accent); }
+.checklist-note { margin: 4px 0 0; font-size: 12.5px; color: var(--muted); }
+
+/* ===== MUSTERBRIEFE ===== */
+.letter-emoji { font-size: 18px; }
+.letter-hint { display: flex; flex-direction: column; gap: 8px; }
+.letter-hint p { margin: 0; line-height: 1.5; font-size: 14.5px; }
+.letter-signed { display: flex; gap: 8px; align-items: flex-start; color: var(--orange-text); font-weight: 600; }
+.letter-signed svg { flex: none; margin-top: 2px; }
+.letter-form { display: flex; flex-direction: column; gap: 12px; }
+.letter-form h3 { margin: 0; }
+.letter-form .opt { font-weight: 400; color: var(--muted); }
+.letter-paper {
+  background: #fff; color: #1b1f1d; border-radius: 6px; padding: 22px 20px; white-space: pre-wrap; font-family: 'Inter', system-ui, sans-serif;
+  font-size: 13px; line-height: 1.55; box-shadow: 0 10px 30px rgba(0,0,0,.25); border: 1px solid rgba(0,0,0,.06); word-break: break-word;
+}
+.letter-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+.letter-actions .btn:first-child { grid-column: 1 / -1; }
+@media print {
+  @page { margin: 22mm 20mm; }
+  body, .app { background: #fff !important; }
+  body * { visibility: hidden !important; }
+  .letter-paper, .letter-paper * { visibility: visible !important; }
+  .letter-paper { position: absolute; inset: 0 auto auto 0; width: 100%; box-shadow: none; border: 0; padding: 0; font-size: 11pt; }
+}
+.letter-actions .btn:nth-child(2):last-child { grid-column: 1 / -1; }

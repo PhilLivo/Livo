@@ -183,5 +183,71 @@ export const BENEFITS: Record<LifeEventType, Benefit[]> = {
       task: { title: 'Anspruch auf Kinderzuschlag prüfen', kind: 'behoerde' },
     },
   ],
+  hauskauf: [
+    {
+      id: 'kfw-wohneigentum', title: 'Förderkredite für Wohneigentum',
+      value: 'Zinsgünstige Kredite von KfW, Bundesland oder Gemeinde – besonders für Familien mit Kindern.',
+      how: 'Vor Unterschrift des Kaufvertrags über die eigene Bank beantragen. Programme und Bedingungen auf kfw.de prüfen.',
+      link: { label: 'kfw.de', url: 'https://www.kfw.de/inlandsfoerderung/Privatpersonen/' },
+      task: { title: 'Förderkredit über die Bank beantragen (vor dem Kaufvertrag)', kind: 'vertrag' },
+    },
+    {
+      id: 'handwerker-steuer', title: 'Handwerkerkosten von der Steuer absetzen',
+      value: '20 % der Arbeitskosten für Renovierung im selbst bewohnten Zuhause, bis zu 1.200 € Steuerersparnis im Jahr.',
+      how: 'Rechnung aufheben und per Überweisung zahlen. Gilt nicht für Neubau-Leistungen.',
+      task: { title: 'Handwerkerrechnungen für die Steuer sammeln', kind: 'dokument' },
+    },
+  ],
+  ausbildung: [
+    {
+      id: 'bafoeg', title: 'BAföG',
+      value: 'Monatliche Unterstützung fürs Studium, zur Hälfte als Zuschuss, der Rest zinsfreies Darlehen.',
+      how: 'Online über bafög-digital.de beantragen. Gilt erst ab dem Monat der Antragstellung.',
+      link: { label: 'bafög-digital.de', url: 'https://www.bafoeg-digital.de' },
+      task: { title: 'BAföG online beantragen', kind: 'behoerde' },
+    },
+    {
+      id: 'kindergeld-ausbildung', title: 'Kindergeld bis 25',
+      value: 'Kindergeld läuft während Ausbildung oder Erststudium weiter bis zum 25. Geburtstag.',
+      how: 'Ausbildungs- oder Studienbescheinigung an die Familienkasse schicken.',
+      task: { title: 'Bescheinigung an die Familienkasse schicken', kind: 'behoerde' },
+    },
+  ],
+  rente: [
+    {
+      id: 'rente-steuer', title: 'Steuern im Ruhestand senken',
+      value: 'Beiträge zur Kranken- und Pflegeversicherung sowie Handwerker- und Haushaltshilfen mindern die Steuer.',
+      how: 'Belege sammeln und in der Steuererklärung angeben. Lohnsteuerhilfevereine helfen günstig.',
+      task: { title: 'Belege für die Steuererklärung im Ruhestand sammeln', kind: 'dokument' },
+    },
+  ],
+  pflege: [
+    {
+      id: 'pflegegeld', title: 'Pflegegeld',
+      value: 'Ab Pflegegrad 2 monatliches Geld, wenn Angehörige zu Hause pflegen.',
+      how: 'Pflegegrad bei der Pflegekasse beantragen – Leistungen gibt es ab dem Antragsmonat.',
+      task: { title: 'Pflegegeld nach Einstufung prüfen', kind: 'behoerde' },
+    },
+    {
+      id: 'pflege-pauschbetrag', title: 'Pflege-Pauschbetrag (Steuer)',
+      value: 'Wer unentgeltlich pflegt, kann je nach Pflegegrad einen festen Betrag von der Steuer absetzen.',
+      how: 'In der Steuererklärung angeben, Nachweis des Pflegegrads beilegen.',
+      task: { title: 'Pflege-Pauschbetrag in der Steuererklärung angeben', kind: 'dokument' },
+    },
+  ],
+  todesfall: [
+    {
+      id: 'sterbevierteljahr', title: 'Sterbevierteljahr',
+      value: 'Hinterbliebene Ehepartner bekommen 3 Monate lang die volle Rente der verstorbenen Person weiter.',
+      how: 'Vorschuss innerhalb von 30 Tagen beim Renten Service der Deutschen Post beantragen.',
+      task: { title: 'Vorschuss Sterbevierteljahr beantragen', kind: 'behoerde' },
+    },
+    {
+      id: 'bestattung-steuer', title: 'Bestattungskosten absetzen',
+      value: 'Wenn der Nachlass die Kosten nicht deckt, können sie als außergewöhnliche Belastung zählen.',
+      how: 'Rechnungen aufheben und in der Steuererklärung angeben.',
+      task: { title: 'Rechnungen der Bestattung aufheben (Steuer)', kind: 'dokument' },
+    },
+  ],
   sonstiges: [],
 }

@@ -1,11 +1,13 @@
 import { createContext, useContext, useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Trash2, X } from 'lucide-react'
+import { Check, ClipboardList, Trash2, X } from 'lucide-react'
 import { KIND_LABEL, LIFE_EVENTS, useStore, type LifeEventType, type Project, type Task, type TaskKind, type TaskStatus } from '../data/store'
 import { templateFor, type Answers } from '../data/templates'
+import { checklistFor, loadChecks, saveChecks } from '../data/checklists'
 import { saveAnswers, SituationQuestions } from './Situation'
 import { familyErrorText, useCloud } from '../data/cloud'
 import { OfficeLink } from '../screens/Contacts'
+import { LetterLink } from '../screens/Letters'
 import { FREE, usePlan } from '../data/plan'
 
 type SheetState =
@@ -97,6 +99,8 @@ function TaskSheet({ task, defaults, onClose }: { task?: Task; defaults?: Partia
       </label>
       {error && <p className="form-error">{error}</p>}
       <OfficeLink title={title} onGo={onClose} />
+      <LetterLink title={title} type={project?.type} onGo={onClose} />
+      {task && <Checklist taskId={task.id} title={title} />}
       <div className="two">
         <label>Frist<input id="task-due" type="date" value={due} onChange={(e) => setDue(e.target.value)} /></label>
         <label>Art
@@ -210,5 +214,28 @@ function LeaveButton({ project, onDone }: { project: Project; onDone: () => void
         onConfirm={async () => { try { await leaveProject(project); onDone() } catch (err) { setError(familyErrorText(err)) } }} />
       {error && <p className="form-error">{error}</p>}
     </>
+  )
+}
+
+/** „Was muss ich mitbringen?“ zum Abhaken */
+export function Checklist({ taskId, title }: { taskId: string; title: string }) {
+  const items = checklistFor(title)
+  const [done, setDone] = useState<string[]>(() => loadChecks(taskId))
+  if (!items) return null
+  const toggle = (it: string) => {
+    const next = done.includes(it) ? done.filter((x) => x !== it) : [...done, it]
+    setDone(next); saveChecks(taskId, next)
+  }
+  const count = items.filter((it) => done.includes(it)).length
+  return (
+    <div className="checklist">
+      <p className="checklist-head"><ClipboardList size={16} /> Was muss ich mitbringen? <span>{count}/{items.length}</span></p>
+      {items.map((it) => (
+        <button type="button" key={it} className={`checklist-item${done.includes(it) ? ' done' : ''}`} onClick={() => toggle(it)} aria-pressed={done.includes(it)}>
+          <span className="checklist-box">{done.includes(it) && <Check size={14} strokeWidth={3} />}</span>{it}
+        </button>
+      ))}
+      <p className="checklist-note">Allgemeine Liste – die Stelle vor Ort kann mehr verlangen.</p>
+    </div>
   )
 }

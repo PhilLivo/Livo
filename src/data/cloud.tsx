@@ -277,7 +277,7 @@ export function CloudProvider({ children, onSignedOut }: { children: ReactNode; 
     storeRef.current.resetAll()
     for (const k of ['livo-chat-v1', 'livo-rem-prompt', 'livo-settings-updated', 'livo-plan-v1', 'livo-trial-used']) { try { localStorage.removeItem(k) } catch { /* egal */ } }
     // Antworten zur Situation gehören zum Konto, nicht zum Gerät
-    try { Object.keys(localStorage).filter((k) => k.startsWith('livo-situation-')).forEach((k) => localStorage.removeItem(k)) } catch { /* egal */ }
+    try { Object.keys(localStorage).filter((k) => k.startsWith('livo-situation-') || k.startsWith('livo-check-')).forEach((k) => localStorage.removeItem(k)) } catch { /* egal */ }
   }
 
   const reloadFamily = async () => { if (supabase && userId) setFamily(await loadFamily(supabase, userId).catch(() => NO_FAMILY)) }

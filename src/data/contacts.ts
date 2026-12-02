@@ -34,15 +34,19 @@ export const NATIONAL: NationalContact[] = [
 export interface OfficeType { id: string; label: string; query: string; emoji: string; events: LifeEventType[] }
 
 export const OFFICES: OfficeType[] = [
-  { id: 'buergeramt', label: 'Bürgeramt', query: 'Bürgeramt / Einwohnermeldeamt (Ummeldung, Personalausweis)', emoji: '🏛️', events: ['umzug', 'hochzeit', 'geburt', 'trennung'] },
-  { id: 'standesamt', label: 'Standesamt', query: 'Standesamt (Eheschließung, Geburtsurkunde)', emoji: '💍', events: ['hochzeit', 'geburt'] },
+  { id: 'buergeramt', label: 'Bürgeramt', query: 'Bürgeramt / Einwohnermeldeamt (Ummeldung, Personalausweis)', emoji: '🏛️', events: ['umzug', 'hochzeit', 'geburt', 'trennung', 'ausbildung'] },
+  { id: 'standesamt', label: 'Standesamt', query: 'Standesamt (Eheschließung, Geburtsurkunde)', emoji: '💍', events: ['hochzeit', 'geburt', 'todesfall'] },
   { id: 'zulassung', label: 'Kfz-Zulassung', query: 'Kfz-Zulassungsstelle', emoji: '🚗', events: ['umzug', 'hochzeit'] },
   { id: 'jugendamt', label: 'Jugendamt', query: 'Jugendamt (Beistandschaft, Unterhaltsvorschuss, Sorgerecht)', emoji: '🧸', events: ['geburt', 'trennung'] },
   { id: 'elterngeld', label: 'Elterngeldstelle', query: 'Elterngeldstelle', emoji: '👶', events: ['geburt'] },
   { id: 'kita', label: 'Kita-Anmeldung', query: 'Kita-Platz-Vergabe / Kita-Portal der Gemeinde', emoji: '🎒', events: ['geburt', 'umzug'] },
-  { id: 'wohngeld', label: 'Wohngeldstelle', query: 'Wohngeldstelle', emoji: '🏠', events: ['umzug', 'trennung'] },
-  { id: 'finanzamt', label: 'Finanzamt', query: 'zuständiges Finanzamt', emoji: '📑', events: ['hochzeit', 'trennung', 'jobwechsel', 'umzug'] },
+  { id: 'wohngeld', label: 'Wohngeldstelle', query: 'Wohngeldstelle', emoji: '🏠', events: ['umzug', 'trennung', 'ausbildung', 'rente'] },
+  { id: 'finanzamt', label: 'Finanzamt', query: 'zuständiges Finanzamt', emoji: '📑', events: ['hochzeit', 'trennung', 'jobwechsel', 'umzug', 'hauskauf', 'rente', 'todesfall'] },
   { id: 'jobcenter', label: 'Agentur für Arbeit vor Ort', query: 'Agentur für Arbeit / Jobcenter vor Ort', emoji: '💼', events: ['jobwechsel', 'trennung'] },
+  { id: 'nachlass', label: 'Nachlassgericht', query: 'Nachlassgericht (Amtsgericht) – Testament, Erbschein, Ausschlagung', emoji: '⚖️', events: ['todesfall'] },
+  { id: 'pflege', label: 'Pflegestützpunkt', query: 'Pflegestützpunkt / Pflegeberatung', emoji: '🤲', events: ['pflege'] },
+  { id: 'rente', label: 'Rentenberatung', query: 'Beratungsstelle der Deutschen Rentenversicherung', emoji: '🌅', events: ['rente'] },
+  { id: 'bafoeg', label: 'BAföG-Amt', query: 'BAföG-Amt / Studierendenwerk', emoji: '🎓', events: ['ausbildung'] },
   { id: 'verkehr', label: 'Halteverbot', query: 'Straßenverkehrsbehörde (Halteverbotszone für Umzug beantragen)', emoji: '🚧', events: ['umzug'] },
 ]
 
@@ -52,7 +56,11 @@ export function officeForTask(title: string): OfficeType | undefined {
   const rules: [RegExp, string][] = [
     // Speziellere Stellen zuerst („Kfz ummelden“ gehört zur Zulassungsstelle, nicht zum Bürgeramt)
     [/kfz|zulassung|kennzeichen|auto ummeld/, 'zulassung'],
-    [/standesamt|eheschließung|geburt.*anzeig|geburtsurkunde/, 'standesamt'],
+    [/nachlassgericht|testament beim|erbschein|erbe annehmen/, 'nachlass'],
+    [/standesamt|eheschließung|geburt.*anzeig|geburtsurkunde|sterbeurkunde/, 'standesamt'],
+    [/bafög/, 'bafoeg'],
+    [/pflegestützpunkt|pflegeberatung/, 'pflege'],
+    [/rentenversicherung vereinbaren|rentenauskunft|rentenantrag/, 'rente'],
     [/rundfunk/, '__keins'],
     [/ummeld|wohnsitz|bürgeramt|personalausweis|ausweis|meldebescheinigung/, 'buergeramt'],
     [/jugendamt|unterhaltsvorschuss|sorgerecht|sorge- und umgang|umgangsregel|beistandschaft/, 'jugendamt'],

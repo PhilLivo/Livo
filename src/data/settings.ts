@@ -8,21 +8,24 @@ import { applyAccent, applyBackground, loadAccent, loadBackground, type Accent, 
 import { SETTINGS_EVENT, SETTINGS_TIME_KEY } from './settingsEvents'
 import type { Answers } from './templates'
 
-interface SettingsData { accent?: Accent; background?: Background; answers?: Record<string, Answers> }
+interface SettingsData { accent?: Accent; background?: Background; answers?: Record<string, Answers>; checks?: Record<string, string[]> }
 
 const ANSWER_PREFIX = 'livo-situation-'
+const CHECK_PREFIX = 'livo-check-'
 
 function localTime(): string | null { try { return localStorage.getItem(SETTINGS_TIME_KEY) } catch { return null } }
 
 function collect(): SettingsData {
   const answers: Record<string, Answers> = {}
+  const checks: Record<string, string[]> = {}
   try {
     for (let i = 0; i < localStorage.length; i++) {
       const k = localStorage.key(i)!
       if (k.startsWith(ANSWER_PREFIX)) answers[k.slice(ANSWER_PREFIX.length)] = JSON.parse(localStorage.getItem(k) || '{}')
+      if (k.startsWith(CHECK_PREFIX)) checks[k.slice(CHECK_PREFIX.length)] = JSON.parse(localStorage.getItem(k) || '[]')
     }
   } catch { /* egal */ }
-  return { accent: loadAccent(), background: loadBackground(), answers }
+  return { accent: loadAccent(), background: loadBackground(), answers, checks }
 }
 
 function apply(d: SettingsData, time: string) {
@@ -30,6 +33,7 @@ function apply(d: SettingsData, time: string) {
     if (d.accent) { localStorage.setItem('livo-accent', d.accent); applyAccent(d.accent) }
     if (d.background) { localStorage.setItem('livo-background', d.background); applyBackground(d.background) }
     for (const [id, a] of Object.entries(d.answers ?? {})) localStorage.setItem(ANSWER_PREFIX + id, JSON.stringify(a))
+    for (const [id, c] of Object.entries(d.checks ?? {})) localStorage.setItem(CHECK_PREFIX + id, JSON.stringify(c))
     localStorage.setItem(SETTINGS_TIME_KEY, time)
   } catch { /* egal */ }
 }

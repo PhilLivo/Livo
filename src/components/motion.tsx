@@ -53,11 +53,12 @@ export function celebrate() {
 
 /** Abhaken mit kurzer Animation; beim letzten offenen Punkt eines Projekts gibt es Konfetti. */
 export function useComplete() {
-  const { tasks, toggleTask } = useStore()
+  const { tasks, projects, toggleTask } = useStore()
   const [leaving, setLeaving] = useState<string | null>(null)
   const complete = (t: Task) => {
     if (t.status === 'erledigt') { toggleTask(t.id); return }
-    const last = t.projectId && tasks.filter((x) => x.projectId === t.projectId && x.status !== 'erledigt').length === 1
+    const last = t.projectId && projects.find((p) => p.id === t.projectId)?.type !== 'todesfall'
+      && tasks.filter((x) => x.projectId === t.projectId && x.status !== 'erledigt').length === 1
     setLeaving(t.id)
     try { (navigator as Navigator & { vibrate?: (n: number) => void }).vibrate?.(12) } catch { /* egal */ }
     setTimeout(() => { toggleTask(t.id); setLeaving(null); if (last) celebrate() }, reduced() ? 0 : 420)

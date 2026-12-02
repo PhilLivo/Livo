@@ -10,6 +10,7 @@ import { ACCENTS, BACKGROUNDS, loadAccent, saveAccent, type Accent, loadBackgrou
 import { ProjectFinanceCard } from './Finance'
 import { useComplete, useScrollProgress } from '../components/motion'
 import { SituationCard } from '../components/Situation'
+import { CalendarExport } from '../components/CalendarExport'
 import { usePlan } from '../data/plan'
 import { AssigneeChip, People } from './Family'
 import { authErrorText, cloudEnabled, supabase, useCloud } from '../data/cloud'
@@ -109,7 +110,7 @@ export function ProjectScreen() {
         <ProjectArt project={p} />
         <div className="project-body">
           <p className="muted">{LIFE_EVENTS[p.type].label}{p.date ? ` · ${formatDate(p.date, { day: 'numeric', month: 'long', year: 'numeric' })}` : ''}</p>
-          {days !== undefined && <p><strong>{days > 0 ? `Noch ${days} Tage` : days === 0 ? 'Heute ist der Tag!' : `Vor ${-days} Tagen`}</strong></p>}
+          {days !== undefined && p.type !== 'todesfall' && <p><strong>{days > 0 ? `Noch ${days} Tage` : days === 0 ? 'Heute ist der Tag!' : `Vor ${-days} Tagen`}</strong></p>}
           <p className="muted">{done.length} von {pt.length} erledigt</p>
           <Bar value={pt.length ? (done.length / pt.length) * 100 : 0} />
         </div>
@@ -121,6 +122,7 @@ export function ProjectScreen() {
         <ChevronRight size={20} />
       </button>
       <SituationCard project={p} />
+      <CalendarExport project={p} />
       {p.type === 'geburt' && (
         <button className="card row calc-cta" onClick={() => navigate('/rechner/elterngeld')}>
           <span className="set-icon tone-green"><Baby size={18} /></span>

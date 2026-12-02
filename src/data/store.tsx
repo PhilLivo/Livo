@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { addDays, templateFor, type Answers } from './templates'
 
-export type LifeEventType = 'umzug' | 'geburt' | 'hochzeit' | 'jobwechsel' | 'trennung' | 'sonstiges'
+export type LifeEventType = 'umzug' | 'geburt' | 'hochzeit' | 'jobwechsel' | 'trennung' | 'hauskauf' | 'ausbildung' | 'rente' | 'pflege' | 'todesfall' | 'sonstiges'
 export type TaskStatus = 'offen' | 'geplant' | 'erledigt'
 export type TaskKind = 'termin' | 'dokument' | 'vertrag' | 'behoerde'
 
@@ -81,6 +81,11 @@ export const LIFE_EVENTS: Record<LifeEventType, { label: string; emoji: string; 
   hochzeit: { label: 'Hochzeit', emoji: '💍', dateLabel: 'Hochzeitsdatum', defaultTitle: 'Unsere Hochzeit' },
   jobwechsel: { label: 'Jobwechsel', emoji: '💼', dateLabel: 'Start im neuen Job', defaultTitle: 'Mein Jobwechsel' },
   trennung: { label: 'Trennung', emoji: '🤝', dateLabel: 'Datum der Trennung', defaultTitle: 'Neuanfang' },
+  hauskauf: { label: 'Hauskauf', emoji: '🔑', dateLabel: 'Notartermin', defaultTitle: 'Unser Zuhause' },
+  ausbildung: { label: 'Studium', emoji: '🎓', dateLabel: 'Beginn von Studium oder Ausbildung', defaultTitle: 'Mein Studium' },
+  rente: { label: 'Rente', emoji: '🌅', dateLabel: 'Gewünschter Rentenbeginn', defaultTitle: 'Mein Ruhestand' },
+  pflege: { label: 'Pflege', emoji: '🤲', dateLabel: 'Pflege ab', defaultTitle: 'Pflege organisieren' },
+  todesfall: { label: 'Todesfall', emoji: '🕊️', dateLabel: 'Todestag', defaultTitle: 'Abschied organisieren' },
   sonstiges: { label: 'Sonstiges', emoji: '✨', dateLabel: 'Stichtag', defaultTitle: 'Mein Projekt' },
 }
 

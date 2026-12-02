@@ -16,6 +16,7 @@ import { useStore } from './data/store'
 import { PushProvider } from './components/Reminders'
 import { CloudProvider, cloudEnabled, useCloud } from './data/cloud'
 import { ElterngeldScreen, RechnerScreen } from './screens/Rechner'
+import { LetterScreen, LettersScreen } from './screens/Letters'
 import { useSettingsSync } from './data/settings'
 import AuthScreen, { NewPasswordScreen } from './screens/AuthScreen'
 import { LogoMark } from './components/Logo'
@@ -124,6 +125,8 @@ function Gate() {
             <Route path="/finanzen/:id" element={<ProjectFinanceScreen />} />
             <Route path="/profil" element={<ProfileScreen />} />
             <Route path="/rechner" element={<RechnerScreen />} />
+            <Route path="/briefe" element={<LettersScreen />} />
+            <Route path="/briefe/:id" element={<LetterScreen />} />
             <Route path="/rechner/elterngeld" element={<ElterngeldScreen />} />
             <Route path="/einstellungen/abo" element={<AboScreen />} />
             <Route path="/einstellungen/:section" element={<SettingsPage />} />

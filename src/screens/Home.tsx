@@ -1,5 +1,5 @@
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
-import { ArrowRight, Baby, Briefcase, ChevronRight, CalendarDays, FileText, Gem, Handshake, Home, FolderOpen, Users, FileSignature, Landmark, Plus, Sparkle, Wallet, Check, BookUser as Contact, Calculator } from 'lucide-react'
+import { ArrowRight, Baby, Briefcase, ChevronRight, CalendarDays, FileText, Gem, Handshake, Home, FolderOpen, Users, FileSignature, Landmark, Plus, Sparkle, Wallet, Check, BookUser as Contact, Calculator, KeyRound, GraduationCap, Sunset, HeartHandshake, Flower2 } from 'lucide-react'
 import { ReminderPrompt } from '../components/Reminders'
 import { AssigneeChip } from './Family'
 import { useCloud } from '../data/cloud'
@@ -56,6 +56,7 @@ export function TaskCard({ t }: { t: Task }) {
 const MORE = [
   { to: '/finanzen', label: 'Finanzen', icon: Wallet },
   { to: '/rechner', label: 'Rechner', icon: Calculator },
+  { to: '/briefe', label: 'Musterbriefe', icon: FileSignature },
   { to: '/kontakte', label: 'Kontakte & Anlaufstellen', icon: Contact },
   { to: '/dokumente', label: 'Dokumente', icon: FolderOpen },
   { to: '/familie', label: 'Familie & Teilen', icon: Users },
@@ -67,6 +68,11 @@ const AREAS: { type: LifeEventType; icon: typeof Home }[] = [
   { type: 'hochzeit', icon: Gem },
   { type: 'jobwechsel', icon: Briefcase },
   { type: 'trennung', icon: Handshake },
+  { type: 'hauskauf', icon: KeyRound },
+  { type: 'ausbildung', icon: GraduationCap },
+  { type: 'rente', icon: Sunset },
+  { type: 'pflege', icon: HeartHandshake },
+  { type: 'todesfall', icon: Flower2 },
   { type: 'sonstiges', icon: Sparkle },
 ]
 
@@ -108,11 +114,12 @@ export default function HomeScreen() {
         </div>
       )}
       <div className="g-chips">
-        {AREAS.filter(({ type }) => type === 'sonstiges' || !projects.some((p) => p.type === type)).map(({ type }) => (
+        {AREAS.filter(({ type }) => type !== 'sonstiges' && !projects.some((p) => p.type === type)).slice(0, 4).map(({ type }) => (
           <button key={type} className="chip g-chip" onClick={() => openProject(undefined, type)}>
             <Plus size={14} /> {LIFE_EVENTS[type].label}
           </button>
         ))}
+        <button className="chip g-chip" onClick={() => openProject(undefined)}><Plus size={14} /> Weitere</button>
       </div>
 
       <div className="g-h2"><h2>Deine nächsten Aufgaben</h2><Link to="/plan"><i className="g-live" />{todayCount ? 'Heute' : 'Alle'} <ChevronRight size={16} /></Link></div>
@@ -215,7 +222,7 @@ function AreaHero({ project: p }: { project: Project }) {
   const days = p.date ? daysUntil(p.date) : undefined
   let big: string, unit: string
   if (days !== undefined && days > 0) { big = String(days); unit = days === 1 ? 'Tag' : 'Tage' }
-  else if (days === 0) { big = 'Heute'; unit = 'ist der Tag' }
+  else if (days === 0 && p.type !== 'todesfall') { big = 'Heute'; unit = 'ist der Tag' }
   else { big = String(openCount); unit = 'offen' }
   return (
     <Link to={`/projekt/${p.id}`} className="g-hero">
