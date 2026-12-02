@@ -6,7 +6,8 @@ import { useStore } from '../data/store'
 import { LegalOverlay, type LegalPage } from './Legal'
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
-export const MIN_PASSWORD = 8
+import { MIN_PASSWORD } from '../data/cloud'
+export { MIN_PASSWORD }
 
 /** Anmeldung bzw. Registrierung mit E-Mail und Passwort. */
 export default function AuthScreen({ startMode = 'signup' }: { startMode?: 'signup' | 'login' }) {

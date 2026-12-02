@@ -2,6 +2,7 @@ import { Fragment, useEffect, useRef, useState, type ReactNode } from 'react'
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { AlertTriangle, Camera, Check, ChevronRight, FileText, Loader2, RotateCcw, Send, Sparkles, Trash2 } from 'lucide-react'
 import { Page } from './Screens'
+import { EmptyArt } from '../components/EmptyState'
 import { KIND_LABEL, LIFE_EVENTS, useStore, type SavedDocument } from '../data/store'
 import { AiError, askAi, buildContext, prepareFile, type DocumentResult, type PlanResult } from '../data/ai'
 import { dueText, formatDate } from '../data/templates'
@@ -286,6 +287,7 @@ export function DocumentsScreen() {
   return (
     <Page title="Dokumente">
       <div className="card pad doc-upload">
+        {documents.length === 0 && files.length === 0 && <EmptyArt name="brief" size={120} />}
         <h3>Brief oder Vertrag verstehen</h3>
         <p className="muted">Fotografiere ein Schreiben oder lade eine PDF hoch. Livo erklärt es in einfacher Sprache und findet alle Fristen.</p>
         <input ref={fileInput} type="file" accept="image/*,application/pdf" multiple hidden onChange={(e) => pick(e.target.files)} />

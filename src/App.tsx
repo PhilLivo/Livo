@@ -1,27 +1,60 @@
-import { useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { NavLink, Route, Routes, useLocation, useNavigationType } from 'react-router-dom'
 import { CalendarDays, Home as HomeIcon, Plus, Sparkles, User } from 'lucide-react'
 import Home, { ProjectsScreen } from './screens/Home'
-import Onboarding from './screens/Onboarding'
 import { CalendarScreen, PlanScreen, ProjectScreen } from './screens/Screens'
-import { ProfileScreen, SettingsPage } from './screens/Settings'
-import { AboScreen } from './screens/Abo'
 import { PlanProvider } from './data/plan'
-import { FamilyScreen } from './screens/Family'
-import { ContactsScreen } from './screens/Contacts'
-import { FinanceScreen, ProjectFinanceScreen } from './screens/Finance'
-import { AiPlanScreen, AssistantScreen, DocumentDetailScreen, DocumentsScreen } from './screens/AiScreens'
 import { SheetProvider, useSheets } from './components/Sheets'
 import { useStore } from './data/store'
 import { PushProvider } from './components/Reminders'
 import { CloudProvider, cloudEnabled, useCloud } from './data/cloud'
-import { ElterngeldScreen, RechnerScreen } from './screens/Rechner'
-import { LetterScreen, LettersScreen } from './screens/Letters'
 import { useSettingsSync } from './data/settings'
-import { IntroScreen, introSeen } from './screens/Intro'
-import AuthScreen, { NewPasswordScreen } from './screens/AuthScreen'
 import { LogoMark } from './components/Logo'
+import { HomeSkeleton, PageSkeleton } from './components/Skeleton'
 import { disablePush, loadPushSettings } from './push'
+
+// Größere Bereiche erst laden, wenn sie gebraucht werden (schnellerer Start)
+const load = {
+  abo: () => import('./screens/Abo'),
+  family: () => import('./screens/Family'),
+  contacts: () => import('./screens/Contacts'),
+  finance: () => import('./screens/Finance'),
+  ai: () => import('./screens/AiScreens'),
+  rechner: () => import('./screens/Rechner'),
+  letters: () => import('./screens/Letters'),
+  settings: () => import('./screens/Settings'),
+}
+const ProfileScreen = lazy(() => load.settings().then((m) => ({ default: m.ProfileScreen })))
+const SettingsPage = lazy(() => load.settings().then((m) => ({ default: m.SettingsPage })))
+// Nur beim ersten Start bzw. ohne Anmeldung nötig
+const Onboarding = lazy(() => import('./screens/Onboarding'))
+const AuthScreen = lazy(() => import('./screens/AuthScreen'))
+const NewPasswordScreen = lazy(() => import('./screens/AuthScreen').then((m) => ({ default: m.NewPasswordScreen })))
+const IntroScreen = lazy(() => import('./screens/Intro').then((m) => ({ default: m.IntroScreen })))
+const introSeen = () => { try { return localStorage.getItem('livo-intro-seen') === '1' } catch { return true } }
+const AboScreen = lazy(() => load.abo().then((m) => ({ default: m.AboScreen })))
+const FamilyScreen = lazy(() => load.family().then((m) => ({ default: m.FamilyScreen })))
+const ContactsScreen = lazy(() => load.contacts().then((m) => ({ default: m.ContactsScreen })))
+const FinanceScreen = lazy(() => load.finance().then((m) => ({ default: m.FinanceScreen })))
+const ProjectFinanceScreen = lazy(() => load.finance().then((m) => ({ default: m.ProjectFinanceScreen })))
+const AssistantScreen = lazy(() => load.ai().then((m) => ({ default: m.AssistantScreen })))
+const AiPlanScreen = lazy(() => load.ai().then((m) => ({ default: m.AiPlanScreen })))
+const DocumentsScreen = lazy(() => load.ai().then((m) => ({ default: m.DocumentsScreen })))
+const DocumentDetailScreen = lazy(() => load.ai().then((m) => ({ default: m.DocumentDetailScreen })))
+const RechnerScreen = lazy(() => load.rechner().then((m) => ({ default: m.RechnerScreen })))
+const ElterngeldScreen = lazy(() => load.rechner().then((m) => ({ default: m.ElterngeldScreen })))
+const LettersScreen = lazy(() => load.letters().then((m) => ({ default: m.LettersScreen })))
+const LetterScreen = lazy(() => load.letters().then((m) => ({ default: m.LetterScreen })))
+
+/** Nach dem Start im Hintergrund vorladen: später sofort da und auch offline nutzbar */
+function usePreload() {
+  useEffect(() => {
+    const run = () => Object.values(load).forEach((f) => f().catch(() => {}))
+    const w = window as Window & { requestIdleCallback?: (cb: () => void) => number }
+    const t = setTimeout(() => (w.requestIdleCallback ? w.requestIdleCallback(run) : run()), 2500)
+    return () => clearTimeout(t)
+  }, [])
+}
 
 const TABS = [
   { to: '/', label: 'Home', icon: HomeIcon, fill: true },
@@ -93,15 +126,16 @@ function Gate() {
   const { profile } = useStore()
   const cloud = useCloud()
   useSettingsSync(cloud.session?.user.id)
+  usePreload()
   const [intro, setIntro] = useState<'show' | 'signup' | 'login'>(() => (introSeen() || cloud.linkError ? 'signup' : 'show'))
 
   if (cloudEnabled) {
     if (!cloud.ready) return <Splash />
-    if (!cloud.session) return <div className="app">{intro === 'show' ? <IntroScreen onDone={setIntro} /> : <AuthScreen key={intro} startMode={intro} />}</div>
-    if (cloud.recovery) return <div className="app"><NewPasswordScreen /></div>
-    if (!cloud.firstSyncDone) return <Splash text="Deine Daten werden geladen …" />
+    if (!cloud.session) return <div className="app"><Suspense fallback={<Splash />}>{intro === 'show' ? <IntroScreen onDone={setIntro} /> : <AuthScreen key={intro} startMode={intro} />}</Suspense></div>
+    if (cloud.recovery) return <div className="app"><Suspense fallback={<Splash />}><NewPasswordScreen /></Suspense></div>
+    if (!cloud.firstSyncDone) return <div className="app"><HomeSkeleton /></div>
   }
-  if (!profile) return <div className="app"><Onboarding skipWelcome={cloudEnabled} /></div>
+  if (!profile) return <div className="app"><Suspense fallback={<Splash />}><Onboarding skipWelcome={cloudEnabled} /></Suspense></div>
 
   return (
     <PlanProvider>
@@ -111,6 +145,7 @@ function Gate() {
         <ScrollToTop />
         <main>
           <PageTransition>
+          <Suspense fallback={<PageSkeleton />}>
           <Routes>
             <Route path="/" element={<Home />} />
             <Route path="/projekt/:id" element={<ProjectScreen />} />
@@ -134,6 +169,7 @@ function Gate() {
             <Route path="/einstellungen/:section" element={<SettingsPage />} />
             <Route path="*" element={<Home />} />
           </Routes>
+          </Suspense>
           </PageTransition>
         </main>
         <TabBar />

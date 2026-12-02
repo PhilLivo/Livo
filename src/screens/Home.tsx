@@ -1,7 +1,7 @@
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { ArrowRight, Baby, Briefcase, ChevronRight, CalendarDays, FileText, Gem, Handshake, Home, FolderOpen, Users, FileSignature, Landmark, Plus, Sparkle, Wallet, Check, BookUser as Contact, Calculator, KeyRound, GraduationCap, Sunset, HeartHandshake, Flower2 } from 'lucide-react'
 import { ReminderPrompt } from '../components/Reminders'
-import { AssigneeChip } from './Family'
+import { AssigneeChip } from '../components/People'
 import { useCloud } from '../data/cloud'
 import { useSheets } from '../components/Sheets'
 import { Avatar, Bar, StatusPill } from '../components/ui'

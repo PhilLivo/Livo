@@ -1419,3 +1419,31 @@ html > *:not(head):not(body) { display: none !important; }
 .intro { position: fixed; inset: 0; z-index: 5; min-height: 0; height: 100dvh; background: var(--app-bg, var(--bg)); overflow: hidden; }
 .intro-art { width: min(62vw, 240px, 30dvh); }
 .intro-slide { gap: 12px; }
+
+/* ===== LADE-PLATZHALTER ===== */
+.sk-wrap { padding: calc(var(--safe-top, env(safe-area-inset-top)) + 14px) 20px 120px; display: flex; flex-direction: column; gap: 10px; }
+.sk-page { padding-top: calc(var(--safe-top, env(safe-area-inset-top)) + 8px); }
+.sk { display: block; flex: none; background: color-mix(in srgb, var(--text) 9%, transparent); position: relative; overflow: hidden; }
+.sk::after { content: ''; position: absolute; inset: 0; transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--text) 8%, transparent), transparent); animation: sk-shine 1.3s ease-in-out infinite; }
+@keyframes sk-shine { to { transform: translateX(100%); } }
+.sk-row { display: flex; align-items: center; gap: 12px; }
+.sk-col { display: flex; flex-direction: column; gap: 8px; }
+.sk-card { padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+.sk-card.sk-row { flex-direction: row; }
+.sk-top { margin-bottom: 18px; }
+.sk-gap { margin-top: 14px; }
+.sk-gap-s { margin-top: 6px; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+@media (prefers-reduced-motion: reduce) { .sk::after { animation: none; } }
+
+/* ===== LEERE BEREICHE ===== */
+.empty-state { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px; padding: 26px 22px 22px; }
+.empty-state h3 { margin: 4px 0 0; font-size: 18px; }
+.empty-state p { margin: 0; color: var(--muted); font-size: 15px; line-height: 1.5; max-width: 340px; }
+.empty-state .btn { margin-top: 10px; min-width: 200px; }
+.empty-art { display: grid; place-items: center; color: var(--mint); border-radius: 50%; margin: 0 auto 4px;
+  background: radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--mint) 15%, transparent), transparent 70%); }
+.empty-art svg { width: 78%; height: auto; filter: drop-shadow(0 0 10px color-mix(in srgb, var(--mint) 30%, transparent)); }
+.doc-upload .empty-art { margin-bottom: 6px; }
+.sk-card { align-items: stretch !important; text-align: left; } .sk-card .sk-row { justify-content: flex-start; width: 100%; } .sk-card.sk-row { align-items: center !important; }

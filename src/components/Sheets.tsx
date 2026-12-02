@@ -6,8 +6,8 @@ import { templateFor, type Answers } from '../data/templates'
 import { checklistFor, loadChecks, saveChecks } from '../data/checklists'
 import { saveAnswers, SituationQuestions } from './Situation'
 import { familyErrorText, useCloud } from '../data/cloud'
-import { OfficeLink } from '../screens/Contacts'
-import { LetterLink } from '../screens/Letters'
+import { OfficeLink } from './OfficeLink'
+import { LetterLink } from './LetterLink'
 import { FREE, usePlan } from '../data/plan'
 
 type SheetState =

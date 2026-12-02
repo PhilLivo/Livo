@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { AlertTriangle, Check, ChevronRight, Copy, FileSignature, Printer, Share2 } from 'lucide-react'
+import { AlertTriangle, Check, ChevronRight, Copy, Printer, Share2 } from 'lucide-react'
 import { Page } from './Screens'
-import { LETTERS, letterForTask, type LetterTemplate, type LetterValues } from '../data/letters'
-import { useStore, type LifeEventType } from '../data/store'
+import { LETTERS, type LetterTemplate, type LetterValues } from '../data/letters'
+import { useStore } from '../data/store'
 
 const SENDER_KEY = 'livo-letter-sender'
 const valuesKey = (id: string) => `livo-letter-${id}`
@@ -125,14 +125,3 @@ export function LetterScreen() {
   )
 }
 
-/** Knopf in einer Aufgabe: passenden Musterbrief öffnen */
-export function LetterLink({ title, type, onGo }: { title: string; type?: LifeEventType; onGo?: () => void }) {
-  const navigate = useNavigate()
-  const l = letterForTask(title, type)
-  if (!l) return null
-  return (
-    <button type="button" className="office-link" onClick={() => { onGo?.(); navigate(`/briefe/${l.id}`) }}>
-      <FileSignature size={16} /> Musterbrief: {l.title} <ChevronRight size={16} />
-    </button>
-  )
-}

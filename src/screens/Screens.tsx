@@ -7,14 +7,14 @@ import { LIFE_EVENTS, useStore, type Project, type Task } from '../data/store'
 import { daysUntil, dueText, formatDate } from '../data/templates'
 import { byUrgency, ProjectArt } from './Home'
 import { ACCENTS, BACKGROUNDS, loadAccent, saveAccent, type Accent, loadBackground, loadTheme, saveBackground, saveTheme, type Background, type ThemeMode } from '../theme'
-import { ProjectFinanceCard } from './Finance'
+import { ProjectFinanceCard } from '../components/ProjectFinanceCard'
 import { useComplete, useScrollProgress } from '../components/motion'
 import { SituationCard } from '../components/Situation'
 import { CalendarExport } from '../components/CalendarExport'
+import { EmptyState } from '../components/EmptyState'
 import { usePlan } from '../data/plan'
-import { AssigneeChip, People } from './Family'
-import { authErrorText, cloudEnabled, supabase, useCloud } from '../data/cloud'
-import { MIN_PASSWORD } from './AuthScreen'
+import { AssigneeChip, People } from '../components/People'
+import { authErrorText, cloudEnabled, MIN_PASSWORD, supabase, useCloud } from '../data/cloud'
 import { AlertTriangle, Cloud, CloudOff, KeyRound, Loader2, LogOut, RefreshCw } from 'lucide-react'
 
 export function Page({ title, action, children }: { title: string; action?: ReactNode; children: ReactNode }) {
@@ -80,13 +80,8 @@ function groupOpen(tasks: Task[]) {
   }
 }
 
-function EmptyHint({ text, onAdd }: { text: string; onAdd: () => void }) {
-  return (
-    <button className="card add-card" onClick={onAdd}>
-      <span className="task-icon tone-green"><Plus size={24} /></span>
-      <div className="task-body"><h4>Aufgabe hinzufügen</h4><p>{text}</p></div>
-    </button>
-  )
+function EmptyHint({ text, onAdd, title = 'Noch nichts zu tun' }: { text: string; onAdd: () => void; title?: string }) {
+  return <EmptyState art="aufgaben" title={title} text={text} action="Aufgabe hinzufügen" onAction={onAdd} />
 }
 
 export function ProjectScreen() {
@@ -118,7 +113,7 @@ export function ProjectScreen() {
 
       <button className="btn ghost block" onClick={() => openTask(undefined, { projectId: p.id })}><Plus size={18} /> Aufgabe selbst hinzufügen</button>
 
-      {pt.length === 0 && <div className="spacer"><EmptyHint text="Lege deine erste Aufgabe für dieses Projekt an." onAdd={() => openTask(undefined, { projectId: p.id })} /></div>}
+      {pt.length === 0 && <div className="spacer"><EmptyHint title="Noch keine Aufgaben" text="Lege deine erste Aufgabe an oder lass dir mit der KI einen Plan erstellen." onAdd={() => openTask(undefined, { projectId: p.id })} /></div>}
       <Group title="Überfällig" tasks={g.overdue} />
       <Group title="Nächste 7 Tage" tasks={g.week} />
       <Group title="Später" tasks={g.later} />
@@ -165,7 +160,7 @@ export function PlanScreen() {
       </div>
       {tab === 'kalender' ? <CalendarList /> : tab === 'offen' ? (
         <>
-          {openCount === 0 && <EmptyHint text={tasks.length ? 'Alles erledigt – stark!' : 'Noch keine Aufgaben angelegt.'} onAdd={() => openTask()} />}
+          {openCount === 0 && <EmptyHint title={tasks.length ? 'Alles erledigt – stark!' : 'Noch keine Aufgaben'} text={tasks.length ? 'Gönn dir eine Pause. Neue Aufgaben kannst du jederzeit anlegen.' : 'Leg ein Lebensprojekt an oder erstelle deine erste Aufgabe.'} onAdd={() => openTask()} />}
           <Group title="Überfällig" tasks={g.overdue} showProject />
           <Group title="Nächste 7 Tage" tasks={g.week} showProject />
           <Group title="Später" tasks={g.later} showProject />
@@ -191,7 +186,7 @@ function CalendarList() {
 
   return (
     <>
-      {byDay.size === 0 && <EmptyHint text="Aufgaben mit Frist erscheinen hier." onAdd={() => openTask()} />}
+      {byDay.size === 0 && <EmptyHint title="Keine Termine" text="Aufgaben mit Frist erscheinen hier im Kalender." onAdd={() => openTask()} />}
       {[...byDay].map(([day, list]) => (
         <div key={day}>
           <h2 className={`section-title small${daysUntil(day) < 0 ? ' overdue' : ''}`}>

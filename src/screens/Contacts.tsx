@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react'
-import { useNavigate, useSearchParams } from 'react-router-dom'
-import { ChevronRight, Clock, ExternalLink, Globe, Loader2, Mail, MapPin, Pencil, Phone, Plus, RefreshCw, Sparkles, Trash2, UserPlus, X } from 'lucide-react'
+import { useSearchParams } from 'react-router-dom'
+import { Clock, ExternalLink, Globe, Loader2, Mail, MapPin, Pencil, Phone, Plus, RefreshCw, Sparkles, Trash2, UserPlus, X } from 'lucide-react'
 import { Page } from './Screens'
+import { EmptyState } from '../components/EmptyState'
 import { useStore, type Contact, type LifeEventType } from '../data/store'
 import { AiError, askAi, buildContext } from '../data/ai'
-import { cachedPlaces, mapsUrl, NATIONAL, OFFICES, officeForTask, parsePlaces, storePlaces, telUrl, type OfficeType, type Place, type PlacesResult } from '../data/contacts'
+import { cachedPlaces, mapsUrl, NATIONAL, OFFICES, parsePlaces, storePlaces, telUrl, type OfficeType, type Place, type PlacesResult } from '../data/contacts'
 import { formatDate } from '../data/templates'
 import { usePlan } from '../data/plan'
 
@@ -49,10 +50,7 @@ export function ContactsScreen() {
         <button className="link-btn" onClick={() => setSheet({})}><Plus size={16} /> Hinzufügen</button>
       </div>
       {contacts.length === 0 ? (
-        <button className="card add-card" onClick={() => setSheet({})}>
-          <span className="task-icon tone-green"><UserPlus size={22} /></span>
-          <div className="task-body"><h4>Kontakt speichern</h4><p>Vermieter, Hebamme, Umzugsfirma, Anwältin …</p></div>
-        </button>
+        <EmptyState art="kontakte" title="Wichtige Kontakte an einem Ort" text="Vermieter, Hebamme, Umzugsfirma, Anwältin – speichere alle, die du für deine Projekte brauchst." action="Kontakt hinzufügen" onAction={() => setSheet({})} />
       ) : (
         <div className="task-list">
           {contacts.map((c) => <ContactCard key={c.id} c={c} onEdit={() => setSheet(c)} />)}
@@ -215,14 +213,3 @@ function ContactSheet({ contact, onClose }: { contact: Partial<Contact>; onClose
   )
 }
 
-/** Knopf an Behörden-Aufgaben: führt direkt zur passenden Stelle vor Ort */
-export function OfficeLink({ title, onGo }: { title: string; onGo?: () => void }) {
-  const navigate = useNavigate()
-  const office = officeForTask(title)
-  if (!office) return null
-  return (
-    <button type="button" className="office-link" onClick={() => { onGo?.(); navigate(`/kontakte?stelle=${office.id}`) }}>
-      {office.emoji} Zuständiges {office.label === 'Bürgeramt' ? 'Bürgeramt' : `Amt (${office.label})`} finden <ChevronRight size={16} />
-    </button>
-  )
-}

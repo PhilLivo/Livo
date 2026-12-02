@@ -1,7 +1,9 @@
 import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { Check, ChevronRight, ExternalLink, Loader2, Pencil, Plus, Sparkles, Trash2, Wallet, X } from 'lucide-react'
+import { Check, ChevronRight, ExternalLink, Loader2, Pencil, Plus, Sparkles, Trash2, X } from 'lucide-react'
 import { Page } from './Screens'
+import { EmptyState } from '../components/EmptyState'
+import { useSheets } from '../components/Sheets'
 import { CountUp } from '../components/motion'
 import { usePlan } from '../data/plan'
 import { ProjectArt } from './Home'
@@ -38,6 +40,7 @@ function Figures({ t }: { t: ReturnType<typeof totals> }) {
 
 export function FinanceScreen() {
   const { projects, expenses } = useStore()
+  const { openProject } = useSheets()
   const all = totals(expenses, projects.some((p) => p.budget != null) ? projects.reduce((a, p) => a + (p.budget ?? 0), 0) : undefined)
 
   return (
@@ -51,7 +54,7 @@ export function FinanceScreen() {
       </div>
 
       <h2 className="section-title small">Deine Lebensprojekte</h2>
-      {projects.length === 0 && <p className="muted">Lege zuerst ein Lebensprojekt an, dann kannst du hier Budget und Kosten planen.</p>}
+      {projects.length === 0 && <EmptyState art="finanzen" title="Budget im Blick" text="Lege zuerst ein Lebensprojekt an. Dann planst du hier Budget und Kosten und siehst, welche Zuschüsse dir zustehen." action="Lebensprojekt anlegen" onAction={() => openProject()} />}
       <div className="task-list">
         {projects.map((p) => {
           const t = totals(projectExpenses(expenses, p), p.budget)
@@ -131,10 +134,7 @@ export function ProjectFinanceScreen() {
       )}
 
       {list.length === 0 && (
-        <button className="card add-card spacer" onClick={() => setSheet('new')}>
-          <span className="task-icon tone-green"><Wallet size={22} /></span>
-          <div className="task-body"><h4>Erste Ausgabe erfassen</h4><p>z. B. Umzugsfirma, Kaution, Möbel …</p></div>
-        </button>
+        <EmptyState art="finanzen" title="Noch keine Ausgaben" text="Trag geplante und bezahlte Kosten ein, z. B. Umzugsfirma, Kaution oder Möbel. Livo behält das Budget im Blick." action="Erste Ausgabe erfassen" onAction={() => setSheet('new')} />
       )}
 
       {planned.length > 0 && <h2 className="section-title small">Geplant ({euro(t.planned)})</h2>}
@@ -379,19 +379,3 @@ function Benefits({ project, onStatus }: { project: Project; onStatus: (id: stri
   )
 }
 
-/** Kleine Finanz-Karte für die Projektseite */
-export function ProjectFinanceCard({ project }: { project: Project }) {
-  const { expenses } = useStore()
-  const t = totals(projectExpenses(expenses, project), project.budget)
-  const open = BENEFITS[project.type].filter((b) => !project.benefits?.[b.id]).length
-  return (
-    <Link to={`/finanzen/${project.id}`} className="card fin-mini">
-      <span className="task-icon tone-blue"><Wallet size={22} /></span>
-      <div className="task-body">
-        <h4>Finanzen</h4>
-        <p>{project.budget != null ? `${euro(t.total)} von ${euro(project.budget)} verplant` : t.total ? `${euro(t.total)} Kosten erfasst` : 'Budget & Kosten planen'}{open ? ` · ${open} Zuschuss-Tipps` : ''}</p>
-      </div>
-      <ChevronRight className="chev" size={20} />
-    </Link>
-  )
-}

@@ -18,6 +18,7 @@ export const supabase: SupabaseClient | null = URL && KEY
   ? createClient(URL, KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false, storageKey: 'livo-auth' } })
   : null
 export const cloudEnabled = !!supabase
+export const MIN_PASSWORD = 8
 
 // ---------- Links aus E-Mails (Bestätigung, Passwort zurücksetzen) ----------
 export type AuthLinkType = 'recovery' | 'signup' | 'invite' | 'magiclink' | 'email_change' | 'email'
