@@ -91,26 +91,30 @@ function activeTab(path: string) {
   return 0
 }
 
-/** Untere Leiste im Liquid-Glass-Stil: Glaskapsel mit gleitender Linse, „+“ separat daneben */
+/** Untere Leiste im Liquid-Glass-Stil: Glaskapsel mit gleitender Linse, „+“ in der Mitte */
 function TabBar() {
   const { openTask } = useSheets()
   const { pathname } = useLocation()
   const tabs = TABS.filter((t): t is NonNullable<typeof t> => !!t)
   const current = activeTab(pathname)
+  const column = current < 2 ? current : current + 1 // Spalte 2 gehört dem „+“
+  const tab = (i: number) => {
+    const t = tabs[i]
+    return (
+      <NavLink key={t.to} to={t.to} end={t.to === '/'} className={`lg-tab${i === current ? ' active' : ''}`} aria-current={i === current ? 'page' : undefined}>
+        <t.icon size={24} strokeWidth={i === current ? 2.2 : 1.8} fill={i === current && t.fill ? 'currentColor' : 'none'} />
+        <span>{t.label}</span>
+      </NavLink>
+    )
+  }
   return (
     <div className="lg-dock">
       <nav className="lg-bar" aria-label="Hauptnavigation">
-        <span className="lg-lens" style={{ transform: `translateX(${current * 100}%)` }} aria-hidden="true" />
-        {tabs.map((tab, i) => (
-          <NavLink key={tab.to} to={tab.to} end={tab.to === '/'} className={`lg-tab${i === current ? ' active' : ''}`} aria-current={i === current ? 'page' : undefined}>
-            <tab.icon size={24} strokeWidth={i === current ? 2.2 : 1.8} fill={i === current && tab.fill ? 'currentColor' : 'none'} />
-            <span>{tab.label}</span>
-          </NavLink>
-        ))}
+        <span className="lg-lens" style={{ transform: `translateX(${column * 100}%)` }} aria-hidden="true" />
+        {tab(0)}{tab(1)}
+        <button className="lg-fab" onClick={() => openTask()} aria-label="Aufgabe hinzufügen"><Plus size={32} strokeWidth={2.4} /></button>
+        {tab(2)}{tab(3)}
       </nav>
-      <button className="lg-fab" onClick={() => openTask()} aria-label="Aufgabe hinzufügen">
-        <Plus size={30} strokeWidth={2.4} />
-      </button>
     </div>
   )
 }

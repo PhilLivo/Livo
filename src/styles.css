@@ -1565,3 +1565,7 @@ input[type="date"]::-webkit-datetime-edit { padding: 0; }
 :root { --lg-fill: rgba(255, 255, 255, .6); }
 :root[data-theme="dark"] { --lg-fill: rgba(24, 28, 26, .56); }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --lg-fill: rgba(24, 28, 26, .56); } }
+/* „+“ in der Mitte der Glaskapsel, leicht erhöht */
+.lg-bar { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.lg-lens { width: calc((100% - 8px) / 5); }
+.lg-bar .lg-fab { justify-self: center; align-self: center; width: 66px; height: 66px; margin-top: -26px; z-index: 3; }
