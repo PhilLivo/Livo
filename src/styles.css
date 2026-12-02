@@ -1447,3 +1447,5 @@ html > *:not(head):not(body) { display: none !important; }
 .empty-art svg { width: 78%; height: auto; filter: drop-shadow(0 0 10px color-mix(in srgb, var(--mint) 30%, transparent)); }
 .doc-upload .empty-art { margin-bottom: 6px; }
 .sk-card { align-items: stretch !important; text-align: left; } .sk-card .sk-row { justify-content: flex-start; width: 100%; } .sk-card.sk-row { align-items: center !important; }
+/* Auch hinter der App (z. B. beim Überscrollen) nie weiß */
+html { background: var(--bg); }
