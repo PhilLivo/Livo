@@ -1,7 +1,7 @@
 import { useState } from 'react'
-import { Eye, EyeOff, Loader2, Lock, LogIn, UserPlus } from 'lucide-react'
+import { ArrowLeft, Check, Eye, EyeOff, KeyRound, Loader2, Lock, LogIn, Mail, UserPlus } from 'lucide-react'
 import { LogoMark } from '../components/Logo'
-import { authErrorText, supabase } from '../data/cloud'
+import { authErrorText, sendPasswordReset, supabase, useCloud } from '../data/cloud'
 import { useStore } from '../data/store'
 import { LegalOverlay, type LegalPage } from './Legal'
 
@@ -12,12 +12,14 @@ export const MIN_PASSWORD = 8
 export default function AuthScreen() {
   const { profile, tasks } = useStore()
   const hasLocalData = !!profile || tasks.length > 0
-  const [mode, setMode] = useState<'signup' | 'login'>('signup')
+  const { linkError } = useCloud()
+  const [mode, setMode] = useState<'signup' | 'login'>(linkError ? 'login' : 'signup')
+  const [forgot, setForgot] = useState(false)
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [show, setShow] = useState(false)
   const [busy, setBusy] = useState(false)
-  const [error, setError] = useState('')
+  const [error, setError] = useState(linkError)
   const [info, setInfo] = useState('')
 
   const submit = async () => {
@@ -44,6 +46,13 @@ export default function AuthScreen() {
   const [legal, setLegal] = useState<LegalPage | null>(null)
   const [consent, setConsent] = useState(false)
   const switchMode = (m: 'signup' | 'login') => { setMode(m); setError(''); setInfo('') }
+
+  if (forgot) return (
+    <div className="onboarding auth">
+      <div className="ob-head"><LogoMark size={56} /></div>
+      <ForgotPassword initialEmail={email} onBack={(mail) => { setForgot(false); setEmail(mail); setError(''); setInfo('') }} />
+    </div>
+  )
 
   return (
     <div className="onboarding auth">
@@ -77,6 +86,7 @@ export default function AuthScreen() {
             </button>
           </span>
         </label>
+        {mode === 'login' && <button type="button" className="link-btn forgot-link" onClick={() => setForgot(true)}>Passwort vergessen?</button>}
         {mode === 'signup' && (
           <label className="consent">
             <input id="auth-consent" type="checkbox" checked={consent} onChange={(e) => { setConsent(e.target.checked); setError('') }} />
@@ -96,6 +106,98 @@ export default function AuthScreen() {
         </p>
       </form>
       {legal && <LegalOverlay page={legal} onClose={() => setLegal(null)} />}
+    </div>
+  )
+}
+
+/** E-Mail mit Link zum Zurücksetzen anfordern. */
+function ForgotPassword({ initialEmail, onBack }: { initialEmail: string; onBack: (email: string) => void }) {
+  const [email, setEmail] = useState(initialEmail)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  const [sent, setSent] = useState(false)
+  const send = async () => {
+    const mail = email.trim().toLowerCase()
+    if (!EMAIL_RE.test(mail)) { setError('Bitte gib eine gültige E-Mail-Adresse ein.'); return }
+    setBusy(true); setError('')
+    try { await sendPasswordReset(mail); setSent(true) } catch (e) { setError(authErrorText(e)) } finally { setBusy(false) }
+  }
+  return (
+    <form className="ob-body" onSubmit={(e) => { e.preventDefault(); send() }}>
+      <button type="button" className="ob-back" onClick={() => onBack(email)}><ArrowLeft size={18} /> Zurück zur Anmeldung</button>
+      <h1>Passwort vergessen?</h1>
+      {sent ? (
+        <>
+          <p className="ob-lead">Wenn es für <strong>{email.trim()}</strong> ein Konto gibt, haben wir dir gerade eine E-Mail geschickt.</p>
+          <div className="card pad reset-steps">
+            <p><Mail size={18} /> Öffne die E-Mail „Passwort zurücksetzen“ und tippe auf den Link.</p>
+            <p><KeyRound size={18} /> Leg dort ein neues Passwort fest.</p>
+            <p><Check size={18} /> Danach kannst du dich überall mit dem neuen Passwort anmelden.</p>
+          </div>
+          <p className="ob-small">Keine Mail da? Schau im Spam-Ordner nach oder warte eine Minute.</p>
+          <button type="button" className="btn ghost block" onClick={() => setSent(false)}>Erneut senden</button>
+        </>
+      ) : (
+        <>
+          <p className="ob-lead">Kein Problem. Gib deine E-Mail-Adresse ein, dann schicken wir dir einen Link, mit dem du ein neues Passwort festlegen kannst.</p>
+          <label>E-Mail-Adresse
+            <input id="reset-email" type="email" inputMode="email" autoComplete="email" autoCapitalize="none" value={email}
+              onChange={(e) => { setEmail(e.target.value); setError('') }} placeholder="name@beispiel.de" />
+          </label>
+          {error && <p className="form-error">{error}</p>}
+          <button className="btn block big" type="submit" disabled={busy}>{busy ? <Loader2 size={20} className="spin" /> : <Mail size={20} />} Link senden</button>
+        </>
+      )}
+    </form>
+  )
+}
+
+/** Nach dem Link aus der Mail: neues Passwort festlegen. */
+export function NewPasswordScreen() {
+  const { finishRecovery, session } = useCloud()
+  const [password, setPassword] = useState('')
+  const [show, setShow] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  const [done, setDone] = useState(false)
+  const standalone = typeof matchMedia !== 'undefined' && matchMedia('(display-mode: standalone)').matches
+
+  const save = async () => {
+    if (password.length < MIN_PASSWORD) { setError(`Das Passwort muss mindestens ${MIN_PASSWORD} Zeichen lang sein.`); return }
+    setBusy(true); setError('')
+    const { error: err } = await supabase!.auth.updateUser({ password })
+    setBusy(false)
+    if (err) { setError(authErrorText(err)); return }
+    setDone(true)
+  }
+
+  return (
+    <div className="onboarding auth">
+      <div className="ob-head"><LogoMark size={56} /></div>
+      {done ? (
+        <section className="ob-body">
+          <h1>Passwort geändert</h1>
+          <p className="ob-lead">Dein neues Passwort ist gespeichert. Ab jetzt meldest du dich damit an.</p>
+          {!standalone && <p className="hint-inline">💡 Hast du Livo auf dem Home-Bildschirm? Dann öffne die App jetzt dort und melde dich mit dem neuen Passwort an.</p>}
+          <button className="btn block big" onClick={finishRecovery}>Weiter zu Livo</button>
+        </section>
+      ) : (
+        <form className="ob-body" onSubmit={(e) => { e.preventDefault(); save() }}>
+          <h1>Neues Passwort</h1>
+          <p className="ob-lead">Leg ein neues Passwort für <strong>{session?.user.email}</strong> fest.</p>
+          <label>{`Neues Passwort (mind. ${MIN_PASSWORD} Zeichen)`}
+            <span className="pw-field">
+              <input id="new-password" type={show ? 'text' : 'password'} autoComplete="new-password" value={password}
+                onChange={(e) => { setPassword(e.target.value); setError('') }} autoFocus />
+              <button type="button" onClick={() => setShow(!show)} aria-label={show ? 'Passwort verbergen' : 'Passwort anzeigen'}>
+                {show ? <EyeOff size={20} /> : <Eye size={20} />}
+              </button>
+            </span>
+          </label>
+          {error && <p className="form-error">{error}</p>}
+          <button className="btn block big" type="submit" disabled={busy}>{busy ? <Loader2 size={20} className="spin" /> : <KeyRound size={20} />} Passwort speichern</button>
+        </form>
+      )}
     </div>
   )
 }

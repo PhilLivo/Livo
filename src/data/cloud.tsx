@@ -19,6 +19,34 @@ export const supabase: SupabaseClient | null = URL && KEY
   : null
 export const cloudEnabled = !!supabase
 
+// ---------- Links aus E-Mails (Bestätigung, Passwort zurücksetzen) ----------
+export type AuthLinkType = 'recovery' | 'signup' | 'invite' | 'magiclink' | 'email_change' | 'email'
+interface AuthLink { type?: AuthLinkType; access_token?: string; refresh_token?: string; error?: string }
+
+/** Liest Anmelde-Daten aus der Adresse (#access_token=…&type=recovery) und entfernt sie sofort wieder. */
+function readAuthLink(): AuthLink {
+  if (typeof location === 'undefined' || !location.hash.includes('=')) return {}
+  const h = new URLSearchParams(location.hash.slice(1))
+  const link: AuthLink = {}
+  if (h.get('access_token') && h.get('refresh_token')) {
+    link.access_token = h.get('access_token')!; link.refresh_token = h.get('refresh_token')!
+    link.type = (h.get('type') as AuthLinkType) || undefined
+  }
+  const code = h.get('error_code') ?? h.get('error')
+  if (code) link.error = code === 'otp_expired'
+    ? 'Der Link ist abgelaufen oder wurde schon benutzt. Bitte fordere einen neuen an.'
+    : `Der Link funktioniert nicht (${h.get('error_description')?.replace(/\+/g, ' ') ?? code}). Bitte fordere einen neuen an.`
+  if (link.access_token || link.error) history.replaceState(null, '', location.pathname + location.search)
+  return link
+}
+const AUTH_LINK = supabase ? readAuthLink() : {}
+
+/** Mail mit Link zum Zurücksetzen des Passworts schicken. */
+export async function sendPasswordReset(email: string) {
+  const { error } = await supabase!.auth.resetPasswordForEmail(email, { redirectTo: `${location.origin}/` })
+  if (error) throw error
+}
+
 /** Anmelde-Token für Anfragen an den Livo-Server (KI, Erinnerungen). */
 export async function authHeaders(): Promise<Record<string, string>> {
   if (!supabase) return {}
@@ -103,6 +131,10 @@ export type SyncStatus = 'idle' | 'syncing' | 'ok' | 'offline' | 'error'
 interface Cloud {
   session: Session | null
   ready: boolean // Anmeldestatus bekannt
+  recovery: boolean // über den Link „Passwort vergessen“ gekommen: neues Passwort setzen
+  finishRecovery: () => void
+  linkType?: AuthLinkType
+  linkError: string
   firstSyncDone: boolean
   status: SyncStatus
   lastSync: Date | null
@@ -161,10 +193,22 @@ export function CloudProvider({ children, onSignedOut }: { children: ReactNode; 
   const running = useRef<Promise<void> | null>(null)
   const again = useRef(false)
 
+  const [recovery, setRecovery] = useState(AUTH_LINK.type === 'recovery')
+  const [linkError, setLinkError] = useState(AUTH_LINK.error ?? '')
+
   useEffect(() => {
     if (!supabase) return
-    supabase.auth.getSession().then(({ data }) => { setSession(data.session); setReady(true) })
-    const { data } = supabase.auth.onAuthStateChange((_event, s) => setSession(s))
+    const db = supabase
+    const start = async () => {
+      if (AUTH_LINK.access_token && AUTH_LINK.refresh_token) {
+        const { error } = await db.auth.setSession({ access_token: AUTH_LINK.access_token, refresh_token: AUTH_LINK.refresh_token })
+        if (error) { setRecovery(false); setLinkError('Der Link ist abgelaufen oder wurde schon benutzt. Bitte fordere einen neuen an.') }
+      }
+      const { data } = await db.auth.getSession()
+      setSession(data.session); setReady(true)
+    }
+    start()
+    const { data } = db.auth.onAuthStateChange((event, s) => { setSession(s); if (event === 'PASSWORD_RECOVERY') setRecovery(true) })
     return () => data.subscription.unsubscribe()
   }, [])
 
@@ -309,7 +353,8 @@ export function CloudProvider({ children, onSignedOut }: { children: ReactNode; 
 
   return (
     <CloudContext.Provider value={{
-      session, ready, firstSyncDone, status, lastSync, lastError, syncNow, signOut, deleteAccount,
+      session, ready, recovery, finishRecovery: () => setRecovery(false), linkType: AUTH_LINK.type, linkError,
+      firstSyncDone, status, lastSync, lastError, syncNow, signOut, deleteAccount,
       family, reloadFamily, participants, createInvite, acceptInvite, removeMember, leaveProject,
     }}>
       {children}

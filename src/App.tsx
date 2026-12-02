@@ -16,7 +16,7 @@ import { useStore } from './data/store'
 import { PushProvider } from './components/Reminders'
 import { CloudProvider, cloudEnabled, useCloud } from './data/cloud'
 import { ElterngeldScreen, RechnerScreen } from './screens/Rechner'
-import AuthScreen from './screens/AuthScreen'
+import AuthScreen, { NewPasswordScreen } from './screens/AuthScreen'
 import { LogoMark } from './components/Logo'
 import { disablePush, loadPushSettings } from './push'
 
@@ -93,6 +93,7 @@ function Gate() {
   if (cloudEnabled) {
     if (!cloud.ready) return <Splash />
     if (!cloud.session) return <div className="app"><AuthScreen /></div>
+    if (cloud.recovery) return <div className="app"><NewPasswordScreen /></div>
     if (!cloud.firstSyncDone) return <Splash text="Deine Daten werden geladen …" />
   }
   if (!profile) return <div className="app"><Onboarding skipWelcome={cloudEnabled} /></div>

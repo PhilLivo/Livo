@@ -1298,3 +1298,9 @@ html > *:not(head):not(body) { display: none !important; }
 .inline-link { color: var(--mint); text-decoration: underline; font: inherit; padding: 0; background: none; border: 0; display: inline; }
 .feedback-kinds button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
 .feedback-done { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 10px; }
+
+/* ===== PASSWORT VERGESSEN ===== */
+.forgot-link { align-self: flex-end; font-size: 14px; margin: -4px 0 0; padding: 4px 0; }
+.reset-steps { display: flex; flex-direction: column; gap: 12px; text-align: left; }
+.reset-steps p { display: flex; gap: 10px; align-items: flex-start; margin: 0; font-size: 15px; line-height: 1.45; }
+.reset-steps svg { color: var(--mint); flex: none; margin-top: 2px; }
