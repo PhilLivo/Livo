@@ -1,4 +1,4 @@
-import { createContext, useContext, useState, type ReactNode } from 'react'
+import { createContext, useContext, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Check, ClipboardList, Trash2, X } from 'lucide-react'
 import { KIND_LABEL, LIFE_EVENTS, useStore, type LifeEventType, type Project, type Task, type TaskKind, type TaskStatus } from '../data/store'
@@ -95,7 +95,7 @@ function TaskSheet({ task, defaults, onClose }: { task?: Task; defaults?: Partia
   return (
     <Sheet title={task ? 'Aufgabe bearbeiten' : 'Neue Aufgabe'} onClose={onClose} onSubmit={save}>
       <label>Titel
-        <input id="task-title" autoFocus={!task} value={title} onChange={(e) => { setTitle(e.target.value); setError('') }} placeholder="z. B. Kita-Platz anfragen" />
+        <GrowingTitle value={title} autoFocus={!task} onChange={(v) => { setTitle(v); setError('') }} />
       </label>
       {error && <p className="form-error">{error}</p>}
       <OfficeLink title={title} onGo={onClose} />
@@ -237,5 +237,21 @@ export function Checklist({ taskId, title }: { taskId: string; title: string }) 
       ))}
       <p className="checklist-note">Allgemeine Liste – die Stelle vor Ort kann mehr verlangen.</p>
     </div>
+  )
+}
+
+/** Einzeiliger Titel, der bei langen Texten mitwächst (Enter speichert) */
+function GrowingTitle({ value, onChange, autoFocus }: { value: string; onChange: (v: string) => void; autoFocus?: boolean }) {
+  const ref = useRef<HTMLTextAreaElement>(null)
+  useLayoutEffect(() => {
+    const el = ref.current
+    if (!el) return
+    el.style.height = 'auto'
+    el.style.height = `${el.scrollHeight + 2}px`
+  }, [value])
+  return (
+    <textarea ref={ref} id="task-title" className="grow-title" rows={1} autoFocus={autoFocus} value={value} placeholder="z. B. Kita-Platz anfragen"
+      onChange={(e) => onChange(e.target.value.replace(/\n/g, ' '))}
+      onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); e.currentTarget.form?.requestSubmit() } }} />
   )
 }

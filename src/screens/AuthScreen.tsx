@@ -9,11 +9,11 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 export const MIN_PASSWORD = 8
 
 /** Anmeldung bzw. Registrierung mit E-Mail und Passwort. */
-export default function AuthScreen() {
+export default function AuthScreen({ startMode = 'signup' }: { startMode?: 'signup' | 'login' }) {
   const { profile, tasks } = useStore()
   const hasLocalData = !!profile || tasks.length > 0
   const { linkError } = useCloud()
-  const [mode, setMode] = useState<'signup' | 'login'>(linkError ? 'login' : 'signup')
+  const [mode, setMode] = useState<'signup' | 'login'>(linkError ? 'login' : startMode)
   const [forgot, setForgot] = useState(false)
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')

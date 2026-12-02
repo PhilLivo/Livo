@@ -10,7 +10,7 @@ import { LogoMark } from '../components/Logo'
 import { EventArt } from '../components/ProjectArt'
 import { CountUp, useComplete, useScrollProgress } from '../components/motion'
 import { Page } from './Screens'
-import { daysUntil, dueText, formatDate, todayISO } from '../data/templates'
+import { addDays, daysUntil, dueText, formatDate, todayISO } from '../data/templates'
 
 function greeting() {
   const h = new Date().getHours()
@@ -185,20 +185,37 @@ function PlanStatus() {
   const ist = pt.length ? Math.round((done / pt.length) * 100) : 0
   const days = p.date ? daysUntil(p.date) : undefined
 
+  // Todesfall: kein „Soll/Ist“, keine Warnfarben – nur ruhig zeigen, was als Nächstes wichtig ist
+  if (p.type === 'todesfall') {
+    const soon = addDays(today, 7)
+    const urgent = pt.filter((t) => t.status !== 'erledigt' && t.due && t.due <= soon).length
+    return (
+      <button className="card g-plan calm" onClick={() => navigate(`/projekt/${p.id}`)}>
+        <div className="g-plan-head">
+          <span className="g-plan-st"><i>🕊️</i>{open === 0 ? 'Alles erledigt' : `Noch ${open} Aufgabe${open === 1 ? '' : 'n'}`}</span>
+          <small>{p.title}</small>
+        </div>
+        <p className="g-calm-text">{open === 0 ? 'Du hast alles Organisatorische geschafft.' : urgent > 0 ? `${urgent} davon sind in den nächsten Tagen wichtig.` : 'Gerade ist nichts dringend. Nimm dir Zeit.'}</p>
+        <div className="g-calm-bar"><span style={{ width: `${ist}%` }} /></div>
+        <div className="g-plan-chips"><span>✓ {done} erledigt</span><span>⏳ {open} offen</span></div>
+      </button>
+    )
+  }
+
   const state = open === 0 ? 'fertig' : overdue > 0 ? 'hinterher' : ist >= soll + 15 ? 'vorne' : 'imPlan'
   const STATE = {
     fertig: { icon: '🎉', text: 'Alles geschafft', cls: '' },
     vorne: { icon: '🚀', text: 'Vorne dran', cls: '' },
     imPlan: { icon: '✓', text: 'Im Plan', cls: '' },
-    hinterher: { icon: '!', text: p.type === 'todesfall' ? `${overdue} dringend` : `${overdue} hinterher`, cls: ' warn' },
+    hinterher: { icon: '!', text: `${overdue} hinterher`, cls: ' warn' },
   }[state]
-  const when = p.type === 'todesfall' ? (days !== undefined && days < 0 ? `seit ${-days} Tag${days === -1 ? '' : 'en'}` : '') : days === undefined ? 'ohne Stichtag' : days > 1 ? `noch ${days} Tage` : days === 1 ? 'morgen' : days === 0 ? 'heute' : 'Stichtag vorbei'
+  const when = days === undefined ? 'ohne Stichtag' : days > 1 ? `noch ${days} Tage` : days === 1 ? 'morgen' : days === 0 ? 'heute' : 'Stichtag vorbei'
 
   return (
     <button className={`card g-plan${STATE.cls}`} onClick={() => navigate(`/projekt/${p.id}`)}>
       <div className="g-plan-head">
         <span className="g-plan-st"><i>{STATE.icon}</i>{STATE.text}</span>
-        <small>{LIFE_EVENTS[p.type].label}{when ? ` · ${when}` : ''}</small>
+        <small>{LIFE_EVENTS[p.type].label} · {when}</small>
       </div>
       <div className="g-tl">
         {soll > 0 && soll < 100 && <span className="g-soll" style={{ left: `${soll}%` }}>Soll {soll} %</span>}

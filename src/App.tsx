@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { NavLink, Route, Routes, useLocation, useNavigationType } from 'react-router-dom'
 import { CalendarDays, Home as HomeIcon, Plus, Sparkles, User } from 'lucide-react'
 import Home, { ProjectsScreen } from './screens/Home'
@@ -18,6 +18,7 @@ import { CloudProvider, cloudEnabled, useCloud } from './data/cloud'
 import { ElterngeldScreen, RechnerScreen } from './screens/Rechner'
 import { LetterScreen, LettersScreen } from './screens/Letters'
 import { useSettingsSync } from './data/settings'
+import { IntroScreen, introSeen } from './screens/Intro'
 import AuthScreen, { NewPasswordScreen } from './screens/AuthScreen'
 import { LogoMark } from './components/Logo'
 import { disablePush, loadPushSettings } from './push'
@@ -92,10 +93,11 @@ function Gate() {
   const { profile } = useStore()
   const cloud = useCloud()
   useSettingsSync(cloud.session?.user.id)
+  const [intro, setIntro] = useState<'show' | 'signup' | 'login'>(() => (introSeen() || cloud.linkError ? 'signup' : 'show'))
 
   if (cloudEnabled) {
     if (!cloud.ready) return <Splash />
-    if (!cloud.session) return <div className="app"><AuthScreen /></div>
+    if (!cloud.session) return <div className="app">{intro === 'show' ? <IntroScreen onDone={setIntro} /> : <AuthScreen key={intro} startMode={intro} />}</div>
     if (cloud.recovery) return <div className="app"><NewPasswordScreen /></div>
     if (!cloud.firstSyncDone) return <Splash text="Deine Daten werden geladen …" />
   }
