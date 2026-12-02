@@ -1449,3 +1449,16 @@ html > *:not(head):not(body) { display: none !important; }
 .sk-card { align-items: stretch !important; text-align: left; } .sk-card .sk-row { justify-content: flex-start; width: 100%; } .sk-card.sk-row { align-items: center !important; }
 /* Auch hinter der App (z. B. beim Überscrollen) nie weiß */
 html { background: var(--bg); }
+
+/* ===== DATUMSFELDER AUF DEM IPHONE =====
+   iOS gibt leeren Datumsfeldern eine eigene Mindestbreite/-höhe → sie ragen aus der Spalte.
+   Hier zwingen wir sie auf dieselbe Größe wie alle anderen Felder. */
+input[type="date"] {
+  -webkit-appearance: none; appearance: none;
+  display: block; width: 100%; max-width: 100%; min-width: 0; box-sizing: border-box;
+  height: 52px; min-height: 52px; line-height: 1.2; text-align: left;
+}
+input[type="date"]::-webkit-date-and-time-value { text-align: left; margin: 0; min-height: 1.2em; }
+input[type="date"]::-webkit-datetime-edit { padding: 0; }
+.two > label { min-width: 0; }
+.sheet select, .field select { height: 52px; }
