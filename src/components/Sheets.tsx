@@ -9,6 +9,7 @@ import { familyErrorText, useCloud } from '../data/cloud'
 import { OfficeLink } from './OfficeLink'
 import { LetterLink } from './LetterLink'
 import { FREE, usePlan } from '../data/plan'
+import { EventIcon } from './Icons'
 
 type SheetState =
   | { type: 'task'; task?: Task; defaults?: Partial<Task> }
@@ -149,7 +150,7 @@ export function EventPicker({ value, onChange }: { value: LifeEventType; onChang
     <div className="event-grid">
       {(Object.keys(LIFE_EVENTS) as LifeEventType[]).map((t) => (
         <button type="button" key={t} className={`event-chip${value === t ? ' on' : ''}`} onClick={() => onChange(t)}>
-          <span className="event-emoji">{LIFE_EVENTS[t].emoji}</span>{LIFE_EVENTS[t].label}
+          <span className="event-emoji"><EventIcon type={t} size={26} /></span>{LIFE_EVENTS[t].label}
         </button>
       ))}
     </div>

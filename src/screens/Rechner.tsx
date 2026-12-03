@@ -5,6 +5,7 @@ import { Page } from './Screens'
 import { CountUp } from '../components/motion'
 import { berechneElterngeld, ELTERNGELD, type ElterngeldInput } from '../data/elterngeld'
 import { useStore } from '../data/store'
+import { Lightbulb } from 'lucide-react'
 
 const eur = (n: number, digits = 0) => new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR', maximumFractionDigits: digits, minimumFractionDigits: digits }).format(n)
 
@@ -129,7 +130,7 @@ export function ElterngeldScreen() {
               <small>× 24 Monate = {eur(r.plusGesamt)}</small>
             </div>
           </div>
-          <p className="hint-inline">💡 {r.plusGesamt > r.basisGesamt
+          <p className="hint-inline"><Lightbulb size={16} /> {r.plusGesamt > r.basisGesamt
             ? 'Mit Teilzeit lohnt sich ElterngeldPlus: Du bekommst insgesamt mehr.'
             : 'ElterngeldPlus ist halb so hoch, läuft aber doppelt so lange. Gut, wenn du früh wieder in Teilzeit arbeitest.'}
           {' '}Nimmt der andere Elternteil mindestens 2 Monate, gibt es 2 Partnermonate dazu.</p>

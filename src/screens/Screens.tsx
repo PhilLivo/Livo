@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom'
-import { ArrowLeft, Baby, Check, ChevronLeft, ChevronRight, Pencil, Plus, Search, Sparkles, Users } from 'lucide-react'
+import { ArrowLeft, Baby, Moon, Sun, Check, ChevronLeft, ChevronRight, Pencil, Plus, Search, Sparkles, Users } from 'lucide-react'
 import { useSheets } from '../components/Sheets'
 import { Bar, StatusPill } from '../components/ui'
 import { LIFE_EVENTS, useStore, type Task } from '../data/store'
@@ -18,6 +18,7 @@ import { usePlan } from '../data/plan'
 import { AssigneeChip, People } from '../components/People'
 import { authErrorText, cloudEnabled, MIN_PASSWORD, supabase, useCloud } from '../data/cloud'
 import { AlertTriangle, Cloud, CloudOff, KeyRound, Loader2, LogOut, RefreshCw } from 'lucide-react'
+import { EventIcon } from '../components/Icons'
 
 export function Page({ title, action, children }: { title: string; action?: ReactNode; children: ReactNode }) {
   const navigate = useNavigate()
@@ -236,7 +237,7 @@ function CalendarList() {
         {selected === today ? 'Heute' : formatDate(selected, { weekday: 'long', day: 'numeric', month: 'long' })}
       </h2>
       <div className="task-list">
-        {ms && <div className="card row milestone">{LIFE_EVENTS[ms.type].emoji} <strong>{ms.title}</strong> · Stichtag</div>}
+        {ms && <div className="card row milestone"><EventIcon type={ms.type} /> <strong>{ms.title}</strong> · Stichtag</div>}
         {list.map((t) => <TaskRow key={t.id} t={t} showProject />)}
         {!list.length && !ms && <p className="muted cal-none">Keine Fristen an diesem Tag.</p>}
       </div>
@@ -367,8 +368,8 @@ export function ThemeSettings() {
       <h3>Darstellung</h3>
       <div className="seg theme-seg">
         <button className={mode === 'auto' ? 'on' : ''} onClick={() => pick('auto')}>Automatisch</button>
-        <button className={mode === 'light' ? 'on' : ''} onClick={() => pick('light')}>☀️ Hell</button>
-        <button className={mode === 'dark' ? 'on' : ''} onClick={() => pick('dark')}>🌙 Dunkel</button>
+        <button className={mode === 'light' ? 'on' : ''} onClick={() => pick('light')}><Sun size={16} /> Hell</button>
+        <button className={mode === 'dark' ? 'on' : ''} onClick={() => pick('dark')}><Moon size={16} /> Dunkel</button>
       </div>
       <p className="muted small">„Automatisch“ folgt der Einstellung deines iPhones – abends dunkel, wenn du das dort so eingestellt hast.</p>
       <AccentPicker />

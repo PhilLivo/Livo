@@ -3,7 +3,7 @@ import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { AlertTriangle, Camera, Check, ChevronRight, FileText, Loader2, RotateCcw, Send, Sparkles, Trash2 } from 'lucide-react'
 import { Page } from './Screens'
 import { EmptyArt } from '../components/EmptyState'
-import { KIND_LABEL, LIFE_EVENTS, useStore, type SavedDocument } from '../data/store'
+import { KIND_LABEL, useStore, type SavedDocument } from '../data/store'
 import { AiError, askAi, buildContext, prepareFile, type DocumentResult, type PlanResult } from '../data/ai'
 import { dueText, formatDate } from '../data/templates'
 import { FREE, usePlan } from '../data/plan'
@@ -202,7 +202,7 @@ export function AiPlanScreen() {
   return (
     <Page title="KI-Aufgaben">
       <div className="card pad">
-        <p className="muted">{LIFE_EVENTS[project.type].emoji} {project.title}{project.date ? ` · ${formatDate(project.date, { day: 'numeric', month: 'long', year: 'numeric' })}` : ''}</p>
+        <p className="muted">{project.title}{project.date ? ` · ${formatDate(project.date, { day: 'numeric', month: 'long', year: 'numeric' })}` : ''}</p>
         <label className="field">Beschreibe deine Situation
           <textarea id="plan-situation" rows={4} value={situation} onChange={(e) => setSituation(e.target.value)} placeholder={SITUATION_HINT[project.type]} />
         </label>

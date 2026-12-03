@@ -1660,3 +1660,77 @@ input[type="date"]::-webkit-datetime-edit { padding: 0; }
 .card.cal { display: flex; flex-direction: column; align-items: stretch; }
 /* Profilbild ohne Leuchtring */
 .g-avatar .avatar { border: 0 !important; box-shadow: none !important; }
+
+/* =====================================================================
+   EDEL: FEINSCHLIFF (Schrift, Farbe, Rundungen, Glas, Zahlen)
+   ===================================================================== */
+/* 2. Schrift: auf Apple-Geräten SF Pro (Systemschrift), sonst Inter */
+:root {
+  --font: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter', system-ui, 'Segoe UI', sans-serif;
+  --font-display: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', system-ui, 'Segoe UI', sans-serif;
+  --radius-card: 22px;
+}
+body, button, input, select, textarea { font-family: var(--font); }
+h1, h2, h3, .fin-big, .ob-body h1, .hb-hi, .g-hello h1, .hello h1, .calc-big, .intro-slide h1, .g-plan-st {
+  font-family: var(--font-display) !important; letter-spacing: -0.022em;
+}
+h1 { letter-spacing: -0.028em; }
+
+/* 3. Grün etwas gedeckter (Smaragd statt Neon) – nur die Standardfarbe im dunklen Modus */
+:root[data-theme="dark"]:not([data-accent]) {
+  --green: #2a9f72; --green-dark: #55c99c; --mint: #55c99c; --blue: #55c99c;
+  --acc-rgb: 85, 201, 156; --acc2-rgb: 42, 159, 114; --acc3-rgb: 31, 140, 98;
+  --grad1: #66cfa5; --grad2: #2a9a6e; --grad3: #17704f;
+  --logo1: #72d4ab; --logo2: #1f7d58; --logo3: #55c99c; --logo4: #155f43;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]):not([data-accent]) {
+    --green: #2a9f72; --green-dark: #55c99c; --mint: #55c99c; --blue: #55c99c;
+    --acc-rgb: 85, 201, 156; --acc2-rgb: 42, 159, 114; --acc3-rgb: 31, 140, 98;
+    --grad1: #66cfa5; --grad2: #2a9a6e; --grad3: #17704f;
+    --logo1: #72d4ab; --logo2: #1f7d58; --logo3: #55c99c; --logo4: #155f43;
+  }
+}
+
+/* 4. Einheitliche Rundungen und Abstände */
+.card { border-radius: var(--radius-card) !important; }
+.section-title.small { margin-top: 26px !important; margin-bottom: 10px !important; }
+.g-h2 { margin-top: 30px; margin-bottom: 12px; }
+
+/* 5. Zarteres Glas: feinere, weniger helle Kanten */
+:root[data-theme="dark"] {
+  --glass-border: rgba(255, 255, 255, 0.09);
+  --glass-edge: inset 0 1px 0 rgba(255, 255, 255, 0.11), inset 0 0 0 1px rgba(255, 255, 255, 0.025);
+  --glass-sheen: linear-gradient(135deg, rgba(255,255,255,.08) 0%, rgba(255,255,255,.02) 38%, rgba(255,255,255,0) 55%, rgba(255,255,255,.025) 100%);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --glass-border: rgba(255, 255, 255, 0.09);
+    --glass-edge: inset 0 1px 0 rgba(255, 255, 255, 0.11), inset 0 0 0 1px rgba(255, 255, 255, 0.025);
+    --glass-sheen: linear-gradient(135deg, rgba(255,255,255,.08) 0%, rgba(255,255,255,.02) 38%, rgba(255,255,255,0) 55%, rgba(255,255,255,.025) 100%);
+  }
+}
+:root[data-theme="light"] {
+  --glass-border: rgba(255, 255, 255, 0.7);
+  --glass-edge: inset 0 1px 0 rgba(255, 255, 255, .9), inset 0 0 0 1px rgba(255, 255, 255, .2), 0 0 0 .5px rgba(0, 0, 0, .05);
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    --glass-border: rgba(255, 255, 255, 0.7);
+    --glass-edge: inset 0 1px 0 rgba(255, 255, 255, .9), inset 0 0 0 1px rgba(255, 255, 255, .2), 0 0 0 .5px rgba(0, 0, 0, .05);
+  }
+}
+
+/* 6. Zahlen in gleicher Breite (springen beim Zählen nicht) */
+.g-hero-count, .adm-tile strong, .calc-big, .fin-big, .cal-day, .g-plan-chips, .seg button, .pill, .exp-amount, .cat-sum,
+.g-tlx, .calc-compare strong, .invite-code, .set-value { font-variant-numeric: tabular-nums; }
+/* Symbole in Texten sauber ausrichten */
+.g-plan-chips span, .fin-hint, .hint-inline, .cat-label, .office-link, .chip, .g-hero-sub, .theme-seg button { display: inline-flex; align-items: center; gap: 6px; }
+.hint-inline svg { flex: none; }
+.g-plan-st i { display: inline-grid; place-items: center; font-style: normal; }
+.event-emoji { display: grid; place-items: center; color: var(--mint); height: 30px; }
+.exp-emoji, .benefit-icon { display: grid; place-items: center; color: var(--mint); }
+
+/* 7. Weiß im dunklen Modus etwas weicher */
+:root[data-theme="dark"] { --text: #eaeeec; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --text: #eaeeec; } }

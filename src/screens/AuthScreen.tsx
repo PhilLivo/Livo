@@ -7,6 +7,7 @@ import { LegalOverlay, type LegalPage } from './Legal'
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 import { MIN_PASSWORD } from '../data/cloud'
+import { Lightbulb } from 'lucide-react'
 export { MIN_PASSWORD }
 
 /** Anmeldung bzw. Registrierung mit E-Mail und Passwort. */
@@ -179,7 +180,7 @@ export function NewPasswordScreen() {
         <section className="ob-body">
           <h1>Passwort geändert</h1>
           <p className="ob-lead">Dein neues Passwort ist gespeichert. Ab jetzt meldest du dich damit an.</p>
-          {!standalone && <p className="hint-inline">💡 Hast du Livo auf dem Home-Bildschirm? Dann öffne die App jetzt dort und melde dich mit dem neuen Passwort an.</p>}
+          {!standalone && <p className="hint-inline"><Lightbulb size={16} /> Hast du Livo auf dem Home-Bildschirm? Dann öffne die App jetzt dort und melde dich mit dem neuen Passwort an.</p>}
           <button className="btn block big" onClick={finishRecovery}>Weiter zu Livo</button>
         </section>
       ) : (

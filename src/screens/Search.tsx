@@ -6,6 +6,7 @@ import { useSheets } from '../components/Sheets'
 import { useStore, LIFE_EVENTS } from '../data/store'
 import { LETTERS } from '../data/letters'
 import { dueText } from '../data/templates'
+import { EventIcon } from '../components/Icons'
 
 /** Für die Suche vereinheitlichen: klein, ohne Akzente, ß → ss */
 const norm = (s: string) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ß/g, 'ss')
@@ -50,7 +51,7 @@ export function SearchScreen() {
         key: t.id, title: t.title, sub: `${t.status === 'erledigt' ? 'Erledigt' : dueText(t.due)}${projectTitle(t.projectId) ? ` · ${projectTitle(t.projectId)}` : ''}`,
         icon: <ListChecks size={18} />, go: () => openTask(t) })) },
       { title: 'Lebensprojekte', hits: projects.filter((p) => has(p.title, LIFE_EVENTS[p.type].label)).map((p) => ({
-        key: p.id, title: p.title, sub: LIFE_EVENTS[p.type].label, icon: <span>{LIFE_EVENTS[p.type].emoji}</span>, go: () => navigate(`/projekt/${p.id}`) })) },
+        key: p.id, title: p.title, sub: LIFE_EVENTS[p.type].label, icon: <EventIcon type={p.type} />, go: () => navigate(`/projekt/${p.id}`) })) },
       { title: 'Briefe', hits: documents.filter((d) => has(d.titel, d.absender, d.zusammenfassung, d.fileName)).map((d) => ({
         key: d.id, title: d.titel, sub: d.absender, icon: <FileText size={18} />, go: () => navigate(`/dokumente/${d.id}`) })) },
       { title: 'Kontakte', hits: contacts.filter((c) => has(c.name, c.role, c.note, c.email)).map((c) => ({

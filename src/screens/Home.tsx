@@ -13,6 +13,7 @@ import { Page } from './Screens'
 import { TaskSwipe } from '../components/TaskSwipe'
 import { PullRefresh } from '../components/PullRefresh'
 import { addDays, daysUntil, dueText, formatDate, todayISO } from '../data/templates'
+import { AlertCircle, AlertTriangle, CheckCheck, Hourglass, TrendingUp } from 'lucide-react'
 
 function greeting() {
   const h = new Date().getHours()
@@ -131,7 +132,7 @@ export default function HomeScreen() {
         {open.length === 0 && (
           <button className="card g-task" onClick={() => openTask()}>
             <span className="g-check"><Plus size={16} /></span>
-            <span className="g-task-txt"><strong>{tasks.length ? 'Alles erledigt 🎉' : 'Erste Aufgabe anlegen'}</strong><span>Tippe auf das grüne ＋</span></span>
+            <span className="g-task-txt"><strong>{tasks.length ? 'Alles erledigt' : 'Erste Aufgabe anlegen'}</strong><span>Tippe auf das grüne ＋</span></span>
           </button>
         )}
       </div>
@@ -195,22 +196,22 @@ function PlanStatus() {
     return (
       <button className="card g-plan calm" onClick={() => navigate(`/projekt/${p.id}`)}>
         <div className="g-plan-head">
-          <span className="g-plan-st"><i>🕊️</i>{open === 0 ? 'Alles erledigt' : `Noch ${open} Aufgabe${open === 1 ? '' : 'n'}`}</span>
+          <span className="g-plan-st"><i><Flower2 size={16} /></i>{open === 0 ? 'Alles erledigt' : `Noch ${open} Aufgabe${open === 1 ? '' : 'n'}`}</span>
           <small>{p.title}</small>
         </div>
         <p className="g-calm-text">{open === 0 ? 'Du hast alles Organisatorische geschafft.' : urgent > 0 ? `${urgent} davon sind in den nächsten Tagen wichtig.` : 'Gerade ist nichts dringend. Nimm dir Zeit.'}</p>
         <div className="g-calm-bar"><span style={{ width: `${ist}%` }} /></div>
-        <div className="g-plan-chips"><span>✓ {done} erledigt</span><span>⏳ {open} offen</span></div>
+        <div className="g-plan-chips"><span><Check size={14} /> {done} erledigt</span><span><Hourglass size={14} /> {open} offen</span></div>
       </button>
     )
   }
 
   const state = open === 0 ? 'fertig' : overdue > 0 ? 'hinterher' : ist >= soll + 15 ? 'vorne' : 'imPlan'
   const STATE = {
-    fertig: { icon: '🎉', text: 'Alles geschafft', cls: '' },
-    vorne: { icon: '🚀', text: 'Vorne dran', cls: '' },
-    imPlan: { icon: '✓', text: 'Im Plan', cls: '' },
-    hinterher: { icon: '!', text: `${overdue} hinterher`, cls: ' warn' },
+    fertig: { icon: <CheckCheck size={16} />, text: 'Alles geschafft', cls: '' },
+    vorne: { icon: <TrendingUp size={16} />, text: 'Vorne dran', cls: '' },
+    imPlan: { icon: <Check size={16} />, text: 'Im Plan', cls: '' },
+    hinterher: { icon: <AlertCircle size={16} />, text: `${overdue} hinterher`, cls: ' warn' },
   }[state]
   const when = days === undefined ? 'ohne Stichtag' : days > 1 ? `noch ${days} Tage` : days === 1 ? 'morgen' : days === 0 ? 'heute' : 'Stichtag vorbei'
 
@@ -227,7 +228,7 @@ function PlanStatus() {
       </div>
       <div className="g-tlx"><span>Start</span><span>Du: <CountUp value={ist} /> %</span><span>{p.date ? formatDate(p.date, { day: 'numeric', month: 'short' }) : 'Ziel'}</span></div>
       <div className="g-plan-chips">
-        <span>✓ {done} erledigt</span><span>⏳ {open} offen</span>{overdue > 0 && <span className="red">⚠ {overdue} überfällig</span>}
+        <span><Check size={14} /> {done} erledigt</span><span><Hourglass size={14} /> {open} offen</span>{overdue > 0 && <span className="red"><AlertTriangle size={14} /> {overdue} überfällig</span>}
       </div>
     </button>
   )
@@ -249,7 +250,7 @@ function AreaHero({ project: p }: { project: Project }) {
       <EventArt type={p.type} size={44} />
       <span className="g-hero-txt">
         <strong>{p.title}</strong>
-        <span className="g-hero-sub">{p.ownerId ? `👥 ${family.names[p.ownerId] ?? 'Familie'} · ` : ''}{pt.length === 0 ? 'Noch keine Aufgaben' : openCount === 0 ? 'Alles erledigt' : `${openCount} offen`}</span>
+        <span className="g-hero-sub">{p.ownerId ? <><Users size={13} /> {family.names[p.ownerId] ?? 'Familie'} · </> : ''}{pt.length === 0 ? 'Noch keine Aufgaben' : openCount === 0 ? 'Alles erledigt' : `${openCount} offen`}</span>
       </span>
       <span className="g-hero-count"><b className={big.length > 3 ? 'small' : ''}>{/^\d+$/.test(big) ? <CountUp value={Number(big)} /> : big}</b><span>{unit}</span></span>
     </Link>
@@ -294,7 +295,7 @@ export function ProjectsScreen() {
               <ProjectArt project={p} />
               <div className="grow">
                 <h3>{p.title}</h3>
-                <p>{p.ownerId ? `👥 ${family.names[p.ownerId] ?? 'Familie'} · ` : ''}{pt.length === 0 ? 'Noch keine Aufgaben' : openCount === 0 ? 'Alles erledigt 🎉' : `${openCount} Aufgabe${openCount === 1 ? '' : 'n'} offen`}</p>
+                <p>{p.ownerId ? <><Users size={13} /> {family.names[p.ownerId] ?? 'Familie'} · </> : ''}{pt.length === 0 ? 'Noch keine Aufgaben' : openCount === 0 ? 'Alles erledigt' : `${openCount} Aufgabe${openCount === 1 ? '' : 'n'} offen`}</p>
                 <Bar value={pt.length ? ((pt.length - openCount) / pt.length) * 100 : 0} />
               </div>
               <ChevronRight className="chev" size={20} />

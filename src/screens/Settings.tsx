@@ -88,7 +88,7 @@ export function ProfileScreen() {
       <Section title="Konto">
         <Row to="/einstellungen/profil" icon={<UserRound size={18} />} label="Profil bearbeiten" />
         {cloudEnabled && <Row to="/einstellungen/konto" icon={<ShieldCheck size={18} />} tone="blue" label="Konto & Sicherheit"
-          value={syncProblem ? '⚠︎ Nicht gespeichert' : 'Gespeichert'} />}
+          value={syncProblem ? 'Nicht gespeichert' : 'Gespeichert'} />}
         {cloudEnabled && <Row to="/familie" icon={<Users size={18} />} tone="orange" label="Familie & Teilen" value={sharedCount ? `${sharedCount} verbunden` : undefined} />}
       </Section>
 

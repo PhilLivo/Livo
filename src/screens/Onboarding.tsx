@@ -126,7 +126,7 @@ export default function Onboarding({ skipWelcome = false }: { skipWelcome?: bool
         <form className="ob-body" onSubmit={(e) => { e.preventDefault(); finish(true) }}>
           <button type="button" className="ob-back" onClick={() => setStep(2)}><ArrowLeft size={18} /> Zurück</button>
           <h1>Kurz zu deiner Situation</h1>
-          <p className="ob-lead">{LIFE_EVENTS[type].emoji} {LIFE_EVENTS[type].label}: Ein paar Fragen, damit Livo nur Aufgaben vorschlägt, die wirklich zu dir passen.</p>
+          <p className="ob-lead">{LIFE_EVENTS[type].label}: Ein paar Fragen, damit Livo nur Aufgaben vorschlägt, die wirklich zu dir passen.</p>
           <SituationQuestions type={type} value={answers} onChange={setAnswers} bare />
           <button className="btn block big" type="submit">Los geht’s mit {count} Aufgaben <ArrowRight size={20} /></button>
           <button type="button" className="link-btn center" onClick={() => { setAnswers({}); finish(true) }}>Fragen überspringen</button>

@@ -4,6 +4,7 @@ import { AlertTriangle, Check, ChevronRight, Copy, Printer, Share2 } from 'lucid
 import { Page } from './Screens'
 import { LETTERS, type LetterTemplate, type LetterValues } from '../data/letters'
 import { useStore } from '../data/store'
+import { LetterIcon } from '../components/Icons'
 
 const SENDER_KEY = 'livo-letter-sender'
 const valuesKey = (id: string) => `livo-letter-${id}`
@@ -17,7 +18,7 @@ export function LettersScreen() {
   const rest = LETTERS.filter((l) => !fitting.includes(l))
   const Row = ({ l }: { l: LetterTemplate }) => (
     <Link to={`/briefe/${l.id}`} className="set-row">
-      <span className="set-icon tone-green letter-emoji">{l.emoji}</span>
+      <span className="set-icon tone-green"><LetterIcon id={l.id} /></span>
       <span className="set-label">{l.title}<small className="set-sub">{l.sub}</small></span>
       <ChevronRight size={18} className="set-chev" />
     </Link>

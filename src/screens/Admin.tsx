@@ -4,6 +4,7 @@ import { Page } from './Screens'
 import { supabase } from '../data/cloud'
 import { usePlan } from '../data/plan'
 import { LIFE_EVENTS, type LifeEventType } from '../data/store'
+import { EventIcon } from '../components/Icons'
 
 interface Stats {
   users: number; users_7d: number; users_30d: number; active_7d: number
@@ -82,7 +83,7 @@ export function AdminScreen() {
           <div className="card pad adm-bars">
             {byType.map(([t, n]) => (
               <div key={t} className="adm-bar">
-                <span className="adm-bar-label">{LIFE_EVENTS[t]?.emoji ?? '•'} {LIFE_EVENTS[t]?.label ?? t}</span>
+                <span className="adm-bar-label">{LIFE_EVENTS[t] && <EventIcon type={t} size={14} />} {LIFE_EVENTS[t]?.label ?? t}</span>
                 <span className="adm-bar-track"><span style={{ width: `${(n / maxType) * 100}%` }} /></span>
                 <strong>{n}</strong>
               </div>

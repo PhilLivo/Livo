@@ -8,6 +8,8 @@ import { AiError, askAi, buildContext } from '../data/ai'
 import { cachedPlaces, mapsUrl, NATIONAL, OFFICES, parsePlaces, storePlaces, telUrl, type OfficeType, type Place, type PlacesResult } from '../data/contacts'
 import { formatDate } from '../data/templates'
 import { usePlan } from '../data/plan'
+import { OfficeIcon } from '../components/Icons'
+import { Lightbulb } from 'lucide-react'
 
 const CITY_KEY = 'livo-places-city'
 
@@ -36,7 +38,7 @@ export function ContactsScreen() {
         </label>
         <div className="office-chips">
           {offices.map((o) => (
-            <button key={o.id} className={`chip${office?.id === o.id ? ' on' : ''}`} onClick={() => setOffice(office?.id === o.id ? null : o)}>{o.emoji} {o.label}</button>
+            <button key={o.id} className={`chip${office?.id === o.id ? ' on' : ''}`} onClick={() => setOffice(office?.id === o.id ? null : o)}><OfficeIcon id={o.id} size={15} /> {o.label}</button>
           ))}
         </div>
         {office && (city.trim()
@@ -141,7 +143,7 @@ function PlacesSearch({ city, office, onSave }: { city: string; office: OfficeTy
               {p.quelle && <a className="source" href={p.quelle} target="_blank" rel="noreferrer">Quelle: {new URL(p.quelle).hostname}</a>}
             </div>
           ))}
-          {result.hinweis && <p className="hint-inline">💡 {result.hinweis}</p>}
+          {result.hinweis && <p className="hint-inline"><Lightbulb size={16} /> {result.hinweis}</p>}
           <div className="places-foot">
             <span>Gesucht am {formatDate(result.gesuchtAm.slice(0, 10), { day: 'numeric', month: 'long' })} · per KI, bitte vor dem Besuch prüfen</span>
             <button className="link-btn" onClick={search} disabled={busy}><RefreshCw size={14} /> Neu suchen</button>

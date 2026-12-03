@@ -7,10 +7,12 @@ import { useSheets } from '../components/Sheets'
 import { CountUp } from '../components/motion'
 import { usePlan } from '../data/plan'
 import { ProjectArt } from './Home'
-import { EXPENSE_CATEGORIES, LIFE_EVENTS, useStore, type BenefitStatus, type Expense, type ExpenseCategory, type Project } from '../data/store'
+import { EXPENSE_CATEGORIES, useStore, type BenefitStatus, type Expense, type ExpenseCategory, type Project } from '../data/store'
 import { BENEFITS, euro, euroInput, parseEuro, projectExpenses, totals } from '../data/finance'
 import { AiError, askAi, buildContext, type CostsResult } from '../data/ai'
 import { formatDate, todayISO } from '../data/templates'
+import { CategoryIcon } from '../components/Icons'
+import { CheckCircle2, Coins, Hourglass, Lightbulb } from 'lucide-react'
 
 // ---------- Bausteine ----------
 
@@ -67,7 +69,7 @@ export function FinanceScreen() {
                 <h3>{p.title}</h3>
                 <p>{p.budget != null ? `${euro(t.total)} von ${euro(p.budget)}` : t.total ? `${euro(t.total)} Kosten` : 'Noch kein Budget'}</p>
                 <BudgetBar paid={t.paid} planned={t.planned} budget={p.budget} />
-                {open > 0 && <span className="fin-hint">💶 {open} Möglichkeit{open === 1 ? '' : 'en'}, Geld zu bekommen</span>}
+                {open > 0 && <span className="fin-hint"><Coins size={14} /> {open} Möglichkeit{open === 1 ? '' : 'en'}, Geld zu bekommen</span>}
               </div>
               <ChevronRight className="chev" />
             </Link>
@@ -101,7 +103,7 @@ export function ProjectFinanceScreen() {
       <div className="card pad fin-hero">
         <div className="fin-hero-top">
           <div>
-            <p className="muted">{LIFE_EVENTS[p.type].emoji} Budget</p>
+            <p className="muted">Budget</p>
             {editBudget ? <BudgetForm project={p} onDone={() => setEditBudget(false)} /> : (
               <p className="fin-big">{p.budget != null ? <CountUp value={p.budget} format={(n) => euro(Math.round(n / 100) * 100)} /> : <button className="link-btn" onClick={() => setEditBudget(true)}>Budget festlegen</button>}</p>
             )}
@@ -124,7 +126,7 @@ export function ProjectFinanceScreen() {
           <div className="card pad cats">
             {byCat.map(([cat, sum]) => (
               <div key={cat} className="cat-row">
-                <span className="cat-label">{EXPENSE_CATEGORIES[cat as ExpenseCategory]?.emoji} {EXPENSE_CATEGORIES[cat as ExpenseCategory]?.label ?? cat}</span>
+                <span className="cat-label"><CategoryIcon cat={cat as ExpenseCategory} size={15} /> {EXPENSE_CATEGORIES[cat as ExpenseCategory]?.label ?? cat}</span>
                 <span className="cat-bar"><span style={{ width: `${(sum / maxCat) * 100}%` }} /></span>
                 <span className="cat-sum">{euro(sum)}</span>
               </div>
@@ -182,7 +184,7 @@ function ExpenseRow({ e, onOpen, onToggle }: { e: Expense; onOpen: () => void; o
         {paid && <Check size={16} strokeWidth={3} />}
       </button>
       <button className="row-main" onClick={onOpen}>
-        <span className="exp-emoji">{EXPENSE_CATEGORIES[e.category]?.emoji}</span>
+        <span className="exp-emoji"><CategoryIcon cat={e.category} size={20} /></span>
         <div className="task-body">
           <h4>{e.title}</h4>
           <p>{EXPENSE_CATEGORIES[e.category]?.label}{e.date ? ` · ${paid ? '' : 'bis '}${formatDate(e.date)}` : ''}</p>
@@ -237,7 +239,7 @@ function ExpenseSheet({ project, expense, onClose }: { project: Project; expense
         </div>
         <label>Kategorie
           <select id="exp-category" value={category} onChange={(e) => setCategory(e.target.value as ExpenseCategory)}>
-            {Object.entries(EXPENSE_CATEGORIES).map(([k, v]) => <option key={k} value={k}>{v.emoji} {v.label}</option>)}
+            {Object.entries(EXPENSE_CATEGORIES).map(([k, v]) => <option key={k} value={k}>{v.label}</option>)}
           </select>
         </label>
         <label>Notiz
@@ -308,13 +310,13 @@ function CostEstimate({ project }: { project: Project }) {
       {added > 0 && <p className="saved-note"><Check size={16} /> {added} geschätzte Kosten als „geplant“ übernommen.</p>}
       {result && (
         <>
-          {result.hinweis && <p className="hint-inline">💡 {result.hinweis}</p>}
+          {result.hinweis && <p className="hint-inline"><Lightbulb size={16} /> {result.hinweis}</p>}
           <div className="task-list">
             {result.items.map((it, i) => (
               <label key={i} className={`card row pick${picked[i] ? '' : ' off'}`}>
                 <input type="checkbox" checked={picked[i]} onChange={(e) => setPicked(picked.map((x, j) => (j === i ? e.target.checked : x)))} />
                 <div className="task-body">
-                  <h4>{EXPENSE_CATEGORIES[it.category]?.emoji} {it.title}</h4>
+                  <h4>{it.title}</h4>
                   {it.note && <p className="note">{it.note}</p>}
                 </div>
                 <strong className="exp-amount">{euro(it.amount_eur * 100)}</strong>
@@ -331,7 +333,7 @@ function CostEstimate({ project }: { project: Project }) {
 
 // ---------- Geld, das dir zusteht ----------
 
-const STATUS_LABEL: Record<BenefitStatus, string> = { beantragt: 'Beantragt', erhalten: 'Erhalten ✓', 'nicht-relevant': 'Trifft nicht zu' }
+const STATUS_LABEL: Record<BenefitStatus, string> = { beantragt: 'Beantragt', erhalten: 'Erhalten', 'nicht-relevant': 'Trifft nicht zu' }
 
 function Benefits({ project, onStatus }: { project: Project; onStatus: (id: string, s: BenefitStatus | null) => void }) {
   const { tasks, addTask } = useStore()
@@ -349,7 +351,7 @@ function Benefits({ project, onStatus }: { project: Project; onStatus: (id: stri
           return (
             <div key={b.id} className={`card benefit${st === 'nicht-relevant' ? ' muted-card' : ''}`}>
               <button className="benefit-head" onClick={() => setOpen(expanded ? null : b.id)} aria-expanded={expanded}>
-                <span className="benefit-icon">{st === 'erhalten' ? '✅' : st === 'beantragt' ? '⏳' : '💶'}</span>
+                <span className="benefit-icon">{st === 'erhalten' ? <CheckCircle2 size={22} /> : st === 'beantragt' ? <Hourglass size={22} /> : <Coins size={22} />}</span>
                 <div className="task-body"><h4>{b.title}</h4><p>{st ? STATUS_LABEL[st] : b.value}</p></div>
                 <ChevronRight className={`chev${expanded ? ' rot' : ''}`} size={20} />
               </button>
