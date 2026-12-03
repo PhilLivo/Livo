@@ -501,7 +501,7 @@ function SanftHero({ p }: { p: Project }) {
         <span className="sf-ring" aria-label={`${Math.round(ist)} Prozent erledigt`}>
           <svg width="86" height="86" viewBox="0 0 86 86" aria-hidden="true">
             <circle cx="43" cy="43" r={R} className="sf-ring-bg" />
-            <circle cx="43" cy="43" r={R} className="sf-ring-fg" strokeDasharray={`${(ist / 100) * C} ${C}`} transform="rotate(-90 43 43)" />
+            {ist > 0 && <circle cx="43" cy="43" r={R} className="sf-ring-fg" strokeDasharray={`${(ist / 100) * C} ${C}`} transform="rotate(-90 43 43)" />}
           </svg>
           <span><strong><CountUp value={Math.round(ist)} />%</strong><small>erledigt</small></span>
         </span>

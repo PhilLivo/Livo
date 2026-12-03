@@ -103,7 +103,7 @@ function TabBar() {
   const current = activeTab(pathname)
   const look = useLook()
 
-  const column = look === 'sanft' ? current : current < 2 ? current : current + 1 // Klassisch: Spalte 2 gehört dem „+“
+  const column = current < 2 ? current : current + 1 // Spalte 2 gehört dem „+“
   const tab = (i: number) => {
     const t = tabs[i]
     return (
@@ -119,10 +119,9 @@ function TabBar() {
       <nav className="lg-bar" aria-label="Hauptnavigation">
         <span className="lg-lens" style={{ transform: `translateX(${column * 100}%)` }} aria-hidden="true" />
         {tab(0)}{tab(1)}
-        {look !== 'sanft' && fab}
+        {fab}
         {tab(2)}{tab(3)}
       </nav>
-      {look === 'sanft' && fab}
     </div>
   )
 }

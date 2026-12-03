@@ -253,17 +253,6 @@
 [data-look="sanft"][data-theme="dark"] .app::before { opacity: .9; }
 [data-look="sanft"] .screen { position: relative; }
 
-/* Untere Leiste: Glaskapsel mit 4 Reitern, Plus schwebt rechts daneben */
-[data-look="sanft"] .lg-dock { width: min(430px, calc(100% - 28px)); gap: 10px; }
-[data-look="sanft"] .lg-bar { grid-template-columns: repeat(4, minmax(0, 1fr)); height: 62px; }
-[data-look="sanft"] .lg-lens { width: calc((100% - 8px) / 4); }
-[data-look="sanft"] .lg-dock > .lg-fab {
-  width: 62px; height: 62px; margin: 0; flex: none; border-radius: 50%;
-  background: radial-gradient(120% 90% at 50% -10%, rgba(255, 255, 255, .45), transparent 55%), color-mix(in srgb, var(--sf-acc) 92%, transparent) !important;
-  color: var(--on-accent, #fff);
-  box-shadow: inset 0 1px 1px rgba(255, 255, 255, .7), inset 0 -1px 1px rgba(0, 0, 0, .15), 0 10px 26px color-mix(in srgb, var(--sf-acc) 40%, transparent) !important;
-}
-
 /* Seitenkopf mit Symbol (Projekt) */
 [data-look="sanft"] .page-head.with-icon { display: flex; align-items: center; gap: 14px; }
 .page-icon { display: none; }
