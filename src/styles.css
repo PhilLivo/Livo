@@ -1596,3 +1596,55 @@ input[type="date"]::-webkit-datetime-edit { padding: 0; }
 .public-legal h1 { font-size: 30px; margin: 0 0 16px; }
 .public-legal-links { margin-top: 24px; text-align: center; }
 .public-legal-links a { color: var(--mint); }
+
+/* =====================================================================
+   ENTWURF: RUHIGER HOME-BILDSCHIRM (.calm)
+   ===================================================================== */
+/* Kopf: kleines Logo, normaler Schriftzug, Profilbild ohne Leuchtring */
+.calm .g-word { font-size: 19px; font-weight: 600; letter-spacing: -.2px; }
+.calm .g-brand { gap: 8px; }
+.calm .g-avatar .avatar { border: 0 !important; box-shadow: none !important; }
+.calm .g-hello { margin: 26px 0 18px; }
+.calm .g-date { color: var(--muted); font-size: 14px; font-weight: 600; text-transform: uppercase; letter-spacing: .4px; margin: 0 0 4px; }
+.calm .g-hello h1 { font-size: clamp(28px, 8vw, 34px); color: var(--text); }
+
+/* Karten: flacher, ohne Glanz und Leuchten */
+.calm .card { box-shadow: none !important; background: var(--card) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+  border: 1px solid color-mix(in srgb, var(--text) 7%, transparent) !important; }
+.calm .card::before, .calm .card::after { display: none !important; }
+
+/* Statuskarte: ein Satz und eine schlanke Leiste */
+.calm .g-plan { padding: 16px 18px !important; gap: 10px; border-radius: 20px !important; }
+.calm .g-plan-st { font-size: 17px !important; font-weight: 600; display: inline-flex; align-items: center; gap: 8px; color: var(--text) !important; }
+.calm .g-plan-st i { display: none; }
+.calm .g-plan-dot { display: inline-block !important; width: 8px; height: 8px; border-radius: 50%; background: var(--mint); box-shadow: none; }
+.calm .g-plan.warn .g-plan-dot { background: var(--orange); }
+.calm .g-plan-line { margin: 0; color: var(--muted); font-size: 14.5px; text-align: left; }
+.calm .g-tl { height: 6px !important; margin: 2px 0 0 !important; background: var(--track) !important; border-radius: 3px; }
+.calm .g-dot, .calm .g-soll { display: none !important; }
+.calm .g-ist { background: var(--mint) !important; box-shadow: none !important; border-radius: 3px; }
+
+/* Überschriften ruhiger */
+.calm .g-h2 h2, .calm .g-h2-plain { font-size: 19px; font-weight: 600; }
+.calm .g-h2-plain { margin: 26px 0 10px; color: var(--text); }
+.calm .g-live { display: none; }
+
+/* Lebensbereiche */
+.calm .g-hero-group { border-radius: 20px !important; }
+.calm .g-hero .event-art, .calm .g-hero-art { box-shadow: none !important; }
+.g-add-link { display: inline-flex; align-items: center; gap: 6px; color: var(--mint); font-size: 15px; font-weight: 500; padding: 12px 2px; margin: 0 0 6px; }
+
+/* Aufgaben als eine Liste mit Trennlinien */
+.calm .g-list { padding: 0 !important; border-radius: 20px !important; overflow: hidden; display: flex; flex-direction: column; }
+.calm .g-list .g-task { border: 0 !important; border-radius: 0 !important; background: transparent !important; margin: 0; padding: 14px 16px; }
+.calm .g-list .g-task + .g-task { border-top: 1px solid color-mix(in srgb, var(--text) 8%, transparent) !important; }
+.calm .g-list .g-task-go { display: none; }
+.calm .g-check { width: 24px !important; height: 24px !important; border-width: 1.8px !important; box-shadow: none !important; }
+.calm .g-task-txt strong { font-size: 16px; font-weight: 500; }
+.calm .g-task-txt span { font-size: 13.5px; }
+.calm .g-task-txt span svg { display: none; }
+
+/* Menü */
+.calm .g-more .set-icon { background: transparent !important; }
+.calm .g-list .g-task { min-height: 0 !important; padding: 11px 16px !important; gap: 14px; align-items: center; }
+.calm .g-list .g-task-txt { gap: 2px; padding: 0; }

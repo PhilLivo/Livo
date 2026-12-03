@@ -1,5 +1,5 @@
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
-import { ArrowRight, Baby, Briefcase, ChevronRight, CalendarDays, FileText, Gem, Handshake, Home, FolderOpen, Users, FileSignature, Landmark, Plus, Sparkle, Wallet, Check, BookUser as Contact, Calculator, KeyRound, GraduationCap, Sunset, HeartHandshake, Flower2 } from 'lucide-react'
+import { Baby, Briefcase, ChevronRight, CalendarDays, FileText, Gem, Handshake, Home, FolderOpen, Users, FileSignature, Landmark, Plus, Sparkle, Wallet, Check, BookUser as Contact, Calculator, KeyRound, GraduationCap, Sunset, HeartHandshake, Flower2 } from 'lucide-react'
 import { ReminderPrompt } from '../components/Reminders'
 import { AssigneeChip } from '../components/People'
 import { useCloud } from '../data/cloud'
@@ -10,7 +10,7 @@ import { LogoMark } from '../components/Logo'
 import { EventArt } from '../components/ProjectArt'
 import { CountUp, useComplete, useScrollProgress } from '../components/motion'
 import { Page } from './Screens'
-import { addDays, daysUntil, dueText, formatDate, todayISO } from '../data/templates'
+import { addDays, daysUntil, dueText, todayISO } from '../data/templates'
 
 function greeting() {
   const h = new Date().getHours()
@@ -62,7 +62,7 @@ const MORE = [
   { to: '/familie', label: 'Familie & Teilen', icon: Users },
 ]
 
-const AREAS: { type: LifeEventType; icon: typeof Home }[] = [
+export const AREAS: { type: LifeEventType; icon: typeof Home }[] = [
   { type: 'umzug', icon: Home },
   { type: 'geburt', icon: Baby },
   { type: 'hochzeit', icon: Gem },
@@ -87,21 +87,20 @@ export default function HomeScreen() {
   const todayCount = open.filter((t) => t.due && daysUntil(t.due) <= 0).length
 
   return (
-    <div className="screen home-g">
+    <div className="screen home-g calm">
       <div className={`nav-compact home${scrollP > 0.98 ? ' solid' : ''}`} style={{ ['--p' as string]: scrollP }} aria-hidden={scrollP < 0.5} inert={scrollP < 0.5}>
         <LogoMark size={26} />
         <span className="nav-title">{greeting()}, {firstName}</span>
         <Link to="/profil" aria-label="Profil" className="nav-action"><Avatar profile={profile} size={32} /></Link>
       </div>
       <header className="g-top">
-        <div className="g-brand"><LogoMark size={44} /><span className="g-word">LIVO</span></div>
-        <Link to="/profil" aria-label="Profil" className="g-avatar"><Avatar profile={profile} size={52} /></Link>
+        <div className="g-brand"><LogoMark size={30} /><span className="g-word">Livo</span></div>
+        <Link to="/profil" aria-label="Profil" className="g-avatar"><Avatar profile={profile} size={40} /></Link>
       </header>
 
       <section className="g-hello" style={{ ['--p' as string]: scrollP }}>
-        <h1>{greeting()}, <span className="g-name">{firstName}</span></h1>
-        <p>Dein Leben. Dein Plan.</p>
-        <span className="g-rule" />
+        <p className="g-date">{new Date().toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' })}</p>
+        <h1>{greeting()}, {firstName}</h1>
       </section>
 
       <PlanStatus />
@@ -113,18 +112,11 @@ export default function HomeScreen() {
           {projects.map((p) => <AreaHero key={p.id} project={p} />)}
         </div>
       )}
-      <div className="g-chips">
-        {AREAS.filter(({ type }) => type !== 'sonstiges' && !projects.some((p) => p.type === type)).slice(0, 4).map(({ type }) => (
-          <button key={type} className="chip g-chip" onClick={() => openProject(undefined, type)}>
-            <Plus size={14} /> {LIFE_EVENTS[type].label}
-          </button>
-        ))}
-        <button className="chip g-chip" onClick={() => openProject(undefined)}><Plus size={14} /> Weitere</button>
-      </div>
+      <button className="g-add-link" onClick={() => openProject(undefined)}><Plus size={16} /> Lebensbereich hinzufügen</button>
 
       <div className="g-h2"><h2>Deine nächsten Aufgaben</h2><Link to="/plan"><i className="g-live" />{todayCount ? 'Heute' : 'Alle'} <ChevronRight size={16} /></Link></div>
-      <div className="task-list">
-        {open.slice(0, 3).map((t) => <NextTask key={t.id} t={t} />)}
+      <div className="card g-list">
+        {open.slice(0, 4).map((t) => <NextTask key={t.id} t={t} />)}
         {open.length === 0 && (
           <button className="card g-task" onClick={() => openTask()}>
             <span className="g-check"><Plus size={16} /></span>
@@ -133,15 +125,15 @@ export default function HomeScreen() {
         )}
       </div>
 
-      <Link to={`/assistent${projects[0] ? `?q=${encodeURIComponent(`Was muss ich für ‚${projects[0].title}‘ als Nächstes tun?`)}` : ''}`} className="g-ai">
-        <Sparkle size={30} className="g-ai-star" fill="currentColor" />
-        <span className="g-ai-txt"><strong>KI-Assistent</strong><span>Fragen. Planen. Erledigen.</span></span>
-        <span className="g-ai-go"><ArrowRight size={20} /></span>
-      </Link>
-
       <ReminderPrompt onOpen={() => navigate('/einstellungen/erinnerungen')} />
 
+      <h2 className="g-h2-plain">Mehr</h2>
       <div className="card set-group g-more">
+        <Link to="/assistent" className="set-row">
+          <span className="set-icon tone-green"><Sparkle size={18} /></span>
+          <span className="set-label">KI-Assistent</span>
+          <ChevronRight size={18} className="set-chev" />
+        </Link>
         {MORE.map(({ to, label, icon: Icon }) => (
           <Link key={to} to={to} className="set-row">
             <span className="set-icon tone-green"><Icon size={18} /></span>
@@ -204,9 +196,9 @@ function PlanStatus() {
 
   const state = open === 0 ? 'fertig' : overdue > 0 ? 'hinterher' : ist >= soll + 15 ? 'vorne' : 'imPlan'
   const STATE = {
-    fertig: { icon: '🎉', text: 'Alles geschafft', cls: '' },
-    vorne: { icon: '🚀', text: 'Vorne dran', cls: '' },
-    imPlan: { icon: '✓', text: 'Im Plan', cls: '' },
+    fertig: { icon: '', text: 'Alles geschafft', cls: '' },
+    vorne: { icon: '', text: 'Vorne dran', cls: '' },
+    imPlan: { icon: '', text: 'Im Plan', cls: '' },
     hinterher: { icon: '!', text: `${overdue} hinterher`, cls: ' warn' },
   }[state]
   const when = days === undefined ? 'ohne Stichtag' : days > 1 ? `noch ${days} Tage` : days === 1 ? 'morgen' : days === 0 ? 'heute' : 'Stichtag vorbei'
@@ -214,18 +206,16 @@ function PlanStatus() {
   return (
     <button className={`card g-plan${STATE.cls}`} onClick={() => navigate(`/projekt/${p.id}`)}>
       <div className="g-plan-head">
-        <span className="g-plan-st"><i>{STATE.icon}</i>{STATE.text}</span>
+        <span className="g-plan-st"><i className="g-plan-dot" />{STATE.text}</span>
         <small>{LIFE_EVENTS[p.type].label} · {when}</small>
       </div>
+      <p className="g-plan-line">{done} von {pt.length} Aufgaben erledigt{overdue > 0 ? ` · ${overdue} überfällig` : ''}</p>
       <div className="g-tl">
         {soll > 0 && soll < 100 && <span className="g-soll" style={{ left: `${soll}%` }}>Soll {soll} %</span>}
         <div className="g-ist" style={{ width: `${ist}%` }} />
         <div className="g-dot" style={{ left: `${Math.max(ist, 1.5)}%`, ['--to' as string]: `${Math.max(ist, 1.5)}%` }} />
       </div>
-      <div className="g-tlx"><span>Start</span><span>Du: <CountUp value={ist} /> %</span><span>{p.date ? formatDate(p.date, { day: 'numeric', month: 'short' }) : 'Ziel'}</span></div>
-      <div className="g-plan-chips">
-        <span>✓ {done} erledigt</span><span>⏳ {open} offen</span>{overdue > 0 && <span className="red">⚠ {overdue} überfällig</span>}
-      </div>
+
     </button>
   )
 }
