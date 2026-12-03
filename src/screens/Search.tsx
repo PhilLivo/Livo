@@ -1,15 +1,50 @@
 import { useMemo, useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { BookUser, Calculator, ChevronRight, FileSignature, FileText, FolderOpen, ListChecks, Search, Settings, X } from 'lucide-react'
+import { BookUser, Calculator, ChevronRight, Coins, FileSignature, FileText, FolderOpen, ListChecks, Search, Settings, Sparkles, X } from 'lucide-react'
 import { Page } from './Screens'
 import { useSheets } from '../components/Sheets'
-import { useStore, LIFE_EVENTS } from '../data/store'
+import { useStore, LIFE_EVENTS, type LifeEventType } from '../data/store'
 import { LETTERS } from '../data/letters'
+import { LEISTUNGEN } from '../data/leistungen'
+import { TEMPLATES } from '../data/templates'
+import { BENEFITS } from '../data/finance'
+import { checklistFor } from '../data/checklists'
 import { dueText } from '../data/templates'
 import { EventIcon } from '../components/Icons'
 
 /** Für die Suche vereinheitlichen: klein, ohne Akzente, ß → ss */
 const norm = (s: string) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ß/g, 'ss')
+
+/** Grober Wortstamm: „Konten“ und „Konto“ → „kont“ */
+const stem = (w: string) => {
+  if (w.length <= 4) return w
+  for (const e of ['ern', 'en', 'er', 'es', 'e', 'n', 's', 'o']) if (w.endsWith(e) && w.length - e.length >= 4) return w.slice(0, -e.length)
+  return w
+}
+
+/** Wörter, die Menschen suchen, die in Livo aber anders heißen */
+const SYNONYMS: Record<string, string[]> = {
+  witwe: ['hinterbliebenen'], witwer: ['hinterbliebenen'], witwenrente: ['hinterbliebenen'],
+  sorgerecht: ['sorge'], umgangsrecht: ['umgang'], scheidung: ['trennungsjahr', 'scheidung', 'anwalt'],
+  krankenkasse: ['krankenversicherung', 'krankenkasse'],
+  treppenlift: ['umbau'], pflegegeld: ['pflegegeld', 'pflegeleistung', 'pflegegrad'], pflegeheim: ['heim'],
+  mutterschutz: ['mutterschutz', 'mutterschaft'], kinderarzt: ['kinderarzt', 'u-untersuchung'], vorsorge: ['u-untersuchung', 'vorsorge'],
+  bestattung: ['bestattung', 'beisetzung', 'trauerfeier'], beerdigung: ['bestattung', 'beisetzung', 'trauerfeier'], erbe: ['erb', 'nachlass'],
+  rentenbescheid: ['rentenauskunft', 'rente'], semesterticket: ['semesterbeitrag'], wg: ['wohnung', 'zimmer'],
+  konto: ['konten', 'bank'], bank: ['bank', 'konten'], miete: ['miet', 'kaution', 'wohnung'], vermieter: ['miet', 'wohnung', 'kaution'],
+  post: ['nachsendeauftrag'], adresse: ['adresse', 'ummeld', 'wohnsitz'], umzugsfirma: ['umzugsfirma', 'transporter'],
+  geld: ['zuschuss', 'leistung', 'geld'], zuschuss: ['zuschuss', 'leistung'], antrag: ['beantragen', 'antrag'],
+  arbeitslos: ['arbeitsuchend', 'agentur'], kundigung: ['kundig'], ausweis: ['ausweis', 'pass'],
+}
+
+/** Passt der Text zu allen Suchwörtern (Wortformen und Synonyme eingeschlossen)? */
+function matcher(query: string) {
+  const words = norm(query).split(/\s+/).filter((w) => w.length >= 2)
+  return (...parts: (string | undefined)[]) => {
+    const hay = norm(parts.filter(Boolean).join(' '))
+    return words.length > 0 && words.every((w) => [w, stem(w), ...(SYNONYMS[w] ?? [])].some((v) => hay.includes(v)))
+  }
+}
 
 const PLACES = [
   { label: 'Elterngeld-Rechner', to: '/rechner/elterngeld', words: 'elterngeld rechner geld baby' },
@@ -43,11 +78,10 @@ export function SearchScreen() {
 
   const groups = useMemo(() => {
     if (query.length < 2) return []
-    const n = norm(query)
-    const has = (...parts: (string | undefined)[]) => parts.some((p) => p && norm(p).includes(n))
+    const has = matcher(query)
     const projectTitle = (id: string) => projects.find((p) => p.id === id)?.title
     const out: { title: string; hits: Hit[] }[] = [
-      { title: 'Aufgaben', hits: tasks.filter((t) => has(t.title, t.note)).sort((a, b) => Number(a.status === 'erledigt') - Number(b.status === 'erledigt')).slice(0, 20).map((t) => ({
+      { title: 'Aufgaben', hits: tasks.filter((t) => has(t.title, t.note, checklistFor(t.title)?.join(' '))).sort((a, b) => Number(a.status === 'erledigt') - Number(b.status === 'erledigt')).slice(0, 20).map((t) => ({
         key: t.id, title: t.title, sub: `${t.status === 'erledigt' ? 'Erledigt' : dueText(t.due)}${projectTitle(t.projectId) ? ` · ${projectTitle(t.projectId)}` : ''}`,
         icon: <ListChecks size={18} />, go: () => openTask(t) })) },
       { title: 'Lebensprojekte', hits: projects.filter((p) => has(p.title, LIFE_EVENTS[p.type].label)).map((p) => ({
@@ -58,6 +92,19 @@ export function SearchScreen() {
         key: c.id, title: c.name, sub: c.role, icon: <BookUser size={18} />, go: () => navigate('/kontakte') })) },
       { title: 'Musterbriefe', hits: LETTERS.filter((l) => has(l.title, l.sub)).map((l) => ({
         key: l.id, title: l.title, sub: l.sub, icon: <FileSignature size={18} />, go: () => navigate(`/briefe/${l.id}`) })) },
+      { title: 'Geld, das dir zusteht', hits: [
+        ...LEISTUNGEN.filter((l) => has(l.title, l.value, l.how)).map((l) => ({
+          key: `l-${l.id}`, title: l.title, sub: l.value, icon: <Coins size={18} />, go: () => navigate('/leistungen') })),
+        ...Object.values(BENEFITS).flat().filter((b) => has(b.title, b.value, b.how)).map((b) => ({
+          key: `b-${b.id}`, title: b.title, sub: b.value, icon: <Coins size={18} />, go: () => navigate('/finanzen') })),
+      ].filter((h, i, all) => all.findIndex((x) => x.title === h.title) === i).slice(0, 8) },
+      { title: 'Vorschläge aus Livo', hits: (Object.entries(TEMPLATES) as [LifeEventType, (typeof TEMPLATES)[LifeEventType]][])
+        .flatMap(([type, list]) => list.map((t) => ({ type, t })))
+        .filter(({ t }) => has(t.title, t.note, checklistFor(t.title)?.join(' ')) && !tasks.some((x) => x.title === t.title || x.title === t.was))
+        .filter((x, i, all) => all.findIndex((y) => y.t.title === x.t.title) === i).slice(0, 8)
+        .map(({ type, t }) => ({
+          key: `t-${type}-${t.title}`, title: t.title, sub: `${LIFE_EVENTS[type].label} · als Aufgabe anlegen`, icon: <EventIcon type={type} />,
+          go: () => openTask(undefined, { title: t.title, note: t.note, kind: t.kind, projectId: projects.find((p) => p.type === type && !p.ownerId)?.id ?? '' }) })) },
       { title: 'In Livo', hits: PLACES.filter((p) => has(p.label, p.words)).map((p) => ({
         key: p.to, title: p.label, icon: p.to.startsWith('/einstellungen') ? <Settings size={18} /> : p.to.startsWith('/rechner') ? <Calculator size={18} /> : <FolderOpen size={18} />, go: () => navigate(p.to) })) },
     ]
@@ -71,7 +118,12 @@ export function SearchScreen() {
         <input id="search" type="search" autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="Aufgaben, Briefe, Kontakte …" enterKeyHint="search" autoComplete="off" />
         {q && <button onClick={() => setQ('')} aria-label="Suche leeren"><X size={16} /></button>}
       </div>
-      {query.length >= 2 && groups.length === 0 && <p className="muted search-none">Nichts gefunden für „{query}“.</p>}
+      {query.length >= 2 && groups.length === 0 && (
+        <div className="card pad search-ask">
+          <p className="muted">Nichts gefunden für „{query}“.</p>
+          <button className="btn" onClick={() => navigate(`/assistent?q=${encodeURIComponent(query)}`)}><Sparkles size={18} /> Frag die KI</button>
+        </div>
+      )}
       {query.length < 2 && <p className="muted search-none">Tippe mindestens zwei Buchstaben, z. B. „Kita“, „Kündigung“ oder „Elterngeld“.</p>}
       {groups.map((g) => (
         <section key={g.title}>

@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import {
-  BarChart3, Bell, Check, Crown, ChevronRight, Download, FileText, Info, MessageSquareHeart, Shield, LogOut, Moon, Pencil, ShieldCheck, Trash2, UserRound, Users,
+  BarChart3, Bell, Check, Crown, ChevronRight, Download, FileText, Info, Loader2, MessageSquareHeart, Shield, LogOut, Moon, Pencil, ShieldCheck, Trash2, UserRound, Users,
 } from 'lucide-react'
 import { AccountCard, Page, ThemeSettings } from './Screens'
 import { ProfileFields } from './Onboarding'
@@ -118,11 +118,35 @@ export function ProfileScreen() {
                 </div>
               </div>
             )}
+          <DeleteAccountRow />
         </Section>
       )}
 
       <p className="version-note">Livo · Version vom {version()} Uhr</p>
     </Page>
+  )
+}
+
+/** Konto endgültig löschen – direkt in den Einstellungen, mit klarer Rückfrage */
+function DeleteAccountRow() {
+  const { deleteAccount } = useCloud()
+  const [step, setStep] = useState<0 | 1>(0)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  if (step === 0) return <Row onClick={() => setStep(1)} icon={<Trash2 size={18} />} label="Konto löschen" danger />
+  return (
+    <div className="confirm set-confirm">
+      <p><strong>Konto wirklich löschen?</strong> Dein Konto und <strong>alle</strong> Daten – Profil, Projekte, Aufgaben, Dokumente, Finanzen und Kontakte – werden endgültig gelöscht. Das kann nicht rückgängig gemacht werden.</p>
+      <p className="muted small">Tipp: Unter „Meine Daten“ kannst du vorher alles herunterladen.</p>
+      <div className="confirm-row">
+        <button className="btn ghost" onClick={() => { setStep(0); setError('') }} disabled={busy}>Abbrechen</button>
+        <button className="btn danger" disabled={busy} onClick={async () => {
+          setBusy(true); setError('')
+          try { await deleteAccount() } catch { setError('Das Konto konnte nicht gelöscht werden. Bitte prüfe deine Internetverbindung.'); setBusy(false) }
+        }}>{busy ? <Loader2 size={18} className="spin" /> : <Trash2 size={18} />} Endgültig löschen</button>
+      </div>
+      {error && <p className="form-error">{error}</p>}
+    </div>
   )
 }
 

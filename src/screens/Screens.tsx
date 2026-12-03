@@ -13,6 +13,7 @@ import { SituationCard } from '../components/Situation'
 import { CalendarExport } from '../components/CalendarExport'
 import { EmptyState } from '../components/EmptyState'
 import { TaskSwipe } from '../components/TaskSwipe'
+import { BackOnTrack } from '../components/BackOnTrack'
 import { Tip } from '../components/Tip'
 import { ChecklistBadge } from '../components/ChecklistBadge'
 import { PullRefresh } from '../components/PullRefresh'
@@ -123,6 +124,7 @@ export function ProjectScreen() {
 
       {pt.length > 0 && <Tip id="projekt">Tippe auf eine Aufgabe für Details. Bei Behördengängen siehst du dort auch, <strong>was du mitbringen musst</strong>.</Tip>}
       {pt.length === 0 && <div className="spacer"><EmptyHint title="Noch keine Aufgaben" text="Lege deine erste Aufgabe an oder lass dir mit der KI einen Plan erstellen." onAdd={() => openTask(undefined, { projectId: p.id })} /></div>}
+      <BackOnTrack projectId={p.id} />
       <Group title="Überfällig" tasks={g.overdue} />
       <Group title="Nächste 7 Tage" tasks={g.week} />
       <Group title="Später" tasks={g.later} />
@@ -173,6 +175,7 @@ export function PlanScreen() {
       {tab === 'kalender' ? <CalendarList /> : tab === 'offen' ? (
         <>
           {openCount === 0 && <EmptyHint title={tasks.length ? 'Alles erledigt – stark!' : 'Noch keine Aufgaben'} text={tasks.length ? 'Gönn dir eine Pause. Neue Aufgaben kannst du jederzeit anlegen.' : 'Leg ein Lebensprojekt an oder erstelle deine erste Aufgabe.'} onAdd={() => openTask()} />}
+          <BackOnTrack />
           <Group title="Überfällig" tasks={g.overdue} showProject />
           <Group title="Nächste 7 Tage" tasks={g.week} showProject />
           <Group title="Später" tasks={g.later} showProject />

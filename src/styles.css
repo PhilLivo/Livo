@@ -1784,3 +1784,14 @@ h1 { letter-spacing: -0.028em; }
 .money-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; align-items: center; }
 .money-actions .btn { flex: 1 1 auto; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
 .calc-cta { text-decoration: none; color: inherit; }
+
+/* ===== WIEDER AUF KURS ===== */
+.back-on-track { display: flex; gap: 14px; align-items: flex-start; padding: 16px 16px 16px 14px; margin: 12px 0 4px;
+  border: 1px solid color-mix(in srgb, var(--orange) 35%, transparent) !important; background: color-mix(in srgb, var(--orange) 9%, var(--card)) !important; }
+.back-icon { width: 40px; height: 40px; border-radius: 13px; flex: none; display: grid; place-items: center; color: var(--orange-text); background: color-mix(in srgb, var(--orange) 16%, transparent); }
+.back-text { display: flex; flex-direction: column; gap: 6px; flex: 1; min-width: 0; }
+.back-text strong { font-size: 16.5px; }
+.back-text p { margin: 0; color: var(--muted); font-size: 14.5px; line-height: 1.45; }
+.back-text .btn { align-self: flex-start; margin-top: 6px; padding: 10px 18px; }
+.back-done { margin: 12px 0 4px; }
+.search-ask { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; } .search-ask p { margin: 0; }

@@ -11,6 +11,7 @@ import { EventArt } from '../components/ProjectArt'
 import { CountUp, useComplete, useScrollProgress } from '../components/motion'
 import { Page } from './Screens'
 import { TaskSwipe } from '../components/TaskSwipe'
+import { BackOnTrack } from '../components/BackOnTrack'
 import { Tip, tipSeen } from '../components/Tip'
 import { ChecklistBadge } from '../components/ChecklistBadge'
 import { PullRefresh } from '../components/PullRefresh'
@@ -112,6 +113,7 @@ export default function HomeScreen() {
       </section>
 
       <PlanStatus />
+      <BackOnTrack />
 
       <div className="g-h2"><h2>Deine Lebensbereiche</h2><Link to="/projekte">Alle<span className="hide-xs"> anzeigen</span> <ChevronRight size={16} /></Link></div>
       {projects.length === 0 && <p className="g-empty">Womit möchtest du starten? Livo erstellt dir direkt einen passenden Plan.</p>}
@@ -217,7 +219,13 @@ function PlanStatus() {
     imPlan: { icon: <Check size={16} />, text: 'Im Plan', cls: '' },
     hinterher: { icon: <AlertCircle size={16} />, text: `${overdue} hinterher`, cls: ' warn' },
   }[state]
-  const when = days === undefined ? 'ohne Stichtag' : days > 1 ? `noch ${days} Tage` : days === 1 ? 'morgen' : days === 0 ? 'heute' : 'Stichtag vorbei'
+  // Bei Trennung und Pflege ist das Datum der Beginn, nicht das Ziel: Ziel ist die letzte Frist
+  const startEvent = p.type === 'trennung' || p.type === 'pflege'
+  const lastDue = pt.map((t) => t.due).filter((d): d is string => !!d).sort().pop()
+  const goal = startEvent ? lastDue ?? p.date : p.date
+  const when = startEvent && days !== undefined
+    ? (days < 0 ? `seit ${-days} Tag${days === -1 ? '' : 'en'}` : days === 0 ? 'ab heute' : `beginnt in ${days} Tag${days === 1 ? '' : 'en'}`)
+    : days === undefined ? 'ohne Stichtag' : days > 1 ? `noch ${days} Tage` : days === 1 ? 'morgen' : days === 0 ? 'heute' : 'Stichtag vorbei'
 
   return (
     <button className={`card g-plan${STATE.cls}`} onClick={() => navigate(`/projekt/${p.id}`)}>
@@ -230,7 +238,7 @@ function PlanStatus() {
         <div className="g-ist" style={{ width: `${ist}%` }} />
         <div className="g-dot" style={{ left: `${Math.max(ist, 1.5)}%`, ['--to' as string]: `${Math.max(ist, 1.5)}%` }} />
       </div>
-      <div className="g-tlx"><span>Start</span><span>Du: <CountUp value={ist} /> %</span><span>{p.date ? formatDate(p.date, { day: 'numeric', month: 'short' }) : 'Ziel'}</span></div>
+      <div className="g-tlx"><span>Start</span><span>Du: <CountUp value={ist} /> %</span><span>{goal ? formatDate(goal, { day: 'numeric', month: 'short' }) : 'Ziel'}</span></div>
       <div className="g-plan-chips">
         <span><Check size={14} /> {done} erledigt</span><span><Hourglass size={14} /> {open} offen</span>{overdue > 0 && <span className="red"><AlertTriangle size={14} /> {overdue} überfällig</span>}
       </div>
