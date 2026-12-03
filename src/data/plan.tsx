@@ -23,10 +23,10 @@ export const PRICES = {
 }
 
 /** Grenzen der kostenlosen Version */
-export const FREE = { projects: 1, kiPerMonth: 5, documents: 1 }
+export const FREE = { projects: 2, kiPerMonth: 5, documents: 1 }
 
 export const FEATURE_TEXT: Record<Feature, { title: string; text: string; tier: Tier }> = {
-  projekte: { title: 'Mehrere Lebensprojekte', text: 'In der kostenlosen Version ist 1 aktives Lebensprojekt enthalten. Mit Plus planst du beliebig viele gleichzeitig.', tier: 'plus' },
+  projekte: { title: 'Mehr als 2 Lebensprojekte', text: 'In der kostenlosen Version sind 2 Lebensprojekte gleichzeitig enthalten. Mit Plus planst du beliebig viele.', tier: 'plus' },
   ki: { title: 'KI-Assistent ohne Limit', text: `Kostenlos sind ${FREE.kiPerMonth} Fragen im Monat enthalten. Mit Plus fragst du so oft du willst.`, tier: 'plus' },
   'ki-plan': { title: 'Persönliche KI-Aufgabenlisten', text: 'Livo erstellt dir aus deiner Situation einen passenden Plan – mit Plus.', tier: 'plus' },
   brief: { title: 'Briefe erklären lassen', text: `Kostenlos kannst du ${FREE.documents} Brief testen. Mit Plus erklärt dir Livo jedes Schreiben und findet alle Fristen.`, tier: 'plus' },

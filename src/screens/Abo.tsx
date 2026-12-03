@@ -8,7 +8,7 @@ const euro = (n: number) => n.toLocaleString('de-DE', { style: 'currency', curre
 
 const FEATURES: { text: string; free: boolean | string; plus: boolean | string; familie: boolean | string }[] = [
   { text: 'Aufgaben, Plan, Kalender & „Im Plan“', free: true, plus: true, familie: true },
-  { text: 'Lebensprojekte', free: '1', plus: 'unbegrenzt', familie: 'unbegrenzt' },
+  { text: 'Lebensprojekte', free: '2', plus: 'unbegrenzt', familie: 'unbegrenzt' },
   { text: 'KI-Assistent', free: `${FREE.kiPerMonth}/Monat`, plus: true, familie: true },
   { text: 'KI-Aufgabenlisten', free: false, plus: true, familie: true },
   { text: 'Briefe erklären', free: `${FREE.documents} zum Testen`, plus: true, familie: true },
