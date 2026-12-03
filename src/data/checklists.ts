@@ -2,7 +2,8 @@
  * „Was muss ich mitbringen?“ – Unterlagen je Aufgabe (passend zum Titel).
  * Allgemeine Orientierung; die zuständige Stelle kann mehr verlangen.
  */
-import { markSettingsChanged } from './settingsEvents'
+import { useEffect, useState } from 'react'
+import { markSettingsChanged, SETTINGS_EVENT } from './settingsEvents'
 
 const LISTS: [RegExp, string[]][] = [
   [/kfz ummeld/i, ['Personalausweis', 'Zulassungsbescheinigung Teil I (Fahrzeugschein)', 'Bei neuem Kennzeichen: alte Kennzeichen', 'Termin, falls die Stelle das verlangt']],
@@ -40,4 +41,18 @@ export function loadChecks(taskId: string): string[] {
 export function saveChecks(taskId: string, done: string[]) {
   try { localStorage.setItem(key(taskId), JSON.stringify(done)) } catch { /* egal */ }
   markSettingsChanged()
+}
+
+/** Fortschritt der Unterlagen-Liste einer Aufgabe; aktualisiert sich beim Abhaken. */
+export function useChecklistProgress(taskId: string, title: string): { done: number; total: number } | null {
+  const items = checklistFor(title)
+  const [, tick] = useState(0)
+  useEffect(() => {
+    const on = () => tick((n) => n + 1)
+    window.addEventListener(SETTINGS_EVENT, on)
+    return () => window.removeEventListener(SETTINGS_EVENT, on)
+  }, [])
+  if (!items) return null
+  const done = loadChecks(taskId).filter((x) => items.includes(x)).length
+  return { done, total: items.length }
 }

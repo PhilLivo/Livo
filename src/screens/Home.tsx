@@ -11,6 +11,8 @@ import { EventArt } from '../components/ProjectArt'
 import { CountUp, useComplete, useScrollProgress } from '../components/motion'
 import { Page } from './Screens'
 import { TaskSwipe } from '../components/TaskSwipe'
+import { Tip, tipSeen } from '../components/Tip'
+import { ChecklistBadge } from '../components/ChecklistBadge'
 import { PullRefresh } from '../components/PullRefresh'
 import { addDays, daysUntil, dueText, formatDate, todayISO } from '../data/templates'
 import { AlertCircle, AlertTriangle, CheckCheck, Hourglass, TrendingUp } from 'lucide-react'
@@ -127,7 +129,8 @@ export default function HomeScreen() {
       </div>
 
       <div className="g-h2"><h2>Deine nächsten Aufgaben</h2><Link to="/plan"><i className="g-live" />{todayCount ? 'Heute' : 'Alle'} <ChevronRight size={16} /></Link></div>
-      <div className="task-list">
+      {open.length > 0 && <Tip id="wischen">Wische eine Aufgabe <strong>nach rechts</strong>, um sie abzuhaken. <strong>Nach links</strong> kannst du sie auf morgen schieben oder löschen.</Tip>}
+      <div className={`task-list${open.length > 0 && !tipSeen('wischen') ? ' swipe-demo' : ''}`}>
         {open.slice(0, 3).map((t) => <NextTask key={t.id} t={t} />)}
         {open.length === 0 && (
           <button className="card g-task" onClick={() => openTask()}>
@@ -269,6 +272,7 @@ function NextTask({ t }: { t: Task }) {
       <button className="g-task-txt" onClick={() => openTask(t)}>
         <strong>{t.title}</strong>
         <span className={n !== undefined && n < 0 ? 'red' : ''}><CalendarDays size={15} /> {when}</span>
+        <ChecklistBadge t={t} />
       </button>
       <button className="g-task-go" onClick={() => openTask(t)} aria-label="Öffnen"><ChevronRight size={20} /></button>
     </div>

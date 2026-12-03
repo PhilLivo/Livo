@@ -1734,3 +1734,29 @@ h1 { letter-spacing: -0.028em; }
 /* 7. Weiß im dunklen Modus etwas weicher */
 :root[data-theme="dark"] { --text: #eaeeec; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --text: #eaeeec; } }
+
+/* ===== UNTERLAGEN-FORTSCHRITT AN AUFGABEN ===== */
+.cl-badge { display: inline-flex !important; align-items: center; gap: 5px; align-self: flex-start; margin-top: 6px; padding: 3px 9px; border-radius: 99px;
+  font-size: 12.5px !important; font-weight: 600; color: var(--muted) !important; background: color-mix(in srgb, var(--text) 7%, transparent); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.cl-badge.full { color: var(--mint) !important; background: color-mix(in srgb, var(--mint) 14%, transparent); }
+.g-task-txt .cl-badge svg { display: inline !important; }
+
+/* ===== TIPPS BEIM ERSTEN MAL ===== */
+.tip { position: relative; display: grid; grid-template-columns: auto 1fr; gap: 6px 12px; align-items: start; padding: 14px 40px 12px 14px; margin: 4px 0 12px;
+  border-radius: 18px; background: color-mix(in srgb, var(--mint) 12%, var(--card)); border: 1px solid color-mix(in srgb, var(--mint) 28%, transparent);
+  animation: tip-in .45s cubic-bezier(.3, 1.3, .5, 1); }
+.tip-icon { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; color: var(--mint); background: color-mix(in srgb, var(--mint) 16%, transparent); grid-row: span 2; }
+.tip p { margin: 0; font-size: 14.5px; line-height: 1.45; color: var(--text); }
+.tip strong { color: var(--mint); font-weight: 600; }
+.tip-ok { justify-self: start; font-size: 14px; font-weight: 600; color: var(--mint); padding: 6px 0 2px; }
+.tip-x { position: absolute; top: 8px; right: 8px; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; color: var(--muted); }
+@keyframes tip-in { from { opacity: 0; transform: translateY(6px); } }
+/* Kleine Vorführung: die erste Aufgabe wischt kurz an */
+.swipe-demo > .swipe:first-child .swipe-content { animation: swipe-demo 2.4s ease-in-out 1s 2; }
+.swipe-demo > .swipe:first-child .swipe-done { animation: swipe-demo-bg 2.4s ease-in-out 1s 2; }
+@keyframes swipe-demo { 0%, 100% { transform: translateX(0); } 20%, 35% { transform: translateX(78px); } 55% { transform: translateX(0); } 70%, 82% { transform: translateX(-64px); } }
+@keyframes swipe-demo-bg { 0%, 12%, 45%, 100% { opacity: 0; } 20%, 35% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .tip { animation: none; } .swipe-demo > .swipe:first-child .swipe-content, .swipe-demo > .swipe:first-child .swipe-done { animation: none; } }
+.swipe-demo > .swipe:first-child .swipe-actions { animation: swipe-demo-act 2.4s ease-in-out 1s 2; }
+@keyframes swipe-demo-act { 0%, 62%, 90%, 100% { opacity: 0; } 70%, 82% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .swipe-demo > .swipe:first-child .swipe-actions { animation: none; } }

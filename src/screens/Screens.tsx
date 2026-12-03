@@ -13,6 +13,8 @@ import { SituationCard } from '../components/Situation'
 import { CalendarExport } from '../components/CalendarExport'
 import { EmptyState } from '../components/EmptyState'
 import { TaskSwipe } from '../components/TaskSwipe'
+import { Tip } from '../components/Tip'
+import { ChecklistBadge } from '../components/ChecklistBadge'
 import { PullRefresh } from '../components/PullRefresh'
 import { usePlan } from '../data/plan'
 import { AssigneeChip, People } from '../components/People'
@@ -56,6 +58,7 @@ export function TaskRow({ t, showProject }: { t: Task; showProject?: boolean }) 
         <div className="task-body">
           <h4>{t.title}</h4>
           <p>{done ? 'Erledigt' : dueText(t.due)}{project ? ` · ${project.title}` : ''}</p>
+          <ChecklistBadge t={t} />
         </div>
         <AssigneeChip task={t} />
         {!done && <StatusPill task={t} />}
@@ -118,6 +121,7 @@ export function ProjectScreen() {
 
       <button className="btn ghost block" onClick={() => openTask(undefined, { projectId: p.id })}><Plus size={18} /> Aufgabe selbst hinzufügen</button>
 
+      {pt.length > 0 && <Tip id="projekt">Tippe auf eine Aufgabe für Details. Bei Behördengängen siehst du dort auch, <strong>was du mitbringen musst</strong>.</Tip>}
       {pt.length === 0 && <div className="spacer"><EmptyHint title="Noch keine Aufgaben" text="Lege deine erste Aufgabe an oder lass dir mit der KI einen Plan erstellen." onAdd={() => openTask(undefined, { projectId: p.id })} /></div>}
       <Group title="Überfällig" tasks={g.overdue} />
       <Group title="Nächste 7 Tage" tasks={g.week} />
@@ -160,6 +164,7 @@ export function PlanScreen() {
   return (
     <Page title="Plan" action={<button className="icon-btn head-action" onClick={() => navigate('/suche')} aria-label="Suchen"><Search size={20} /></button>}>
       <PullRefresh />
+      <Tip id="plan">Mit der <strong>Lupe</strong> oben rechts findest du alles. Ziehst du ganz oben <strong>nach unten</strong>, lädt Livo die neuesten Daten.</Tip>
       <div className="seg seg3">
         <button className={tab === 'offen' ? 'on' : ''} onClick={() => setTab('offen')}>Offen ({openCount})</button>
         <button className={tab === 'kalender' ? 'on' : ''} onClick={() => setTab('kalender')}>Kalender</button>
