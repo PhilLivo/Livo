@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Camera, ArrowLeft, ArrowRight } from 'lucide-react'
 import { LogoMark } from '../components/Logo'
@@ -61,6 +61,7 @@ export default function Onboarding({ skipWelcome = false }: { skipWelcome?: bool
   const { saveProfile, addProject } = useStore()
   const navigate = useNavigate()
   const [step, setStep] = useState(skipWelcome ? 1 : 0)
+  useEffect(() => { window.scrollTo(0, 0) }, [step])
   const [profile, setProfile] = useState<Omit<Profile, 'createdAt'>>({ name: '' })
   const [error, setError] = useState('')
   const [type, setType] = useState<LifeEventType>('umzug')
@@ -87,7 +88,7 @@ export default function Onboarding({ skipWelcome = false }: { skipWelcome?: bool
       {step === 0 && (
         <section className="ob-body">
           <h1>Willkommen bei Livo</h1>
-          <p className="ob-lead">Dein Begleiter für Umzug, Geburt, Hochzeit, Jobwechsel und Trennung. Wir planen jeden Schritt mit dir, mit Fristen, Erinnerungen und Hilfe bei Behördenkram.</p>
+          <p className="ob-lead">Dein Begleiter für die großen Momente im Leben – vom Umzug über die Geburt bis zur Rente. Wir planen jeden Schritt mit dir, mit Fristen, Erinnerungen und Hilfe bei Behördenkram.</p>
           <button className="btn block big" onClick={() => setStep(1)}>Profil erstellen <ArrowRight size={20} /></button>
           <p className="ob-small">Deine Daten bleiben vorerst nur auf diesem Gerät gespeichert.</p>
         </section>

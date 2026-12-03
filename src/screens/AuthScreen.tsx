@@ -67,7 +67,7 @@ export default function AuthScreen({ startMode = 'signup' }: { startMode?: 'sign
             ? 'Melde dich mit deiner E-Mail-Adresse und deinem Passwort an.'
             : hasLocalData
               ? 'Erstelle ein Konto, damit deine Projekte und Aufgaben sicher online gespeichert sind. Alles, was du schon eingetragen hast, wird übernommen.'
-              : 'Dein Begleiter für Umzug, Geburt, Hochzeit, Jobwechsel und Trennung. Erstelle ein Konto, damit deine Daten auf allen Geräten sicher sind.'}
+              : 'Dein Begleiter für die großen Momente im Leben – vom Umzug bis zur Rente. Erstelle ein Konto, damit deine Daten auf allen Geräten sicher sind.'}
         </p>
 
         <div className="seg">

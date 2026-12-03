@@ -279,7 +279,8 @@ export function DocumentsScreen() {
 
   const analyse = async (list = files) => {
     if (!list.length) return
-    if (documents.length >= FREE.documents && !plan.require('brief')) return
+    const thisMonth = new Date().toISOString().slice(0, 7)
+    if (documents.filter((d) => d.createdAt?.startsWith(thisMonth)).length >= FREE.documents && !plan.require('brief')) return
     setBusy(true); setError(null)
     try {
       const text = await askAi({

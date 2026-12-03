@@ -29,7 +29,7 @@ export const FEATURE_TEXT: Record<Feature, { title: string; text: string; tier: 
   projekte: { title: 'Mehr als 2 Lebensprojekte', text: 'In der kostenlosen Version sind 2 Lebensprojekte gleichzeitig enthalten. Mit Plus planst du beliebig viele.', tier: 'plus' },
   ki: { title: 'KI-Assistent ohne Limit', text: `Kostenlos sind ${FREE.kiPerMonth} Fragen im Monat enthalten. Mit Plus fragst du so oft du willst.`, tier: 'plus' },
   'ki-plan': { title: 'Persönliche KI-Aufgabenlisten', text: 'Livo erstellt dir aus deiner Situation einen passenden Plan – mit Plus.', tier: 'plus' },
-  brief: { title: 'Briefe erklären lassen', text: `Kostenlos kannst du ${FREE.documents} Brief testen. Mit Plus erklärt dir Livo jedes Schreiben und findet alle Fristen.`, tier: 'plus' },
+  brief: { title: 'Briefe erklären lassen', text: `Kostenlos erklärt dir Livo ${FREE.documents} Brief pro Monat. Mit Plus erklärt dir Livo jedes Schreiben und findet alle Fristen.`, tier: 'plus' },
   aemter: { title: 'Ämtersuche vor Ort', text: 'Zuständige Stellen mit Adresse, Öffnungszeiten und Terminbuchung – mit Plus.', tier: 'plus' },
   kosten: { title: 'Kosten mit KI schätzen', text: 'Livo schätzt typische Kosten für deine Situation – mit Plus.', tier: 'plus' },
   familie: { title: 'Gemeinsam planen', text: 'Lade bis zu 5 Personen ein und teilt Projekte, Aufgaben und Finanzen – mit Livo Familie.', tier: 'familie' },

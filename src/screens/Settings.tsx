@@ -69,7 +69,7 @@ export function ProfileScreen() {
       </Link>
 
       <div className="stats">
-        <div className="card stat"><strong>{projects.length}</strong><span>Projekte</span></div>
+        <div className="card stat"><strong>{projects.length}</strong><span>{projects.length === 1 ? 'Projekt' : 'Projekte'}</span></div>
         <div className="card stat"><strong>{tasks.length - done}</strong><span>Offen</span></div>
         <div className="card stat"><strong>{done}</strong><span>Erledigt</span></div>
       </div>
@@ -259,7 +259,7 @@ function InfoPage() {
       <div className="card pad info-card">
         <img src="./icon-192.png" alt="" className="info-logo" />
         <h3>Livo – Dein Leben. Unser Plan.</h3>
-        <p className="muted">Dein Begleiter für Umzug, Geburt, Hochzeit, Jobwechsel und Trennung.</p>
+        <p className="muted">Dein Begleiter für die großen Momente im Leben – vom Umzug über die Geburt bis zur Rente.</p>
         <p className="muted small">Version vom {version()} Uhr</p>
       </div>
       <div className="card pad">

@@ -22,7 +22,7 @@ export function RechnerScreen() {
     <Page title="Rechner">
       <p className="muted fam-intro">Schnelle Antworten auf die häufigsten Fragen rund um deine Lebensereignisse.</p>
       <div className="card set-group">
-        {RECHNER.map(({ to, label, sub, icon: Icon, ready }) => ready ? (
+        {RECHNER.filter((r) => r.ready).map(({ to, label, sub, icon: Icon, ready }) => ready ? (
           <Link key={label} to={to} className="set-row">
             <span className="set-icon tone-green"><Icon size={18} /></span>
             <span className="set-label">{label}<small className="set-sub">{sub}</small></span>

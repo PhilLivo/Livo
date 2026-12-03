@@ -11,7 +11,7 @@ const FEATURES: { text: string; free: boolean | string; plus: boolean | string; 
   { text: 'Lebensprojekte', free: '2', plus: 'unbegrenzt', familie: 'unbegrenzt' },
   { text: 'KI-Assistent', free: `${FREE.kiPerMonth}/Monat`, plus: true, familie: true },
   { text: 'KI-Aufgabenlisten', free: false, plus: true, familie: true },
-  { text: 'Briefe erklären', free: `${FREE.documents} zum Testen`, plus: true, familie: true },
+  { text: 'Briefe erklären', free: `${FREE.documents}/Monat`, plus: true, familie: true },
   { text: 'Ämtersuche vor Ort', free: false, plus: true, familie: true },
   { text: 'Kosten mit KI schätzen', free: false, plus: true, familie: true },
   { text: 'Erinnerungen', free: '2× am Tag', plus: 'bis 7× am Tag', familie: 'bis 7× am Tag' },
