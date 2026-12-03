@@ -10,6 +10,8 @@ import { LogoMark } from '../components/Logo'
 import { EventArt } from '../components/ProjectArt'
 import { CountUp, useComplete, useScrollProgress } from '../components/motion'
 import { Page } from './Screens'
+import { TaskSwipe } from '../components/TaskSwipe'
+import { PullRefresh } from '../components/PullRefresh'
 import { addDays, daysUntil, dueText, formatDate, todayISO } from '../data/templates'
 
 function greeting() {
@@ -88,6 +90,7 @@ export default function HomeScreen() {
 
   return (
     <div className="screen home-g">
+      <PullRefresh />
       <div className={`nav-compact home${scrollP > 0.98 ? ' solid' : ''}`} style={{ ['--p' as string]: scrollP }} aria-hidden={scrollP < 0.5} inert={scrollP < 0.5}>
         <LogoMark size={26} />
         <span className="nav-title">{greeting()}, {firstName}</span>
@@ -259,6 +262,7 @@ function NextTask({ t }: { t: Task }) {
   const n = t.due ? daysUntil(t.due) : undefined
   const when = n === undefined ? 'Ohne Frist' : n < 0 ? 'Überfällig' : n === 0 ? 'Heute' : n === 1 ? 'Morgen' : dueText(t.due)
   return (
+    <TaskSwipe t={t} onComplete={() => complete(t)}>
     <div className={`card g-task${leaving === t.id ? ' leaving' : ''}`}>
       <button className={`g-check${leaving === t.id ? ' on' : ''}`} onClick={() => complete(t)} aria-label="Als erledigt markieren">{leaving === t.id && <Check size={16} strokeWidth={3} />}</button>
       <button className="g-task-txt" onClick={() => openTask(t)}>
@@ -267,6 +271,7 @@ function NextTask({ t }: { t: Task }) {
       </button>
       <button className="g-task-go" onClick={() => openTask(t)} aria-label="Öffnen"><ChevronRight size={20} /></button>
     </div>
+    </TaskSwipe>
   )
 }
 

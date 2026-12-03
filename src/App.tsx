@@ -11,6 +11,7 @@ import { CloudProvider, cloudEnabled, useCloud } from './data/cloud'
 import { useSettingsSync } from './data/settings'
 import { LogoMark } from './components/Logo'
 import { HomeSkeleton, PageSkeleton } from './components/Skeleton'
+import { ToastHost } from './components/Toast'
 import { disablePush, loadPushSettings } from './push'
 
 // Größere Bereiche erst laden, wenn sie gebraucht werden (schnellerer Start)
@@ -44,6 +45,7 @@ const DocumentDetailScreen = lazy(() => load.ai().then((m) => ({ default: m.Docu
 const RechnerScreen = lazy(() => load.rechner().then((m) => ({ default: m.RechnerScreen })))
 const ElterngeldScreen = lazy(() => load.rechner().then((m) => ({ default: m.ElterngeldScreen })))
 const LettersScreen = lazy(() => load.letters().then((m) => ({ default: m.LettersScreen })))
+const SearchScreen = lazy(() => import('./screens/Search').then((m) => ({ default: m.SearchScreen })))
 const LetterScreen = lazy(() => load.letters().then((m) => ({ default: m.LetterScreen })))
 
 /** Nach dem Start im Hintergrund vorladen: später sofort da und auch offline nutzbar */
@@ -85,7 +87,7 @@ function PageTransition({ children }: { children: React.ReactNode }) {
 
 /** Welcher Tab gehört zur aktuellen Seite? (Unterseiten zählen zu ihrem Bereich) */
 function activeTab(path: string) {
-  if (path.startsWith('/plan') || path.startsWith('/kalender')) return 1
+  if (path.startsWith('/plan') || path.startsWith('/kalender') || path.startsWith('/suche')) return 1
   if (path.startsWith('/assistent')) return 2
   if (path.startsWith('/profil') || path.startsWith('/einstellungen')) return 3
   return 0
@@ -155,6 +157,7 @@ function Gate() {
       <PushProvider>
       <div className="app">
         <ScrollToTop />
+        <ToastHost />
         <main>
           <PageTransition>
           <Suspense fallback={<PageSkeleton />}>
@@ -175,6 +178,7 @@ function Gate() {
             <Route path="/profil" element={<ProfileScreen />} />
             <Route path="/rechner" element={<RechnerScreen />} />
             <Route path="/briefe" element={<LettersScreen />} />
+            <Route path="/suche" element={<SearchScreen />} />
             <Route path="/briefe/:id" element={<LetterScreen />} />
             <Route path="/rechner/elterngeld" element={<ElterngeldScreen />} />
             <Route path="/einstellungen/abo" element={<AboScreen />} />

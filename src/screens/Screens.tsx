@@ -1,9 +1,9 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom'
-import { ArrowLeft, Baby, Check, ChevronRight, Pencil, Plus, Sparkles, Users } from 'lucide-react'
+import { ArrowLeft, Baby, Check, ChevronLeft, ChevronRight, Pencil, Plus, Search, Sparkles, Users } from 'lucide-react'
 import { useSheets } from '../components/Sheets'
 import { Bar, StatusPill } from '../components/ui'
-import { LIFE_EVENTS, useStore, type Project, type Task } from '../data/store'
+import { LIFE_EVENTS, useStore, type Task } from '../data/store'
 import { daysUntil, dueText, formatDate } from '../data/templates'
 import { byUrgency, ProjectArt } from './Home'
 import { ACCENTS, BACKGROUNDS, loadAccent, saveAccent, type Accent, loadBackground, loadTheme, saveBackground, saveTheme, type Background, type ThemeMode } from '../theme'
@@ -12,6 +12,8 @@ import { useComplete, useScrollProgress } from '../components/motion'
 import { SituationCard } from '../components/Situation'
 import { CalendarExport } from '../components/CalendarExport'
 import { EmptyState } from '../components/EmptyState'
+import { TaskSwipe } from '../components/TaskSwipe'
+import { PullRefresh } from '../components/PullRefresh'
 import { usePlan } from '../data/plan'
 import { AssigneeChip, People } from '../components/People'
 import { authErrorText, cloudEnabled, MIN_PASSWORD, supabase, useCloud } from '../data/cloud'
@@ -44,6 +46,7 @@ export function TaskRow({ t, showProject }: { t: Task; showProject?: boolean }) 
   const done = t.status === 'erledigt' || leaving === t.id
   const project = showProject ? projects.find((p) => p.id === t.projectId) : undefined
   return (
+    <TaskSwipe t={t} onComplete={() => complete(t)}>
     <div className={`card row${done ? ' done' : ''}${leaving === t.id ? ' leaving' : ''}`}>
       <button className={`check${done ? ' on' : ''}`} onClick={() => complete(t)} aria-label={done ? 'Als offen markieren' : 'Als erledigt markieren'}>
         {done && <Check size={16} strokeWidth={3} />}
@@ -57,6 +60,7 @@ export function TaskRow({ t, showProject }: { t: Task; showProject?: boolean }) 
         {!done && <StatusPill task={t} />}
       </button>
     </div>
+    </TaskSwipe>
   )
 }
 
@@ -143,6 +147,7 @@ export function ProjectScreen() {
 
 export function PlanScreen() {
   const { tasks } = useStore()
+  const navigate = useNavigate()
   const { openTask } = useSheets()
   const [params, setParams] = useSearchParams()
   const tab = (params.get('ansicht') as 'offen' | 'kalender' | 'erledigt' | null) ?? 'offen'
@@ -152,7 +157,8 @@ export function PlanScreen() {
   const openCount = tasks.length - done.length
 
   return (
-    <Page title="Plan">
+    <Page title="Plan" action={<button className="icon-btn head-action" onClick={() => navigate('/suche')} aria-label="Suchen"><Search size={20} /></button>}>
+      <PullRefresh />
       <div className="seg seg3">
         <button className={tab === 'offen' ? 'on' : ''} onClick={() => setTab('offen')}>Offen ({openCount})</button>
         <button className={tab === 'kalender' ? 'on' : ''} onClick={() => setTab('kalender')}>Kalender</button>
@@ -174,35 +180,76 @@ export function PlanScreen() {
   )
 }
 
+const WEEKDAYS = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So']
+const isoOf = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+
+/** Monatskalender mit Punkten an Tagen mit Fristen; darunter die Aufgaben des gewählten Tages */
 function CalendarList() {
   const { tasks, projects } = useStore()
   const { openTask } = useSheets()
-  const items: { day: string; task?: Task; project?: Project }[] = [
-    ...tasks.filter((t) => t.due && t.status !== 'erledigt').map((t) => ({ day: t.due!, task: t })),
-    ...projects.filter((p) => p.date).map((p) => ({ day: p.date!, project: p })),
-  ].sort((a, b) => a.day.localeCompare(b.day))
-  const byDay = new Map<string, typeof items>()
-  items.forEach((i) => byDay.set(i.day, [...(byDay.get(i.day) ?? []), i]))
+  const today = isoOf(new Date())
+  const open = tasks.filter((t) => t.due && t.status !== 'erledigt')
+  const byDay = new Map<string, Task[]>()
+  open.forEach((t) => byDay.set(t.due!, [...(byDay.get(t.due!) ?? []), t]))
+  const milestones = new Map(projects.filter((p) => p.date).map((p) => [p.date!, p]))
+  // Start: heute, falls dort etwas ist, sonst der nächste Tag mit Fristen
+  const firstBusy = [...byDay.keys()].filter((d) => d >= today).sort()[0]
+  const [selected, setSelected] = useState(byDay.has(today) || !firstBusy ? today : firstBusy)
+  const [month, setMonth] = useState(() => { const d = new Date(`${selected}T12:00:00`); return new Date(d.getFullYear(), d.getMonth(), 1) })
+
+  const first = new Date(month.getFullYear(), month.getMonth(), 1)
+  const offset = (first.getDay() + 6) % 7 // Montag zuerst
+  const days = new Date(month.getFullYear(), month.getMonth() + 1, 0).getDate()
+  const cells: (string | null)[] = [...Array(offset).fill(null), ...Array.from({ length: days }, (_, i) => isoOf(new Date(month.getFullYear(), month.getMonth(), i + 1)))]
+  while (cells.length % 7) cells.push(null)
+  const shift = (n: number) => setMonth(new Date(month.getFullYear(), month.getMonth() + n, 1))
+  const list = byDay.get(selected) ?? []
+  const ms = milestones.get(selected)
+  const overdue = open.filter((t) => t.due! < today)
 
   return (
     <>
-      {byDay.size === 0 && <EmptyHint title="Keine Termine" text="Aufgaben mit Frist erscheinen hier im Kalender." onAdd={() => openTask()} />}
-      {[...byDay].map(([day, list]) => (
-        <div key={day}>
-          <h2 className={`section-title small${daysUntil(day) < 0 ? ' overdue' : ''}`}>
-            {formatDate(day, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}
-          </h2>
-          <div className="task-list">
-            {list.map((i) => i.task
-              ? <TaskRow key={i.task.id} t={i.task} showProject />
-              : <div key={i.project!.id} className="card row milestone">{LIFE_EVENTS[i.project!.type].emoji} <strong>{i.project!.title}</strong> · Stichtag</div>)}
-          </div>
+      <div className="card cal">
+        <div className="cal-head">
+          <button className="icon-btn" onClick={() => shift(-1)} aria-label="Voriger Monat"><ChevronLeft size={20} /></button>
+          <strong>{month.toLocaleDateString('de-DE', { month: 'long', year: 'numeric' })}</strong>
+          <button className="icon-btn" onClick={() => shift(1)} aria-label="Nächster Monat"><ChevronRight size={20} /></button>
         </div>
-      ))}
+        <div className="cal-grid" role="grid">
+          {WEEKDAYS.map((w) => <span key={w} className="cal-wd">{w}</span>)}
+          {cells.map((d, i) => d ? (
+            <button key={d} role="gridcell" aria-selected={d === selected} aria-label={`${formatDate(d, { weekday: 'long', day: 'numeric', month: 'long' })}${byDay.get(d) ? `, ${byDay.get(d)!.length} Aufgaben` : ''}`}
+              className={`cal-day${d === today ? ' today' : ''}${d === selected ? ' sel' : ''}${d < today ? ' past' : ''}`} onClick={() => setSelected(d)}>
+              <span>{Number(d.slice(8))}</span>
+              <i className="cal-dots">
+                {byDay.get(d)?.slice(0, 3).map((t) => <b key={t.id} className={d < today ? 'late' : ''} />)}
+                {milestones.has(d) && <b className="ms" />}
+              </i>
+            </button>
+          ) : <span key={`x${i}`} />)}
+        </div>
+        {month.getMonth() !== new Date().getMonth() || month.getFullYear() !== new Date().getFullYear()
+          ? <button className="link-btn center cal-today" onClick={() => { const n = new Date(); setMonth(new Date(n.getFullYear(), n.getMonth(), 1)); setSelected(today) }}>Heute</button> : null}
+      </div>
+
+      <h2 className={`section-title small${selected < today && list.length ? ' overdue' : ''}`}>
+        {selected === today ? 'Heute' : formatDate(selected, { weekday: 'long', day: 'numeric', month: 'long' })}
+      </h2>
+      <div className="task-list">
+        {ms && <div className="card row milestone">{LIFE_EVENTS[ms.type].emoji} <strong>{ms.title}</strong> · Stichtag</div>}
+        {list.map((t) => <TaskRow key={t.id} t={t} showProject />)}
+        {!list.length && !ms && <p className="muted cal-none">Keine Fristen an diesem Tag.</p>}
+      </div>
+      {overdue.length > 0 && selected >= today && (
+        <>
+          <h2 className="section-title small overdue">Überfällig ({overdue.length})</h2>
+          <div className="task-list">{overdue.map((t) => <TaskRow key={t.id} t={t} showProject />)}</div>
+        </>
+      )}
+      {open.length === 0 && <EmptyHint title="Keine Termine" text="Aufgaben mit Frist erscheinen hier im Kalender." onAdd={() => openTask()} />}
     </>
   )
 }
-
 
 function syncText(status: ReturnType<typeof useCloud>['status'], last: Date | null) {
   if (status === 'syncing') return 'Wird gespeichert …'
