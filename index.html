@@ -46,11 +46,20 @@
       html[data-theme="light"] { background: #f3f6f4; color-scheme: light; }
       #boot { position: fixed; inset: 0; display: grid; place-items: center; }
       #boot svg { width: 72px; height: 72px; }
+      /* Start-Logo in der gewählten Farbe (hell/dunkel) */
+      #boot { --b1: #5ee6a8; --b2: #17845a; --b3: #3ddc97; --b4: #0f6a46; }
+      html[data-theme="dark"]:not([data-accent]) #boot { --b1: #72d4ab; --b2: #1f7d58; --b3: #55c99c; --b4: #155f43; }
+      @media (prefers-color-scheme: dark) { html:not([data-theme="light"]):not([data-accent]) #boot { --b1: #72d4ab; --b2: #1f7d58; --b3: #55c99c; --b4: #155f43; } }
+      html[data-accent="blau"] #boot { --b1: #7db8ff; --b2: #1d5fc4; --b3: #5aa2ff; --b4: #164a9a; }
+      html[data-accent="pink"] #boot { --b1: #ff8fc0; --b2: #b8236a; --b3: #ff6fae; --b4: #8f1a52; }
+      html[data-accent="schwarz"] #boot { --b1: #5b625e; --b2: #0d0f0e; --b3: #2a2e2c; --b4: #000000; }
+      html[data-theme="dark"][data-accent="schwarz"] #boot { --b1: #ffffff; --b2: #9aa29e; --b3: #f1f4f2; --b4: #8a918d; }
+      @media (prefers-color-scheme: dark) { html:not([data-theme="light"])[data-accent="schwarz"] #boot { --b1: #ffffff; --b2: #9aa29e; --b3: #f1f4f2; --b4: #8a918d; } }
     </style>
     <title>Livo – Dein Leben. Unser Plan.</title>
   </head>
   <body>
-    <div id="root"><div id="boot" aria-hidden="true"><svg viewBox="0 0 64 64"><defs><linearGradient id="ba" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5ee6a8"/><stop offset="1" stop-color="#17845a"/></linearGradient><linearGradient id="bb" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3ddc97"/><stop offset="1" stop-color="#0f6a46"/></linearGradient></defs><path d="M6 10c16 2 26 14 24 34-14-2-26-14-24-34z" fill="url(#ba)"/><path d="M58 12c-2 20-12 34-30 40 0-18 12-34 30-40z" fill="url(#bb)"/><circle cx="33" cy="9" r="5" fill="#3ddc97"/><path d="M22 18c5 6 12 7 20 0" stroke="#3ddc97" stroke-width="5" stroke-linecap="round" fill="none"/></svg></div></div>
+    <div id="root"><div id="boot" aria-hidden="true"><svg viewBox="0 0 64 64"><defs><linearGradient id="ba" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--b1)"/><stop offset="1" style="stop-color:var(--b2)"/></linearGradient><linearGradient id="bb" x1="1" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--b3)"/><stop offset="1" style="stop-color:var(--b4)"/></linearGradient></defs><path d="M6 10c16 2 26 14 24 34-14-2-26-14-24-34z" fill="url(#ba)"/><path d="M58 12c-2 20-12 34-30 40 0-18 12-34 30-40z" fill="url(#bb)"/><circle cx="33" cy="9" r="5" style="fill:var(--b3)"/><path d="M22 18c5 6 12 7 20 0" style="stroke:var(--b3)" stroke-width="5" stroke-linecap="round" fill="none"/></svg></div></div>
     <!-- Damit Netlify das Kontaktformular erkennt (wird nicht angezeigt) -->
     <form name="kontakt" data-netlify="true" netlify-honeypot="bot-field" hidden>
       <input name="name" /><input name="email" /><textarea name="nachricht"></textarea><input name="bot-field" />
