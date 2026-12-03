@@ -81,6 +81,13 @@ export interface DocumentResult {
   fristen: { titel: string; datum: string | null; beschreibung: string }[]
   naechsteSchritte: string[]
   dringlichkeit: 'hoch' | 'mittel' | 'niedrig'
+  // ab Dezember 2026 (ältere Dokumente haben diese Felder nicht)
+  art?: 'bescheid' | 'rechnung' | 'mahnung' | 'vertrag' | 'kuendigung' | 'termin' | 'information' | 'sonstiges'
+  aktenzeichen?: string
+  briefdatum?: string | null
+  widerspruch?: boolean
+  amt?: string
+  lebensbereich?: string
 }
 
 // ---------- Dateien für Uploads vorbereiten ----------

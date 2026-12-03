@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Baby, Calculator, CalendarClock, Check, ChevronRight, ExternalLink, Info, Minus, Plus, Scale, Wallet } from 'lucide-react'
+import { Coins, Baby, Calculator, CalendarClock, Check, ChevronRight, ExternalLink, Info, Minus, Plus, Scale, Wallet } from 'lucide-react'
 import { Page } from './Screens'
 import { CountUp } from '../components/motion'
 import { berechneElterngeld, ELTERNGELD, type ElterngeldInput } from '../data/elterngeld'
@@ -10,6 +10,7 @@ import { Lightbulb } from 'lucide-react'
 const eur = (n: number, digits = 0) => new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR', maximumFractionDigits: digits, minimumFractionDigits: digits }).format(n)
 
 const RECHNER = [
+  { to: '/leistungen', label: 'Geld, das dir zusteht', sub: 'Welche Leistungen kann ich beantragen?', icon: Coins, ready: true },
   { to: '/rechner/elterngeld', label: 'Elterngeld', sub: 'Wie viel bekomme ich?', icon: Baby, ready: true },
   { to: '', label: 'Fristen-Check', sub: 'Was ist wann fällig?', icon: CalendarClock, ready: false },
   { to: '', label: 'Steuerklassen nach der Hochzeit', sub: '3/5 oder 4/4?', icon: Wallet, ready: false },

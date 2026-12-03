@@ -1,5 +1,5 @@
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
-import { ArrowRight, Baby, Briefcase, ChevronRight, CalendarDays, FileText, Gem, Handshake, Home, FolderOpen, Users, FileSignature, Landmark, Plus, Sparkle, Wallet, Check, BookUser as Contact, Calculator, KeyRound, GraduationCap, Sunset, HeartHandshake, Flower2 } from 'lucide-react'
+import { Coins, ArrowRight, Baby, Briefcase, ChevronRight, CalendarDays, FileText, Gem, Handshake, Home, FolderOpen, Users, FileSignature, Landmark, Plus, Sparkle, Wallet, Check, BookUser as Contact, Calculator, KeyRound, GraduationCap, Sunset, HeartHandshake, Flower2 } from 'lucide-react'
 import { ReminderPrompt } from '../components/Reminders'
 import { AssigneeChip } from '../components/People'
 import { useCloud } from '../data/cloud'
@@ -59,6 +59,7 @@ export function TaskCard({ t }: { t: Task }) {
 }
 
 const MORE = [
+  { to: '/leistungen', label: 'Geld, das dir zusteht', icon: Coins },
   { to: '/finanzen', label: 'Finanzen', icon: Wallet },
   { to: '/rechner', label: 'Rechner', icon: Calculator },
   { to: '/briefe', label: 'Musterbriefe', icon: FileSignature },

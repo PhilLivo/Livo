@@ -105,6 +105,12 @@ export interface SavedDocument {
   fristen: { titel: string; datum: string | null; beschreibung: string }[]
   naechsteSchritte: string[]
   dringlichkeit: 'hoch' | 'mittel' | 'niedrig'
+  art?: string
+  aktenzeichen?: string
+  briefdatum?: string | null
+  widerspruch?: boolean
+  amt?: string
+  lebensbereich?: string
   updatedAt?: string
 }
 

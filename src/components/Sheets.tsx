@@ -1,6 +1,7 @@
 import { createContext, useContext, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Check, ClipboardList, Trash2, X } from 'lucide-react'
+import { Camera, Check, ClipboardList, Trash2, X } from 'lucide-react'
+import { setPendingDocs } from '../data/pendingDocs'
 import { KIND_LABEL, LIFE_EVENTS, useStore, type LifeEventType, type Project, type Task, type TaskKind, type TaskStatus } from '../data/store'
 import { templateFor, type Answers } from '../data/templates'
 import { checklistFor, loadChecks, saveChecks } from '../data/checklists'
@@ -70,6 +71,7 @@ function DeleteButton({ label, confirmText, onConfirm }: { label: string; confir
 
 function TaskSheet({ task, defaults, onClose }: { task?: Task; defaults?: Partial<Task>; onClose: () => void }) {
   const { projects, addTask, updateTask, deleteTask } = useStore()
+  const navigate = useNavigate()
   const init = { ...defaults, ...task }
   const [title, setTitle] = useState(init.title ?? '')
   const [note, setNote] = useState(init.note ?? '')
@@ -95,6 +97,14 @@ function TaskSheet({ task, defaults, onClose }: { task?: Task; defaults?: Partia
 
   return (
     <Sheet title={task ? 'Aufgabe bearbeiten' : 'Neue Aufgabe'} onClose={onClose} onSubmit={save}>
+      {!task && (
+        <label className="from-letter">
+          <span className="from-letter-icon"><Camera size={20} /></span>
+          <span className="grow"><strong>Aus einem Brief erstellen</strong><small>Foto machen – Livo erkennt Fristen und legt die Aufgaben an</small></span>
+          <input type="file" accept="image/*,application/pdf" multiple hidden
+            onChange={(e) => { const f = [...(e.target.files ?? [])]; if (!f.length) return; setPendingDocs(f); onClose(); navigate('/dokumente') }} />
+        </label>
+      )}
       <label>Titel
         <GrowingTitle value={title} autoFocus={!task} onChange={(v) => { setTitle(v); setError('') }} />
       </label>

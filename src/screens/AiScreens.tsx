@@ -1,7 +1,8 @@
 import { Fragment, useEffect, useRef, useState, type ReactNode } from 'react'
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
-import { AlertTriangle, Camera, Check, ChevronRight, FileText, Loader2, RotateCcw, Send, Sparkles, Trash2 } from 'lucide-react'
+import { Hand, MapPin, AlertTriangle, Camera, Check, ChevronRight, FileText, Loader2, RotateCcw, Send, Sparkles, Trash2 } from 'lucide-react'
 import { Page } from './Screens'
+import { takePendingDocs } from '../data/pendingDocs'
 import { EmptyArt } from '../components/EmptyState'
 import { KIND_LABEL, useStore, type SavedDocument } from '../data/store'
 import { AiError, askAi, buildContext, prepareFile, type DocumentResult, type PlanResult } from '../data/ai'
@@ -257,26 +258,36 @@ export function DocumentsScreen() {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<AiError | null>(null)
 
-  const pick = async (list: FileList | null) => {
-    if (!list?.length) return
+  const pick = async (list: FileList | File[] | null) => {
+    if (!list?.length) return []
     setError(null)
+    let prepared: Awaited<ReturnType<typeof prepareFile>>[] = []
     try {
-      const prepared = await Promise.all([...list].slice(0, 5 - files.length).map(prepareFile))
-      setFiles([...files, ...prepared])
+      prepared = await Promise.all([...list].slice(0, 5 - files.length).map(prepareFile))
+      setFiles((f) => [...f, ...prepared])
     } catch (e) { setError(e instanceof AiError ? e : new AiError('Die Datei konnte nicht gelesen werden.')) }
     if (fileInput.current) fileInput.current.value = ''
+    return prepared
   }
 
-  const analyse = async () => {
+  // Über „+ → Aus einem Brief erstellen“ gekommen: sofort auswerten
+  useEffect(() => {
+    const pendingFiles = takePendingDocs()
+    if (pendingFiles.length) pick(pendingFiles).then((p) => { if (p.length) analyse(p) })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  const analyse = async (list = files) => {
+    if (!list.length) return
     if (documents.length >= FREE.documents && !plan.require('brief')) return
     setBusy(true); setError(null)
     try {
       const text = await askAi({
         action: 'document', context: buildContext(profile, projects, tasks),
-        files: files.map(({ mediaType, data }) => ({ mediaType, data })), hint: hint.trim() || undefined,
+        files: list.map(({ mediaType, data }) => ({ mediaType, data })), hint: hint.trim() || undefined,
       })
       const r = JSON.parse(text) as DocumentResult
-      const doc = addDocument({ ...r, fileName: files.map((f) => f.name).join(', '), thumb: files.find((f) => f.thumb)?.thumb })
+      const doc = addDocument({ ...r, fileName: list.map((f) => f.name).join(', '), thumb: list.find((f) => f.thumb)?.thumb })
       setFiles([]); setHint('')
       navigate(`/dokumente/${doc.id}`)
     } catch (e) {
@@ -312,7 +323,7 @@ export function DocumentsScreen() {
             <label className="field">Deine Frage dazu <span className="opt">(optional)</span>
               <input id="doc-hint" value={hint} onChange={(e) => setHint(e.target.value)} placeholder="z. B. Muss ich darauf antworten?" />
             </label>
-            <button className="btn block big" onClick={analyse} disabled={busy}>
+            <button className="btn block big" onClick={() => analyse()} disabled={busy}>
               {busy ? <><Loader2 size={18} className="spin" /> Livo liest das Schreiben …</> : <><Sparkles size={18} /> Erklären lassen</>}
             </button>
           </>
@@ -320,7 +331,7 @@ export function DocumentsScreen() {
         <p className="privacy">Das Schreiben wird zur Auswertung an unseren KI-Anbieter Anthropic übermittelt. In Livo gespeichert werden nur die Erklärung und ein kleines Vorschaubild.</p>
       </div>
 
-      {error && (error.notConfigured ? <NotConfigured /> : <ErrorBox message={error.message} onRetry={files.length ? analyse : undefined} />)}
+      {error && (error.notConfigured ? <NotConfigured /> : <ErrorBox message={error.message} onRetry={files.length ? () => analyse() : undefined} />)}
 
       {documents.length > 0 && <h2 className="section-title small">Deine Dokumente ({documents.length})</h2>}
       <div className="task-list">
@@ -345,7 +356,8 @@ export function DocumentDetailScreen() {
   const navigate = useNavigate()
   const { documents, projects, tasks, addTasks, deleteDocument } = useStore()
   const doc = documents.find((d) => d.id === id)
-  const [projectId, setProjectId] = useState(projects[0]?.id ?? '')
+  // Passendes Lebensprojekt vorauswählen (von der KI erkannt), sonst das erste
+  const [projectId, setProjectId] = useState(() => projects.find((p) => p.type === doc?.lebensbereich && !p.ownerId)?.id ?? projects.find((p) => p.type === doc?.lebensbereich)?.id ?? projects[0]?.id ?? '')
   const [picked, setPicked] = useState<boolean[]>(() => (doc?.fristen ?? []).map(() => true))
   const [added, setAdded] = useState(false)
   const [confirmDelete, setConfirmDelete] = useState(false)
@@ -377,7 +389,30 @@ export function DocumentDetailScreen() {
         </div>
         <h3>Worum geht es?</h3>
         <p className="doc-summary">{doc.zusammenfassung}</p>
+        {doc.aktenzeichen && <p className="muted small doc-ref">Aktenzeichen / Nummer: <strong>{doc.aktenzeichen}</strong></p>}
       </div>
+
+      {(doc.widerspruch || (doc.amt && doc.amt !== 'keins')) && (
+        <div className="doc-actions">
+          {doc.widerspruch && (
+            <button className="card row calc-cta" onClick={() => {
+              try { localStorage.setItem('livo-letter-widerspruch', JSON.stringify({ zeichen: doc.aktenzeichen ?? '', datum: doc.briefdatum ?? '', worum: doc.titel })) } catch { /* egal */ }
+              navigate('/briefe/widerspruch')
+            }}>
+              <span className="set-icon tone-green"><Hand size={18} /></span>
+              <div className="task-body"><h4>Widerspruch schreiben</h4><p>Musterbrief mit Aktenzeichen und Datum vorausgefüllt</p></div>
+              <ChevronRight size={18} />
+            </button>
+          )}
+          {doc.amt && doc.amt !== 'keins' && (
+            <button className="card row calc-cta" onClick={() => navigate(`/kontakte?stelle=${doc.amt}`)}>
+              <span className="set-icon tone-green"><MapPin size={18} /></span>
+              <div className="task-body"><h4>Zuständige Stelle finden</h4><p>Adresse, Öffnungszeiten und Termin in deiner Nähe</p></div>
+              <ChevronRight size={18} />
+            </button>
+          )}
+        </div>
+      )}
 
       {doc.fristen.length > 0 && (
         <>

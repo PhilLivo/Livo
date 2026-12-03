@@ -78,6 +78,12 @@ Deine Aufgabe jetzt: Die Person hat ein Schreiben fotografiert oder hochgeladen 
 - fristen: jede Frist oder jeden Termin aus dem Schreiben. datum im Format JJJJ-MM-TT. Bei relativen Fristen („innerhalb eines Monats nach Zugang“) rechne ab dem Briefdatum bzw. ab heute, wenn kein Datum erkennbar ist, und erkläre das in beschreibung. titel als Handlung formulieren („Widerspruch einlegen“).
 - naechsteSchritte: was die Person konkret tun sollte, in sinnvoller Reihenfolge.
 - dringlichkeit: hoch (Frist unter 14 Tagen, Geld- oder Rechtsfolgen), mittel oder niedrig.
+- art: bescheid, rechnung, mahnung, vertrag, kuendigung, termin, information oder sonstiges.
+- aktenzeichen: Aktenzeichen, Geschäftszeichen, Kunden- oder Vertragsnummer aus dem Schreiben. Leer, wenn keines.
+- briefdatum: Datum des Schreibens im Format JJJJ-MM-TT, sonst null.
+- widerspruch: true nur, wenn es ein Bescheid einer Behörde ist, gegen den man Widerspruch einlegen kann (z. B. Rechtsbehelfsbelehrung vorhanden). Sonst false.
+- amt: welche Stelle für Rückfragen oder nächste Schritte zuständig ist, als eine dieser Kennungen: buergeramt, standesamt, zulassung, jugendamt, elterngeld, kita, wohngeld, finanzamt, jobcenter, nachlass, pflege, rente, bafoeg. Sonst keins.
+- lebensbereich: zu welchem Lebensereignis das Schreiben am besten passt: umzug, geburt, hochzeit, jobwechsel, trennung, hauskauf, ausbildung, rente, pflege, todesfall. Passt keines, dann keiner. Nutze dafür auch die Lebensprojekte aus dem Kontext.
 - Wenn das Bild unlesbar ist oder kein Schreiben zeigt, sag das in zusammenfassung und lass die Listen leer.`
 
 const COSTS = `${BASE}
@@ -149,7 +155,7 @@ const PLAN_SCHEMA = {
 const DOCUMENT_SCHEMA = {
   type: 'object',
   additionalProperties: false,
-  required: ['titel', 'absender', 'zusammenfassung', 'wichtigePunkte', 'fristen', 'naechsteSchritte', 'dringlichkeit'],
+  required: ['titel', 'absender', 'zusammenfassung', 'wichtigePunkte', 'fristen', 'naechsteSchritte', 'dringlichkeit', 'art', 'aktenzeichen', 'briefdatum', 'widerspruch', 'amt', 'lebensbereich'],
   properties: {
     titel: { type: 'string' },
     absender: { type: 'string' },
@@ -170,6 +176,12 @@ const DOCUMENT_SCHEMA = {
     },
     naechsteSchritte: { type: 'array', items: { type: 'string' } },
     dringlichkeit: { type: 'string', enum: ['hoch', 'mittel', 'niedrig'] },
+    art: { type: 'string', enum: ['bescheid', 'rechnung', 'mahnung', 'vertrag', 'kuendigung', 'termin', 'information', 'sonstiges'] },
+    aktenzeichen: { type: 'string' },
+    briefdatum: { anyOf: [{ type: 'string', format: 'date' }, { type: 'null' }] },
+    widerspruch: { type: 'boolean' },
+    amt: { type: 'string', enum: ['buergeramt', 'standesamt', 'zulassung', 'jugendamt', 'elterngeld', 'kita', 'wohngeld', 'finanzamt', 'jobcenter', 'nachlass', 'pflege', 'rente', 'bafoeg', 'keins'] },
+    lebensbereich: { type: 'string', enum: ['umzug', 'geburt', 'hochzeit', 'jobwechsel', 'trennung', 'hauskauf', 'ausbildung', 'rente', 'pflege', 'todesfall', 'keiner'] },
   },
 }
 

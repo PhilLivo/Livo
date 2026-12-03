@@ -55,6 +55,12 @@ export function FinanceScreen() {
         <Figures t={all} />
       </div>
 
+      <Link to="/leistungen" className="card row calc-cta">
+        <span className="set-icon tone-green"><Coins size={18} /></span>
+        <div className="task-body"><h4>Geld, das dir zusteht</h4><p>Welche Leistungen kannst du beantragen?</p></div>
+        <ChevronRight size={18} />
+      </Link>
+
       <h2 className="section-title small">Deine Lebensprojekte</h2>
       {projects.length === 0 && <EmptyState art="finanzen" title="Budget im Blick" text="Lege zuerst ein Lebensprojekt an. Dann planst du hier Budget und Kosten und siehst, welche Zuschüsse dir zustehen." action="Lebensprojekt anlegen" onAction={() => openProject()} />}
       <div className="task-list">
