@@ -170,33 +170,73 @@
 [data-look="sanft"] .avatar { border: 0 !important; box-shadow: var(--sf-shadow) !important; background: var(--sf-card); color: var(--sf-ink); }
 [data-look="sanft"] .avatar:not(:has(img)) { background: var(--sf-acc-soft); color: var(--mint); }
 
-/* ---------- Untere Leiste: wie iOS, mit grünem Plus in der Mitte ---------- */
-[data-look="sanft"] .lg-dock {
-  left: 0; right: 0; bottom: 0; transform: none; width: 100%; max-width: 430px; margin: 0 auto; gap: 0;
-  background: var(--sf-bar); border-top: .5px solid var(--sf-bar-line);
-  -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px);
-  padding: 6px 4px max(8px, env(safe-area-inset-bottom)); pointer-events: auto;
+/* ---------- LIQUID GLASS über dem ruhigen Design (wie iOS 26) ----------
+   Inhalt bleibt flach und ruhig, alles was darüber schwebt ist aus Glas:
+   untere Leiste, Plus-Knopf, Knöpfe oben und die Kopfzeile beim Scrollen. */
+[data-look="sanft"] {
+  --lg-fill: rgba(255, 255, 255, .55) !important;
+  --lg-rim-hi: rgba(255, 255, 255, .98) !important;
+  --lg-rim-lo: rgba(255, 255, 255, .35) !important;
+  --lg-shadow: 0 8px 28px rgba(0, 0, 0, .10), 0 1px 4px rgba(0, 0, 0, .06) !important;
+  --lg-lens: rgba(255, 255, 255, .85) !important;
+  --lg-lens-shadow: 0 2px 10px rgba(0, 0, 0, .08) !important;
+  --lg-ink: #6e6e73 !important;
 }
-[data-look="sanft"] .lg-bar {
-  height: 52px; padding: 0; border-radius: 0; background: none !important; box-shadow: none !important;
-  -webkit-backdrop-filter: none !important; backdrop-filter: none !important; isolation: auto;
+[data-look="sanft"][data-theme="dark"] {
+  --lg-fill: rgba(40, 40, 44, .55) !important;
+  --lg-rim-hi: rgba(255, 255, 255, .45) !important;
+  --lg-rim-lo: rgba(255, 255, 255, .07) !important;
+  --lg-shadow: 0 12px 34px rgba(0, 0, 0, .6), 0 2px 8px rgba(0, 0, 0, .4) !important;
+  --lg-lens: rgba(255, 255, 255, .14) !important;
+  --lg-lens-shadow: 0 2px 12px rgba(0, 0, 0, .35) !important;
+  --lg-ink: #98989d !important;
 }
-[data-look="sanft"] .lg-bar::before, [data-look="sanft"] .lg-lens { display: none; }
-[data-look="sanft"] .lg-tab { color: #a1a1a6; font-size: 10.5px; font-weight: 500; gap: 3px; border-radius: 12px; }
-[data-look="sanft"][data-theme="dark"] .lg-tab { color: #6e6e73; }
-@media (prefers-color-scheme: dark) { [data-look="sanft"]:not([data-theme="light"]) .lg-tab { color: #6e6e73; } }
+@media (prefers-color-scheme: dark) {
+  [data-look="sanft"]:not([data-theme="light"]) {
+    --lg-fill: rgba(40, 40, 44, .55) !important;
+    --lg-rim-hi: rgba(255, 255, 255, .45) !important;
+    --lg-rim-lo: rgba(255, 255, 255, .07) !important;
+    --lg-shadow: 0 12px 34px rgba(0, 0, 0, .6), 0 2px 8px rgba(0, 0, 0, .4) !important;
+    --lg-lens: rgba(255, 255, 255, .14) !important;
+    --lg-lens-shadow: 0 2px 12px rgba(0, 0, 0, .35) !important;
+    --lg-ink: #98989d !important;
+  }
+}
+[data-look="sanft"] .lg-tab { font-weight: 600; }
 [data-look="sanft"] .lg-tab.active { color: var(--mint); }
+/* Plus: Akzentfarbe hinter Glas, mit Lichtkante */
 [data-look="sanft"] .lg-bar .lg-fab {
-  width: 50px; height: 50px; margin-top: 0; background: var(--sf-acc) !important; color: var(--on-accent, #fff);
-  box-shadow: 0 6px 16px color-mix(in srgb, var(--sf-acc) 35%, transparent) !important;
-  -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+  background:
+    radial-gradient(120% 90% at 50% -10%, rgba(255, 255, 255, .42), transparent 55%),
+    color-mix(in srgb, var(--sf-acc) 90%, transparent) !important;
+  color: var(--on-accent, #fff);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, .6), inset 0 -1px 1px rgba(0, 0, 0, .12), 0 8px 22px color-mix(in srgb, var(--sf-acc) 40%, transparent) !important;
 }
-[data-look="sanft"] .lg-fab::before { display: none; }
-[data-look="sanft"] .lg-fab svg { width: 26px; height: 26px; filter: none; }
-[data-look="sanft"] main { padding-bottom: 100px; }
-[data-look="sanft"] .toast { bottom: calc(max(8px, env(safe-area-inset-bottom)) + 76px); }
-[data-look="sanft"] .chat-input { bottom: calc(max(8px, env(safe-area-inset-bottom)) + 72px); }
-[data-look="sanft"] .sticky-cta { bottom: calc(max(8px, env(safe-area-inset-bottom)) + 78px); }
+[data-look="sanft"] main { padding-bottom: 120px; }
+
+/* Runde Glasknöpfe oben (Zurück, Bearbeiten, Suche) */
+[data-look="sanft"] :is(.page-head .icon-btn:first-child, .topbar .icon-btn, .nav-compact .icon-btn, .head-action) {
+  background: radial-gradient(120% 80% at 50% -20%, rgba(255, 255, 255, .3), transparent 60%), var(--lg-fill) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(190%) !important; backdrop-filter: blur(18px) saturate(190%) !important;
+  box-shadow: inset 0 1px 1px var(--lg-rim-hi), inset 0 -1px 1px var(--lg-rim-lo), 0 4px 14px rgba(0, 0, 0, .08) !important;
+  border: 0 !important;
+}
+/* Fenster von unten: leicht gläsern */
+[data-look="sanft"] .sheet {
+  background: color-mix(in srgb, var(--sf-bg) 86%, transparent) !important;
+  -webkit-backdrop-filter: blur(30px) saturate(180%) !important; backdrop-filter: blur(30px) saturate(180%) !important;
+  box-shadow: inset 0 1px 0 var(--lg-rim-hi), 0 -10px 40px rgba(0, 0, 0, .14) !important;
+  border-radius: 28px 28px 0 0;
+}
+/* Hinweis unten und Chat-Eingabe ebenfalls aus Glas */
+[data-look="sanft"] .chat-input {
+  background: radial-gradient(120% 80% at 50% -20%, rgba(255, 255, 255, .25), transparent 60%), var(--lg-fill) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(190%) !important; backdrop-filter: blur(22px) saturate(190%) !important;
+  box-shadow: inset 0 1px 1px var(--lg-rim-hi), inset 0 -1px 1px var(--lg-rim-lo), var(--lg-shadow) !important;
+}
+@media (prefers-reduced-transparency: reduce) {
+  [data-look="sanft"] :is(.lg-bar, .chat-input, .sheet) { background: var(--sf-card) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+}
 
 /* Hintergrund-Auswahl gibt es nur im klassischen Design */
 [data-look="sanft"] .bg-only-classic { display: none; }
