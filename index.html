@@ -38,12 +38,16 @@
         var t = localStorage.getItem('livo-theme'), a = localStorage.getItem('livo-accent'), r = document.documentElement
         if (t === 'light' || t === 'dark') r.setAttribute('data-theme', t)
         if (a && a !== 'gruen') r.setAttribute('data-accent', a)
+        r.setAttribute('data-look', localStorage.getItem('livo-look') === 'klassisch' ? 'klassisch' : 'sanft')
       } catch (e) {}
     </script>
     <style>
       html { background: #040706; color-scheme: dark; }
       @media (prefers-color-scheme: light) { html:not([data-theme="dark"]) { background: #f3f6f4; color-scheme: light; } }
       html[data-theme="light"] { background: #f3f6f4; color-scheme: light; }
+      html[data-look="sanft"] { background: #000; }
+      @media (prefers-color-scheme: light) { html[data-look="sanft"]:not([data-theme="dark"]) { background: #f2f2f6; } }
+      html[data-look="sanft"][data-theme="light"] { background: #f2f2f6; }
       #boot { position: fixed; inset: 0; display: grid; place-items: center; }
       #boot svg { width: 72px; height: 72px; }
       /* Start-Logo in der gewählten Farbe (hell/dunkel) */

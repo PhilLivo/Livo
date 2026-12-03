@@ -1,3 +1,4 @@
+import { useLook } from './components/useLook'
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { NavLink, Route, Routes, useLocation, useNavigationType } from 'react-router-dom'
 import { CalendarDays, Home as HomeIcon, Plus, Sparkles, User } from 'lucide-react'
@@ -100,13 +101,14 @@ function TabBar() {
   const { pathname } = useLocation()
   const tabs = TABS.filter((t): t is NonNullable<typeof t> => !!t)
   const current = activeTab(pathname)
+  const look = useLook()
   const column = current < 2 ? current : current + 1 // Spalte 2 gehört dem „+“
   const tab = (i: number) => {
     const t = tabs[i]
     return (
       <NavLink key={t.to} to={t.to} end={t.to === '/'} className={`lg-tab${i === current ? ' active' : ''}`} aria-current={i === current ? 'page' : undefined}>
         <t.icon size={24} strokeWidth={i === current ? 2.2 : 1.8} fill={i === current && t.fill ? 'currentColor' : 'none'} />
-        <span>{t.label}</span>
+        <span>{i === 0 && look === 'sanft' ? 'Heute' : t.label}</span>
       </NavLink>
     )
   }

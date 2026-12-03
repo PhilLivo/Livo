@@ -16,7 +16,9 @@ import { Tip, tipSeen } from '../components/Tip'
 import { ChecklistBadge } from '../components/ChecklistBadge'
 import { PullRefresh } from '../components/PullRefresh'
 import { addDays, daysUntil, dueText, formatDate, todayISO } from '../data/templates'
-import { AlertCircle, AlertTriangle, CheckCheck, Hourglass, TrendingUp } from 'lucide-react'
+import { AlertCircle, AlertTriangle, CheckCheck, Hourglass, TrendingUp, ScanText } from 'lucide-react'
+import { useLook } from '../components/useLook'
+import { EventIcon } from '../components/Icons'
 
 function greeting() {
   const h = new Date().getHours()
@@ -84,6 +86,11 @@ const AREAS: { type: LifeEventType; icon: typeof Home }[] = [
 ]
 
 export default function HomeScreen() {
+  const look = useLook()
+  return look === 'sanft' ? <SanftHome /> : <ClassicHome />
+}
+
+function ClassicHome() {
   const { profile, projects, tasks } = useStore()
   const { openProject, openTask } = useSheets()
   const navigate = useNavigate()
@@ -318,5 +325,184 @@ export function ProjectsScreen() {
         <button className="card add-card hb-add" onClick={() => openProject(undefined, art ?? undefined)}><Plus size={20} /> Neues Lebensprojekt</button>
       </div>
     </Page>
+  )
+}
+
+/* =====================================================================
+   DESIGN „SANFT“: Startseite „Heute“
+   ===================================================================== */
+const SF_MORE = [
+  { to: '/finanzen', label: 'Finanzen', icon: Wallet, tone: 'sf-i-teal' },
+  { to: '/rechner', label: 'Rechner', icon: Calculator, tone: 'sf-i-orange' },
+  { to: '/briefe', label: 'Musterbriefe', icon: FileSignature, tone: 'sf-i-blue' },
+  { to: '/kontakte', label: 'Kontakte & Anlaufstellen', icon: Contact, tone: 'sf-i-violet' },
+  { to: '/dokumente', label: 'Dokumente', icon: FolderOpen, tone: 'sf-i-gray' },
+  { to: '/familie', label: 'Familie & Teilen', icon: Users, tone: 'sf-i-pink' },
+]
+
+function SanftHome() {
+  const { profile, projects, tasks } = useStore()
+  const { openProject, openTask } = useSheets()
+  const navigate = useNavigate()
+  const open = tasks.filter((t) => t.status !== 'erledigt').sort(byUrgency)
+  const firstName = profile?.name.split(' ')[0] ?? ''
+  const focus = focusProject(projects, tasks)
+  const others = projects.filter((p) => p.id !== focus?.id)
+  const today = new Date().toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' })
+  const late = open.filter((t) => t.due && daysUntil(t.due) < 0).length
+  const dueToday = open.filter((t) => t.due && daysUntil(t.due) === 0).length
+  const lead = !projects.length ? 'Schön, dass du da bist.'
+    : late ? `${late} Aufgabe${late === 1 ? ' ist' : 'n sind'} überfällig.`
+    : dueToday ? `Heute ${dueToday === 1 ? 'ist eine Aufgabe' : `sind ${dueToday} Aufgaben`} dran.`
+    : open.length ? 'Alles im Plan.' : 'Alles erledigt.'
+  const free = AREAS.filter(({ type }) => type !== 'sonstiges' && !projects.some((p) => p.type === type)).slice(0, 3)
+
+  return (
+    <div className="screen sf-home">
+      <PullRefresh />
+      <div className="sf-top">
+        <span className="sf-date">{today}</span>
+        <Link to="/profil" aria-label="Profil"><Avatar profile={profile} size={36} /></Link>
+      </div>
+      <h1>Heute</h1>
+      <p className="sf-lead">{greeting()}{firstName ? `, ${firstName}` : ''}. {lead}</p>
+
+      {focus ? <SanftHero p={focus} /> : (
+        <button className="sf-card sf-hero" onClick={() => openProject()}>
+          <div className="sf-hero-head">
+            <span className="sf-ico"><Plus size={18} /></span>
+            <span className="sf-hero-title"><b>Lebensprojekt anlegen</b><small>Livo erstellt dir direkt einen passenden Plan.</small></span>
+          </div>
+        </button>
+      )}
+      <BackOnTrack />
+
+      {open.length > 0 && <Tip id="wischen">Wische eine Aufgabe <strong>nach rechts</strong>, um sie abzuhaken. <strong>Nach links</strong> kannst du sie auf morgen schieben oder löschen.</Tip>}
+      <div className="sf-card sf-list">
+        <div className="sf-head"><i className="sf-dot" />Als Nächstes{open.length > 3 && <Link to="/plan">Alle <ChevronRight size={16} /></Link>}</div>
+        <div className={`sf-list${open.length > 0 && !tipSeen('wischen') ? ' swipe-demo' : ''}`} style={{ padding: 0 }}>
+          {open.slice(0, 3).map((t) => <SanftTask key={t.id} t={t} />)}
+        </div>
+        {open.length === 0 && (
+          <button className="sf-task" onClick={() => openTask()}>
+            <span className="g-check"><Plus size={14} /></span>
+            <span className="sf-task-txt"><strong>{tasks.length ? 'Alles erledigt' : 'Erste Aufgabe anlegen'}</strong><small>Tippe auf das Plus unten</small></span>
+          </button>
+        )}
+      </div>
+
+      {(others.length > 0 || projects.length > 0) && (
+        <>
+          <p className="sf-sec">{focus ? 'Weitere Projekte' : 'Deine Projekte'}<Link to="/projekte">Alle</Link></p>
+          <div className="sf-card sf-list" style={{ marginTop: 8 }}>
+            {others.map((p) => {
+              const pt = tasks.filter((t) => t.projectId === p.id)
+              const done = pt.filter((t) => t.status === 'erledigt').length
+              return (
+                <Link key={p.id} to={`/projekt/${p.id}`} className="sf-row">
+                  <span className="sf-ico sm"><EventIcon type={p.type} size={16} /></span>
+                  <span><b>{p.title}</b><small>{p.ownerId ? 'Geteilt · ' : ''}{pt.length ? `${done} von ${pt.length} erledigt` : 'Noch keine Aufgaben'}</small></span>
+                  <ChevronRight size={18} className="chev" />
+                </Link>
+              )
+            })}
+            <button className="sf-row add" onClick={() => openProject()}>
+              <span className="sf-ico sm"><Plus size={16} /></span>
+              <span><b>Neues Lebensprojekt</b></span>
+            </button>
+          </div>
+        </>
+      )}
+      {projects.length === 0 && (
+        <div className="sf-chips">
+          {free.map(({ type }) => <button key={type} onClick={() => openProject(undefined, type)}><Plus size={14} /> {LIFE_EVENTS[type].label}</button>)}
+          <button onClick={() => openProject(undefined)}><Plus size={14} /> Weitere</button>
+        </div>
+      )}
+
+      <p className="sf-sec">Schnell erledigt</p>
+      <div className="sf-tiles">
+        <button className="sf-tile" onClick={() => navigate('/dokumente')}><span className="sf-ico sm sf-i-blue"><ScanText size={16} /></span><b>Brief erklären</b><small>Foto machen</small></button>
+        <button className="sf-tile" onClick={() => navigate('/leistungen')}><span className="sf-ico sm sf-i-orange"><Coins size={16} /></span><b>Geld-Check</b><small>Was dir zusteht</small></button>
+        <button className="sf-tile" onClick={() => navigate(`/assistent${focus ? `?q=${encodeURIComponent(`Was muss ich für ‚${focus.title}‘ als Nächstes tun?`)}` : ''}`)}><span className="sf-ico sm sf-i-violet"><Sparkle size={16} /></span><b>KI fragen</b><small>Livo hilft</small></button>
+      </div>
+
+      <ReminderPrompt onOpen={() => navigate('/einstellungen/erinnerungen')} />
+
+      <p className="sf-sec">Mehr</p>
+      <div className="card set-group" style={{ marginTop: 8 }}>
+        {SF_MORE.map(({ to, label, icon: Icon, tone }) => (
+          <Link key={to} to={to} className="set-row">
+            <span className={`set-icon ${tone}`}><Icon size={17} /></span>
+            <span className="set-label">{label}</span>
+            <ChevronRight size={18} className="set-chev" />
+          </Link>
+        ))}
+      </div>
+    </div>
+  )
+}
+
+/** Hauptkarte: aktuelles Projekt mit Countdown und Fortschritt in Segmenten */
+function SanftHero({ p }: { p: Project }) {
+  const { tasks } = useStore()
+  const navigate = useNavigate()
+  const today = todayISO()
+  const pt = tasks.filter((t) => t.projectId === p.id)
+  const done = pt.filter((t) => t.status === 'erledigt').length
+  const open = pt.length - done
+  const overdue = pt.filter((t) => t.status !== 'erledigt' && t.due && t.due < today).length
+  const soll = pt.length ? (pt.filter((t) => t.due && t.due < today).length / pt.length) * 100 : 0
+  const ist = pt.length ? (done / pt.length) * 100 : 0
+  const days = p.date ? daysUntil(p.date) : undefined
+  const calm = p.type === 'todesfall'
+  const startEvent = p.type === 'trennung' || p.type === 'pflege'
+
+  const pill = calm ? null : open === 0 ? { t: 'Geschafft', w: false } : overdue ? { t: `${overdue} überfällig`, w: true } : ist >= soll + 15 ? { t: 'Vorne dran', w: false } : { t: 'Im Plan', w: false }
+  const sub = p.date
+    ? (startEvent ? (days! < 0 ? `Seit ${formatDate(p.date)}` : `Ab ${formatDate(p.date)}`) : `${days! < 0 ? 'War am' : 'Am'} ${formatDate(p.date)}`)
+    : LIFE_EVENTS[p.type].label
+  let big: string, unit: string
+  if (!calm && !startEvent && days !== undefined && days > 0) { big = String(days); unit = days === 1 ? 'Tag' : 'Tage' }
+  else if (!calm && !startEvent && days === 0) { big = 'Heute'; unit = '' }
+  else { big = String(open); unit = open === 1 ? 'offen' : 'offen' }
+  const n = Math.min(Math.max(pt.length, 1), 20)
+  const filled = pt.length ? Math.round((done / pt.length) * n) : 0
+
+  return (
+    <button className="sf-card sf-hero" onClick={() => navigate(`/projekt/${p.id}`)}>
+      <div className="sf-hero-head">
+        <span className="sf-ico"><EventIcon type={p.type} size={18} /></span>
+        <span className="sf-hero-title"><b>{p.title}</b><small>{sub}</small></span>
+        {pill && <span className={`sf-pill${pill.w ? ' warn' : ''}`}>{pill.t}</span>}
+      </div>
+      <div className="sf-big">
+        <b>{/^\d+$/.test(big) ? <CountUp value={Number(big)} /> : big}{unit && <small>{unit}</small>}</b>
+        <span><strong>{done}</strong> von {pt.length} erledigt</span>
+      </div>
+      <div className="sf-seg" aria-hidden="true">{Array.from({ length: n }, (_, i) => <i key={i} className={i < filled ? 'f' : ''} />)}</div>
+      {calm && <p className="sf-calm">{open === 0 ? 'Du hast alles Organisatorische geschafft.' : 'Nimm dir Zeit. Livo zeigt dir, was als Nächstes wichtig ist.'}</p>}
+    </button>
+  )
+}
+
+function SanftTask({ t }: { t: Task }) {
+  const { complete, leaving } = useComplete()
+  const { openTask } = useSheets()
+  const n = t.due ? daysUntil(t.due) : undefined
+  const when = n === undefined ? 'Ohne Frist' : n < 0 ? `Überfällig seit ${formatDate(t.due!)}` : n === 0 ? 'Heute fällig' : n === 1 ? 'Morgen' : n <= 7 ? `In ${n} Tagen` : `Bis ${formatDate(t.due!)}`
+  const cls = n !== undefined && n <= 0 ? 'now' : n !== undefined && n <= 7 ? 'soon' : ''
+  const on = leaving === t.id
+  return (
+    <TaskSwipe t={t} onComplete={() => complete(t)}>
+      <div className={`sf-task${on ? ' leaving' : ''}`}>
+        <button className={`g-check${on ? ' on' : ''}`} onClick={() => complete(t)} aria-label="Als erledigt markieren">{on && <Check size={14} strokeWidth={3} />}</button>
+        <button className="sf-task-txt" onClick={() => openTask(t)}>
+          <strong>{t.title}</strong>
+          <small className={cls}>{when}</small>
+          <ChecklistBadge t={t} />
+        </button>
+      </div>
+    </TaskSwipe>
   )
 }

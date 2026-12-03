@@ -6,7 +6,7 @@ import { Bar, StatusPill } from '../components/ui'
 import { LIFE_EVENTS, useStore, type Task } from '../data/store'
 import { daysUntil, dueText, formatDate } from '../data/templates'
 import { byUrgency, ProjectArt } from './Home'
-import { ACCENTS, BACKGROUNDS, loadAccent, saveAccent, type Accent, loadBackground, loadTheme, saveBackground, saveTheme, type Background, type ThemeMode } from '../theme'
+import { ACCENTS, BACKGROUNDS, loadLook, saveLook, type Look, loadAccent, saveAccent, type Accent, loadBackground, loadTheme, saveBackground, saveTheme, type Background, type ThemeMode } from '../theme'
 import { ProjectFinanceCard } from '../components/ProjectFinanceCard'
 import { useComplete, useScrollProgress } from '../components/motion'
 import { SituationCard } from '../components/Situation'
@@ -373,7 +373,9 @@ export function ThemeSettings() {
   const pick = (m: ThemeMode) => { setMode(m); saveTheme(m) }
   return (
     <div className="card pad reminders">
-      <h3>Darstellung</h3>
+      <h3>Design</h3>
+      <LookPicker />
+      <h3 className="bg-title">Hell oder dunkel</h3>
       <div className="seg theme-seg">
         <button className={mode === 'auto' ? 'on' : ''} onClick={() => pick('auto')}>Automatisch</button>
         <button className={mode === 'light' ? 'on' : ''} onClick={() => pick('light')}><Sun size={16} /> Hell</button>
@@ -381,7 +383,22 @@ export function ThemeSettings() {
       </div>
       <p className="muted small">„Automatisch“ folgt der Einstellung deines iPhones – abends dunkel, wenn du das dort so eingestellt hast.</p>
       <AccentPicker />
-      <BackgroundPicker />
+      <div className="bg-only-classic"><BackgroundPicker /></div>
+    </div>
+  )
+}
+
+function LookPicker() {
+  const [look, setLook] = useState<Look>(loadLook)
+  const LOOKS: { id: Look; label: string }[] = [{ id: 'sanft', label: 'Sanft' }, { id: 'klassisch', label: 'Klassisch' }]
+  return (
+    <div className="look-picks" role="radiogroup" aria-label="Design">
+      {LOOKS.map((l) => (
+        <button key={l.id} role="radio" aria-checked={look === l.id} className={`look-pick${look === l.id ? ' on' : ''}`} onClick={() => { setLook(l.id); saveLook(l.id) }}>
+          <span className={`look-tile ${l.id}`}><i /><i /><i className="s" /></span>
+          <span className="look-name">{look === l.id && <Check size={14} strokeWidth={3} />} {l.label}</span>
+        </button>
+      ))}
     </div>
   )
 }

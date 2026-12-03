@@ -15,7 +15,8 @@ export function applyTheme(mode: ThemeMode) {
   if (mode === 'auto') root.removeAttribute('data-theme'); else root.setAttribute('data-theme', mode)
   const isDark = mode === 'dark' || (mode === 'auto' && dark().matches)
   // Farbe der iPhone-Statusleiste / Browserleiste
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', isDark ? '#040706' : '#f3f6f4')
+  const sanft = root.getAttribute('data-look') !== 'klassisch'
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', sanft ? (isDark ? '#000000' : '#f2f2f6') : (isDark ? '#040706' : '#f3f6f4'))
 }
 
 export function saveTheme(mode: ThemeMode) {
@@ -28,6 +29,7 @@ export function initTheme() {
   applyTheme(loadTheme())
   applyBackground(loadBackground())
   applyAccent(loadAccent())
+  applyLook(loadLook())
   dark().addEventListener?.('change', () => { if (loadTheme() === 'auto') applyTheme('auto') })
 }
 
@@ -74,5 +76,25 @@ export function applyAccent(a: Accent) {
 export function saveAccent(a: Accent) {
   try { localStorage.setItem(ACCENT_KEY, a) } catch { /* egal */ }
   applyAccent(a)
+  markSettingsChanged()
+}
+
+// ---------- Design: „Sanft“ (neu, ruhig und hell wie Apple-Apps) oder „Klassisch“ (Glas-Look) ----------
+export type Look = 'sanft' | 'klassisch'
+const LOOK_KEY = 'livo-look'
+export const LOOK_EVENT = 'livo-look'
+
+export function loadLook(): Look {
+  try { if (localStorage.getItem(LOOK_KEY) === 'klassisch') return 'klassisch' } catch { /* egal */ }
+  return 'sanft'
+}
+export function applyLook(l: Look) {
+  document.documentElement.setAttribute('data-look', l)
+  applyTheme(loadTheme()) // Farbe der Statusleiste passt sich an
+}
+export function saveLook(l: Look) {
+  try { localStorage.setItem(LOOK_KEY, l) } catch { /* egal */ }
+  applyLook(l)
+  window.dispatchEvent(new Event(LOOK_EVENT))
   markSettingsChanged()
 }

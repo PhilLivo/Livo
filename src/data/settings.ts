@@ -4,11 +4,11 @@
  */
 import { useEffect } from 'react'
 import { supabase } from './cloud'
-import { applyAccent, applyBackground, loadAccent, loadBackground, type Accent, type Background } from '../theme'
+import { applyAccent, applyBackground, applyLook, loadAccent, loadBackground, loadLook, LOOK_EVENT, type Accent, type Background, type Look } from '../theme'
 import { SETTINGS_EVENT, SETTINGS_TIME_KEY } from './settingsEvents'
 import type { Answers } from './templates'
 
-interface SettingsData { accent?: Accent; background?: Background; answers?: Record<string, Answers>; checks?: Record<string, string[]> }
+interface SettingsData { accent?: Accent; background?: Background; look?: Look; answers?: Record<string, Answers>; checks?: Record<string, string[]> }
 
 const ANSWER_PREFIX = 'livo-situation-'
 const CHECK_PREFIX = 'livo-check-'
@@ -25,12 +25,13 @@ function collect(): SettingsData {
       if (k.startsWith(CHECK_PREFIX)) checks[k.slice(CHECK_PREFIX.length)] = JSON.parse(localStorage.getItem(k) || '[]')
     }
   } catch { /* egal */ }
-  return { accent: loadAccent(), background: loadBackground(), answers, checks }
+  return { accent: loadAccent(), background: loadBackground(), look: loadLook(), answers, checks }
 }
 
 function apply(d: SettingsData, time: string) {
   try {
     if (d.accent) { localStorage.setItem('livo-accent', d.accent); applyAccent(d.accent) }
+    if (d.look) { localStorage.setItem('livo-look', d.look); applyLook(d.look); window.dispatchEvent(new Event(LOOK_EVENT)) }
     if (d.background) { localStorage.setItem('livo-background', d.background); applyBackground(d.background) }
     for (const [id, a] of Object.entries(d.answers ?? {})) localStorage.setItem(ANSWER_PREFIX + id, JSON.stringify(a))
     for (const [id, c] of Object.entries(d.checks ?? {})) localStorage.setItem(CHECK_PREFIX + id, JSON.stringify(c))
