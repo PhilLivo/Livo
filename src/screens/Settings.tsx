@@ -1,3 +1,4 @@
+import { useLook } from '../components/useLook'
 import { useState, type ReactNode } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import {
@@ -55,9 +56,27 @@ export function ProfileScreen() {
   const push = loadPushSettings()
   const sharedCount = cloud.family.members.length
   const syncProblem = cloud.status === 'error' || cloud.status === 'offline'
+  const sanft = useLook() === 'sanft'
 
   return (
     <Page title="Profil">
+      {sanft ? (
+        <>
+          <Link to="/einstellungen/profil" className="card sf-profile">
+            <Avatar profile={profile} size={60} />
+            <span className="sf-profile-txt">
+              <strong>{profile?.name}</strong>
+              <small>{[profile?.city, cloud.session?.user.email].filter(Boolean).join(' · ') || 'Profil, Wohnort und Foto'}</small>
+            </span>
+            <ChevronRight size={18} className="chev" />
+          </Link>
+          <div className="card sf-stats">
+            <div><b>{projects.length}</b><small>{projects.length === 1 ? 'Projekt' : 'Projekte'}</small></div>
+            <div><b>{tasks.length - done}</b><small>offen</small></div>
+            <div><b>{done}</b><small>erledigt</small></div>
+          </div>
+        </>
+      ) : <>
       <Link to="/einstellungen/profil" className="card pad profile">
         <Avatar profile={profile} size={72} />
         <div className="grow">
@@ -73,6 +92,7 @@ export function ProfileScreen() {
         <div className="card stat"><strong>{tasks.length - done}</strong><span>Offen</span></div>
         <div className="card stat"><strong>{done}</strong><span>Erledigt</span></div>
       </div>
+      </>}
 
       <Section title="Abo">
         <Row to="/einstellungen/abo" icon={<Crown size={18} />} label="Livo Abo"

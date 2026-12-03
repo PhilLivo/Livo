@@ -1,3 +1,4 @@
+import { useLook } from '../components/useLook'
 import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { Check, ChevronRight, ExternalLink, Loader2, Pencil, Plus, Sparkles, Trash2, X } from 'lucide-react'
@@ -27,6 +28,25 @@ function BudgetBar({ paid, planned, budget }: { paid: number; planned: number; b
   )
 }
 
+/** Ring für das Design „Sanft“: Anteil des Budgets (oder Anteil bezahlt, wenn kein Budget) */
+function BudgetRing({ t }: { t: ReturnType<typeof totals> }) {
+  if (useLook() !== 'sanft') return null
+  const R = 34, C = 2 * Math.PI * R
+  const base = t.budget != null ? Math.max(t.budget, t.total, 1) : Math.max(t.total, 1)
+  const paid = (t.paid / base) * C, planned = (t.planned / base) * C
+  const pct = t.budget != null ? Math.round((t.total / Math.max(t.budget, 1)) * 100) : t.total ? Math.round((t.paid / t.total) * 100) : 0
+  return (
+    <span className={`sf-ring fin-ring${t.over ? ' over' : ''}`} aria-label={t.budget != null ? `${pct} Prozent des Budgets verplant` : `${pct} Prozent bezahlt`}>
+      <svg width="80" height="80" viewBox="0 0 80 80" aria-hidden="true">
+        <circle cx="40" cy="40" r={R} className="sf-ring-bg" />
+        {planned > 0 && <circle cx="40" cy="40" r={R} className="sf-ring-plan" strokeDasharray={`${paid + planned} ${C}`} transform="rotate(-90 40 40)" />}
+        {paid > 0 && <circle cx="40" cy="40" r={R} className="sf-ring-fg" strokeDasharray={`${paid} ${C}`} transform="rotate(-90 40 40)" />}
+      </svg>
+      <span><strong>{pct}%</strong><small>{t.budget != null ? 'verplant' : 'bezahlt'}</small></span>
+    </span>
+  )
+}
+
 function Figures({ t }: { t: ReturnType<typeof totals> }) {
   return (
     <div className="figures">
@@ -48,6 +68,7 @@ export function FinanceScreen() {
   return (
     <Page title="Finanzen">
       <div className="card pad fin-hero">
+        <BudgetRing t={all} />
         <p className="muted">Alle Lebensprojekte</p>
         <p className="fin-big"><CountUp value={all.total} format={(n) => euro(Math.round(n))} /></p>
         <p className="muted">{all.budget != null ? `von ${euro(all.budget)} Budget verplant` : 'Kosten insgesamt (bezahlt + geplant)'}</p>
@@ -114,7 +135,8 @@ export function ProjectFinanceScreen() {
               <p className="fin-big">{p.budget != null ? <CountUp value={p.budget} format={(n) => euro(Math.round(n / 100) * 100)} /> : <button className="link-btn" onClick={() => setEditBudget(true)}>Budget festlegen</button>}</p>
             )}
           </div>
-          {!editBudget && p.budget != null && <button className="icon-btn head-action" onClick={() => setEditBudget(true)} aria-label="Budget ändern"><Pencil size={18} /></button>}
+          {!editBudget && p.budget != null && <button className="icon-btn head-action fin-edit" onClick={() => setEditBudget(true)} aria-label="Budget ändern"><Pencil size={18} /></button>}
+          {!editBudget && <BudgetRing t={t} />}
         </div>
         <BudgetBar paid={t.paid} planned={t.planned} budget={p.budget} />
         <Figures t={t} />

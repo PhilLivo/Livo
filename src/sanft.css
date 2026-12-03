@@ -425,3 +425,53 @@
 [data-look="sanft"] .ai-cta > svg:first-child { color: #7c5cf0; }
 [data-look="sanft"] .ai-cta span { color: var(--sf-mut) !important; opacity: 1 !important; }
 [data-look="sanft"] .ai-cta .chev, [data-look="sanft"] .ai-cta > svg:last-child { color: var(--sf-check) !important; }
+
+/* Plus genau in der Mitte der Glasleiste (nicht erhöht) */
+[data-look="sanft"] .lg-bar .lg-fab { width: 54px; height: 54px; margin-top: 0; align-self: center; justify-self: center; }
+[data-look="sanft"] .lg-bar .lg-fab svg { width: 26px; height: 26px; }
+
+/* Profil: schlichter Kopf wie in den iPhone-Einstellungen */
+.sf-profile { display: flex !important; align-items: center; gap: 14px; padding: 14px 16px; color: var(--sf-ink); }
+.sf-profile-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.sf-profile-txt strong { font-size: 19px; font-weight: 600; letter-spacing: -.02em; }
+.sf-profile-txt small { font-size: 13.5px; color: var(--sf-mut); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sf-profile + .sf-stats { margin-top: 12px; }
+
+/* Finanzen: Ring statt Balken */
+[data-look="sanft"] .fin-hero { position: relative; }
+[data-look="sanft"] .fin-hero .budget-bar { display: none; }
+[data-look="sanft"] .fin-hero > .fin-ring { position: absolute; top: 16px; right: 16px; }
+[data-look="sanft"] .fin-hero-top { display: flex; align-items: center; gap: 10px; }
+[data-look="sanft"] .fin-hero-top > div:first-child { flex: 1; }
+[data-look="sanft"] .fin-hero-top .fin-edit { order: 3; }
+.fin-ring { width: 80px; height: 80px; }
+.sf-ring-plan { fill: none; stroke: color-mix(in srgb, var(--sf-acc) 35%, transparent); stroke-width: 7; stroke-linecap: round; }
+.fin-ring.over .sf-ring-fg, .fin-ring.over .sf-ring-plan { stroke: var(--sf-red); }
+.fin-ring.over strong { color: var(--sf-red); }
+[data-look="sanft"] .fin-big { font-size: 40px !important; font-weight: 700; letter-spacing: -.045em; }
+[data-look="sanft"] .figures { margin-top: 14px; }
+
+/* Ersteinrichtung & „Neues Projekt“: Lebensereignisse als Kacheln */
+[data-look="sanft"] .event-grid { gap: 10px; }
+[data-look="sanft"] .event-chip {
+  align-items: flex-start; text-align: left; gap: 10px; padding: 12px 12px 11px; border-radius: 18px; min-height: 88px; justify-content: space-between;
+  background: var(--sf-card) !important; border: 0 !important; box-shadow: var(--sf-shadow) !important; font-size: 14px; font-weight: 600; color: var(--sf-ink);
+}
+[data-look="sanft"] .sheet .event-chip { box-shadow: none !important; }
+[data-look="sanft"] .event-chip .event-emoji { width: 34px; height: 34px; border-radius: 11px; background: var(--sf-acc-soft); color: var(--mint); }
+[data-look="sanft"] .event-chip .event-emoji svg { width: 18px; height: 18px; }
+[data-look="sanft"] .event-chip.on { background: var(--sf-acc) !important; color: var(--on-accent, #fff) !important; box-shadow: 0 8px 20px color-mix(in srgb, var(--sf-acc) 30%, transparent) !important; }
+[data-look="sanft"] .event-chip.on .event-emoji { background: rgba(255, 255, 255, .22); color: #fff; }
+
+/* Projekt: Umschalter aus Glas, Checkliste */
+[data-look="sanft"] .sf-tabs { margin-top: 14px; border-radius: 99px; padding: 3px;
+  background: radial-gradient(120% 80% at 50% -20%, rgba(255, 255, 255, .3), transparent 60%), var(--lg-fill) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(190%); backdrop-filter: blur(22px) saturate(190%);
+  box-shadow: inset 0 1px 1px var(--lg-rim-hi), inset 0 -1px 1px var(--lg-rim-lo), 0 4px 14px rgba(0, 0, 0, .06) !important; }
+[data-look="sanft"] .sf-tabs button { border-radius: 99px; padding: 8px 4px; color: var(--sf-mut); font-weight: 600; }
+[data-look="sanft"] .sf-tabs button.on { color: var(--sf-ink) !important; }
+.sf-check-sum { margin: 16px 4px 0; font-size: 14px; }
+.sf-checklist .set-row { text-align: left; }
+.sf-checklist .check { display: grid; place-items: center; }
+.sf-checklist .set-label.struck { color: var(--sf-mut); text-decoration: line-through; }
+.sf-checklist .set-row + .set-row::before { left: 52px !important; }

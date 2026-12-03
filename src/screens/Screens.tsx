@@ -1,5 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import { FileText } from 'lucide-react'
+import { checklistFor, loadChecks, saveChecks } from '../data/checklists'
 import { ArrowLeft, Baby, Moon, Sun, Check, ChevronLeft, ChevronRight, Pencil, Plus, Search, Sparkles, Users } from 'lucide-react'
 import { useSheets } from '../components/Sheets'
 import { Bar, StatusPill } from '../components/ui'
@@ -470,6 +472,7 @@ function SanftProject({ p }: { p: import('../data/store').Project }) {
   const sub = `${LIFE_EVENTS[p.type].label}${p.date ? ` · ${formatDate(p.date, { day: 'numeric', month: 'long', year: 'numeric' })}` : ''}`
   const first = !calm && days !== undefined && days >= 0
     ? { n: days, l: days === 1 ? 'Tag' : 'Tage' } : { n: open.length, l: 'offen' }
+  const [tab, setTab] = useState<'aufgaben' | 'checkliste' | 'dokumente'>('aufgaben')
   return (
     <Page title={p.title} subtitle={sub} icon={<EventIcon type={p.type} size={26} />} action={
       <button className="icon-btn head-action" onClick={() => openProject(p)} aria-label="Projekt bearbeiten"><Pencil size={20} /></button>
@@ -479,6 +482,12 @@ function SanftProject({ p }: { p: import('../data/store').Project }) {
         <div><b>{done.length}</b><small>erledigt</small></div>
         <div><b className={week && !calm ? 'warn' : ''}>{week}</b><small>diese Woche</small></div>
       </div>
+      <div className="seg seg3 sf-tabs" role="tablist">
+        {(['aufgaben', 'checkliste', 'dokumente'] as const).map((k) => (
+          <button key={k} role="tab" aria-selected={tab === k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{k === 'aufgaben' ? 'Aufgaben' : k === 'checkliste' ? 'Checkliste' : 'Dokumente'}</button>
+        ))}
+      </div>
+      {tab === 'checkliste' ? <ProjectChecklist tasks={pt} /> : tab === 'dokumente' ? <ProjectDocuments p={p} /> : <>
       {pt.length > 0 && <Tip id="projekt">Tippe auf eine Aufgabe für Details. Bei Behördengängen siehst du dort auch, <strong>was du mitbringen musst</strong>.</Tip>}
       {pt.length === 0 && <div className="spacer"><EmptyHint title="Noch keine Aufgaben" text="Lege deine erste Aufgabe an oder lass dir mit der KI einen Plan erstellen." onAdd={() => openTask(undefined, { projectId: p.id })} /></div>}
       <BackOnTrack projectId={p.id} />
@@ -501,6 +510,64 @@ function SanftProject({ p }: { p: import('../data/store').Project }) {
       )}
       <ProjectFinanceCard project={p} />
       {cloudEnabled && <ProjectPeople project={p} />}
+      </>}
     </Page>
+  )
+}
+
+/** Alle Unterlagen eines Projekts zum Abhaken, nach Aufgaben sortiert */
+function ProjectChecklist({ tasks }: { tasks: Task[] }) {
+  const [, tick] = useState(0)
+  const lists = tasks.map((t) => ({ t, items: checklistFor(t.title) ?? [] })).filter((x) => x.items.length)
+    .sort((a, b) => Number(a.t.status === 'erledigt') - Number(b.t.status === 'erledigt') || byUrgency(a.t, b.t))
+  if (!lists.length) return <EmptyState art="aufgaben" title="Keine Unterlagen nötig" text="Für die Aufgaben in diesem Projekt gibt es keine Listen mit Unterlagen." />
+  const total = lists.reduce((a, x) => a + x.items.length, 0)
+  const have = lists.reduce((a, x) => a + loadChecks(x.t.id).filter((i) => x.items.includes(i)).length, 0)
+  return (
+    <>
+      <p className="muted sf-check-sum">{have} von {total} Unterlagen beisammen</p>
+      {lists.map(({ t, items }) => {
+        const done = loadChecks(t.id)
+        const toggle = (i: string) => { saveChecks(t.id, done.includes(i) ? done.filter((x) => x !== i) : [...done, i]); tick((n) => n + 1) }
+        return (
+          <div key={t.id}>
+            <h2 className="section-title small sf-group">{t.title}<small>{done.filter((i) => items.includes(i)).length}/{items.length}</small></h2>
+            <div className="card set-group sf-checklist">
+              {items.map((i) => (
+                <button key={i} className="set-row" onClick={() => toggle(i)} aria-pressed={done.includes(i)}>
+                  <span className={`check${done.includes(i) ? ' on' : ''}`}>{done.includes(i) && <Check size={14} strokeWidth={3} />}</span>
+                  <span className={`set-label${done.includes(i) ? ' struck' : ''}`}>{i}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+        )
+      })}
+    </>
+  )
+}
+
+/** Briefe und Dokumente, die Livo diesem Lebensbereich zugeordnet hat */
+function ProjectDocuments({ p }: { p: import('../data/store').Project }) {
+  const { documents } = useStore()
+  const navigate = useNavigate()
+  const list = documents.filter((d) => d.lebensbereich === p.type)
+  return (
+    <>
+      <button className="sf-addrow" onClick={() => navigate('/dokumente')}><Plus size={18} /> Brief fotografieren oder hochladen</button>
+      {list.length === 0
+        ? <p className="muted sf-check-sum">Noch keine Briefe zu „{p.title}“. Livo ordnet erklärte Briefe automatisch dem passenden Projekt zu.</p>
+        : (
+          <div className="card set-group" style={{ marginTop: 14 }}>
+            {list.map((d) => (
+              <button key={d.id} className="set-row" onClick={() => navigate(`/dokumente/${d.id}`)}>
+                <span className="set-icon tone-blue"><FileText size={17} /></span>
+                <span className="set-label">{d.titel}<small className="set-sub">{d.absender || 'Unbekannter Absender'} · {formatDate(d.createdAt.slice(0, 10), { day: 'numeric', month: 'short' })}</small></span>
+                <ChevronRight size={18} className="set-chev" />
+              </button>
+            ))}
+          </div>
+        )}
+    </>
   )
 }
