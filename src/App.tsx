@@ -102,7 +102,8 @@ function TabBar() {
   const tabs = TABS.filter((t): t is NonNullable<typeof t> => !!t)
   const current = activeTab(pathname)
   const look = useLook()
-  const column = current < 2 ? current : current + 1 // Spalte 2 gehört dem „+“
+
+  const column = look === 'sanft' ? current : current < 2 ? current : current + 1 // Klassisch: Spalte 2 gehört dem „+“
   const tab = (i: number) => {
     const t = tabs[i]
     return (
@@ -112,14 +113,16 @@ function TabBar() {
       </NavLink>
     )
   }
+  const fab = <button className="lg-fab" onClick={() => openTask()} aria-label="Aufgabe hinzufügen"><Plus size={look === 'sanft' ? 28 : 32} strokeWidth={2.4} /></button>
   return (
     <div className="lg-dock">
       <nav className="lg-bar" aria-label="Hauptnavigation">
         <span className="lg-lens" style={{ transform: `translateX(${column * 100}%)` }} aria-hidden="true" />
         {tab(0)}{tab(1)}
-        <button className="lg-fab" onClick={() => openTask()} aria-label="Aufgabe hinzufügen"><Plus size={32} strokeWidth={2.4} /></button>
+        {look !== 'sanft' && fab}
         {tab(2)}{tab(3)}
       </nav>
+      {look === 'sanft' && fab}
     </div>
   )
 }
