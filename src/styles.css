@@ -1658,3 +1658,5 @@ input[type="date"]::-webkit-datetime-edit { padding: 0; }
 .search-hit { width: 100%; text-align: left; }
 .search-hit mark { background: color-mix(in srgb, var(--mint) 28%, transparent); color: inherit; border-radius: 3px; padding: 0 1px; }
 .card.cal { display: flex; flex-direction: column; align-items: stretch; }
+/* Profilbild ohne Leuchtring */
+.g-avatar .avatar { border: 0 !important; box-shadow: none !important; }
