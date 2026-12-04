@@ -569,3 +569,7 @@ html[data-look="sanft"] body :is(.page-head .icon-btn, .topbar .icon-btn, .nav-c
   -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
   background: var(--sf-card) !important;
 }
+/* Profilbild unten in der Leiste statt Personen-Symbol */
+.lg-tab-av { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; }
+.lg-tab-av .avatar { box-shadow: none !important; font-size: 10px !important; font-weight: 700; }
+.lg-tab.active .lg-tab-av { box-shadow: 0 0 0 2px var(--sf-acc, var(--mint)); }

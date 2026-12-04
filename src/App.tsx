@@ -7,6 +7,7 @@ import { CalendarScreen, PlanScreen, ProjectScreen } from './screens/Screens'
 import { PlanProvider } from './data/plan'
 import { SheetProvider, useSheets } from './components/Sheets'
 import { useStore } from './data/store'
+import { Avatar } from './components/ui'
 import { PushProvider } from './components/Reminders'
 import { CloudProvider, cloudEnabled, useCloud } from './data/cloud'
 import { useSettingsSync } from './data/settings'
@@ -102,13 +103,16 @@ function TabBar() {
   const tabs = TABS.filter((t): t is NonNullable<typeof t> => !!t)
   const current = activeTab(pathname)
   const look = useLook()
+  const { profile } = useStore()
 
   const column = current < 2 ? current : current + 1 // Spalte 2 gehört dem „+“
   const tab = (i: number) => {
     const t = tabs[i]
     return (
       <NavLink key={t.to} to={t.to} end={t.to === '/'} className={`lg-tab${i === current ? ' active' : ''}`} aria-current={i === current ? 'page' : undefined}>
-        <t.icon size={24} strokeWidth={i === current ? 2.2 : 1.8} fill={i === current && t.fill ? 'currentColor' : 'none'} />
+        {t.to === '/profil' && profile
+          ? <span className="lg-tab-av"><Avatar profile={profile} size={26} /></span>
+          : <t.icon size={24} strokeWidth={i === current ? 2.2 : 1.8} fill={i === current && t.fill ? 'currentColor' : 'none'} />}
         <span>{i === 0 && look === 'sanft' ? 'Heute' : t.label}</span>
       </NavLink>
     )

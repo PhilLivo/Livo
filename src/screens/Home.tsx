@@ -375,7 +375,6 @@ function SanftHome() {
       <PullRefresh />
       <div className="sf-top">
         <span className="sf-eyebrow">{new Date().toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' })}</span>
-        <Link to="/profil" aria-label="Profil" className="sf-av"><Avatar profile={profile} size={40} /></Link>
       </div>
       <h1 className="sf-hello">{greeting()}{firstName ? `, ${firstName}` : ''}.<br /><span>Womit möchtest du starten?</span></h1>
       <button className="sf-card sf-hero" onClick={() => openProject()}>
@@ -397,7 +396,6 @@ function SanftHome() {
       <PullRefresh />
       <div className="sf-top">
         <ProjectSwitch sel={chosen?.id ?? 'alle'} onPick={pickProject} />
-        <Link to="/profil" aria-label="Profil" className="sf-av"><Avatar profile={profile} size={40} /></Link>
       </div>
       <h1 className="sf-day">{dayTitle(day)}</h1>
       <p className="sf-day-sub">{sub}</p>
