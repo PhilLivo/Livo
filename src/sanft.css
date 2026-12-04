@@ -530,3 +530,11 @@
   box-shadow: inset 0 1px 1px var(--lg-rim-hi), inset 0 -1px 1px var(--lg-rim-lo), 0 6px 20px rgba(0, 0, 0, .06); }
 [data-look="sanft"] .sf-quick .sf-ico { width: 34px; height: 34px; border-radius: 11px; }
 [data-look="sanft"] .sf-btn.soft.grey { background: color-mix(in srgb, var(--sf-ink) 6%, transparent); color: var(--sf-ink); }
+
+/* Oberer Rand klar statt milchig: kein Farbschleier, kein Weichzeichner hinter der Uhrzeit */
+[data-look="sanft"] .app::before { content: none; display: none; }
+[data-look="sanft"] body::before, html[data-look="sanft"] body::before {
+  -webkit-backdrop-filter: none; backdrop-filter: none; -webkit-mask-image: none; mask-image: none;
+  background: linear-gradient(180deg, rgba(0, 0, 0, .22), rgba(0, 0, 0, 0)); }
+html[data-look="sanft"][data-theme="dark"] body::before { background: none; }
+@media (prefers-color-scheme: dark) { html[data-look="sanft"]:not([data-theme="light"]) body::before { background: none; } }
