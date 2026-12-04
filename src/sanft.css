@@ -606,3 +606,7 @@ html[data-look="sanft"] body :is(.page-head .icon-btn, .topbar .icon-btn, .nav-c
 [data-look="sanft"] .fin-start p { color: var(--sf-mut); font-size: 14.5px; line-height: 1.45; margin: 6px auto 16px; max-width: 300px; }
 [data-look="sanft"] .fin-start .fin-start-acts { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
 [data-look="sanft"] .fin-start .btn { flex: none; width: auto; padding: 0 18px; }
+
+/* Neuere iPhones verwischen einen Streifen unter der Uhrzeit, der höher ist als die Statusleiste.
+   Darum beginnt der Inhalt erst darunter; der Streifen selbst ist deckend in Hintergrundfarbe. */
+html[data-look="sanft"] { --safe-top: calc(env(safe-area-inset-top, 0px) + 46px); }
