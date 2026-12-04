@@ -195,7 +195,7 @@ export function PlanScreen() {
         </>
       ) : (
         done.length ? <div className="task-list">{done.map((t) => <TaskRow key={t.id} t={t} showProject />)}</div>
-          : <p className="muted">Noch nichts erledigt.</p>
+          : <EmptyState art="aufgaben" title="Noch nichts erledigt" text="Hake Aufgaben ab, dann sammeln sie sich hier – gut, um zu sehen, was du schon geschafft hast." />
       )}
     </Page>
   )
@@ -471,10 +471,10 @@ function SanftProject({ p }: { p: import('../data/store').Project }) {
         ))}
       </div>
       {tab === 'checkliste' ? <ProjectChecklist tasks={pt} /> : tab === 'dokumente' ? <ProjectDocuments p={p} /> : <>
-      {pt.length > 0 && <Tip id="projekt">Tippe auf eine Aufgabe für Details. Bei Behördengängen siehst du dort auch, <strong>was du mitbringen musst</strong>.</Tip>}
       {pt.length === 0 && <div className="spacer"><EmptyHint title="Noch keine Aufgaben" text="Lege deine erste Aufgabe an oder lass dir mit der KI einen Plan erstellen." onAdd={() => openTask(undefined, { projectId: p.id })} /></div>}
       <BackOnTrack projectId={p.id} />
-      <SanftTaskGroups tasks={pt} onAdd={() => openTask(undefined, { projectId: p.id })} />
+      <SanftTaskGroups tasks={pt} />
+      {pt.length > 0 && <div className="sf-tip-slim"><Tip id="projekt">Tippe auf eine Aufgabe für Details – bei Behördengängen auch, <strong>was du mitbringen musst</strong>.</Tip></div>}
 
       <h2 className="section-title small proj-tools-title">Werkzeuge</h2>
       <button className="card ai-cta" onClick={() => navigate(`/ki-plan/${p.id}`)}>
@@ -537,10 +537,10 @@ function ProjectDocuments({ p }: { p: import('../data/store').Project }) {
   const list = documents.filter((d) => d.lebensbereich === p.type)
   return (
     <>
-      <button className="sf-addrow" onClick={() => navigate('/dokumente')}><Plus size={18} /> Brief fotografieren oder hochladen</button>
       {list.length === 0
-        ? <p className="muted sf-check-sum">Noch keine Briefe zu „{p.title}“. Livo ordnet erklärte Briefe automatisch dem passenden Projekt zu.</p>
-        : (
+        ? <EmptyState art="brief" title="Noch keine Briefe" text={`Fotografiere einen Brief – Livo erklärt ihn dir, findet Fristen und legt ihn automatisch zu „${p.title}“.`} action="Brief fotografieren" onAction={() => navigate('/dokumente')} />
+        : (<>
+          <button className="sf-addrow" onClick={() => navigate('/dokumente')}><Plus size={18} /> Brief fotografieren oder hochladen</button>
           <div className="card set-group" style={{ marginTop: 14 }}>
             {list.map((d) => (
               <button key={d.id} className="set-row" onClick={() => navigate(`/dokumente/${d.id}`)}>
@@ -550,7 +550,7 @@ function ProjectDocuments({ p }: { p: import('../data/store').Project }) {
               </button>
             ))}
           </div>
-        )}
+        </>)}
     </>
   )
 }

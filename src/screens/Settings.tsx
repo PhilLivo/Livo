@@ -2,7 +2,7 @@ import { useLook } from '../components/useLook'
 import { useState, type ReactNode } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import {
-  BarChart3, Bell, Check, Crown, ChevronRight, Download, FileText, Info, Loader2, MessageSquareHeart, Shield, LogOut, Moon, Pencil, ShieldCheck, Trash2, UserRound, Users,
+  BarChart3, Bell, Check, Crown, ChevronRight, Download, FileText, Info, Loader2, MessageSquareHeart, Shield, LogOut, Moon, Pencil, ShieldCheck, Trash2, Users,
 } from 'lucide-react'
 import { AccountCard, Page, ThemeSettings } from './Screens'
 import { ProfileFields } from './Onboarding'
@@ -105,12 +105,11 @@ export function ProfileScreen() {
         </Section>
       )}
 
-      <Section title="Konto">
-        <Row to="/einstellungen/profil" icon={<UserRound size={18} />} label="Profil bearbeiten" />
+      {cloudEnabled && <Section title="Konto">
         {cloudEnabled && <Row to="/einstellungen/konto" icon={<ShieldCheck size={18} />} tone="blue" label="Konto & Sicherheit"
           value={syncProblem ? 'Nicht gespeichert' : 'Gespeichert'} />}
         {cloudEnabled && <Row to="/familie" icon={<Users size={18} />} tone="orange" label="Familie & Teilen" value={sharedCount ? `${sharedCount} verbunden` : undefined} />}
-      </Section>
+      </Section>}
 
       <Section title="App">
         <Row to="/einstellungen/erinnerungen" icon={<Bell size={18} />} tone="orange" label="Erinnerungen" value={push.enabled ? `${push.times}× am Tag` : 'Aus'} />

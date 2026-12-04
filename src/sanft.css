@@ -573,3 +573,8 @@ html[data-look="sanft"] body :is(.page-head .icon-btn, .topbar .icon-btn, .nav-c
 .lg-tab-av { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; }
 .lg-tab-av .avatar { box-shadow: none !important; font-size: 10px !important; font-weight: 700; }
 .lg-tab.active .lg-tab-av { box-shadow: 0 0 0 2px var(--sf-acc, var(--mint)); }
+/* Hinweise dezent: eine schlichte Zeile unter den Aufgaben, ohne großen Knopf */
+[data-look="sanft"] .tip { margin: 12px 0 4px; padding: 10px 36px 10px 12px; border-radius: 14px; background: color-mix(in srgb, var(--sf-ink) 4%, transparent) !important; box-shadow: none !important; align-items: center; }
+[data-look="sanft"] .tip p { font-size: 13px; color: var(--sf-mut); line-height: 1.4; }
+[data-look="sanft"] .tip-icon { width: 26px; height: 26px; }
+[data-look="sanft"] .tip-ok { display: none; }

@@ -117,7 +117,7 @@ function TabBar() {
       </NavLink>
     )
   }
-  const fab = <button className="lg-fab" onClick={() => openTask()} aria-label="Aufgabe hinzufügen"><Plus size={look === 'sanft' ? 28 : 32} strokeWidth={2.4} /></button>
+  const fab = <button className="lg-fab" onClick={() => { const m = pathname.match(/^\/projekt\/([^/?]+)/); openTask(undefined, m ? { projectId: m[1] } : undefined) }} aria-label="Aufgabe hinzufügen"><Plus size={look === 'sanft' ? 28 : 32} strokeWidth={2.4} /></button>
   return (
     <div className="lg-dock">
       <nav className="lg-bar" aria-label="Hauptnavigation">
