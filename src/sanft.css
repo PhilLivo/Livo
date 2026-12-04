@@ -556,12 +556,5 @@ html[data-look="sanft"][data-bg="aurora"] .app::before, [data-look="sanft"] .bg-
 /* Body/HTML transparent, damit der Hintergrund durchscheint */
 html[data-look="sanft"][data-bg="wald"] body, html[data-look="sanft"][data-bg="aurora"] body { background: transparent !important; }
 
-/* Statusleiste: erst beim Scrollen verschwimmt der Inhalt dahinter – ganz oben ist alles klar */
-html[data-look="sanft"] body::before {
-  content: ''; display: block; position: fixed; top: 0; left: 0; right: 0; height: calc(var(--safe-top) + 8px); z-index: 30; pointer-events: none;
-  background: color-mix(in srgb, var(--sf-bg) 72%, transparent);
-  -webkit-backdrop-filter: saturate(180%) blur(16px); backdrop-filter: saturate(180%) blur(16px);
-  -webkit-mask-image: linear-gradient(180deg, #000 70%, transparent); mask-image: linear-gradient(180deg, #000 70%, transparent);
-  opacity: 0; transition: opacity .2s ease;
-}
-html[data-look="sanft"][data-scrolled] body::before { opacity: 1; }
+/* Statusleiste: kein Weichzeichner, auch nicht beim Scrollen */
+html[data-look="sanft"] body::before { content: none; display: none; }
