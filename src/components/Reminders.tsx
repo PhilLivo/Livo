@@ -11,6 +11,8 @@ import {
 interface Ctx { settings: PushSettings; setSettings: (s: PushSettings) => void }
 const PushContext = createContext<Ctx | null>(null)
 const usePush = () => useContext(PushContext)!
+/** Sind Erinnerungen auf diesem Gerät eingeschaltet? */
+export const usePushEnabled = () => usePush().settings.enabled
 
 /** Hält Fristen und Zahl am App-Symbol automatisch aktuell. */
 export function PushProvider({ children }: { children: ReactNode }) {

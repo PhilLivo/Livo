@@ -1,7 +1,7 @@
 import { useLook } from '../components/useLook'
 import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { Check, ChevronRight, ExternalLink, Loader2, Pencil, Plus, Sparkles, Trash2, X } from 'lucide-react'
+import { Check, ChevronRight, ExternalLink, Loader2, Pencil, Plus, Sparkles, Trash2, Wallet, X } from 'lucide-react'
 import { Page } from './Screens'
 import { EmptyState } from '../components/EmptyState'
 import { useSheets } from '../components/Sheets'
@@ -64,9 +64,20 @@ export function FinanceScreen() {
   const { projects, expenses } = useStore()
   const { openProject } = useSheets()
   const all = totals(expenses, projects.some((p) => p.budget != null) ? projects.reduce((a, p) => a + (p.budget ?? 0), 0) : undefined)
+  const fresh = projects.length > 0 && all.budget == null && all.total === 0
 
   return (
     <Page title="Finanzen">
+      {fresh ? (
+        <div className="card fin-start">
+          <span className="sf-ico"><Wallet size={24} /></span>
+          <h3>Behalte deine Kosten im Blick</h3>
+          <p>Leg ein Budget fest oder trag die ersten Kosten ein – dann siehst du hier, wie viel schon ausgegeben ist und was noch übrig bleibt.</p>
+          <div className="fin-start-acts">
+            <Link to={`/finanzen/${projects[0].id}`} className="btn">{projects.length > 1 ? `Mit „${projects[0].title}“ starten` : 'Budget festlegen'}</Link>
+          </div>
+        </div>
+      ) : (
       <div className="card pad fin-hero">
         <BudgetRing t={all} />
         <p className="muted">Alle Lebensprojekte</p>
@@ -75,6 +86,7 @@ export function FinanceScreen() {
         <BudgetBar paid={all.paid} planned={all.planned} budget={all.budget} />
         <Figures t={all} />
       </div>
+      )}
 
       <Link to="/leistungen" className="card row calc-cta">
         <span className="set-icon tone-green"><Coins size={18} /></span>
@@ -127,6 +139,17 @@ export function ProjectFinanceScreen() {
 
   return (
     <Page title={`Finanzen: ${p.title}`}>
+      {p.budget == null && list.length === 0 && !editBudget ? (
+        <div className="card fin-start">
+          <span className="sf-ico"><Wallet size={24} /></span>
+          <h3>Wie viel darf {p.title} kosten?</h3>
+          <p>Leg ein Budget fest – Livo zeigt dir dann, was schon verplant ist und was noch übrig bleibt. Unsicher? Lass die KI die Kosten schätzen.</p>
+          <div className="fin-start-acts">
+            <button className="btn" onClick={() => setEditBudget(true)}>Budget festlegen</button>
+            <button className="btn ghost" onClick={() => document.getElementById('ki-kosten')?.scrollIntoView({ behavior: 'smooth' })}><Sparkles size={16} /> Kosten schätzen</button>
+          </div>
+        </div>
+      ) : (
       <div className="card pad fin-hero">
         <div className="fin-hero-top">
           <div>
@@ -142,6 +165,7 @@ export function ProjectFinanceScreen() {
         <Figures t={t} />
         {t.over && <p className="form-error">Die geplanten Kosten liegen {euro(t.total - (p.budget ?? 0))} über deinem Budget.</p>}
       </div>
+      )}
 
       <div className="fin-actions">
         <button className="btn" onClick={() => setSheet('new')}><Plus size={18} /> Ausgabe</button>
@@ -163,7 +187,7 @@ export function ProjectFinanceScreen() {
         </>
       )}
 
-      {list.length === 0 && (
+      {list.length === 0 && (p.budget != null || editBudget) && (
         <EmptyState art="finanzen" title="Noch keine Ausgaben" text="Trag geplante und bezahlte Kosten ein, z. B. Umzugsfirma, Kaution oder Möbel. Livo behält das Budget im Blick." action="Erste Ausgabe erfassen" onAction={() => setSheet('new')} />
       )}
 

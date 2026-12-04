@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { Coins, ChevronDown, ArrowRight, Baby, Briefcase, ChevronRight, CalendarDays, FileText, Gem, Handshake, Home, FolderOpen, Users, FileSignature, Landmark, Plus, Sparkle, Wallet, Check, BookUser as Contact, Calculator, KeyRound, GraduationCap, Sunset, HeartHandshake, Flower2 } from 'lucide-react'
-import { ReminderPrompt } from '../components/Reminders'
+import { ReminderPrompt, usePushEnabled } from '../components/Reminders'
 import { AssigneeChip } from '../components/People'
 import { useCloud } from '../data/cloud'
 import { useSheets } from '../components/Sheets'
@@ -360,6 +360,7 @@ function SanftHome() {
   const open = scope.filter((t) => t.status !== 'erledigt').sort(byUrgency)
   const free = AREAS.filter(({ type }) => type !== 'sonstiges' && !projects.some((p) => p.type === type)).slice(0, 3)
   const firstName = profile?.name.split(' ')[0] ?? ''
+  const firstOpen = useFirstSteps().open
 
   const onDay = open.filter((t) => t.due && (day === today ? t.due <= today : t.due === day))
   const [first, ...more] = onDay
@@ -387,6 +388,7 @@ function SanftHome() {
         {free.map(({ type }) => <button key={type} onClick={() => openProject(undefined, type)}><Plus size={14} /> {LIFE_EVENTS[type].label}</button>)}
         <button onClick={() => openProject(undefined)}><Plus size={14} /> Weitere</button>
       </div>
+      <FirstSteps />
       <SanftQuick />
     </div>
   )
@@ -414,6 +416,8 @@ function SanftHome() {
         </>
       )}
       {more.length > 0 && <div className="sf-card sf-list">{more.map((t) => <SanftTask key={t.id} t={t} />)}</div>}
+
+      <FirstSteps />
 
       {week.length > 0 && (
         <>
@@ -447,7 +451,7 @@ function SanftHome() {
         </button>
       </div>
 
-      <ReminderPrompt onOpen={() => navigate('/einstellungen/erinnerungen')} />
+      {!firstOpen && <ReminderPrompt onOpen={() => navigate('/einstellungen/erinnerungen')} />}
 
       <p className="sf-sec">Mehr</p>
       <div className="sf-card sf-list">
@@ -460,6 +464,47 @@ function SanftHome() {
         ))}
       </div>
     </div>
+  )
+}
+
+
+const FIRST_KEY = 'livo-erste-schritte'
+/** Erste Schritte für neue Nutzer: hakt sich von selbst ab, verschwindet wenn alles erledigt oder weggeklickt */
+function useFirstSteps() {
+  const { projects, tasks, documents } = useStore()
+  const { openProject } = useSheets()
+  const navigate = useNavigate()
+  const push = usePushEnabled()
+  const [hidden, setHidden] = useState(() => { try { return localStorage.getItem(FIRST_KEY) === 'aus' } catch { return false } })
+  const steps = [
+    { done: projects.length > 0, title: 'Lebensprojekt anlegen', sub: 'Livo erstellt dir den passenden Plan.', go: () => openProject() },
+    { done: tasks.some((t) => t.status === 'erledigt'), title: 'Erste Aufgabe abhaken', sub: 'Tippe auf das Kästchen oder wische nach rechts.', go: () => navigate('/plan') },
+    { done: documents.length > 0, title: 'Einen Brief erklären lassen', sub: 'Foto machen – Livo erklärt ihn und findet Fristen.', go: () => navigate('/dokumente') },
+    { done: push, title: 'Erinnerungen einschalten', sub: 'Damit du keine Frist verpasst.', go: () => navigate('/einstellungen/erinnerungen') },
+  ]
+  const n = steps.filter((x) => x.done).length
+  const close = () => { setHidden(true); try { localStorage.setItem(FIRST_KEY, 'aus') } catch { /* egal */ } }
+  return { steps, n, open: !hidden && n < steps.length, close }
+}
+
+function FirstSteps() {
+  const { steps, n, open, close } = useFirstSteps()
+  if (!open) return null
+  return (
+    <>
+      <p className="sf-sec">Erste Schritte<span className="sf-steps-n">{n} von {steps.length}</span></p>
+      <div className="sf-card sf-steps">
+        <div className="sf-steps-bar" aria-hidden="true"><i style={{ width: `${(n / steps.length) * 100}%` }} /></div>
+        {steps.map((x) => (
+          <button key={x.title} className={`sf-step${x.done ? ' done' : ''}`} onClick={x.go} disabled={x.done}>
+            <span className={`g-check${x.done ? ' on' : ''}`}>{x.done && <Check size={14} strokeWidth={3} />}</span>
+            <span><b>{x.title}</b>{!x.done && <small>{x.sub}</small>}</span>
+            {!x.done && <ChevronRight size={18} className="chev" />}
+          </button>
+        ))}
+        <button className="sf-steps-hide" onClick={close}>Ausblenden</button>
+      </div>
+    </>
   )
 }
 

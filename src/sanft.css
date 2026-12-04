@@ -584,3 +584,25 @@ html[data-look="sanft"] body :is(.page-head .icon-btn, .topbar .icon-btn, .nav-c
 [data-look="sanft"] .tip p { font-size: 13px; color: var(--sf-mut); line-height: 1.4; }
 [data-look="sanft"] .tip-icon { width: 26px; height: 26px; }
 [data-look="sanft"] .tip-ok { display: none; }
+/* Erste Schritte */
+[data-look="sanft"] .sf-steps-n { font-size: 13px; color: var(--sf-mut); font-weight: 600; }
+[data-look="sanft"] .sf-steps { padding: 6px 0 4px; }
+[data-look="sanft"] .sf-steps-bar { height: 4px; margin: 10px 16px 6px; border-radius: 4px; background: color-mix(in srgb, var(--sf-ink) 8%, transparent); overflow: hidden; }
+[data-look="sanft"] .sf-steps-bar i { display: block; height: 100%; border-radius: 4px; background: var(--sf-acc); transition: width .4s ease; }
+[data-look="sanft"] .sf-step { width: 100%; display: flex; align-items: center; gap: 12px; padding: 11px 16px; text-align: left; color: var(--sf-ink); position: relative; }
+[data-look="sanft"] .sf-step + .sf-step::before { content: ""; position: absolute; top: 0; left: 52px; right: 0; height: 1px; background: var(--sf-line); }
+[data-look="sanft"] .sf-step > span:nth-child(2) { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+[data-look="sanft"] .sf-step b { font-size: 15.5px; font-weight: 600; }
+[data-look="sanft"] .sf-step small { font-size: 13px; color: var(--sf-mut); margin-top: 1px; }
+[data-look="sanft"] .sf-step.done b { color: var(--sf-mut); font-weight: 500; text-decoration: line-through; }
+[data-look="sanft"] .sf-step .chev { color: var(--sf-mut); flex: none; }
+[data-look="sanft"] .sf-step:disabled { opacity: 1; cursor: default; }
+[data-look="sanft"] .sf-steps-hide { display: block; margin: 4px auto 6px; padding: 6px 12px; font-size: 13px; font-weight: 600; color: var(--sf-mut); }
+
+/* Finanzen ohne Budget und ohne Kosten: freundlicher Start statt „0 €“ */
+[data-look="sanft"] .card.fin-start { display: block; text-align: center; padding: 26px 20px 20px; }
+[data-look="sanft"] .fin-start .sf-ico { width: 52px; height: 52px; border-radius: 16px; margin: 0 auto 12px; display: grid; place-items: center; }
+[data-look="sanft"] .fin-start h3 { font-size: 19px; font-weight: 700; letter-spacing: -.02em; }
+[data-look="sanft"] .fin-start p { color: var(--sf-mut); font-size: 14.5px; line-height: 1.45; margin: 6px auto 16px; max-width: 300px; }
+[data-look="sanft"] .fin-start .fin-start-acts { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+[data-look="sanft"] .fin-start .btn { flex: none; width: auto; padding: 0 18px; }
