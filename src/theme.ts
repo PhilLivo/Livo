@@ -29,7 +29,7 @@ export function initTheme() {
   applyTheme(loadTheme())
   applyBackground(loadBackground())
   applyAccent(loadAccent())
-  applyLook(loadLook())
+  applyLook()
   dark().addEventListener?.('change', () => { if (loadTheme() === 'auto') applyTheme('auto') })
 }
 
@@ -81,15 +81,9 @@ export function saveAccent(a: Accent) {
   markSettingsChanged()
 }
 
-// ---------- Design: „Sanft“ (neu, ruhig und hell wie Apple-Apps) oder „Klassisch“ (Glas-Look) ----------
-export type Look = 'sanft' | 'klassisch'
-export const LOOK_EVENT = 'livo-look'
-
-/** Das Design „Sanft“ ist final – „Klassisch“ ist nicht mehr wählbar. */
-export function loadLook(): Look {
-  return 'sanft'
-}
-export function applyLook(_l?: Look) {
+// ---------- Design ----------
+// Es gibt nur noch das Design „Sanft“. Das Attribut bleibt, weil die Gestaltung (sanft.css) darauf aufbaut.
+export function applyLook() {
   document.documentElement.setAttribute('data-look', 'sanft')
   applyTheme(loadTheme()) // Farbe der Statusleiste passt sich an
 }

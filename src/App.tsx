@@ -1,4 +1,3 @@
-import { useLook } from './components/useLook'
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { NavLink, Route, Routes, useLocation, useNavigationType } from 'react-router-dom'
 import { CalendarDays, Home as HomeIcon, Plus, Sparkles, User } from 'lucide-react'
@@ -62,7 +61,7 @@ function usePreload() {
 }
 
 const TABS = [
-  { to: '/', label: 'Home', icon: HomeIcon, fill: true },
+  { to: '/', label: 'Heute', icon: HomeIcon, fill: true },
   { to: '/plan', label: 'Plan', icon: CalendarDays },
   null,
   { to: '/assistent', label: 'KI', icon: Sparkles, fill: true },
@@ -102,7 +101,6 @@ function TabBar() {
   const { pathname } = useLocation()
   const tabs = TABS.filter((t): t is NonNullable<typeof t> => !!t)
   const current = activeTab(pathname)
-  const look = useLook()
   const { profile } = useStore()
 
   const column = current < 2 ? current : current + 1 // Spalte 2 gehört dem „+“
@@ -113,11 +111,11 @@ function TabBar() {
         {t.to === '/profil' && profile
           ? <span className="lg-tab-av"><Avatar profile={profile} size={26} /></span>
           : <t.icon size={24} strokeWidth={i === current ? 2.2 : 1.8} fill={i === current && t.fill ? 'currentColor' : 'none'} />}
-        <span>{i === 0 && look === 'sanft' ? 'Heute' : t.label}</span>
+        <span>{t.label}</span>
       </NavLink>
     )
   }
-  const fab = <button className="lg-fab" onClick={() => { const m = pathname.match(/^\/projekt\/([^/?]+)/); openTask(undefined, m ? { projectId: m[1] } : undefined) }} aria-label="Aufgabe hinzufügen"><Plus size={look === 'sanft' ? 28 : 32} strokeWidth={2.4} /></button>
+  const fab = <button className="lg-fab" onClick={() => { const m = pathname.match(/^\/projekt\/([^/?]+)/); openTask(undefined, m ? { projectId: m[1] } : undefined) }} aria-label="Aufgabe hinzufügen"><Plus size={28} strokeWidth={2.4} /></button>
   return (
     <div className="lg-dock">
       <nav className="lg-bar" aria-label="Hauptnavigation">

@@ -1,4 +1,3 @@
-import { useLook } from '../components/useLook'
 import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { Check, ChevronRight, ExternalLink, Loader2, Pencil, Plus, Sparkles, Trash2, Wallet, X } from 'lucide-react'
@@ -30,7 +29,6 @@ function BudgetBar({ paid, planned, budget }: { paid: number; planned: number; b
 
 /** Ring für das Design „Sanft“: Anteil des Budgets (oder Anteil bezahlt, wenn kein Budget) */
 function BudgetRing({ t }: { t: ReturnType<typeof totals> }) {
-  if (useLook() !== 'sanft') return null
   const R = 34, C = 2 * Math.PI * R
   const base = t.budget != null ? Math.max(t.budget, t.total, 1) : Math.max(t.total, 1)
   const paid = (t.paid / base) * C, planned = (t.planned / base) * C

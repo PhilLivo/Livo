@@ -1,8 +1,7 @@
-import { useLook } from '../components/useLook'
 import { useState, type ReactNode } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import {
-  BarChart3, Bell, Check, Crown, ChevronRight, Download, FileText, Info, Loader2, MessageSquareHeart, Shield, LogOut, Moon, Pencil, ShieldCheck, Trash2, Users,
+  BarChart3, Bell, Check, Crown, ChevronRight, Download, FileText, Info, Loader2, MessageSquareHeart, Shield, LogOut, Moon, ShieldCheck, Trash2, Users,
 } from 'lucide-react'
 import { AccountCard, Page, ThemeSettings } from './Screens'
 import { ProfileFields } from './Onboarding'
@@ -56,12 +55,9 @@ export function ProfileScreen() {
   const push = loadPushSettings()
   const sharedCount = cloud.family.members.length
   const syncProblem = cloud.status === 'error' || cloud.status === 'offline'
-  const sanft = useLook() === 'sanft'
 
   return (
     <Page title="Profil">
-      {sanft ? (
-        <>
           <Link to="/einstellungen/profil" className="card sf-profile">
             <Avatar profile={profile} size={60} />
             <span className="sf-profile-txt">
@@ -75,24 +71,6 @@ export function ProfileScreen() {
             <div><b>{tasks.length - done}</b><small>offen</small></div>
             <div><b>{done}</b><small>erledigt</small></div>
           </div>
-        </>
-      ) : <>
-      <Link to="/einstellungen/profil" className="card pad profile">
-        <Avatar profile={profile} size={72} />
-        <div className="grow">
-          <h3>{profile?.name}</h3>
-          <p className="muted">{profile?.city || 'Kein Wohnort angegeben'}</p>
-          {cloud.session && <p className="muted small">{cloud.session.user.email}</p>}
-        </div>
-        <span className="icon-btn"><Pencil size={20} /></span>
-      </Link>
-
-      <div className="stats">
-        <div className="card stat"><strong>{projects.length}</strong><span>{projects.length === 1 ? 'Projekt' : 'Projekte'}</span></div>
-        <div className="card stat"><strong>{tasks.length - done}</strong><span>Offen</span></div>
-        <div className="card stat"><strong>{done}</strong><span>Erledigt</span></div>
-      </div>
-      </>}
 
       <Section title="Abo">
         <Row to="/einstellungen/abo" icon={<Crown size={18} />} label="Livo Abo"

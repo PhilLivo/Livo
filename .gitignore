@@ -28,3 +28,7 @@ dist-ssr
 .env.*
 livo-app.zip
 .netlify
+
+# Testberichte
+playwright-report/
+test-results/

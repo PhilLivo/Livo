@@ -4,10 +4,9 @@ import { FileText } from 'lucide-react'
 import { checklistFor, loadChecks, saveChecks } from '../data/checklists'
 import { ArrowLeft, Baby, Moon, Sun, Check, ChevronLeft, ChevronRight, Pencil, Plus, Search, Sparkles, Users } from 'lucide-react'
 import { useSheets } from '../components/Sheets'
-import { Bar, StatusPill } from '../components/ui'
 import { LIFE_EVENTS, useStore, type Task } from '../data/store'
-import { daysUntil, dueText, formatDate } from '../data/templates'
-import { byUrgency, ProjectArt } from './Home'
+import { daysUntil, formatDate } from '../data/templates'
+import { byUrgency } from './Home'
 import { ACCENTS, BACKGROUNDS, loadAccent, saveAccent, type Accent, loadBackground, loadTheme, saveBackground, saveTheme, type Background, type ThemeMode } from '../theme'
 import { ProjectFinanceCard } from '../components/ProjectFinanceCard'
 import { useComplete, useScrollProgress } from '../components/motion'
@@ -24,7 +23,6 @@ import { AssigneeChip, People } from '../components/People'
 import { authErrorText, cloudEnabled, MIN_PASSWORD, supabase, useCloud } from '../data/cloud'
 import { AlertTriangle, Cloud, CloudOff, KeyRound, Loader2, LogOut, RefreshCw } from 'lucide-react'
 import { EventIcon } from '../components/Icons'
-import { useLook } from '../components/useLook'
 import { DueChip, SanftTaskGroups, WeekStrip } from '../components/SanftParts'
 
 export function Page({ title, action, children, icon, subtitle }: { title: string; action?: ReactNode; children: ReactNode; icon?: ReactNode; subtitle?: string }) {
@@ -54,8 +52,7 @@ export function TaskRow({ t, showProject }: { t: Task; showProject?: boolean }) 
   const { openTask } = useSheets()
   const done = t.status === 'erledigt' || leaving === t.id
   const project = showProject ? projects.find((p) => p.id === t.projectId) : undefined
-  const sanft = useLook() === 'sanft'
-  const sub = sanft ? (done ? (project?.title ?? '') : [!t.due ? 'Ohne Frist' : '', project?.title ?? ''].filter(Boolean).join(' · ')) : `${done ? 'Erledigt' : dueText(t.due)}${project ? ` · ${project.title}` : ''}`
+  const sub = done ? (project?.title ?? '') : [!t.due ? 'Ohne Frist' : '', project?.title ?? ''].filter(Boolean).join(' · ')
   return (
     <TaskSwipe t={t} onComplete={() => complete(t)}>
     <div className={`card row${done ? ' done' : ''}${leaving === t.id ? ' leaving' : ''}`}>
@@ -69,31 +66,11 @@ export function TaskRow({ t, showProject }: { t: Task; showProject?: boolean }) 
           <ChecklistBadge t={t} />
         </div>
         <AssigneeChip task={t} />
-        {sanft ? (!done && <DueChip due={t.due} />) : !done && <StatusPill task={t} />}
+        {!done && <DueChip due={t.due} />}
       </button>
     </div>
     </TaskSwipe>
   )
-}
-
-function Group({ title, tasks, showProject }: { title: string; tasks: Task[]; showProject?: boolean }) {
-  if (!tasks.length) return null
-  return (
-    <>
-      <h2 className="section-title small">{title} ({tasks.length})</h2>
-      <div className="task-list">{tasks.map((t) => <TaskRow key={t.id} t={t} showProject={showProject} />)}</div>
-    </>
-  )
-}
-
-function groupOpen(tasks: Task[]) {
-  const open = tasks.filter((t) => t.status !== 'erledigt').sort(byUrgency)
-  return {
-    overdue: open.filter((t) => t.due && daysUntil(t.due) < 0),
-    week: open.filter((t) => t.due && daysUntil(t.due) >= 0 && daysUntil(t.due) <= 7),
-    later: open.filter((t) => t.due && daysUntil(t.due) > 7),
-    noDue: open.filter((t) => !t.due),
-  }
 }
 
 function EmptyHint({ text, onAdd, title = 'Noch nichts zu tun' }: { text: string; onAdd: () => void; title?: string }) {
@@ -102,63 +79,10 @@ function EmptyHint({ text, onAdd, title = 'Noch nichts zu tun' }: { text: string
 
 export function ProjectScreen() {
   const { id } = useParams()
-  const { projects, tasks } = useStore()
-  const { openTask, openProject } = useSheets()
-  const navigate = useNavigate()
+  const { projects } = useStore()
   const p = projects.find((x) => x.id === id)
-  const look = useLook()
   if (!p) return <Page title="Projekt"><p className="muted">Dieses Projekt gibt es nicht mehr.</p></Page>
-
-  const pt = tasks.filter((t) => t.projectId === p.id)
-  const done = pt.filter((t) => t.status === 'erledigt')
-  const g = groupOpen(pt)
-  const days = p.date ? daysUntil(p.date) : undefined
-  if (look === 'sanft') return <SanftProject p={p} />
-
-  return (
-    <Page title={p.title} action={
-      <button className="icon-btn head-action" onClick={() => openProject(p)} aria-label="Projekt bearbeiten"><Pencil size={20} /></button>
-    }>
-      <div className="card pad project-hero">
-        <ProjectArt project={p} />
-        <div className="project-body">
-          <p className="muted">{LIFE_EVENTS[p.type].label}{p.date ? ` · ${formatDate(p.date, { day: 'numeric', month: 'long', year: 'numeric' })}` : ''}</p>
-          {days !== undefined && p.type !== 'todesfall' && <p><strong>{days > 0 ? `Noch ${days} Tage` : days === 0 ? 'Heute ist der Tag!' : `Vor ${-days} Tagen`}</strong></p>}
-          <p className="muted">{done.length} von {pt.length} erledigt</p>
-          <Bar value={pt.length ? (done.length / pt.length) * 100 : 0} />
-        </div>
-      </div>
-
-      <button className="btn ghost block" onClick={() => openTask(undefined, { projectId: p.id })}><Plus size={18} /> Aufgabe selbst hinzufügen</button>
-
-      {pt.length > 0 && <Tip id="projekt">Tippe auf eine Aufgabe für Details. Bei Behördengängen siehst du dort auch, <strong>was du mitbringen musst</strong>.</Tip>}
-      {pt.length === 0 && <div className="spacer"><EmptyHint title="Noch keine Aufgaben" text="Lege deine erste Aufgabe an oder lass dir mit der KI einen Plan erstellen." onAdd={() => openTask(undefined, { projectId: p.id })} /></div>}
-      <BackOnTrack projectId={p.id} />
-      <Group title="Überfällig" tasks={g.overdue} />
-      <Group title="Nächste 7 Tage" tasks={g.week} />
-      <Group title="Später" tasks={g.later} />
-      <Group title="Ohne Frist" tasks={g.noDue} />
-
-      <h2 className="section-title small proj-tools-title">Werkzeuge</h2>
-      <button className="card ai-cta" onClick={() => navigate(`/ki-plan/${p.id}`)}>
-        <Sparkles size={26} />
-        <div><strong>Mit KI personalisieren</strong><span>Beschreibe deine Situation, Livo ergänzt passende Aufgaben.</span></div>
-        <ChevronRight size={20} />
-      </button>
-      <SituationCard project={p} />
-      <CalendarExport project={p} />
-      {p.type === 'geburt' && (
-        <button className="card row calc-cta" onClick={() => navigate('/rechner/elterngeld')}>
-          <span className="set-icon tone-green"><Baby size={18} /></span>
-          <div className="task-body"><h4>Elterngeld berechnen</h4><p>Wie viel bekommst du im Monat?</p></div>
-          <ChevronRight size={18} />
-        </button>
-      )}
-      <ProjectFinanceCard project={p} />
-      {cloudEnabled && <ProjectPeople project={p} />}
-      <Group title="Erledigt" tasks={done} />
-    </Page>
-  )
+  return <SanftProject p={p} />
 }
 
 export function PlanScreen() {
@@ -168,10 +92,8 @@ export function PlanScreen() {
   const [params, setParams] = useSearchParams()
   const tab = (params.get('ansicht') as 'offen' | 'kalender' | 'erledigt' | null) ?? 'offen'
   const setTab = (t: 'offen' | 'kalender' | 'erledigt') => setParams(t === 'offen' ? {} : { ansicht: t }, { replace: true })
-  const g = groupOpen(tasks)
   const done = tasks.filter((t) => t.status === 'erledigt')
   const openCount = tasks.length - done.length
-  const sanft = useLook() === 'sanft'
 
   return (
     <Page title="Plan" action={<button className="icon-btn head-action" onClick={() => navigate('/suche')} aria-label="Suchen"><Search size={20} /></button>}>
@@ -186,12 +108,7 @@ export function PlanScreen() {
         <>
           {openCount === 0 && <EmptyHint title={tasks.length ? 'Alles erledigt – stark!' : 'Noch keine Aufgaben'} text={tasks.length ? 'Gönn dir eine Pause. Neue Aufgaben kannst du jederzeit anlegen.' : 'Leg ein Lebensprojekt an oder erstelle deine erste Aufgabe.'} onAdd={() => openTask()} />}
           <BackOnTrack />
-          {sanft ? <><WeekStrip tasks={tasks} /><SanftTaskGroups tasks={tasks} showProject byDay /></> : <>
-          <Group title="Überfällig" tasks={g.overdue} showProject />
-          <Group title="Nächste 7 Tage" tasks={g.week} showProject />
-          <Group title="Später" tasks={g.later} showProject />
-          <Group title="Ohne Frist" tasks={g.noDue} showProject />
-          </>}
+          <WeekStrip tasks={tasks} /><SanftTaskGroups tasks={tasks} showProject byDay />
         </>
       ) : (
         done.length ? <div className="task-list">{done.map((t) => <TaskRow key={t.id} t={t} showProject />)}</div>
