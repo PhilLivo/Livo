@@ -556,8 +556,14 @@ html[data-look="sanft"][data-bg="aurora"] .app::before, [data-look="sanft"] .bg-
 /* Body/HTML transparent, damit der Hintergrund durchscheint */
 html[data-look="sanft"][data-bg="wald"] body, html[data-look="sanft"][data-bg="aurora"] body { background: transparent !important; }
 
-/* Statusleiste: kein Weichzeichner, auch nicht beim Scrollen */
-html[data-look="sanft"] body::before { content: none; display: none; }
+/* Statusleiste: fester, deckender Streifen in Hintergrundfarbe hinter der Uhrzeit.
+   Neuere iPhones verwischen von sich aus, was unter der Uhrzeit durchläuft – so läuft dort nichts mehr durch. */
+html[data-look="sanft"] body::before {
+  content: ''; display: block; position: fixed; top: 0; left: 0; right: 0; height: var(--safe-top); z-index: 35; pointer-events: none;
+  background: var(--sf-bg); -webkit-backdrop-filter: none; backdrop-filter: none; -webkit-mask-image: none; mask-image: none; opacity: 1;
+}
+html[data-look="sanft"][data-bg="wald"] body::before { background: var(--sf-wall-wald); background-size: 100vw 100vh; background-position: top left; }
+html[data-look="sanft"][data-bg="aurora"] body::before { background: var(--sf-wall-aurora); background-size: 100vw 100vh; background-position: top left; }
 /* Kopfzeile der Unterseiten beim Scrollen: schlichte Hintergrundfarbe statt Weichzeichner */
 [data-look="sanft"] .nav-compact {
   -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
