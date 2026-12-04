@@ -58,10 +58,11 @@
         var t = localStorage.getItem('livo-theme'), a = localStorage.getItem('livo-accent'), r = document.documentElement
         if (t === 'light' || t === 'dark') r.setAttribute('data-theme', t)
         if (a && a !== 'gruen') r.setAttribute('data-accent', a)
-        var k = localStorage.getItem('livo-look') === 'klassisch'
-        r.setAttribute('data-look', k ? 'klassisch' : 'sanft')
+        var b = localStorage.getItem('livo-hintergrund')
+        r.setAttribute('data-look', 'sanft')
+        r.setAttribute('data-bg', b === 'wald' || b === 'aurora' ? b : 'pur')
         var dk = t === 'dark' || (t !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches)
-        document.querySelector('meta[name="theme-color"]').setAttribute('content', k ? (dk ? '#040706' : '#f3f6f4') : (dk ? '#000000' : '#f2f2f6'))
+        document.querySelector('meta[name="theme-color"]').setAttribute('content', dk ? '#000000' : '#f2f2f6')
       } catch (e) {}
     </script>
     <style>

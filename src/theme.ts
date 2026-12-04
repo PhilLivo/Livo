@@ -34,17 +34,19 @@ export function initTheme() {
 }
 
 // ---------- Hintergrund ----------
-export type Background = 'salbei' | 'sand' | 'ozean'
+// Eigener Speicher-Schlüssel, damit alte Einstellungen aus dem früheren Design nicht ungewollt greifen
+export type Background = 'pur' | 'wald' | 'aurora'
 export const BACKGROUNDS: { id: Background; label: string }[] = [
-  { id: 'salbei', label: 'Wald' },
-  { id: 'sand', label: 'Aurora' },
-  { id: 'ozean', label: 'Pur' },
+  { id: 'pur', label: 'Pur' },
+  { id: 'wald', label: 'Wald' },
+  { id: 'aurora', label: 'Aurora' },
 ]
-const BG_KEY = 'livo-background'
+const BG_KEY = 'livo-hintergrund'
+export const isBackground = (v: unknown): v is Background => v === 'pur' || v === 'wald' || v === 'aurora'
 
 export function loadBackground(): Background {
-  try { const v = localStorage.getItem(BG_KEY); if (v === 'sand' || v === 'ozean') return v } catch { /* egal */ }
-  return 'salbei'
+  try { const v = localStorage.getItem(BG_KEY); if (isBackground(v)) return v } catch { /* egal */ }
+  return 'pur'
 }
 export function applyBackground(bg: Background) {
   document.documentElement.setAttribute('data-bg', bg)
@@ -81,20 +83,13 @@ export function saveAccent(a: Accent) {
 
 // ---------- Design: „Sanft“ (neu, ruhig und hell wie Apple-Apps) oder „Klassisch“ (Glas-Look) ----------
 export type Look = 'sanft' | 'klassisch'
-const LOOK_KEY = 'livo-look'
 export const LOOK_EVENT = 'livo-look'
 
+/** Das Design „Sanft“ ist final – „Klassisch“ ist nicht mehr wählbar. */
 export function loadLook(): Look {
-  try { if (localStorage.getItem(LOOK_KEY) === 'klassisch') return 'klassisch' } catch { /* egal */ }
   return 'sanft'
 }
-export function applyLook(l: Look) {
-  document.documentElement.setAttribute('data-look', l)
+export function applyLook(_l?: Look) {
+  document.documentElement.setAttribute('data-look', 'sanft')
   applyTheme(loadTheme()) // Farbe der Statusleiste passt sich an
-}
-export function saveLook(l: Look) {
-  try { localStorage.setItem(LOOK_KEY, l) } catch { /* egal */ }
-  applyLook(l)
-  window.dispatchEvent(new Event(LOOK_EVENT))
-  markSettingsChanged()
 }

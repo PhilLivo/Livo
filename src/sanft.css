@@ -532,5 +532,28 @@
 [data-look="sanft"] .sf-btn.soft.grey { background: color-mix(in srgb, var(--sf-ink) 6%, transparent); color: var(--sf-ink); }
 
 /* Oberer Rand klar: kein Farbschleier, kein Schatten, kein Weichzeichner hinter der Uhrzeit (iOS färbt die Uhrzeit selbst passend) */
-[data-look="sanft"] .app::before { content: none; display: none; }
 html[data-look="sanft"] body::before { content: none; display: none; }
+
+/* =====================================================================
+   HINTERGRUND (wählbar in Einstellungen → Darstellung): Pur, Wald, Aurora
+   Fest hinter dem Inhalt, scrollt nicht mit. Ohne Weichzeichner.
+   ===================================================================== */
+html[data-look="sanft"] .app::before {
+  content: ''; display: block; position: fixed; inset: 0; height: auto; z-index: -1; pointer-events: none; opacity: 1;
+  background: var(--sf-wall, var(--sf-bg));
+}
+html[data-look="sanft"] body::before { content: none; display: none; }
+[data-look="sanft"] { --sf-wall-wald: radial-gradient(90% 55% at 100% 12%, color-mix(in srgb, var(--sf-acc) 16%, transparent), transparent 70%), radial-gradient(80% 50% at 0% 100%, color-mix(in srgb, var(--sf-acc) 11%, transparent), transparent 70%), #eef3f0;
+  --sf-wall-aurora: radial-gradient(70% 45% at 95% 10%, color-mix(in srgb, var(--sf-acc) 18%, transparent), transparent 70%), radial-gradient(65% 45% at 0% 48%, rgba(124, 92, 240, .12), transparent 70%), radial-gradient(70% 45% at 85% 100%, rgba(70, 150, 255, .13), transparent 70%), #f2f2f6; }
+[data-look="sanft"][data-theme="dark"] { --sf-wall-wald: radial-gradient(90% 55% at 100% 12%, color-mix(in srgb, var(--sf-acc) 26%, transparent), transparent 70%), radial-gradient(80% 50% at 0% 100%, color-mix(in srgb, var(--sf-acc) 16%, transparent), transparent 70%), #020604;
+  --sf-wall-aurora: radial-gradient(70% 45% at 95% 10%, color-mix(in srgb, var(--sf-acc) 26%, transparent), transparent 70%), radial-gradient(65% 45% at 0% 48%, rgba(124, 92, 240, .22), transparent 70%), radial-gradient(70% 45% at 85% 100%, rgba(70, 150, 255, .2), transparent 70%), #000; }
+@media (prefers-color-scheme: dark) { [data-look="sanft"]:not([data-theme="light"]) {
+  --sf-wall-wald: radial-gradient(90% 55% at 100% 12%, color-mix(in srgb, var(--sf-acc) 26%, transparent), transparent 70%), radial-gradient(80% 50% at 0% 100%, color-mix(in srgb, var(--sf-acc) 16%, transparent), transparent 70%), #020604;
+  --sf-wall-aurora: radial-gradient(70% 45% at 95% 10%, color-mix(in srgb, var(--sf-acc) 26%, transparent), transparent 70%), radial-gradient(65% 45% at 0% 48%, rgba(124, 92, 240, .22), transparent 70%), radial-gradient(70% 45% at 85% 100%, rgba(70, 150, 255, .2), transparent 70%), #000; } }
+html[data-look="sanft"][data-bg="wald"] .app::before, [data-look="sanft"] .bg-tile[data-bg="wald"] { background: var(--sf-wall-wald) !important; }
+html[data-look="sanft"][data-bg="aurora"] .app::before, [data-look="sanft"] .bg-tile[data-bg="aurora"] { background: var(--sf-wall-aurora) !important; }
+[data-look="sanft"] .bg-tile[data-bg="pur"] { background: var(--sf-bg) !important; }
+[data-look="sanft"] .bg-tile { box-shadow: inset 0 0 0 1px var(--sf-line) !important; }
+[data-look="sanft"] .bg-tile-card { background: var(--sf-card) !important; border: 0 !important; box-shadow: 0 1px 3px rgba(0, 0, 0, .08) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+/* Body/HTML transparent, damit der Hintergrund durchscheint */
+html[data-look="sanft"][data-bg="wald"] body, html[data-look="sanft"][data-bg="aurora"] body { background: transparent !important; }
