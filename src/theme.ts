@@ -30,6 +30,9 @@ export function initTheme() {
   applyBackground(loadBackground())
   applyAccent(loadAccent())
   applyLook(loadLook())
+  // Statusleiste: Weichzeichner erst, wenn gescrollt wurde
+  const onScroll = () => document.documentElement.toggleAttribute('data-scrolled', window.scrollY > 4)
+  window.addEventListener('scroll', onScroll, { passive: true }); onScroll()
   dark().addEventListener?.('change', () => { if (loadTheme() === 'auto') applyTheme('auto') })
 }
 
