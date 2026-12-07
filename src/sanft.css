@@ -1175,3 +1175,9 @@ a[href^="mailto:"] { overflow-wrap: anywhere; }
 [data-look="sanft"] .hs-alltag .al-termin { padding: 14px 0; }
 [data-look="sanft"] .hs-alltag .hs-neu { margin-top: 22px; }
 [data-look="sanft"] .wg-home .wg-list { padding-bottom: 6px; }
+/* Ausgewogener: niedrigere kleine Kacheln, alle großen Zahlen gleich groß, keine Worttrennung */
+[data-look="sanft"] .wg-home .wg { min-height: 116px; }
+[data-look="sanft"] .wg-home .wg-wide { min-height: 0; }
+[data-look="sanft"] .wg-home .wg-num, [data-look="sanft"] .wg-home .wg-num.sm { font-size: 32px; letter-spacing: -.035em; padding-top: 8px; }
+[data-look="sanft"] .wg-home .wg-txt { padding-top: 8px; }
+[data-look="sanft"] .wg-row-txt, [data-look="sanft"] .al-task-txt b, [data-look="sanft"] .hs-fokus b { hyphens: manual; -webkit-hyphens: manual; overflow-wrap: normal; text-wrap: pretty; }
