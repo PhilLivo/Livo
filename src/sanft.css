@@ -1155,3 +1155,23 @@ a[href^="mailto:"] { overflow-wrap: anywhere; }
 [data-look="sanft"] .hs-grid .al-tile { align-items: flex-start; justify-content: flex-start; text-align: left; padding: 13px 12px; gap: 6px; font-size: 14px; }
 [data-look="sanft"] .al-tile-info { font-size: 12px; font-weight: 500; color: var(--sf-mut); }
 [data-look="sanft"] .hs-grid .al-tile .al-badge.bald { width: 9px; height: 9px; min-width: 0; padding: 0; top: 11px; right: 11px; font-size: 0; }
+
+/* ---------- Startseite: mehr Luft zwischen allem ---------- */
+[data-look="sanft"] .wg-home .home-seg { margin: 14px 0 22px; }
+[data-look="sanft"] .wg-home .wg-grid { gap: 16px; margin-top: 0; }
+[data-look="sanft"] .wg-home .wg { padding: 16px 18px 18px; border-radius: 22px; min-height: 132px; }
+[data-look="sanft"] .wg-home .wg-wide { min-height: 0; }
+[data-look="sanft"] .wg-home .wg-focus { padding: 18px 18px 20px 22px; }
+[data-look="sanft"] .wg-home .wg-row { padding: 12px 0; }
+[data-look="sanft"] .wg-home .wg-label + .wg-row { margin-top: 6px; }
+[data-look="sanft"] .wg-home .wg-chips { margin-top: 14px; }
+[data-look="sanft"] .wg-home .wg-tools { padding: 18px 6px; }
+[data-look="sanft"] .wg-home .wg-edit { margin-top: 28px; }
+[data-look="sanft"] .wg-home .al-hinweis { margin-bottom: 18px; }
+/* Alltag-Ansicht */
+[data-look="sanft"] .hs-alltag .hs-fokus { padding: 18px 18px 20px 22px; border-radius: 22px; }
+[data-look="sanft"] .hs-alltag .sf-sec { margin-top: 30px; margin-bottom: 10px; }
+[data-look="sanft"] .hs-alltag .hs-grid { gap: 14px; }
+[data-look="sanft"] .hs-alltag .al-termin { padding: 14px 0; }
+[data-look="sanft"] .hs-alltag .hs-neu { margin-top: 22px; }
+[data-look="sanft"] .wg-home .wg-list { padding-bottom: 6px; }
