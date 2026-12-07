@@ -89,11 +89,11 @@ export function ProfileScreen() {
       <div className="pf-grid">
         <Tile to="/einstellungen/abo" icon={<Crown size={17} />} label={plan.tier === 'free' && !plan.isAdmin ? 'Livo Plus' : 'Livo Abo'}
           value={plan.tier === 'free' && !plan.isAdmin ? 'Mehr freischalten' : plan.tier === 'plus' && plan.source === 'test' ? `${tier} · noch ${plan.daysLeft} Tage` : `${tier} · aktiv`} />
-        <Tile to="/einstellungen/erinnerungen" icon={<Bell size={17} />} label="Erinnerungen" value={push.enabled ? `${push.times}× am Tag` : 'Aus'} />
+        {!cloudEnabled && <Tile to="/einstellungen/erinnerungen" icon={<Bell size={17} />} label="Erinnerungen" value={push.enabled ? `${push.times}× am Tag` : 'Aus'} />}
         <Tile to="/einstellungen/darstellung" icon={<Palette size={17} />} label="Darstellung" value={`${THEME_LABEL[loadTheme()]} · ${ACCENTS.find((x) => x.id === loadAccent())?.label ?? ''}`} />
         <Tile to="/startseite" icon={<LayoutGrid size={17} />} label="Startseite" value={`${loadWidgets().length} Kacheln`} />
         {cloudEnabled && <Tile to="/familie" icon={<Users size={17} />} label="Familie" value={sharedCount ? `${sharedCount} verbunden` : 'Teilen'} />}
-        {cloudEnabled && <Tile to="/einstellungen/konto" icon={<ShieldCheck size={17} />} label="Konto" value={syncProblem ? 'Nicht gespeichert' : 'Gespeichert ✓'} warn={syncProblem} />}
+        {cloudEnabled && <Tile to="/einstellungen/konto" icon={<ShieldCheck size={17} />} label="Konto" value={syncProblem ? 'Nicht gespeichert' : `Erinnerungen ${push.enabled ? 'an' : 'aus'}`} warn={syncProblem} />}
         {plan.isAdmin && <Tile to="/einstellungen/admin" icon={<BarChart3 size={17} />} label="Admin" value="Statistik & Codes" />}
       </div>
 
@@ -156,7 +156,12 @@ export function SettingsPage() {
   const { section } = useParams()
   switch (section) {
     case 'profil': return <EditProfile />
-    case 'konto': return <Page title="Konto & Sicherheit"><AccountCard /></Page>
+    case 'konto': return (
+      <Page title="Konto & Erinnerungen">
+        <AccountCard />
+        <div style={{ marginTop: 14 }}><ReminderSettings /></div>
+      </Page>
+    )
     case 'erinnerungen': return <Page title="Erinnerungen"><ReminderSettings /></Page>
     case 'darstellung': return <Page title="Darstellung"><ThemeSettings /></Page>
     case 'daten': return <DataPage />
