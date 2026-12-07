@@ -197,6 +197,17 @@ test('Mein Alltag: Vorschlag anlegen, abhaken und es kommt wieder', async ({ pag
   await goHome(page)
   await page.locator('.wg-tools a', { hasText: 'Alltag' }).click()
   await expect(page.locator('h1', { hasText: 'Mein Alltag' })).toBeVisible()
+  // Erste Frage: was passt? Nur Auto auswählen – Kinder, Haustier, Arbeit werden ausgeblendet
+  await page.getByRole('checkbox', { name: /Auto/ }).click()
+  await page.getByRole('button', { name: 'Fertig' }).click()
+  await expect(page.locator('.al-areas .al-row', { hasText: 'Haustier' })).toHaveCount(0)
+  await expect(page.locator('.al-areas .al-row', { hasText: 'Auto' })).toHaveCount(1)
+  // Schnell eintragen per Satz
+  await page.fill('#al-satz', 'TÜV läuft im März ab')
+  await expect(page.locator('.al-quickadd-preview')).toContainText('TÜV / Hauptuntersuchung')
+  await expect(page.locator('.al-quickadd-preview')).toContainText('alle 2 Jahre')
+  await page.getByRole('button', { name: 'Eintragen', exact: true }).click()
+  await expect(page.locator('.al-areas .al-row', { hasText: 'Auto' })).toContainText('März: TÜV')
   await page.locator('.al-row', { hasText: 'Gesundheit' }).click()
   await page.locator('.al-sugg', { hasText: 'Zahnarzt-Kontrolle' }).click()
   const in5 = new Date(Date.now() + 5 * 864e5)
@@ -206,12 +217,31 @@ test('Mein Alltag: Vorschlag anlegen, abhaken und es kommt wieder', async ({ pag
   await page.locator('.al-task .g-check').click()
   // halbjährlich: der nächste Termin liegt 6 Monate später, die Aufgabe bleibt offen
   await expect(page.locator('.toast, [role=status]').first()).toContainText('nächster Termin')
-  const due = await page.evaluate(() => JSON.parse(localStorage.getItem('livo-alltag-aufgaben') ?? '[]')[0])
+  const due = await page.evaluate(() => JSON.parse(localStorage.getItem('livo-alltag-aufgaben') ?? '[]').find((a: { vorlage?: string }) => a.vorlage === 'zahnarzt'))
   const expected = new Date(in5); expected.setMonth(expected.getMonth() + 6)
   expect(due.due.slice(0, 7)).toBe(expected.toISOString().slice(0, 7))
   expect(due.done).toBeUndefined()
   await goHome(page)
   await expect(page.locator('.wg-cat', { hasText: 'Gesundheit' })).toContainText('Zahnarzt-Kontrolle')
+  expect(errors).toEqual([])
+})
+
+test('Mein Alltag: heute Fälliges erscheint oben auf der Startseite und im Plan', async ({ page }) => {
+  const errors = watchErrors(page)
+  await onboard(page)
+  await page.evaluate(() => {
+    const d = new Date(); const iso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+    localStorage.setItem('livo-alltag-aufgaben', JSON.stringify([{ id: 'x1', bereich: 'wohnung', title: 'Rauchmelder testen', due: iso, alle: 12, vorlage: 'rauchmelder' }]))
+    // Projekt-Aufgaben ohne Datum heute, damit die Alltags-Aufgabe die dringendste ist
+    const st = JSON.parse(localStorage.getItem('livo-state-v2') ?? 'null')
+    if (st) { st.tasks = st.tasks.map((t: { due?: string }) => ({ ...t, due: t.due && t.due <= iso ? undefined : t.due })); localStorage.setItem('livo-state-v2', JSON.stringify(st)) }
+  })
+  await page.reload()
+  await goHome(page)
+  await expect(page.locator('.wg-focus')).toContainText('Rauchmelder testen')
+  await page.locator('.wg-focus .wg-btn', { hasText: 'Erledigt' }).click()
+  await expect(page.locator('.toast')).toContainText('nächster Termin')
+  await expect(page.locator('.wg-focus')).not.toContainText('Rauchmelder testen')
   expect(errors).toEqual([])
 })
 

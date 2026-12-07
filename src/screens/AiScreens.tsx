@@ -1,3 +1,4 @@
+import { AUFGABE_KEY, BEREICHE, bereichFuer, loadList, saveList, type AlltagAufgabe, type Bereich } from '../data/alltag'
 import { Fragment, useEffect, useRef, useState, type ReactNode } from 'react'
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { Hand, MapPin, AlertTriangle, Camera, Check, ChevronRight, FileText, Loader2, RotateCcw, Send, Sparkles, Trash2 } from 'lucide-react'
@@ -6,7 +7,7 @@ import { takePendingDocs } from '../data/pendingDocs'
 import { EmptyArt } from '../components/EmptyState'
 import { KIND_LABEL, useStore, type SavedDocument } from '../data/store'
 import { AiError, askAi, buildContext, prepareFile, type DocumentResult, type PlanResult } from '../data/ai'
-import { dueText, formatDate } from '../data/templates'
+import { addDays, dueText, formatDate, todayISO } from '../data/templates'
 import { FREE, usePlan } from '../data/plan'
 
 // ---------- kleine Bausteine ----------
@@ -358,7 +359,10 @@ export function DocumentDetailScreen() {
   const { documents, projects, tasks, addTasks, deleteDocument } = useStore()
   const doc = documents.find((d) => d.id === id)
   // Passendes Lebensprojekt vorauswählen (von der KI erkannt), sonst das erste
-  const [projectId, setProjectId] = useState(() => projects.find((p) => p.type === doc?.lebensbereich && !p.ownerId)?.id ?? projects.find((p) => p.type === doc?.lebensbereich)?.id ?? projects[0]?.id ?? '')
+  // Alltägliches (Nebenkosten, Kfz-Steuer, Kita …) landet in „Mein Alltag“, sonst im passenden Lebensprojekt
+  const alltagBereich = doc ? bereichFuer([doc.titel, doc.absender, doc.zusammenfassung, ...doc.fristen.map((f) => f.titel)].join(' ')) : undefined
+  const passendesProjekt = projects.find((p) => p.type === doc?.lebensbereich && !p.ownerId)?.id ?? projects.find((p) => p.type === doc?.lebensbereich)?.id
+  const [projectId, setProjectId] = useState(() => passendesProjekt ?? (alltagBereich ? `alltag:${alltagBereich}` : projects[0]?.id ?? ''))
   const [picked, setPicked] = useState<boolean[]>(() => (doc?.fristen ?? []).map(() => true))
   const [added, setAdded] = useState(false)
   const [confirmDelete, setConfirmDelete] = useState(false)
@@ -366,11 +370,21 @@ export function DocumentDetailScreen() {
   if (!doc) return <Page title="Dokument"><p className="muted">Dieses Dokument gibt es nicht mehr.</p></Page>
 
   // Frist schon als Aufgabe vorhanden? (gleicher Titel)
-  const exists = (titel: string) => tasks.some((t) => t.title === titel)
+  const exists = (titel: string) => tasks.some((t) => t.title === titel) || loadList<AlltagAufgabe>(AUFGABE_KEY).some((a) => a.title === titel && !a.done)
   const choosable = doc.fristen.map((f) => !exists(f.titel))
   const count = picked.filter((p, i) => p && choosable[i]).length
 
   const take = () => {
+    if (projectId.startsWith('alltag:')) {
+      const bereich = projectId.slice(7) as Bereich
+      const neu: AlltagAufgabe[] = doc.fristen.filter((_, i) => picked[i] && choosable[i]).map((f) => ({
+        id: Math.random().toString(36).slice(2, 10) + Date.now().toString(36), bereich, title: f.titel,
+        note: [f.beschreibung, `Aus dem Brief: ${doc.titel}`].filter(Boolean).join(' – '), due: f.datum ?? addDays(todayISO(), 14),
+      }))
+      saveList(AUFGABE_KEY, [...loadList<AlltagAufgabe>(AUFGABE_KEY), ...neu])
+      setAdded(true)
+      return
+    }
     addTasks(doc.fristen.filter((_, i) => picked[i] && choosable[i]).map((f) => ({
       projectId, title: f.titel, note: [f.beschreibung, `Aus: ${doc.titel}`].filter(Boolean).join(' – '),
       due: f.datum ?? undefined, kind: 'dokument' as const, status: 'offen' as const,
@@ -432,13 +446,21 @@ export function DocumentDetailScreen() {
             ))}
           </div>
           {added ? (
-            <p className="saved-note"><Check size={16} /> Als Aufgaben gespeichert</p>
+            projectId.startsWith('alltag:')
+              ? <button className="saved-note link" onClick={() => navigate(`/alltag/${projectId.slice(7)}`)}><Check size={16} /> In „Mein Alltag“ gespeichert – ansehen</button>
+              : <p className="saved-note"><Check size={16} /> Als Aufgaben gespeichert</p>
           ) : count > 0 && (
             <div className="card pad">
-              <label className="field">Zu welchem Lebensprojekt?
+              {projectId.startsWith('alltag:') && <p className="muted small">Livo schlägt „Mein Alltag“ vor – das scheint ein alltäglicher Brief zu sein.</p>}
+              <label className="field">Wohin gehört das?
                 <select id="doc-project" value={projectId} onChange={(e) => setProjectId(e.target.value)}>
-                  <option value="">Allgemein</option>
-                  {projects.map((p) => <option key={p.id} value={p.id}>{p.title}</option>)}
+                  <optgroup label="Lebensprojekte">
+                    <option value="">Allgemein</option>
+                    {projects.map((p) => <option key={p.id} value={p.id}>{p.title}</option>)}
+                  </optgroup>
+                  <optgroup label="Mein Alltag">
+                    {(Object.keys(BEREICHE) as Bereich[]).map((b) => <option key={b} value={`alltag:${b}`}>Mein Alltag – {BEREICHE[b].label}</option>)}
+                  </optgroup>
                 </select>
               </label>
               <button className="btn block" onClick={take}><Check size={18} /> {count} Frist{count === 1 ? '' : 'en'} als Aufgabe übernehmen</button>

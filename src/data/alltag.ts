@@ -85,21 +85,29 @@ export const BELEG_ARTEN: Record<BelegArt, { label: string; hint: string }> = {
 }
 
 /* ---------- Mein Alltag: Aufgaben, die immer wiederkommen ---------- */
-export type Bereich = 'auto' | 'gesundheit' | 'wohnung' | 'geld'
+export type Bereich = 'auto' | 'gesundheit' | 'wohnung' | 'geld' | 'kinder' | 'haustier' | 'arbeit'
 export interface AlltagAufgabe {
   id: string; bereich: Bereich; title: string; note?: string
   due: string // nächster Termin
   alle?: number // wiederholen alle n Monate
   done?: string // erledigt am (nur ohne Wiederholung)
   vorlage?: string
+  wer?: string // wer kümmert sich darum
+  kosten?: number // Cent pro Mal
+  foto?: string // verkleinertes Foto (z. B. Bonusheft, TÜV-Bericht)
 }
 
 export const BEREICHE: Record<Bereich, { label: string; leer: string }> = {
   auto: { label: 'Auto', leer: 'TÜV, Reifen, Versicherung' },
   gesundheit: { label: 'Gesundheit', leer: 'Zahnarzt, Vorsorge, Impfungen' },
-  wohnung: { label: 'Wohnung', leer: 'Rauchmelder, Nebenkosten' },
+  wohnung: { label: 'Wohnung & Haushalt', leer: 'Rauchmelder, Nebenkosten' },
   geld: { label: 'Geld & Steuer', leer: 'Steuererklärung, Freistellungsauftrag' },
+  kinder: { label: 'Kinder', leer: 'U-Untersuchungen, Impfungen, Kindergeld' },
+  haustier: { label: 'Haustier', leer: 'Impfung, Hundesteuer, Versicherung' },
+  arbeit: { label: 'Arbeit', leer: 'Urlaub, Gehaltsabrechnung, Weiterbildung' },
 }
+/** Bereiche, nach denen Livo beim ersten Mal fragt (die anderen passen für fast alle) */
+export const FRAG_BEREICHE: Bereich[] = ['auto', 'kinder', 'haustier', 'arbeit']
 export const isBereich = (x: unknown): x is Bereich => typeof x === 'string' && x in BEREICHE
 
 export const WIEDERHOLEN: Record<string, string> = { '0': 'Nie', '1': 'Monatlich', '3': 'Alle 3 Monate', '6': 'Halbjährlich', '12': 'Jährlich', '24': 'Alle 2 Jahre' }
@@ -119,34 +127,53 @@ function naechster(month: number, day: number) {
 }
 const inMonaten = (n: number) => plusMonths(todayISO(), n)
 
-export interface Vorlage { id: string; title: string; alle?: number; note: string; frage?: string; datum: () => string }
+export interface Vorlage { id: string; title: string; alle?: number; note: string; frage?: string; datum: () => string; kosten?: number /* Cent pro Mal, grob */; saison?: number[] /* Monate, in denen Livo es vorschlägt */; worte?: string /* für die Satz-Eingabe */ }
 
 export const VORLAGEN: Record<Bereich, Vorlage[]> = {
   auto: [
-    { id: 'tuev', title: 'TÜV / Hauptuntersuchung', alle: 24, datum: () => inMonaten(6), frage: 'Wann ist dein nächster TÜV? Monat und Jahr stehen auf der Plakette am hinteren Kennzeichen.', note: 'Termin bei TÜV, DEKRA oder GTÜ machen – oft auch direkt in der Werkstatt. Mitbringen: Fahrzeugschein (Zulassungsbescheinigung Teil I). Kosten etwa 140–170 €. Bis zu 2 Monate überziehen kostet noch kein Bußgeld.' },
-    { id: 'sommerreifen', title: 'Sommerreifen aufziehen', alle: 12, datum: () => naechster(4, 1), note: 'Faustregel „von O bis O“: Oktober bis Ostern Winterreifen. Profil prüfen – unter 3 mm lieber neue Reifen. Termin in der Werkstatt früh buchen, im Frühjahr ist viel los.' },
-    { id: 'winterreifen', title: 'Winterreifen aufziehen', alle: 12, datum: () => naechster(10, 15), note: 'Bei Glätte und Schnee sind Winterreifen Pflicht – sonst drohen Bußgeld und Ärger mit der Versicherung. Profil mindestens 4 mm empfohlen.' },
-    { id: 'kfz-versicherung', title: 'Kfz-Versicherung vergleichen', alle: 12, datum: () => naechster(11, 1), note: 'Die meisten Kfz-Versicherungen laufen bis 31. Dezember. Kündigen musst du bis zum 30. November. Vergleichsportale zeigen schnell, ob es günstiger geht – oft 100 € und mehr im Jahr.' },
-    { id: 'inspektion', title: 'Inspektion / Ölwechsel', alle: 12, datum: () => inMonaten(6), frage: 'Wann ist die nächste Inspektion fällig? Steht im Serviceheft oder im Display des Autos.', note: 'Inspektion laut Serviceheft machen lassen – wichtig für Garantie und Wiederverkauf. Freie Werkstätten sind oft günstiger als Vertragswerkstätten.' },
+    { id: 'tuev', title: 'TÜV / Hauptuntersuchung', alle: 24, kosten: 15500, worte: 'tuev hu hauptuntersuchung plakette dekra', datum: () => inMonaten(6), frage: 'Wann ist dein nächster TÜV? Monat und Jahr stehen auf der Plakette am hinteren Kennzeichen.', note: 'Termin bei TÜV, DEKRA oder GTÜ machen – oft auch direkt in der Werkstatt. Mitbringen: Fahrzeugschein (Zulassungsbescheinigung Teil I). Kosten etwa 140–170 €. Bis zu 2 Monate überziehen kostet noch kein Bußgeld.' },
+    { id: 'sommerreifen', title: 'Sommerreifen aufziehen', alle: 12, kosten: 6000, saison: [3, 4], worte: 'sommerreifen', datum: () => naechster(4, 1), note: 'Faustregel „von O bis O“: Oktober bis Ostern Winterreifen. Profil prüfen – unter 3 mm lieber neue Reifen. Termin in der Werkstatt früh buchen, im Frühjahr ist viel los.' },
+    { id: 'winterreifen', title: 'Winterreifen aufziehen', alle: 12, kosten: 6000, saison: [9, 10], worte: 'winterreifen reifenwechsel reifen', datum: () => naechster(10, 15), note: 'Bei Glätte und Schnee sind Winterreifen Pflicht – sonst drohen Bußgeld und Ärger mit der Versicherung. Profil mindestens 4 mm empfohlen.' },
+    { id: 'kfz-versicherung', title: 'Kfz-Versicherung vergleichen', alle: 12, saison: [10, 11], worte: 'kfz versicherung autoversicherung', datum: () => naechster(11, 1), note: 'Die meisten Kfz-Versicherungen laufen bis 31. Dezember. Kündigen musst du bis zum 30. November. Vergleichsportale zeigen schnell, ob es günstiger geht – oft 100 € und mehr im Jahr.' },
+    { id: 'inspektion', title: 'Inspektion / Ölwechsel', alle: 12, kosten: 35000, worte: 'inspektion oelwechsel service werkstatt', datum: () => inMonaten(6), frage: 'Wann ist die nächste Inspektion fällig? Steht im Serviceheft oder im Display des Autos.', note: 'Inspektion laut Serviceheft machen lassen – wichtig für Garantie und Wiederverkauf. Freie Werkstätten sind oft günstiger als Vertragswerkstätten.' },
   ],
   gesundheit: [
-    { id: 'zahnarzt', title: 'Zahnarzt-Kontrolle', alle: 6, datum: () => inMonaten(1), note: 'Bonusheft mitnehmen und abstempeln lassen. Nach 5 Jahren lückenlos zahlt die Krankenkasse beim Zahnersatz 70 % statt 60 %, nach 10 Jahren 75 %.' },
-    { id: 'zahnreinigung', title: 'Professionelle Zahnreinigung', alle: 12, datum: () => inMonaten(2), note: 'Kostet etwa 80–120 €. Viele Krankenkassen geben einen Zuschuss – in der App deiner Kasse unter „Zusatzleistungen“ nachsehen.' },
-    { id: 'checkup', title: 'Gesundheits-Check-up', alle: 36, datum: () => inMonaten(2), note: 'Ab 35 Jahren alle 3 Jahre kostenlos beim Hausarzt (zwischen 18 und 34 einmal). Mit Blutwerten, Blutdruck und Gespräch.' },
-    { id: 'haut', title: 'Hautkrebs-Screening', alle: 24, datum: () => inMonaten(3), note: 'Ab 35 Jahren alle 2 Jahre kostenlos – beim Hautarzt oder bei vielen Hausärzten.' },
-    { id: 'impfpass', title: 'Impfpass prüfen', alle: 12, datum: () => inMonaten(1), note: 'Tetanus und Diphtherie alle 10 Jahre auffrischen. Einfach den Impfpass zum Hausarzt mitnehmen und fragen, was fehlt.' },
+    { id: 'zahnarzt', title: 'Zahnarzt-Kontrolle', alle: 6, worte: 'zahnarzt kontrolle bonusheft zaehne', datum: () => inMonaten(1), note: 'Bonusheft mitnehmen und abstempeln lassen. Nach 5 Jahren lückenlos zahlt die Krankenkasse beim Zahnersatz 70 % statt 60 %, nach 10 Jahren 75 %.' },
+    { id: 'zahnreinigung', title: 'Professionelle Zahnreinigung', alle: 12, kosten: 9000, worte: 'zahnreinigung pzr', datum: () => inMonaten(2), note: 'Kostet etwa 80–120 €. Viele Krankenkassen geben einen Zuschuss – in der App deiner Kasse unter „Zusatzleistungen“ nachsehen.' },
+    { id: 'checkup', title: 'Gesundheits-Check-up', alle: 36, worte: 'check-up checkup hausarzt vorsorge', datum: () => inMonaten(2), note: 'Ab 35 Jahren alle 3 Jahre kostenlos beim Hausarzt (zwischen 18 und 34 einmal). Mit Blutwerten, Blutdruck und Gespräch.' },
+    { id: 'haut', title: 'Hautkrebs-Screening', alle: 24, worte: 'hautkrebs hautarzt screening', datum: () => inMonaten(3), note: 'Ab 35 Jahren alle 2 Jahre kostenlos – beim Hautarzt oder bei vielen Hausärzten.' },
+    { id: 'impfpass', title: 'Impfpass prüfen', alle: 12, worte: 'impfpass impfung tetanus auffrischen', datum: () => inMonaten(1), note: 'Tetanus und Diphtherie alle 10 Jahre auffrischen. Einfach den Impfpass zum Hausarzt mitnehmen und fragen, was fehlt.' },
   ],
   wohnung: [
-    { id: 'rauchmelder', title: 'Rauchmelder testen', alle: 12, datum: () => inMonaten(1), note: 'Testknopf drücken, bis es laut piept. Piept er nicht oder zirpt er regelmäßig: Batterie wechseln. In Mietwohnungen kümmert sich oft der Vermieter um die Wartung.' },
-    { id: 'nebenkosten', title: 'Nebenkostenabrechnung prüfen', alle: 12, datum: () => inMonaten(3), frage: 'Wann kommt meist deine Abrechnung? Ungefähr reicht.', note: 'Prüfe Zeitraum, Wohnfläche, Verteilerschlüssel und deine Vorauszahlungen. Du darfst die Belege beim Vermieter einsehen. Einwände sind bis 12 Monate nach Erhalt möglich.' },
-    { id: 'zaehler', title: 'Zählerstände ablesen', alle: 12, datum: () => naechster(12, 31), note: 'Strom, Gas und Wasser ablesen und ein Foto machen. Hilft bei der Jahresabrechnung und wenn der Versorger sich verschätzt.' },
-    { id: 'heizung', title: 'Heizung entlüften', alle: 12, datum: () => naechster(10, 1), note: 'Wenn es gluckert oder der Heizkörper oben kalt bleibt: Lappen unterhalten, mit dem Entlüftungsschlüssel das Ventil kurz öffnen, bis Wasser kommt. Danach den Druck an der Heizung prüfen.' },
+    { id: 'rauchmelder', title: 'Rauchmelder testen', alle: 12, kosten: 500, worte: 'rauchmelder', datum: () => inMonaten(1), note: 'Testknopf drücken, bis es laut piept. Piept er nicht oder zirpt er regelmäßig: Batterie wechseln. In Mietwohnungen kümmert sich oft der Vermieter um die Wartung.' },
+    { id: 'nebenkosten', title: 'Nebenkostenabrechnung prüfen', alle: 12, worte: 'nebenkosten betriebskosten abrechnung', datum: () => inMonaten(3), frage: 'Wann kommt meist deine Abrechnung? Ungefähr reicht.', note: 'Prüfe Zeitraum, Wohnfläche, Verteilerschlüssel und deine Vorauszahlungen. Du darfst die Belege beim Vermieter einsehen. Einwände sind bis 12 Monate nach Erhalt möglich.' },
+    { id: 'zaehler', title: 'Zählerstände ablesen', alle: 12, saison: [12], worte: 'zaehler zaehlerstand ablesen', datum: () => naechster(12, 31), note: 'Strom, Gas und Wasser ablesen und ein Foto machen. Hilft bei der Jahresabrechnung und wenn der Versorger sich verschätzt.' },
+    { id: 'heizung', title: 'Heizung entlüften', alle: 12, saison: [9, 10], worte: 'heizung entlueften heizkoerper', datum: () => naechster(10, 1), note: 'Wenn es gluckert oder der Heizkörper oben kalt bleibt: Lappen unterhalten, mit dem Entlüftungsschlüssel das Ventil kurz öffnen, bis Wasser kommt. Danach den Druck an der Heizung prüfen.' },
   ],
   geld: [
-    { id: 'steuer', title: 'Steuererklärung abgeben', alle: 12, datum: () => naechster(7, 31), note: 'Pflicht-Abgabe ohne Steuerberater bis 31. Juli des Folgejahres. Freiwillig geht es bis zu 4 Jahre rückwirkend – im Schnitt gibt es über 1.000 € zurück. Kostenlos geht es mit ELSTER. Tipp: Belege das ganze Jahr in Livo unter „Steuer-Belege“ sammeln.' },
-    { id: 'freistellung', title: 'Freistellungsauftrag prüfen', alle: 12, datum: () => naechster(1, 15), note: 'Bis 1.000 € Zinsen und Dividenden im Jahr sind steuerfrei (2.000 € für Ehepaare) – aber nur mit Freistellungsauftrag bei der Bank. Bei mehreren Banken passend aufteilen. Geht meist im Online-Banking.' },
-    { id: 'vertraege', title: 'Verträge durchsehen', alle: 12, datum: () => naechster(11, 1), note: 'Strom, Gas, Internet, Handy, Versicherungen: Gibt es Günstigeres? Unter „Verträge“ siehst du in Livo alle Kosten und Kündigungsfristen.' },
-    { id: 'rente', title: 'Renteninformation prüfen', alle: 12, datum: () => inMonaten(4), note: 'Die Deutsche Rentenversicherung schickt ab 27 jedes Jahr eine Renteninformation. Prüfe, ob alle Zeiten drin sind (Ausbildung, Kinder, Jobs). Lücken früh klären – später ist es schwerer.' },
+    { id: 'steuer', title: 'Steuererklärung abgeben', alle: 12, saison: [2, 3, 6, 7], worte: 'steuererklaerung steuer elster finanzamt', datum: () => naechster(7, 31), note: 'Pflicht-Abgabe ohne Steuerberater bis 31. Juli des Folgejahres. Freiwillig geht es bis zu 4 Jahre rückwirkend – im Schnitt gibt es über 1.000 € zurück. Kostenlos geht es mit ELSTER. Tipp: Belege das ganze Jahr in Livo unter „Steuer-Belege“ sammeln.' },
+    { id: 'freistellung', title: 'Freistellungsauftrag prüfen', alle: 12, saison: [12, 1], worte: 'freistellungsauftrag freistellung', datum: () => naechster(1, 15), note: 'Bis 1.000 € Zinsen und Dividenden im Jahr sind steuerfrei (2.000 € für Ehepaare) – aber nur mit Freistellungsauftrag bei der Bank. Bei mehreren Banken passend aufteilen. Geht meist im Online-Banking.' },
+    { id: 'vertraege', title: 'Verträge durchsehen', alle: 12, saison: [10, 11], worte: 'vertraege durchsehen wechseln', datum: () => naechster(11, 1), note: 'Strom, Gas, Internet, Handy, Versicherungen: Gibt es Günstigeres? Unter „Verträge“ siehst du in Livo alle Kosten und Kündigungsfristen.' },
+    { id: 'rente', title: 'Renteninformation prüfen', alle: 12, worte: 'rente renteninformation rentenversicherung', datum: () => inMonaten(4), note: 'Die Deutsche Rentenversicherung schickt ab 27 jedes Jahr eine Renteninformation. Prüfe, ob alle Zeiten drin sind (Ausbildung, Kinder, Jobs). Lücken früh klären – später ist es schwerer.' },
+  ],
+  kinder: [
+    { id: 'u-untersuchung', title: 'Nächste U-Untersuchung', datum: () => inMonaten(1), frage: 'Wann ist die nächste U-Untersuchung? Der Zeitraum steht im gelben Kinder-Untersuchungsheft.', worte: 'u-untersuchung u untersuchung kinderarzt gelbes heft', note: 'Die U-Untersuchungen sind kostenlos und finden in festen Zeiträumen statt (U1 bis U9, dann J1 mit 12–14 Jahren). Gelbes Heft und Versichertenkarte mitnehmen. Termine beim Kinderarzt früh ausmachen – oft Wochen Wartezeit.' },
+    { id: 'kinder-impfung', title: 'Impfungen der Kinder prüfen', alle: 12, datum: () => inMonaten(2), worte: 'kinder impfung impfungen masern', note: 'Impfpass zur nächsten U-Untersuchung mitnehmen. Für Kita und Schule ist der Nachweis der Masern-Impfung Pflicht.' },
+    { id: 'kindergeld', title: 'Kindergeld & Kinderzuschlag prüfen', alle: 12, datum: () => inMonaten(1), worte: 'kindergeld kinderzuschlag familienkasse', note: 'Kindergeld gibt es bis 18, in Ausbildung oder Studium bis 25. Ab 18 musst du der Familienkasse Nachweise schicken (z. B. Schul- oder Studienbescheinigung). Mit wenig Einkommen kann es zusätzlich Kinderzuschlag geben – unter „Geld, das dir zusteht“ prüfen.' },
+    { id: 'kita-gebuehren', title: 'Kita-Gebühren & Betreuungskosten', alle: 12, datum: () => naechster(1, 31), saison: [1], worte: 'kita gebuehren betreuungskosten', note: 'Kita-Gebühren kannst du als Sonderausgaben absetzen: 80 % der Kosten, bis 4.800 € pro Kind und Jahr. Die Jahresbescheinigung der Kita aufheben – am besten gleich als Steuer-Beleg in Livo fotografieren.' },
+    { id: 'schuljahr', title: 'Schulsachen fürs neue Schuljahr', alle: 12, datum: () => naechster(8, 1), saison: [7, 8], worte: 'schulsachen schuljahr schulbeginn', note: 'Viele Schulen schicken vor den Ferien eine Materialliste. Mit wenig Einkommen gibt es über Bildung und Teilhabe 195 € im Jahr für Schulbedarf.' },
+  ],
+  haustier: [
+    { id: 'tierarzt', title: 'Tierarzt: Impfung & Check', alle: 12, kosten: 9000, datum: () => inMonaten(2), worte: 'tierarzt tier impfung hund katze wurmkur', note: 'Impfpass des Tieres mitnehmen. Bei Hunden und Katzen meist einmal im Jahr: Impfungen auffrischen, Zähne und Gewicht prüfen lassen. Entwurmung je nach Tier alle 3–6 Monate.' },
+    { id: 'hundesteuer', title: 'Hundesteuer', alle: 12, datum: () => naechster(2, 15), worte: 'hundesteuer hund steuer', note: 'Hunde müssen bei der Stadt oder Gemeinde angemeldet werden, die Steuer kommt meist einmal im Jahr per Bescheid. Bei Umzug ab- und neu anmelden.' },
+    { id: 'tierhaftpflicht', title: 'Tierhaftpflicht prüfen', alle: 12, datum: () => inMonaten(3), worte: 'tierhaftpflicht hundehaftpflicht', note: 'Für Hunde in vielen Bundesländern Pflicht – und wichtig, weil Schäden schnell teuer werden. Lohnt sich, jedes Jahr Preise zu vergleichen.' },
+    { id: 'floh', title: 'Floh- & Zeckenschutz', alle: 3, datum: () => inMonaten(1), saison: [3, 4], worte: 'floh zecken zeckenschutz', note: 'Besonders von Frühling bis Herbst wichtig. Mittel vom Tierarzt oder aus der Apotheke – auf das Gewicht des Tieres achten.' },
+  ],
+  arbeit: [
+    { id: 'urlaub', title: 'Resturlaub planen', alle: 12, datum: () => naechster(10, 1), saison: [9, 10], worte: 'urlaub resturlaub urlaubstage', note: 'Urlaub verfällt meist am 31. Dezember oder spätestens am 31. März des Folgejahres – aber nur, wenn dein Arbeitgeber dich vorher darauf hingewiesen hat. Rechtzeitig einreichen.' },
+    { id: 'gehalt', title: 'Gehaltsabrechnung prüfen', alle: 1, datum: () => inMonaten(1), worte: 'gehaltsabrechnung lohnabrechnung gehalt', note: 'Kurz prüfen: Steuerklasse, Kinderfreibeträge, Krankenkasse, Überstunden. Fehler fallen sonst oft erst bei der Steuererklärung auf.' },
+    { id: 'weiterbildung', title: 'Weiterbildung planen', alle: 12, datum: () => inMonaten(3), worte: 'weiterbildung fortbildung bildungsurlaub', note: 'In den meisten Bundesländern gibt es 5 Tage Bildungsurlaub im Jahr. Kosten für berufliche Weiterbildung sind Werbungskosten in der Steuererklärung.' },
+    { id: 'vl', title: 'Vermögenswirksame Leistungen', alle: 12, datum: () => inMonaten(2), worte: 'vermoegenswirksame leistungen vl', note: 'Viele Arbeitgeber zahlen bis zu 40 € im Monat dazu – du musst es aber selbst beantragen und einen VL-Vertrag abschließen. In der Personalabteilung nachfragen.' },
   ],
 }
 
@@ -160,6 +187,8 @@ export function aufgabeErledigen(a: AlltagAufgabe): AlltagAufgabe {
 
 /* ---------- Speichern ---------- */
 export const AUFGABE_KEY = 'livo-alltag-aufgaben'
+/** Bereiche, die nicht passen (z. B. kein Auto). Fehlt der Eintrag, fragt Livo beim ersten Öffnen. */
+export const AUS_KEY = 'livo-alltag-aus'
 export const AUSWEIS_KEY = 'livo-ausweise'
 export const VERTRAG_KEY = 'livo-vertraege'
 export const BELEG_KEY = 'livo-belege'
@@ -275,7 +304,9 @@ export function alltagKarten(): Karte[] {
   out.push({ id: 'vertraege', label: 'Verträge', to: '/vertraege', leer: !aktiv.length, ampel: vb ? 'bald' : 'ok',
     sub: vb ? `${vb.name}: kündigen bis ${formatDate(kuendigenBis(vb)!, { day: 'numeric', month: 'short' })}` : aktiv.length ? (summe ? `${eur(Math.round(summe))} im Monat` : `${aktiv.length} ${aktiv.length === 1 ? 'Vertrag' : 'Verträge'}`) : 'Kosten und Fristen' })
 
+  const aus = new Set(loadList<Bereich>(AUS_KEY))
   for (const b of Object.keys(BEREICHE) as Bereich[]) {
+    if (aus.has(b) && !aufgaben.some((a) => a.bereich === b)) continue
     const next = aufgaben.filter((a) => a.bereich === b).sort((x, y) => x.due.localeCompare(y.due))[0]
     const t = next ? daysUntil(next.due) : 99
     out.push({ id: b, label: BEREICHE[b].label, to: `/alltag/${b}`, leer: !next, ampel: !next ? 'ok' : t < 0 ? 'weg' : t <= 14 ? 'bald' : 'ok',
@@ -287,6 +318,123 @@ export function alltagKarten(): Karte[] {
 /** Die vier wichtigsten Karten für die Startseite: Dringendes zuerst, dann Bereiche mit Inhalt */
 export function startKarten(): Karte[] {
   const rang = (k: Karte) => (k.ampel !== 'ok' ? 0 : k.leer ? 2 : 1)
-  const order: Bereichskarte[] = ['ausweise', 'gesundheit', 'auto', 'vertraege', 'wohnung', 'geld']
+  const order: Bereichskarte[] = ['ausweise', 'gesundheit', 'auto', 'vertraege', 'kinder', 'wohnung', 'geld', 'haustier', 'arbeit']
   return alltagKarten().sort((a, b) => rang(a) - rang(b) || order.indexOf(a.id) - order.indexOf(b.id)).slice(0, 4)
+}
+
+/** Grobe Kosten im Jahr für einen Bereich (aus wiederkehrenden Aufgaben mit Kosten) */
+export function jahresKosten(list: AlltagAufgabe[], b: Bereich) {
+  return list.filter((a) => a.bereich === b && !a.done && a.kosten && a.alle).reduce((n, a) => n + (a.kosten! * 12) / a.alle!, 0)
+}
+
+/** Vorschläge zur Jahreszeit: diesen und nächsten Monat, noch nicht eingetragen, Bereich passt */
+export function saisonVorschlaege(list: AlltagAufgabe[]): { b: Bereich; v: Vorlage }[] {
+  const m = new Date().getMonth() + 1
+  const months = [m, (m % 12) + 1]
+  const aus = new Set(loadList<Bereich>(AUS_KEY))
+  const out: { b: Bereich; v: Vorlage }[] = []
+  for (const b of Object.keys(VORLAGEN) as Bereich[]) {
+    if (aus.has(b)) continue
+    for (const v of VORLAGEN[b]) if (v.saison?.some((x) => months.includes(x)) && !list.some((a) => a.vorlage === v.id && !a.done)) out.push({ b, v })
+  }
+  return out
+}
+
+/* ---------- Bereich erraten (Briefe, Satz-Eingabe) ---------- */
+const norm = (s: string) => s.toLowerCase().replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss').normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+const BEREICH_WORTE: Record<Bereich, string[]> = {
+  auto: ['auto', 'kfz', 'tuev', 'reifen', 'werkstatt', 'fuehrerschein', 'zulassung', 'kennzeichen', 'dekra', 'pkw'],
+  gesundheit: ['arzt', 'zahn', 'krankenkasse', 'krankenversicherung', 'impf', 'vorsorge', 'brille', 'apotheke', 'physio', 'praxis', 'klinik'],
+  wohnung: ['wohnung', 'miete', 'vermieter', 'nebenkosten', 'betriebskosten', 'heizung', 'rauchmelder', 'strom', 'gas', 'wasser', 'zaehler', 'hausverwaltung', 'grundsteuer', 'muell', 'schornstein'],
+  geld: ['steuer', 'finanzamt', 'bank', 'konto', 'rente', 'freistellung', 'versicherung', 'rundfunk', 'beitrag', 'kredit', 'elster'],
+  kinder: ['kind', 'kita', 'schule', 'kindergeld', 'familienkasse', 'u-untersuchung', 'kinderarzt', 'elterngeld', 'hort'],
+  haustier: ['hund', 'katze', 'tierarzt', 'haustier', 'hundesteuer', 'tier'],
+  arbeit: ['arbeit', 'urlaub', 'gehalt', 'lohn', 'arbeitgeber', 'weiterbildung', 'chef', 'personalabteilung'],
+}
+export function bereichFuer(text: string): Bereich | undefined {
+  const t = norm(text)
+  let best: Bereich | undefined
+  let n = 0
+  for (const b of Object.keys(BEREICH_WORTE) as Bereich[]) {
+    const hits = BEREICH_WORTE[b].filter((w) => t.includes(w)).length
+    if (hits > n) { n = hits; best = b }
+  }
+  return best
+}
+
+/* ---------- Satz-Eingabe: „TÜV läuft im März ab“ ---------- */
+const MONATE = ['januar', 'februar', 'maerz', 'april', 'mai', 'juni', 'juli', 'august', 'september', 'oktober', 'november', 'dezember']
+const MONATE_KURZ = ['jan', 'feb', 'maer', 'apr', 'mai', 'jun', 'jul', 'aug', 'sep', 'okt', 'nov', 'dez']
+
+export interface Verstanden { title: string; bereich: Bereich; due: string; alle?: number; vorlage?: string; sicher: boolean }
+
+export function verstehe(text: string): Verstanden | null {
+  const roh = text.trim()
+  if (roh.length < 3) return null
+  const t = norm(roh)
+  const today = todayISO()
+  const now = new Date()
+
+  // 1. Passende Vorlage?
+  let vorlage: Vorlage | undefined
+  let bereich: Bereich | undefined
+  for (const b of Object.keys(VORLAGEN) as Bereich[]) {
+    for (const v of VORLAGEN[b]) {
+      if ((v.worte ?? '').split(' ').some((w) => w.length > 2 && new RegExp(`(^|[^a-z])${w.replace('-', '[- ]?')}`).test(t))) { vorlage = v; bereich = b; break }
+    }
+    if (vorlage) break
+  }
+  bereich = bereich ?? bereichFuer(t) ?? 'wohnung'
+
+  // 2. Wiederholung
+  let alle: number | undefined = vorlage?.alle
+  const m = t.match(/alle (\d+|zwei|drei|vier|sechs) (monat|monate|jahr|jahre|woche|wochen)/)
+  if (m) {
+    const zahl = ({ zwei: 2, drei: 3, vier: 4, sechs: 6 } as Record<string, number>)[m[1]] ?? Number(m[1])
+    alle = m[2].startsWith('jahr') ? zahl * 12 : m[2].startsWith('woche') ? undefined : zahl
+  } else if (/halbjaehrlich|alle halbe jahr|zweimal im jahr/.test(t)) alle = 6
+  else if (/jaehrlich|jedes jahr|einmal im jahr/.test(t)) alle = 12
+  else if (/monatlich|jeden monat/.test(t)) alle = 1
+  else if (/vierteljaehrlich|quartal/.test(t)) alle = 3
+  else if (/einmalig|nur einmal/.test(t)) alle = undefined
+
+  // 3. Datum
+  let due: string | undefined
+  const datum = t.match(/(\d{1,2})\.\s?(\d{1,2})\.?\s?(\d{2,4})?/)
+  const inX = t.match(/in (\d+|einem|einer|zwei|drei|vier|sechs) (tag|tagen|woche|wochen|monat|monaten|jahr|jahren)/)
+  const monat = MONATE.findIndex((n, i) => new RegExp(`(^|[^a-z])(${n}|${MONATE_KURZ[i]}\\.?)([^a-z]|$)`).test(t))
+  const jahr = t.match(/(20\d{2})/)
+  if (datum) {
+    let y = datum[3] ? Number(datum[3].length === 2 ? `20${datum[3]}` : datum[3]) : now.getFullYear()
+    const d = new Date(y, Number(datum[2]) - 1, Number(datum[1]))
+    if (!datum[3] && toISO(d) < today) { y++; d.setFullYear(y) }
+    if (!isNaN(d.getTime())) due = toISO(d)
+  } else if (inX) {
+    const n = ({ einem: 1, einer: 1, zwei: 2, drei: 3, vier: 4, sechs: 6 } as Record<string, number>)[inX[1]] ?? Number(inX[1])
+    due = inX[2].startsWith('tag') ? addDays(today, n) : inX[2].startsWith('woche') ? addDays(today, n * 7) : inX[2].startsWith('monat') ? plusMonths(today, n) : plusMonths(today, n * 12)
+  } else if (monat >= 0) {
+    const d = new Date(jahr ? Number(jahr[1]) : now.getFullYear(), monat, 1)
+    if (!jahr && toISO(d).slice(0, 7) < today.slice(0, 7)) d.setFullYear(d.getFullYear() + 1)
+    due = toISO(d) < today ? today : toISO(d)
+  } else if (/naechste woche/.test(t)) due = addDays(today, 7)
+  else if (/naechsten monat/.test(t)) due = plusMonths(today, 1)
+  else if (/morgen/.test(t)) due = addDays(today, 1)
+  else if (/heute/.test(t)) due = today
+  else if (jahr) due = `${jahr[1]}-01-01` < today ? today : `${jahr[1]}-01-01`
+
+  // 4. Titel: Vorlage oder der Satz ohne Zeitangaben
+  let title = vorlage?.title
+  if (!title) {
+    title = roh
+      .replace(/\b(alle \S+ (Monate?|Jahre?|Wochen?)|halbjährlich|jährlich|monatlich|vierteljährlich|jedes Jahr|jeden Monat|einmalig)\b/gi, '')
+      .replace(/\b(am |bis |ab |im |zum )?\d{1,2}\.\s?\d{1,2}\.?(\s?\d{2,4})?/g, '')
+      .replace(/\bin (\d+|einem|einer|zwei|drei|vier|sechs) (Tag|Tagen|Woche|Wochen|Monat|Monaten|Jahr|Jahren)\b/gi, '')
+      .replace(new RegExp(`\\b(im |bis |ab |zum |Anfang |Ende )?(${['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'].join('|')})( 20\\d{2})?\\b`, 'gi'), '')
+      .replace(/\b(nächste Woche|nächsten Monat|morgen|heute)\b/gi, '')
+      .replace(/\s+(läuft|ist|wird|muss|fällig|ab|aus)?\s*$/i, '')
+      .replace(/\s{2,}/g, ' ').trim()
+    title = title.charAt(0).toUpperCase() + title.slice(1)
+    if (title.length < 2) return null
+  }
+  return { title, bereich, due: due ?? vorlage?.datum() ?? addDays(today, 14), alle, vorlage: vorlage?.id, sicher: !!due }
 }

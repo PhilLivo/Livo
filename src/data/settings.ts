@@ -7,10 +7,10 @@ import { supabase } from './cloud'
 import { applyAccent, applyBackground, isBackground, loadAccent, loadBackground, type Accent, type Background } from '../theme'
 import { SETTINGS_EVENT, SETTINGS_TIME_KEY } from './settingsEvents'
 import type { Answers } from './templates'
-import { AUFGABE_KEY, AUSWEIS_KEY, BELEG_KEY, VERTRAG_KEY, loadList, saveList } from './alltag'
+import { AUFGABE_KEY, AUS_KEY, AUSWEIS_KEY, BELEG_KEY, VERTRAG_KEY, loadList, saveList } from './alltag'
 import { isWidgetList, loadWidgets, saveWidgets, WIDGET_KEY, type WidgetId } from './widgets'
 
-interface SettingsData { accent?: Accent; hintergrund?: Background; answers?: Record<string, Answers>; checks?: Record<string, string[]>; widgets?: WidgetId[]; ausweise?: unknown[]; vertraege?: unknown[]; belege?: unknown[]; aufgaben?: unknown[] }
+interface SettingsData { accent?: Accent; hintergrund?: Background; answers?: Record<string, Answers>; checks?: Record<string, string[]>; widgets?: WidgetId[]; ausweise?: unknown[]; vertraege?: unknown[]; belege?: unknown[]; aufgaben?: unknown[]; alltagAus?: unknown[] }
 
 const ANSWER_PREFIX = 'livo-situation-'
 const CHECK_PREFIX = 'livo-check-'
@@ -30,7 +30,7 @@ function collect(): SettingsData {
   let widgets: WidgetId[] | undefined
   try { if (localStorage.getItem(WIDGET_KEY)) widgets = loadWidgets() } catch { /* egal */ }
   const list = (k: string) => { try { return localStorage.getItem(k) ? loadList(k) : undefined } catch { return undefined } }
-  return { accent: loadAccent(), hintergrund: loadBackground(), answers, checks, widgets, ausweise: list(AUSWEIS_KEY), vertraege: list(VERTRAG_KEY), belege: list(BELEG_KEY), aufgaben: list(AUFGABE_KEY) }
+  return { accent: loadAccent(), hintergrund: loadBackground(), answers, checks, widgets, ausweise: list(AUSWEIS_KEY), vertraege: list(VERTRAG_KEY), belege: list(BELEG_KEY), aufgaben: list(AUFGABE_KEY), alltagAus: list(AUS_KEY) }
 }
 
 function apply(d: SettingsData, time: string) {
@@ -42,6 +42,7 @@ function apply(d: SettingsData, time: string) {
     if (Array.isArray(d.vertraege)) saveList(VERTRAG_KEY, d.vertraege, false)
     if (Array.isArray(d.belege)) saveList(BELEG_KEY, d.belege, false)
     if (Array.isArray(d.aufgaben)) saveList(AUFGABE_KEY, d.aufgaben, false)
+    if (Array.isArray(d.alltagAus)) saveList(AUS_KEY, d.alltagAus, false)
     for (const [id, a] of Object.entries(d.answers ?? {})) localStorage.setItem(ANSWER_PREFIX + id, JSON.stringify(a))
     for (const [id, c] of Object.entries(d.checks ?? {})) localStorage.setItem(CHECK_PREFIX + id, JSON.stringify(c))
     localStorage.setItem(SETTINGS_TIME_KEY, time)

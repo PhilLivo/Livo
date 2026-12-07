@@ -1,3 +1,5 @@
+import { AlltagImPlan, AufgabeZeile, useAlltagBald, useErledigen } from '../components/AlltagParts'
+import { BEREICHE, type AlltagAufgabe } from '../data/alltag'
 import { PapierkramCard, VorausTimeline } from '../components/Proaktiv'
 import { useEffect, useState, type ReactNode } from 'react'
 import { Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom'
@@ -110,7 +112,7 @@ export function PlanScreen() {
         <>
           {openCount === 0 && <EmptyHint title={tasks.length ? 'Alles erledigt – stark!' : 'Noch keine Aufgaben'} text={tasks.length ? 'Gönn dir eine Pause. Neue Aufgaben kannst du jederzeit anlegen.' : 'Leg ein Lebensprojekt an oder erstelle deine erste Aufgabe.'} onAdd={() => openTask()} />}
           <BackOnTrack />
-          <WeekStrip tasks={tasks} /><SanftTaskGroups tasks={tasks} showProject byDay />
+          <WeekStrip tasks={tasks} /><AlltagImPlan /><SanftTaskGroups tasks={tasks} showProject byDay />
         </>
       ) : (
         done.length ? <div className="task-list">{done.map((t) => <TaskRow key={t.id} t={t} showProject />)}</div>
@@ -127,6 +129,9 @@ const isoOf = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padSta
 function CalendarList() {
   const { tasks, projects } = useStore()
   const { openTask } = useSheets()
+  const navigate = useNavigate()
+  const alltag = useAlltagBald('9999-12-31')
+  const erledigen = useErledigen(alltag.list, alltag.save)
   const today = isoOf(new Date())
   const open = tasks.filter((t) => t.due && t.status !== 'erledigt')
   const byDay = new Map<string, Task[]>()
@@ -145,6 +150,9 @@ function CalendarList() {
   const shift = (n: number) => setMonth(new Date(month.getFullYear(), month.getMonth() + n, 1))
   const list = byDay.get(selected) ?? []
   const ms = milestones.get(selected)
+  const alltagAm = new Map<string, AlltagAufgabe[]>()
+  alltag.list.filter((a) => !a.done && a.due).forEach((a) => alltagAm.set(a.due, [...(alltagAm.get(a.due) ?? []), a]))
+  const alltagHeute = alltagAm.get(selected) ?? []
   const overdue = open.filter((t) => t.due! < today)
 
   return (
@@ -164,6 +172,7 @@ function CalendarList() {
               <i className="cal-dots">
                 {byDay.get(d)?.slice(0, 3).map((t) => <b key={t.id} className={d < today ? 'late' : ''} />)}
                 {milestones.has(d) && <b className="ms" />}
+                {alltagAm.has(d) && <b className="al" />}
               </i>
             </button>
           ) : <span key={`x${i}`} />)}
@@ -178,7 +187,8 @@ function CalendarList() {
       <div className="task-list">
         {ms && <div className="card row milestone"><EventIcon type={ms.type} /> <strong>{ms.title}</strong> · Stichtag</div>}
         {list.map((t) => <TaskRow key={t.id} t={t} showProject />)}
-        {!list.length && !ms && <p className="muted cal-none">Keine Fristen an diesem Tag.</p>}
+        {alltagHeute.length > 0 && <div className="sf-card al-list al-cal">{alltagHeute.map((a) => <AufgabeZeile key={a.id} a={a} onCheck={() => erledigen(a)} onOpen={() => navigate(`/alltag/${a.bereich}?a=${a.id}`)} sub={`Mein Alltag · ${BEREICHE[a.bereich].label}`} />)}</div>}
+        {!list.length && !ms && !alltagHeute.length && <p className="muted cal-none">Keine Fristen an diesem Tag.</p>}
       </div>
       {overdue.length > 0 && selected >= today && (
         <>

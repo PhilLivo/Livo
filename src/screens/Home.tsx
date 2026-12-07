@@ -16,9 +16,10 @@ import { BackOnTrack } from '../components/BackOnTrack'
 import { PullRefresh } from '../components/PullRefresh'
 import { addDays, daysUntil, dueText, formatDate, todayISO } from '../data/templates'
 import { Camera, Hourglass, SlidersHorizontal, Receipt, Repeat, ScrollText } from 'lucide-react'
-import { startKarten, BELEG_KEY, eur, loadList, monatlich, useAlltagVersion, VERTRAG_KEY, type Beleg, type Vertrag } from '../data/alltag'
+import { startKarten, AUFGABE_KEY, type AlltagAufgabe, BELEG_KEY, eur, loadList, monatlich, useAlltagVersion, VERTRAG_KEY, type Beleg, type Vertrag } from '../data/alltag'
 import { useWidgets, type WidgetId } from '../data/widgets'
 import { KARTEN_ICON } from '../components/AlltagIcons'
+import { AlltagFocus } from '../components/AlltagParts'
 import { showToast } from '../components/Toast'
 import { letterForTask } from '../data/letters'
 import { EventIcon } from '../components/Icons'
@@ -210,12 +211,15 @@ function SanftHome() {
   const budget = projects.reduce((n, p) => n + (p.budget ?? 0), 0)
   const paper = papierkram()
   const karten = startKarten()
+  // Alltags-Aufgabe, die heute fällig ist, kommt nach oben – außer eine Projekt-Aufgabe ist genauso dringend
+  const alltagHeute = loadList<AlltagAufgabe>(AUFGABE_KEY).filter((a) => !a.done && a.due && a.due <= today).sort((x, y) => x.due.localeCompare(y.due))[0]
+  const zeigeAlltag = !!alltagHeute && !(focus?.due && focus.due <= today && focus.due <= alltagHeute.due)
   const vertraege = loadList<Vertrag>(VERTRAG_KEY).filter((v) => !v.gekuendigt)
   const jahr = String(new Date().getFullYear())
   const belege = loadList<Beleg>(BELEG_KEY).filter((b) => b.datum.startsWith(jahr))
 
   const tiles: Record<WidgetId, ReactNode> = {
-    aufgabe: focus ? <WidgetFocus key={focus.id} t={focus} /> : (
+    aufgabe: zeigeAlltag ? <AlltagFocus key={alltagHeute!.id} a={alltagHeute!} /> : focus ? <WidgetFocus key={focus.id} t={focus} /> : (
       <div className="wg wg-wide wg-focus">
         <small className="wg-label">Alles erledigt</small>
         <b className="wg-title">Stark – nichts mehr offen!</b>

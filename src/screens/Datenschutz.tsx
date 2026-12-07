@@ -28,7 +28,7 @@ export function DatenschutzContent() {
           <li><strong>Profil:</strong> Name, optional Wohnort und Profilbild.</li>
           <li><strong>Deine Inhalte:</strong> Lebensprojekte, Aufgaben, Fristen, Notizen, Finanzen, Kontakte, erklärte Briefe (Zusammenfassung und kleines Vorschaubild, nicht das Original) und Angaben zu deiner Situation.</li>
           <li><strong>Ausweise, Verträge und Steuer-Belege:</strong> Art und Ablaufdatum deiner Ausweise (keine Ausweisnummern), deine Verträge mit Anbieter, Kosten, Laufzeit und – falls du sie einträgst – Vertragsnummer sowie Steuer-Belege mit Betrag, Datum und einem verkleinerten Foto, wenn du eins hinzufügst.</li>
-          <li><strong>Mein Alltag:</strong> wiederkehrende Aufgaben wie TÜV oder Zahnarzt-Kontrolle mit Datum, Wiederholung und deiner Notiz.</li>
+          <li><strong>Mein Alltag:</strong> wiederkehrende Aufgaben wie TÜV oder Zahnarzt-Kontrolle mit Datum, Wiederholung, deiner Notiz und – falls du sie einträgst – Kosten, wer sich kümmert und einem verkleinerten Foto. Außerdem, welche Bereiche (z. B. Auto, Kinder) du ausgeblendet hast.</li>
           <li><strong>Gemeinsame Projekte:</strong> Wenn du ein Projekt teilst, sehen die eingeladenen Personen dieses Projekt und deinen Namen.</li>
           <li><strong>Technische Daten:</strong> Beim Aufruf der App verarbeitet unser Hoster automatisch IP-Adresse, Zeitpunkt und Browser-Angaben, damit die App sicher ausgeliefert werden kann.</li>
         </ul>
