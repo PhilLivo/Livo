@@ -161,6 +161,7 @@ function SanftHome() {
   const { openProject } = useSheets()
   const navigate = useNavigate()
   const [widgets] = useWidgets()
+  useAlltagVersion() // vor jedem frühen return, sonst stürzt die Seite beim ersten Projekt ab
   const free = AREAS.filter(({ type }) => type !== 'sonstiges' && !projects.some((p) => p.type === type)).slice(0, 3)
   const firstName = profile?.name.split(' ')[0] ?? ''
   const firstOpen = useFirstSteps().open
@@ -207,7 +208,6 @@ function SanftHome() {
   const spent = expenses.reduce((n, e) => n + e.amount, 0)
   const budget = projects.reduce((n, p) => n + (p.budget ?? 0), 0)
   const paper = papierkram()
-  useAlltagVersion()
   const blick = alltagItems()
   const vertraege = loadList<Vertrag>(VERTRAG_KEY).filter((v) => !v.gekuendigt)
   const jahr = String(new Date().getFullYear())

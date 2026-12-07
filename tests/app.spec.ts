@@ -222,3 +222,28 @@ test('Steuer-Belege: Beleg sammeln und Summe sehen', async ({ page }) => {
   await expect(page.locator('.al-row')).toContainText('Rechnung Maler')
   expect(errors).toEqual([])
 })
+
+test('Leer starten und danach erstes Projekt anlegen stürzt nicht ab', async ({ page }) => {
+  const errors = watchErrors(page)
+  await page.goto('/')
+  await page.getByText('Profil erstellen').click()
+  await page.fill('#profile-name', 'Leer')
+  await page.getByText('Weiter').click()
+  await page.getByText('Überspringen, ich starte leer').click()
+  await expect(page.locator('.lg-bar')).toBeVisible()
+  await page.locator('.sf-chips button').first().click()
+  await page.locator('.sheet button[type=submit]').click()
+  await page.waitForTimeout(400)
+  await page.locator('.lg-tab', { hasText: 'Heute' }).click()
+  await expect(page.locator('.wg-hello')).toBeVisible()
+  expect(errors).toEqual([])
+})
+
+test('Suche findet die Seiten Ausweise, Verträge und Steuer-Belege', async ({ page }) => {
+  await onboard(page)
+  await page.locator('.lg-tab', { hasText: 'Plan' }).click()
+  await page.getByLabel('Suchen').click()
+  await page.fill('#search', 'Reisepass')
+  await page.getByText('Ausweise', { exact: true }).click()
+  await expect(page.locator('h1')).toHaveText('Ausweise')
+})

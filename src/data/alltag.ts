@@ -62,7 +62,10 @@ export function vertragStatus(v: Vertrag): { ampel: Ampel; text: string } {
   const bis = kuendigenBis(v)
   if (!bis) return { ampel: 'ok', text: `Kündigungsfrist ${v.frist} ${v.frist === 1 ? 'Monat' : 'Monate'}` }
   const t = daysUntil(bis)
-  if (t < 0) return { ampel: 'ok', text: 'Mindestlaufzeit vorbei – meist monatlich kündbar' }
+  if (t < 0) {
+    if (v.ende && daysUntil(v.ende) >= 0) return { ampel: 'bald', text: `Kündigungsfrist verpasst – verlängert sich nach dem ${formatDate(v.ende, { day: 'numeric', month: 'short' })}, dann meist monatlich kündbar` }
+    return { ampel: 'ok', text: 'Mindestlaufzeit vorbei – meist monatlich kündbar' }
+  }
   const datum = formatDate(bis, { day: 'numeric', month: 'short', year: 'numeric' })
   return { ampel: t <= 60 ? 'bald' : 'ok', text: t <= 60 ? `Jetzt prüfen: kündigen bis ${datum}` : `Kündbar bis ${datum}` }
 }
@@ -124,18 +127,18 @@ export function useAlltagVersion() {
 }
 
 /* ---------- Was bald ansteht (Startseite und Erinnerungen) ---------- */
-export interface AlltagItem { title: string; sub: string; date: string; to: string; ampel: Ampel }
+export interface AlltagItem { live: boolean; title: string; sub: string; date: string; to: string; ampel: Ampel }
 
 export function alltagItems(): AlltagItem[] {
   const out: AlltagItem[] = []
   for (const a of loadList<Ausweis>(AUSWEIS_KEY)) {
     const s = ausweisStatus(a)
-    out.push({ title: `${ausweisName(a)}${a.wer?.trim() ? ` (${a.wer.trim()})` : ''}`, sub: s.ampel === 'ok' ? s.text : s.ampel === 'weg' ? 'Abgelaufen – jetzt verlängern' : `Läuft ${s.tage === 0 ? 'heute' : `in ${s.tage} Tagen`} ab`, date: addDays(a.ablauf, -AUSWEIS_ARTEN[a.art].vorlauf), to: '/ausweise', ampel: s.ampel })
+    out.push({ live: s.tage >= -30, title: `${ausweisName(a)}${a.wer?.trim() ? ` (${a.wer.trim()})` : ''}`, sub: s.ampel === 'ok' ? s.text : s.ampel === 'weg' ? 'Abgelaufen – jetzt verlängern' : `Läuft ${s.tage === 0 ? 'heute' : `in ${s.tage} Tagen`} ab`, date: addDays(a.ablauf, -AUSWEIS_ARTEN[a.art].vorlauf), to: '/ausweise', ampel: s.ampel })
   }
   for (const v of loadList<Vertrag>(VERTRAG_KEY)) {
     const bis = kuendigenBis(v)
     if (v.gekuendigt || !bis || daysUntil(bis) < 0) continue
-    out.push({ title: v.name, sub: `kündigen bis ${formatDate(bis, { day: 'numeric', month: 'short' })}`, date: addDays(bis, -14), to: '/vertraege', ampel: daysUntil(bis) <= 60 ? 'bald' : 'ok' })
+    out.push({ live: true, title: v.name, sub: `kündigen bis ${formatDate(bis, { day: 'numeric', month: 'short' })}`, date: addDays(bis, -14), to: '/vertraege', ampel: daysUntil(bis) <= 60 ? 'bald' : 'ok' })
   }
   return out.sort((a, b) => a.date.localeCompare(b.date))
 }
@@ -144,7 +147,7 @@ export function alltagItems(): AlltagItem[] {
 export function alltagReminders(limit: string) {
   const today = todayISO()
   return alltagItems()
-    .filter((x) => x.date <= limit && x.date >= addDays(today, -30))
+    .filter((x) => x.date <= limit && x.live)
     .map((x) => ({ title: x.to === '/ausweise' ? `${x.title} verlängern` : `${x.title} – ${x.sub}`, due: x.date < today ? today : x.date, project: x.to === '/ausweise' ? 'Ausweise' : 'Verträge' }))
 }
 
@@ -152,7 +155,7 @@ export function alltagReminders(limit: string) {
 export function parseEuro(s: string): number | undefined {
   const t = s.trim().replace(/[€\s]/g, '')
   if (!t) return undefined
-  const n = t.includes(',') ? Number(t.replace(/\./g, '').replace(',', '.')) : Number(t)
+  const n = t.includes(',') || /^\d{1,3}(\.\d{3})+$/.test(t) ? Number(t.replace(/\./g, '').replace(',', '.')) : Number(t)
   return Number.isFinite(n) && n >= 0 ? Math.round(n * 100) : undefined
 }
 
