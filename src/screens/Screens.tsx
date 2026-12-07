@@ -350,7 +350,7 @@ function AccentPicker() {
           <button key={a.id} role="radio" aria-checked={accent === a.id} className={`accent-pick${accent === a.id ? ' on' : ''}`}
             onClick={() => { if (a.id !== 'gruen' && a.id !== 'schwarz' && !plan.require('design')) return; setAccent(a.id); saveAccent(a.id) }}>
             <span className="accent-dot" style={{ background: a.color }}>{accent === a.id && <Check size={18} strokeWidth={3} />}</span>
-            {a.label}
+            <span className="accent-name">{a.label}</span>
           </button>
         ))}
       </div>

@@ -950,7 +950,9 @@ html[data-look="sanft"][data-bg="meer"] body::before { background: var(--sf-wall
 
 /* Farbauswahl auf kleinen iPhones */
 @media (max-width: 380px) { .accent-dot { width: 40px; height: 40px; } .accent-pick { font-size: 11px; letter-spacing: -.01em; } }
-.accent-pick { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.accent-pick { overflow: visible; padding-top: 5px; }
+/* Nur der Name wird bei Platzmangel gekürzt – der Ring um den Farbkreis bleibt ganz */
+.accent-name { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 a[href^="mailto:"] { overflow-wrap: anywhere; }
 [data-look="sanft"] .theme-seg button { justify-content: center; min-width: 0; padding-left: 4px; padding-right: 4px; }
 @media (max-width: 380px) { [data-look="sanft"] .theme-seg button { font-size: 13px; gap: 4px; } [data-look="sanft"] .theme-seg svg { width: 14px; height: 14px; } }
