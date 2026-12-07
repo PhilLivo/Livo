@@ -395,7 +395,7 @@ function FirstSteps() {
       <p className="sf-sec">Erste Schritte<span className="sf-steps-n">{n} von {steps.length}</span></p>
       <div className="sf-card sf-steps">
         <div className="sf-steps-bar" aria-hidden="true"><i style={{ width: `${(n / steps.length) * 100}%` }} /></div>
-        {steps.map((x) => (
+        {steps.filter((x) => !x.done).map((x) => (
           <button key={x.title} className={`sf-step${x.done ? ' done' : ''}`} onClick={x.go} disabled={x.done}>
             <span className={`g-check${x.done ? ' on' : ''}`}>{x.done && <Check size={14} strokeWidth={3} />}</span>
             <span><b>{x.title}</b>{!x.done && <small>{x.sub}</small>}</span>
