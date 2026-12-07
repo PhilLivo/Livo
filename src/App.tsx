@@ -47,6 +47,9 @@ const RechnerScreen = lazy(() => load.rechner().then((m) => ({ default: m.Rechne
 const ElterngeldScreen = lazy(() => load.rechner().then((m) => ({ default: m.ElterngeldScreen })))
 const LettersScreen = lazy(() => load.letters().then((m) => ({ default: m.LettersScreen })))
 const LeistungenScreen = lazy(() => import('./screens/Leistungen').then((m) => ({ default: m.LeistungenScreen })))
+const AusweiseScreen = lazy(() => import('./screens/Alltag').then((m) => ({ default: m.AusweiseScreen })))
+const VertraegeScreen = lazy(() => import('./screens/Alltag').then((m) => ({ default: m.VertraegeScreen })))
+const SteuerScreen = lazy(() => import('./screens/Alltag').then((m) => ({ default: m.SteuerScreen })))
 const MitteilenScreen = lazy(() => import('./screens/Mitteilen').then((m) => ({ default: m.MitteilenScreen })))
 const StartseiteScreen = lazy(() => import('./screens/Startseite').then((m) => ({ default: m.StartseiteScreen })))
 const SearchScreen = lazy(() => import('./screens/Search').then((m) => ({ default: m.SearchScreen })))
@@ -190,6 +193,9 @@ function Gate() {
             <Route path="/suche" element={<SearchScreen />} />
             <Route path="/leistungen" element={<LeistungenScreen />} />
             <Route path="/mitteilen/:art" element={<MitteilenScreen />} />
+            <Route path="/ausweise" element={<AusweiseScreen />} />
+            <Route path="/vertraege" element={<VertraegeScreen />} />
+            <Route path="/steuer" element={<SteuerScreen />} />
             <Route path="/startseite" element={<StartseiteScreen />} />
             <Route path="/briefe/:id" element={<LetterScreen />} />
             <Route path="/rechner/elterngeld" element={<ElterngeldScreen />} />

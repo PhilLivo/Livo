@@ -1,0 +1,387 @@
+import { useState, type ReactNode } from 'react'
+import { useNavigate } from 'react-router-dom'
+import {
+  Briefcase, Camera, Check, ChevronRight, Copy, Dumbbell, ExternalLink, FileSignature, Flame, Hammer, HandHeart, HeartPulse,
+  IdCard, Plus, Receipt, Share2, Shield, Smartphone, Sparkles, Trash2, Truck, Tv, Wifi, Zap, type LucideIcon,
+} from 'lucide-react'
+import { Page } from './Screens'
+import { useStore } from '../data/store'
+import { formatDate, todayISO } from '../data/templates'
+import { showToast } from '../components/Toast'
+import {
+  AUSWEIS_ARTEN, AUSWEIS_KEY, ausweisName, ausweisStatus, BELEG_ARTEN, BELEG_KEY, centToInput, eur, kuendigenBis, monatlich,
+  parseEuro, useList, VERTRAG_ARTEN, VERTRAG_KEY, vertragStatus,
+  type Ampel, type Ausweis, type AusweisArt, type Beleg, type BelegArt, type Vertrag, type VertragArt,
+} from '../data/alltag'
+
+const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36)
+
+/* ---------- Bausteine ---------- */
+function Chips<T extends string>({ options, value, onChange, label }: { options: Record<T, string>; value: T; onChange: (v: T) => void; label: string }) {
+  return (
+    <div className="al-chips" role="radiogroup" aria-label={label}>
+      {(Object.keys(options) as T[]).map((k) => (
+        <button key={k} type="button" role="radio" aria-checked={value === k} className={value === k ? 'on' : ''} onClick={() => onChange(k)}>{options[k]}</button>
+      ))}
+    </div>
+  )
+}
+
+function Row({ icon: Icon, title, sub, right, ampel, onClick }: { icon: LucideIcon; title: string; sub: string; right?: ReactNode; ampel: Ampel; onClick: () => void }) {
+  return (
+    <button className={`al-row ${ampel}`} onClick={onClick}>
+      <span className="sf-ico sm"><Icon size={17} /></span>
+      <span className="al-row-txt"><b>{title}</b><small>{sub}</small></span>
+      {right && <span className="al-row-right">{right}</span>}
+      <ChevronRight size={17} className="chev" />
+    </button>
+  )
+}
+
+function Empty({ icon: Icon, title, text, children }: { icon: LucideIcon; title: string; text: string; children?: ReactNode }) {
+  return (
+    <section className="sf-card al-empty">
+      <span className="sf-ico"><Icon size={22} /></span>
+      <h3>{title}</h3>
+      <p>{text}</p>
+      {children}
+    </section>
+  )
+}
+
+function FormButtons({ onCancel, onDelete }: { onCancel: () => void; onDelete?: () => void }) {
+  return (
+    <div className="al-form-btns">
+      <button type="submit" className="btn">Speichern</button>
+      <button type="button" className="btn ghost" onClick={onCancel}>Abbrechen</button>
+      {onDelete && <button type="button" className="al-del" onClick={onDelete} aria-label="Löschen"><Trash2 size={18} /></button>}
+    </div>
+  )
+}
+
+/** Löschen mit „Rückgängig“ */
+function useRemove<T extends { id: string }>(list: T[], save: (l: T[]) => boolean, what: string) {
+  return (id: string) => {
+    const before = list
+    save(list.filter((x) => x.id !== id))
+    showToast(`${what} gelöscht`, { label: 'Rückgängig', run: () => save(before) })
+  }
+}
+
+/* ======================= Ausweise ======================= */
+const AUSWEIS_LABELS = Object.fromEntries(Object.entries(AUSWEIS_ARTEN).map(([k, v]) => [k, v.label])) as Record<AusweisArt, string>
+
+function AusweisForm({ start, onSave, onCancel, onDelete }: { start: Ausweis; onSave: (a: Ausweis) => void; onCancel: () => void; onDelete?: () => void }) {
+  const [a, setA] = useState(start)
+  const [err, setErr] = useState('')
+  return (
+    <form className="sf-card al-form" onSubmit={(e) => { e.preventDefault(); if (!a.ablauf) { setErr('Bitte das Ablaufdatum eintragen – es steht vorne oder hinten auf dem Ausweis.'); return } onSave(a) }}>
+      <h3>{onDelete ? 'Ausweis bearbeiten' : 'Ausweis hinzufügen'}</h3>
+      <Chips label="Art des Ausweises" options={AUSWEIS_LABELS} value={a.art} onChange={(art) => setA({ ...a, art })} />
+      {a.art === 'sonstiges' && <label className="field">Bezeichnung<input value={a.titel ?? ''} onChange={(e) => setA({ ...a, titel: e.target.value })} placeholder="z. B. Schwerbehindertenausweis" /></label>}
+      <label className="field">Gültig bis<input id="al-ablauf" type="date" value={a.ablauf} onChange={(e) => { setA({ ...a, ablauf: e.target.value }); setErr('') }} /></label>
+      <label className="field"><span>Von wem? <span className="opt">(optional)</span></span><input value={a.wer ?? ''} onChange={(e) => setA({ ...a, wer: e.target.value })} placeholder="z. B. Mia – wenn du Ausweise der Familie einträgst" /></label>
+      {err && <p className="form-error">{err}</p>}
+      <FormButtons onCancel={onCancel} onDelete={onDelete} />
+    </form>
+  )
+}
+
+export function AusweiseScreen() {
+  const [list, save] = useList<Ausweis>(AUSWEIS_KEY)
+  const { profile } = useStore()
+  const [edit, setEdit] = useState<Ausweis | null>(null)
+  const remove = useRemove(list, save, 'Ausweis')
+  const sorted = [...list].sort((a, b) => a.ablauf.localeCompare(b.ablauf))
+  const urgent = sorted.find((a) => ausweisStatus(a).ampel !== 'ok')
+  const neu = (art: AusweisArt = 'personalausweis'): Ausweis => ({ id: uid(), art, ablauf: '' })
+  const put = (a: Ausweis) => { save(list.some((x) => x.id === a.id) ? list.map((x) => (x.id === a.id ? a : x)) : [...list, a]); setEdit(null); showToast('Gespeichert – Livo erinnert dich rechtzeitig') }
+  const amtLink = (amt: string) => `https://www.google.com/search?q=${encodeURIComponent(`${amt} Termin ${profile?.city ?? ''}`.trim())}`
+
+  return (
+    <Page title="Ausweise" subtitle="Livo erinnert dich, bevor etwas abläuft.">
+      {urgent && !edit && (
+        <section className={`sf-card al-alert ${ausweisStatus(urgent).ampel}`}>
+          <small>{ausweisStatus(urgent).ampel === 'weg' ? 'Abgelaufen' : 'Bald verlängern'}</small>
+          <b>{ausweisName(urgent)}{urgent.wer ? ` (${urgent.wer})` : ''}</b>
+          <p>{AUSWEIS_ARTEN[urgent.art].hint}</p>
+          {AUSWEIS_ARTEN[urgent.art].amt && (
+            <a className="btn al-alert-btn" href={amtLink(AUSWEIS_ARTEN[urgent.art].amt!)} target="_blank" rel="noreferrer">
+              Termin beim {AUSWEIS_ARTEN[urgent.art].amt} finden <ExternalLink size={16} />
+            </a>
+          )}
+        </section>
+      )}
+
+      {edit && <AusweisForm key={edit.id} start={edit} onSave={put} onCancel={() => setEdit(null)} onDelete={list.some((x) => x.id === edit.id) ? () => { remove(edit.id); setEdit(null) } : undefined} />}
+
+      {!edit && (list.length ? (
+        <>
+          <div className="sf-card al-list">
+            {sorted.map((a) => {
+              const s = ausweisStatus(a)
+              return <Row key={a.id} icon={IdCard} title={`${ausweisName(a)}${a.wer ? ` · ${a.wer}` : ''}`} sub={s.text} ampel={s.ampel} onClick={() => setEdit(a)} />
+            })}
+          </div>
+          <button className="sf-btn soft al-add" onClick={() => setEdit(neu())}><Plus size={18} /> Ausweis hinzufügen</button>
+        </>
+      ) : (
+        <Empty icon={IdCard} title="Nie wieder mit abgelaufenem Ausweis dastehen" text="Trag ein, bis wann deine Ausweise gültig sind. Livo meldet sich rechtzeitig – beim Reisepass sogar 4 Monate vorher.">
+          <div className="al-quick">
+            {(['personalausweis', 'reisepass', 'fuehrerschein', 'gesundheitskarte'] as AusweisArt[]).map((k) => (
+              <button key={k} onClick={() => setEdit(neu(k))}><Plus size={15} /> {AUSWEIS_ARTEN[k].label}</button>
+            ))}
+          </div>
+        </Empty>
+      ))}
+      <p className="privacy">Livo speichert nur Art und Ablaufdatum – keine Ausweisnummern.</p>
+    </Page>
+  )
+}
+
+/* ======================= Verträge ======================= */
+const VERTRAG_ICON: Record<VertragArt, LucideIcon> = { strom: Zap, gas: Flame, internet: Wifi, handy: Smartphone, versicherung: Shield, fitness: Dumbbell, streaming: Tv, sonstiges: FileSignature }
+const FRISTEN = [1, 2, 3, 6]
+
+function VertragForm({ start, onSave, onCancel, onDelete }: { start: Vertrag; onSave: (v: Vertrag) => void; onCancel: () => void; onDelete?: () => void }) {
+  const [v, setV] = useState(start)
+  const [kosten, setKosten] = useState(centToInput(start.kosten))
+  const [err, setErr] = useState('')
+  return (
+    <form className="sf-card al-form" onSubmit={(e) => {
+      e.preventDefault()
+      const k = parseEuro(kosten)
+      if (kosten.trim() && k === undefined) { setErr('Bitte die Kosten als Zahl eingeben, z. B. 39,90'); return }
+      onSave({ ...v, name: v.name.trim() || VERTRAG_ARTEN[v.art], kosten: k })
+    }}>
+      <h3>{onDelete ? 'Vertrag bearbeiten' : 'Vertrag hinzufügen'}</h3>
+      <Chips label="Art des Vertrags" options={VERTRAG_ARTEN} value={v.art} onChange={(art) => setV({ ...v, art, name: !v.name || v.name === VERTRAG_ARTEN[v.art] ? VERTRAG_ARTEN[art] : v.name })} />
+      <div className="al-2">
+        <label className="field">Name<input id="al-name" value={v.name} onChange={(e) => setV({ ...v, name: e.target.value })} placeholder="z. B. Handyvertrag" /></label>
+        <label className="field"><span>Anbieter <span className="opt">(optional)</span></span><input value={v.anbieter ?? ''} onChange={(e) => setV({ ...v, anbieter: e.target.value })} placeholder="z. B. Telekom" /></label>
+      </div>
+      <div className="al-2">
+        <label className="field">Kosten in €<input id="al-kosten" inputMode="decimal" value={kosten} onChange={(e) => { setKosten(e.target.value); setErr('') }} placeholder="z. B. 39,90" /></label>
+        <label className="field">pro
+          <select value={v.turnus} onChange={(e) => setV({ ...v, turnus: e.target.value as Vertrag['turnus'] })}><option value="monat">Monat</option><option value="jahr">Jahr</option></select>
+        </label>
+      </div>
+      <div className="al-2">
+        <label className="field"><span>Läuft bis <span className="opt">(optional)</span></span><input id="al-ende" type="date" value={v.ende ?? ''} onChange={(e) => setV({ ...v, ende: e.target.value || undefined })} /></label>
+        <label className="field">Kündigungsfrist
+          <select value={v.frist} onChange={(e) => setV({ ...v, frist: Number(e.target.value) })}>{FRISTEN.map((f) => <option key={f} value={f}>{f} {f === 1 ? 'Monat' : 'Monate'}</option>)}</select>
+        </label>
+      </div>
+      <label className="field"><span>Kunden- oder Vertragsnummer <span className="opt">(optional, für den Kündigungsbrief)</span></span><input value={v.nummer ?? ''} onChange={(e) => setV({ ...v, nummer: e.target.value })} /></label>
+      <p className="al-help">„Läuft bis“ und die Frist stehen im Vertrag oder im Kundenkonto des Anbieters. Livo erinnert dich 2 Wochen vor dem letzten Kündigungstag.</p>
+      {err && <p className="form-error">{err}</p>}
+      <FormButtons onCancel={onCancel} onDelete={onDelete} />
+    </form>
+  )
+}
+
+export function VertraegeScreen() {
+  const [list, save] = useList<Vertrag>(VERTRAG_KEY)
+  const navigate = useNavigate()
+  const [edit, setEdit] = useState<Vertrag | null>(null)
+  const [open, setOpen] = useState<string | null>(null)
+  const remove = useRemove(list, save, 'Vertrag')
+  const aktiv = list.filter((v) => !v.gekuendigt)
+  const monat = aktiv.reduce((s, v) => s + monatlich(v), 0)
+  const sorted = [...list].sort((a, b) => Number(!!a.gekuendigt) - Number(!!b.gekuendigt) || (kuendigenBis(a) ?? '9').localeCompare(kuendigenBis(b) ?? '9'))
+  const neu = (art: VertragArt = 'strom'): Vertrag => ({ id: uid(), art, name: VERTRAG_ARTEN[art], turnus: 'monat', frist: art === 'versicherung' ? 3 : 1 })
+  const put = (v: Vertrag) => { save(list.some((x) => x.id === v.id) ? list.map((x) => (x.id === v.id ? v : x)) : [...list, v]); setEdit(null); showToast('Gespeichert') }
+
+  const kuendigen = (v: Vertrag) => {
+    try {
+      const key = 'livo-letter-kuendigung-vertrag'
+      localStorage.setItem(key, JSON.stringify({ vertrag: v.name, nummer: v.nummer ?? '', ende: v.ende ?? '' }))
+      if (v.anbieter) localStorage.setItem(key + '-to', JSON.stringify(v.anbieter))
+    } catch { /* egal */ }
+    navigate('/briefe/kuendigung-vertrag')
+  }
+
+  return (
+    <Page title="Verträge" subtitle="Alle Kosten und Kündigungsfristen auf einen Blick.">
+      {aktiv.length > 0 && !edit && (
+        <section className="sf-card al-sum">
+          <small>Deine Verträge kosten</small>
+          <b>{eur(Math.round(monat))}<span> im Monat</span></b>
+          <p>{eur(Math.round(monat * 12))} im Jahr · {aktiv.length} {aktiv.length === 1 ? 'Vertrag' : 'Verträge'}</p>
+        </section>
+      )}
+
+      {edit && <VertragForm key={edit.id} start={edit} onSave={put} onCancel={() => setEdit(null)} onDelete={list.some((x) => x.id === edit.id) ? () => { remove(edit.id); setEdit(null) } : undefined} />}
+
+      {!edit && (list.length ? (
+        <>
+          <div className="sf-card al-list">
+            {sorted.map((v) => {
+              const s = vertragStatus(v)
+              return (
+                <div key={v.id} className={`al-item${open === v.id ? ' open' : ''}${v.gekuendigt ? ' done' : ''}`}>
+                  <Row icon={VERTRAG_ICON[v.art]} title={v.name + (v.anbieter ? ` · ${v.anbieter}` : '')} sub={s.text} ampel={s.ampel}
+                    right={v.kosten ? <>{eur(v.kosten)}<small>/{v.turnus === 'jahr' ? 'Jahr' : 'Mon.'}</small></> : undefined}
+                    onClick={() => setOpen(open === v.id ? null : v.id)} />
+                  {open === v.id && (
+                    <div className="al-actions">
+                      {!v.gekuendigt && <button className="sf-btn" onClick={() => kuendigen(v)}><FileSignature size={17} /> Kündigungsbrief</button>}
+                      <button className="sf-btn soft" onClick={() => { save(list.map((x) => (x.id === v.id ? { ...x, gekuendigt: !x.gekuendigt } : x))); showToast(v.gekuendigt ? 'Wieder aktiv' : 'Als gekündigt markiert') }}>
+                        <Check size={17} /> {v.gekuendigt ? 'Doch nicht gekündigt' : 'Ist gekündigt'}
+                      </button>
+                      <button className="sf-btn soft" onClick={() => setEdit(v)}>Bearbeiten</button>
+                    </div>
+                  )}
+                </div>
+              )
+            })}
+          </div>
+          <button className="sf-btn soft al-add" onClick={() => setEdit(neu())}><Plus size={18} /> Vertrag hinzufügen</button>
+          <p className="al-help center"><Sparkles size={14} /> Tipp: Strom, Gas und Internet jedes Jahr vergleichen – wer wechselt, spart oft über 100 €.</p>
+        </>
+      ) : (
+        <Empty icon={FileSignature} title="Nie wieder eine Kündigungsfrist verpassen" text="Trag deine Verträge ein. Livo zeigt, was sie im Monat kosten, und erinnert dich rechtzeitig, wenn du kündigen oder wechseln kannst.">
+          <div className="al-quick">
+            {(['strom', 'internet', 'handy', 'versicherung', 'fitness', 'streaming'] as VertragArt[]).map((k) => (
+              <button key={k} onClick={() => setEdit(neu(k))}><Plus size={15} /> {VERTRAG_ARTEN[k]}</button>
+            ))}
+          </div>
+        </Empty>
+      ))}
+    </Page>
+  )
+}
+
+/* ======================= Steuer-Belege ======================= */
+const BELEG_ICON: Record<BelegArt, LucideIcon> = { handwerker: Hammer, haushalt: Sparkles, umzug: Truck, arbeit: Briefcase, gesundheit: HeartPulse, spende: HandHeart, sonstiges: Receipt }
+const BELEG_LABELS = Object.fromEntries(Object.entries(BELEG_ARTEN).map(([k, v]) => [k, v.label])) as Record<BelegArt, string>
+
+/** Foto verkleinern, damit viele Belege in den Speicher passen */
+function shrink(file: File, max = 720): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const img = new Image()
+    img.onload = () => {
+      const s = Math.min(1, max / Math.max(img.width, img.height))
+      const c = document.createElement('canvas')
+      c.width = Math.round(img.width * s); c.height = Math.round(img.height * s)
+      c.getContext('2d')!.drawImage(img, 0, 0, c.width, c.height)
+      URL.revokeObjectURL(img.src)
+      resolve(c.toDataURL('image/jpeg', 0.55))
+    }
+    img.onerror = reject
+    img.src = URL.createObjectURL(file)
+  })
+}
+
+function BelegForm({ start, onSave, onCancel, onDelete }: { start: Beleg; onSave: (b: Beleg) => void; onCancel: () => void; onDelete?: () => void }) {
+  const [b, setB] = useState(start)
+  const [betrag, setBetrag] = useState(start.betrag ? centToInput(start.betrag) : '')
+  const [err, setErr] = useState('')
+  return (
+    <form className="sf-card al-form" onSubmit={(e) => {
+      e.preventDefault()
+      const n = parseEuro(betrag)
+      if (n === undefined) { setErr('Bitte den Betrag eingeben, z. B. 249,00'); return }
+      if (!b.titel.trim()) { setErr('Wofür war das? Z. B. „Rechnung Malerarbeiten“'); return }
+      onSave({ ...b, titel: b.titel.trim(), betrag: n })
+    }}>
+      <h3>{onDelete ? 'Beleg bearbeiten' : 'Beleg hinzufügen'}</h3>
+      <label className={`al-photo${b.foto ? ' has' : ''}`}>
+        {b.foto ? <img src={b.foto} alt="Foto des Belegs" /> : <><Camera size={22} /><span>Foto vom Beleg <small>(optional)</small></span></>}
+        <input type="file" accept="image/*" hidden onChange={async (e) => {
+          const f = e.target.files?.[0]
+          if (!f) return
+          try { setB({ ...b, foto: await shrink(f) }) } catch { setErr('Das Foto konnte nicht geladen werden.') }
+        }} />
+      </label>
+      {b.foto && <button type="button" className="link-btn" onClick={() => setB({ ...b, foto: undefined })}>Foto entfernen</button>}
+      <label className="field">Wofür?<input id="al-titel" value={b.titel} onChange={(e) => { setB({ ...b, titel: e.target.value }); setErr('') }} placeholder="z. B. Rechnung Umzugsfirma" /></label>
+      <div className="al-2">
+        <label className="field">Betrag in €<input id="al-betrag" inputMode="decimal" value={betrag} onChange={(e) => { setBetrag(e.target.value); setErr('') }} placeholder="z. B. 249,00" /></label>
+        <label className="field">Datum<input type="date" value={b.datum} onChange={(e) => setB({ ...b, datum: e.target.value || todayISO() })} /></label>
+      </div>
+      <Chips label="Art des Belegs" options={BELEG_LABELS} value={b.art} onChange={(art) => setB({ ...b, art })} />
+      <p className="al-help">{BELEG_ARTEN[b.art].hint}</p>
+      {err && <p className="form-error">{err}</p>}
+      <FormButtons onCancel={onCancel} onDelete={onDelete} />
+    </form>
+  )
+}
+
+function steuerListe(jahr: number, belege: Beleg[]) {
+  const groups = (Object.keys(BELEG_ARTEN) as BelegArt[]).map((art) => ({ art, items: belege.filter((b) => b.art === art) })).filter((g) => g.items.length)
+  const lines = [`Belege für die Steuererklärung ${jahr}`, '']
+  for (const g of groups) {
+    lines.push(`${BELEG_ARTEN[g.art].label} – zusammen ${eur(g.items.reduce((s, b) => s + b.betrag, 0))}`)
+    for (const b of g.items) lines.push(`  • ${formatDate(b.datum, { day: '2-digit', month: '2-digit', year: 'numeric' })}  ${b.titel}: ${eur(b.betrag)}`)
+    lines.push('')
+  }
+  lines.push(`Gesamt: ${eur(belege.reduce((s, b) => s + b.betrag, 0))}`, '', 'Erstellt mit Livo')
+  return lines.join('\n')
+}
+
+export function SteuerScreen() {
+  const [list, save] = useList<Beleg>(BELEG_KEY)
+  const [edit, setEdit] = useState<Beleg | null>(null)
+  const [jahr, setJahr] = useState(new Date().getFullYear())
+  const remove = useRemove(list, save, 'Beleg')
+  const jahre = [new Date().getFullYear(), new Date().getFullYear() - 1]
+  const belege = list.filter((b) => b.datum.startsWith(String(jahr))).sort((a, b) => b.datum.localeCompare(a.datum))
+  const summe = belege.reduce((s, b) => s + b.betrag, 0)
+  const proArt = (Object.keys(BELEG_ARTEN) as BelegArt[]).map((art) => ({ art, sum: belege.filter((b) => b.art === art).reduce((s, b) => s + b.betrag, 0) })).filter((x) => x.sum)
+  const neu = (): Beleg => ({ id: uid(), datum: todayISO(), titel: '', betrag: 0, art: 'handwerker' })
+  const put = (b: Beleg) => {
+    const ok = save(list.some((x) => x.id === b.id) ? list.map((x) => (x.id === b.id ? b : x)) : [...list, b])
+    if (!ok) { showToast('Der Speicher ist voll – bitte bei älteren Belegen das Foto entfernen.'); return }
+    setEdit(null); setJahr(Number(b.datum.slice(0, 4)) || jahr); showToast('Beleg gespeichert')
+  }
+  const text = steuerListe(jahr, belege)
+  const teilen = async () => {
+    if (navigator.share) { try { await navigator.share({ title: `Steuer-Belege ${jahr}`, text }); return } catch { return } }
+    try { await navigator.clipboard.writeText(text); showToast('Liste kopiert') } catch { /* egal */ }
+  }
+
+  return (
+    <Page title="Steuer-Belege" subtitle="Übers Jahr sammeln, am Ende alles fertig für die Steuererklärung.">
+      {!edit && (
+        <>
+          <div className="seg al-years">{jahre.map((j) => <button key={j} className={j === jahr ? 'on' : ''} onClick={() => setJahr(j)}>{j}</button>)}</div>
+          <section className="sf-card al-sum">
+            <small>Gesammelt für {jahr}</small>
+            <b>{eur(summe)}</b>
+            <p>{belege.length} {belege.length === 1 ? 'Beleg' : 'Belege'}{proArt.length ? ' · ' + proArt.map((x) => `${BELEG_ARTEN[x.art].label} ${eur(x.sum)}`).join(' · ') : ''}</p>
+            {belege.length > 0 && (
+              <div className="al-sum-btns">
+                <button className="sf-btn soft" onClick={teilen}><Share2 size={17} /> Liste teilen</button>
+                <button className="sf-btn soft" onClick={async () => { try { await navigator.clipboard.writeText(text); showToast('Liste kopiert') } catch { /* egal */ } }}><Copy size={17} /> Kopieren</button>
+              </div>
+            )}
+          </section>
+        </>
+      )}
+
+      {edit && <BelegForm key={edit.id} start={edit} onSave={put} onCancel={() => setEdit(null)} onDelete={list.some((x) => x.id === edit.id) ? () => { remove(edit.id); setEdit(null) } : undefined} />}
+
+      {!edit && (belege.length ? (
+        <>
+          <button className="sf-btn al-add" onClick={() => setEdit(neu())}><Camera size={18} /> Beleg hinzufügen</button>
+          <div className="sf-card al-list">
+            {belege.map((b) => (
+              <button key={b.id} className="al-row ok" onClick={() => setEdit(b)}>
+                {b.foto ? <img className="al-thumb" src={b.foto} alt="" /> : <span className="sf-ico sm">{(() => { const I = BELEG_ICON[b.art]; return <I size={17} /> })()}</span>}
+                <span className="al-row-txt"><b>{b.titel}</b><small>{formatDate(b.datum, { day: 'numeric', month: 'short' })} · {BELEG_ARTEN[b.art].label}</small></span>
+                <span className="al-row-right">{eur(b.betrag)}</span>
+              </button>
+            ))}
+          </div>
+        </>
+      ) : (
+        <Empty icon={Receipt} title={`Noch keine Belege für ${jahr}`} text="Handwerker, Umzugsfirma, Brille, Arbeitsmittel: Mach einfach ein Foto, sobald du eine Rechnung bekommst. Am Jahresende hast du alles beisammen.">
+          <button className="sf-btn" onClick={() => setEdit(neu())}><Camera size={18} /> Ersten Beleg hinzufügen</button>
+        </Empty>
+      ))}
+      <p className="privacy">Livo ersetzt keine Steuerberatung. Bewahre die Originalrechnungen auf.</p>
+    </Page>
+  )
+}
+

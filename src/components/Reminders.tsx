@@ -1,3 +1,4 @@
+import { useAlltagVersion } from '../data/alltag'
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
 import { Bell, BellOff, Check, Loader2, Share, X } from 'lucide-react'
 import { useStore } from '../data/store'
@@ -21,6 +22,7 @@ export function PushProvider({ children }: { children: ReactNode }) {
   const [settings, setSettingsState] = useState(loadPushSettings)
   const setSettings = (s: PushSettings) => { savePushSettings(s); setSettingsState(s) }
   const last = useRef('')
+  const alltag = useAlltagVersion()
 
   useEffect(() => { updateAppBadge(tasks) }, [tasks])
 
@@ -40,7 +42,7 @@ export function PushProvider({ children }: { children: ReactNode }) {
       } catch { /* offline: beim nächsten Mal */ }
     }, 1500)
     return () => clearTimeout(t)
-  }, [tasks, projects, settings, myId])
+  }, [tasks, projects, settings, myId, alltag])
 
   return <PushContext.Provider value={{ settings, setSettings }}>{children}</PushContext.Provider>
 }

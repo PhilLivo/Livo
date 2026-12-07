@@ -15,7 +15,8 @@ import { Page } from './Screens'
 import { BackOnTrack } from '../components/BackOnTrack'
 import { PullRefresh } from '../components/PullRefresh'
 import { addDays, daysUntil, dueText, formatDate, todayISO } from '../data/templates'
-import { Camera, Hourglass, SlidersHorizontal } from 'lucide-react'
+import { Camera, Hourglass, SlidersHorizontal, IdCard, Receipt, ScrollText } from 'lucide-react'
+import { alltagItems, BELEG_KEY, eur, loadList, monatlich, useAlltagVersion, VERTRAG_KEY, type Beleg, type Vertrag } from '../data/alltag'
 import { useWidgets, type WidgetId } from '../data/widgets'
 import { showToast } from '../components/Toast'
 import { letterForTask } from '../data/letters'
@@ -129,6 +130,9 @@ const TOOLS = [
   { to: '/rechner', label: 'Rechner', icon: Calculator },
   { to: '/kontakte', label: 'Kontakte', icon: Contact },
   { to: '/familie', label: 'Familie', icon: Users },
+  { to: '/ausweise', label: 'Ausweise', icon: IdCard },
+  { to: '/vertraege', label: 'Verträge', icon: ScrollText },
+  { to: '/steuer', label: 'Steuer', icon: Receipt },
 ]
 
 /** Fortschritt im Papierkram-Assistenten (Adresse oder Name) */
@@ -203,6 +207,11 @@ function SanftHome() {
   const spent = expenses.reduce((n, e) => n + e.amount, 0)
   const budget = projects.reduce((n, p) => n + (p.budget ?? 0), 0)
   const paper = papierkram()
+  useAlltagVersion()
+  const blick = alltagItems()
+  const vertraege = loadList<Vertrag>(VERTRAG_KEY).filter((v) => !v.gekuendigt)
+  const jahr = String(new Date().getFullYear())
+  const belege = loadList<Beleg>(BELEG_KEY).filter((b) => b.datum.startsWith(jahr))
 
   const tiles: Record<WidgetId, ReactNode> = {
     aufgabe: focus ? <WidgetFocus key={focus.id} t={focus} /> : (
@@ -283,6 +292,41 @@ function SanftHome() {
         <small className="wg-label"><Wallet size={14} /> Ausgaben</small>
         <b className="wg-num sm">{euro(Math.round(spent / 100))}</b>
         <span className="wg-sub">{budget ? `von ${euro(Math.round(budget / 100))} Budget` : 'bisher ausgegeben'}</span>
+      </Link>
+    ),
+    alltag: (
+      <div className="wg wg-wide wg-blick">
+        <small className="wg-label"><IdCard size={14} /> Im Blick</small>
+        {blick.length ? [...blick].sort((x, y) => Number(x.ampel === 'ok') - Number(y.ampel === 'ok')).slice(0, 2).map((x) => (
+          <Link key={x.title + x.date} to={x.to} className={`wg-blick-row ${x.ampel}`}>
+            <span><b>{x.title}</b><small>{x.sub}</small></span><ChevronRight size={16} />
+          </Link>
+        )) : (
+          <div className="wg-blick-start">
+            <p>Ausweise, Verträge und Steuer-Belege – Livo erinnert dich an Fristen.</p>
+            <div className="wg-chips">
+              <Link to="/ausweise" className="wg-chip"><IdCard size={15} /><span>Ausweise</span></Link>
+              <Link to="/vertraege" className="wg-chip"><ScrollText size={15} /><span>Verträge</span></Link>
+              <Link to="/steuer" className="wg-chip"><Receipt size={15} /><span>Steuer</span></Link>
+            </div>
+          </div>
+        )}
+      </div>
+    ),
+    vertraege: (
+      <Link to="/vertraege" className="wg">
+        <small className="wg-label"><ScrollText size={14} /> Verträge</small>
+        {vertraege.length
+          ? <><b className="wg-num sm">{eur(Math.round(vertraege.reduce((n, v) => n + monatlich(v), 0)))}</b><span className="wg-sub">im Monat · {vertraege.length} {vertraege.length === 1 ? 'Vertrag' : 'Verträge'}</span></>
+          : <><b className="wg-txt">Fristen im Blick</b><span className="wg-sub">Verträge eintragen</span></>}
+      </Link>
+    ),
+    steuer: (
+      <Link to="/steuer" className="wg">
+        <small className="wg-label"><Receipt size={14} /> Steuer {jahr}</small>
+        {belege.length
+          ? <><b className="wg-num sm">{eur(belege.reduce((n, b) => n + b.betrag, 0))}</b><span className="wg-sub">{belege.length} {belege.length === 1 ? 'Beleg' : 'Belege'} gesammelt</span></>
+          : <><b className="wg-txt">Belege sammeln</b><span className="wg-sub">Foto machen, fertig</span></>}
       </Link>
     ),
     papierkram: (

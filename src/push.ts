@@ -4,6 +4,7 @@
  */
 import type { Project, Task } from './data/store'
 import { addDays, todayISO } from './data/templates'
+import { alltagReminders } from './data/alltag'
 import { authHeaders } from './data/cloud'
 
 const KEY = 'livo-push-v1'
@@ -51,7 +52,9 @@ export function remindersFrom(tasks: Task[], projects: Project[], myId?: string)
     .filter((t) => t.status !== 'erledigt' && t.due && t.due <= limit && (!t.assignee || !myId || t.assignee === myId))
     .sort((a, b) => a.due!.localeCompare(b.due!))
     .slice(0, 100)
-    .map((t) => ({ title: t.title, due: t.due!, project: projects.find((p) => p.id === t.projectId)?.title }))
+    .map((t) => ({ title: t.title, due: t.due!, project: projects.find((p) => p.id === t.projectId)?.title as string | undefined }))
+    .concat(alltagReminders(limit))
+    .sort((a, b) => a.due.localeCompare(b.due))
 }
 
 const tz = () => Intl.DateTimeFormat().resolvedOptions().timeZone || 'Europe/Berlin'
