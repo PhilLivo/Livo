@@ -1,6 +1,6 @@
 import { euro, geldRadar, readAntworten } from '../data/leistungen'
 import { vorausFor } from '../data/voraus'
-import { Fragment, useState, type ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { Coins, Baby, Briefcase, ChevronRight, CalendarDays, FileText, Gem, Handshake, Home, FolderOpen, Users, FileSignature, Landmark, Plus, Sparkle, Wallet, Check, BookUser as Contact, Calculator, KeyRound, GraduationCap, Sunset, HeartHandshake, Flower2 } from 'lucide-react'
 import { ReminderPrompt, usePushEnabled } from '../components/Reminders'
@@ -18,6 +18,7 @@ import { addDays, daysUntil, dueText, formatDate, todayISO } from '../data/templ
 import { Camera, Hourglass, SlidersHorizontal, Receipt, ScrollText, Search } from 'lucide-react'
 import { BELEG_KEY, eur, loadList, monatlich, useAlltagVersion, VERTRAG_KEY, type Beleg, type Vertrag } from '../data/alltag'
 import { useWidgets, type WidgetId } from '../data/widgets'
+import { WidgetGrid } from '../components/WidgetGrid'
 import { AlltagHinweis, AlltagStart, AnsichtSeg } from '../components/AlltagParts'
 import { useAnsicht, useWischen } from '../data/ansicht'
 import { showToast } from '../components/Toast'
@@ -161,7 +162,8 @@ function SanftHome() {
   const { profile, projects, tasks, documents, expenses } = useStore()
   const { openProject } = useSheets()
   const navigate = useNavigate()
-  const [widgets] = useWidgets()
+  const [widgets, saveWidgets] = useWidgets()
+  const [bearbeiten, setBearbeiten] = useState(false)
   useAlltagVersion() // vor jedem frühen return, sonst stürzt die Seite beim ersten Projekt ab
   const free = AREAS.filter(({ type }) => type !== 'sonstiges' && !projects.some((p) => p.type === type)).slice(0, 3)
   const firstName = profile?.name.split(' ')[0] ?? ''
@@ -324,21 +326,20 @@ function SanftHome() {
   }
 
   return (
-    <div className="screen sf-home wg-home" {...wischen}>
-      <PullRefresh />
+    <div className="screen sf-home wg-home" {...(bearbeiten ? {} : wischen)}>
+      {!bearbeiten && <PullRefresh />}
       <span className="sf-eyebrow wg-date">{new Date().toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' })}</span>
       <h1 className="wg-hello">{greeting()}{firstName ? `, ${firstName}` : ''}</h1>
-      <AnsichtSeg v={ansicht} set={setAnsicht} />
+      <AnsichtSeg v={ansicht} set={(v) => { setBearbeiten(false); setAnsicht(v) }} />
       <AlltagHinweis />
       <BackOnTrack />
 
-      <div className="wg-grid">
-        {widgets.map((id) => <Fragment key={id}>{tiles[id]}</Fragment>)}
-      </div>
+      <WidgetGrid ids={widgets} tiles={tiles} save={saveWidgets} edit={bearbeiten} setEdit={setBearbeiten} />
 
       <FirstSteps />
 
-      <Link to="/startseite" className="wg-edit"><SlidersHorizontal size={15} /> Kacheln anpassen</Link>
+      {!bearbeiten && <button className="wg-edit" onClick={() => { setBearbeiten(true); window.scrollTo({ top: 0, behavior: 'smooth' }) }}><SlidersHorizontal size={15} /> Kacheln anpassen</button>}
+      {!bearbeiten && <p className="wg-edit-tipp">Tipp: Kachel lange drücken</p>}
 
       {!firstOpen && <ReminderPrompt onOpen={() => navigate('/einstellungen/erinnerungen')} />}
     </div>

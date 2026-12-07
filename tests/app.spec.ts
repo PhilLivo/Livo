@@ -156,19 +156,33 @@ test('Papierkram: neue Adresse wird in die Nachricht übernommen', async ({ page
   expect(errors).toEqual([])
 })
 
-test('Startseite anpassen: Kacheln ausblenden, hinzufügen und sortieren', async ({ page }) => {
+test('Startseite anpassen: lange drücken, Kacheln entfernen, hinzufügen und verschieben', async ({ page }) => {
   const errors = watchErrors(page)
+  await page.emulateMedia({ reducedMotion: 'reduce' }) // ohne Wackeln, damit die Knöpfe stillstehen
   await onboard(page)
   await goHome(page)
-  await page.getByText('Kacheln anpassen').click()
-  await page.getByRole('button', { name: 'Geld-Radar ausblenden' }).click()
+  // Lange auf eine Kachel drücken öffnet den Bearbeiten-Modus (und nicht die Kachel)
+  const countdown = page.locator('.wg-slot[data-id=countdown]')
+  const box = (await countdown.boundingBox())!
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
+  await page.mouse.down(); await page.waitForTimeout(700); await page.mouse.up()
+  await expect(page.locator('.wg-grid.editing')).toBeVisible()
+  await expect(page.locator('.wg-hello')).toBeVisible()
+  await page.getByRole('button', { name: 'Geld-Radar entfernen' }).click()
   await page.getByRole('button', { name: 'Ausgaben hinzufügen' }).click()
-  await page.getByRole('button', { name: 'Ausgaben nach oben' }).click()
-  await goHome(page)
+  // Ausgaben auf den Countdown ziehen: steht dann davor
+  await page.locator('.wg-slot[data-id=ausgaben]').scrollIntoViewIfNeeded()
+  const von = (await page.locator('.wg-slot[data-id=ausgaben]').boundingBox())!
+  const nach = (await page.locator('.wg-slot[data-id=countdown]').boundingBox())!
+  await page.mouse.move(von.x + 30, von.y + 30)
+  await page.mouse.down(); await page.waitForTimeout(350) // kurz halten, dann ziehen
+  await page.mouse.move(nach.x + 40, nach.y + 20, { steps: 8 })
+  await page.mouse.up()
+  await page.getByRole('button', { name: 'Fertig' }).click()
+  await expect(page.locator('.wg-grid.editing')).toHaveCount(0)
   await expect(page.locator('.wg', { hasText: 'Geld-Radar' })).toHaveCount(0)
-  // Ausgaben wurde ans Ende gesetzt und einmal nach oben geschoben: steht jetzt vor den Werkzeugen
-  const order = await page.locator('.wg-grid > *').evaluateAll((els) => els.map((e) => e.classList.contains('wg-tools') ? 'werkzeuge' : e.textContent ?? ''))
-  expect(order.findIndex((t) => t.includes('Ausgaben'))).toBe(order.indexOf('werkzeuge') - 1)
+  const order = await page.locator('.wg-slot').evaluateAll((els) => els.map((e) => (e as HTMLElement).dataset.id))
+  expect(order.indexOf('ausgaben')).toBe(order.indexOf('countdown') - 1)
   await page.reload()
   await goHome(page)
   await expect(page.locator('.wg', { hasText: 'Ausgaben' })).toBeVisible()
