@@ -7,7 +7,7 @@ const info = (id: WidgetId) => WIDGETS.find((w) => w.id === id)!
 /** „Startseite anpassen“: Kacheln ein- und ausblenden und sortieren */
 export function StartseiteScreen() {
   const [list, save] = useWidgets()
-  const hidden = WIDGETS.filter((w) => !list.includes(w.id))
+  const hidden = WIDGETS.filter((w) => !list.includes(w.id) && w.id !== 'alltag')
   const move = (i: number, d: -1 | 1) => {
     const next = [...list]
     ;[next[i], next[i + d]] = [next[i + d], next[i]]

@@ -448,13 +448,13 @@ const KURZ: Record<string, string> = {
 export const kurzName = (v: Vorlage) => KURZ[v.id] ?? v.title.replace(/ (aufziehen|vergleichen|prüfen|abgeben|ablesen|testen|entlüften|planen|durchsehen)$/, '')
 
 /** Alles, was in den nächsten 12 Monaten ansteht – für die Liste „Demnächst“ */
-export interface Termin { key: string; title: string; date: string; to: string; bald: boolean }
+export interface Termin { key: string; title: string; date: string; to: string; bald: boolean; aufgabe?: AlltagAufgabe }
 export function demnaechst(): Termin[] {
   const bis = plusMonths(todayISO(), 12)
   const out: Termin[] = []
   for (const a of loadList<AlltagAufgabe>(AUFGABE_KEY)) {
     if (a.done || !a.due || a.due > bis) continue
-    out.push({ key: a.id, title: a.title, date: a.due, to: `/alltag/${a.bereich}?a=${a.id}`, bald: daysUntil(a.due) <= 14 })
+    out.push({ key: a.id, title: a.title, date: a.due, to: `/alltag/${a.bereich}?a=${a.id}`, bald: daysUntil(a.due) <= 14, aufgabe: a })
   }
   for (const a of loadList<Ausweis>(AUSWEIS_KEY)) {
     const s = ausweisStatus(a)

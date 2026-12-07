@@ -19,16 +19,15 @@ export const WIDGETS: { id: WidgetId; label: string; desc: string }[] = [
   { id: 'dokumente', label: 'Dokumente', desc: 'Wie viele Dokumente gespeichert sind' },
   { id: 'ausgaben', label: 'Ausgaben', desc: 'Was deine Projekte bisher gekostet haben' },
   { id: 'papierkram', label: 'Papierkram', desc: 'Wie viele Stellen schon informiert sind' },
-  { id: 'alltag', label: 'Mein Alltag', desc: 'Ausweise, Verträge, Auto, Gesundheit und mehr' },
+  { id: 'alltag', label: 'Mein Alltag', desc: 'Eigene Ansicht über den Umschalter oben' }, // bleibt für alte gespeicherte Listen gültig
   { id: 'vertraege', label: 'Verträge', desc: 'Was deine Verträge im Monat kosten' },
   { id: 'steuer', label: 'Steuer-Belege', desc: 'Was du dieses Jahr gesammelt hast' },
 ]
 
-export const DEFAULT_WIDGETS: WidgetId[] = ['aufgabe', 'countdown', 'geld', 'naechstes', 'geschafft', 'frist', 'alltag', 'projekte', 'werkzeuge']
+export const DEFAULT_WIDGETS: WidgetId[] = ['aufgabe', 'countdown', 'geld', 'naechstes', 'geschafft', 'frist', 'projekte', 'werkzeuge']
 
 export const WIDGET_KEY = 'livo-widgets'
 const EVENT = 'livo-widgets-changed'
-const NEU_KEY = 'livo-widgets-neu-alltag'
 const valid = new Set<string>(WIDGETS.map((w) => w.id))
 
 export function isWidgetList(v: unknown): v is WidgetId[] {
@@ -39,14 +38,8 @@ export function loadWidgets(): WidgetId[] {
   try {
     const v = JSON.parse(localStorage.getItem(WIDGET_KEY) ?? 'null')
     if (isWidgetList(v)) {
-      const list = [...new Set(v)]
-      // Neue Kachel „Im Blick“ einmalig auch bei eigener Auswahl einblenden
-      if (!list.includes('alltag') && !localStorage.getItem(NEU_KEY)) {
-        localStorage.setItem(NEU_KEY, '1')
-        const at = list.indexOf('projekte')
-        list.splice(at < 0 ? list.length : at, 0, 'alltag')
-        localStorage.setItem(WIDGET_KEY, JSON.stringify(list))
-      }
+      // „Mein Alltag“ hat jetzt eine eigene Ansicht auf der Startseite (Umschalter oben)
+      const list = [...new Set(v)].filter((x) => x !== 'alltag')
       return list
     }
   } catch { /* egal */ }

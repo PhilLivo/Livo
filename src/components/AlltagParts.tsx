@@ -1,8 +1,8 @@
 /** Bausteine für „Mein Alltag“, die auch Startseite und Plan nutzen */
 import { useNavigate } from 'react-router-dom'
-import { Check, Repeat } from 'lucide-react'
-import { aufgabeErledigen, alleText, AUFGABE_KEY, BEREICHE, useList, VORLAGEN, wannText, type AlltagAufgabe } from '../data/alltag'
-import { addDays, formatDate, todayISO } from '../data/templates'
+import { Check, ChevronRight, Plus, Repeat } from 'lucide-react'
+import { alltagKarten, anzahl, aufgabeErledigen, alleText, AUFGABE_KEY, BEREICHE, demnaechst, useList, VORLAGEN, wannText, type AlltagAufgabe } from '../data/alltag'
+import { addDays, daysUntil, formatDate, todayISO } from '../data/templates'
 import { showToast } from './Toast'
 import { KARTEN_ICON } from './AlltagIcons'
 
@@ -74,6 +74,86 @@ export function AlltagFocus({ a }: { a: AlltagAufgabe }) {
         <button className="wg-btn" onClick={() => erledigen(a)}><Check size={16} strokeWidth={2.6} /> Erledigt</button>
         <button className="wg-btn ghost" onClick={() => navigate(`/alltag/${a.bereich}?a=${a.id}`)}>So geht’s</button>
       </div>
+    </div>
+  )
+}
+
+/** Ist im Alltag bald etwas dran? (Punkt am Umschalter auf der Startseite) */
+export function alltagBaldDran() {
+  return demnaechst().some((t) => t.bald && daysUntil(t.date) <= 14)
+}
+
+/** Startseite, Ansicht „Alltag“: das Nächste groß, dann Demnächst und die Bereiche */
+export function AlltagStart() {
+  const navigate = useNavigate()
+  const [list, save] = useList<AlltagAufgabe>(AUFGABE_KEY)
+  const erledigen = useErledigen(list, save)
+  const termine = demnaechst()
+  const erste = termine.find((t) => t.aufgabe)
+  const heute = erste?.aufgabe && erste.date <= todayISO() ? erste.aufgabe : undefined
+  const rest = termine.filter((t) => t !== erste).slice(0, 4)
+  const karten = alltagKarten()
+
+  let fokus = null
+  if (heute) fokus = <AlltagFocus key={heute.id} a={heute} />
+  else if (erste?.aufgabe) {
+    const a = erste.aufgabe
+    const t = daysUntil(a.due)
+    const Icon = KARTEN_ICON[a.bereich]
+    const how = VORLAGEN[a.bereich].find((v) => v.id === a.vorlage)?.note
+    fokus = (
+      <div className="sf-card hs-fokus">
+        <small className="hs-label"><Icon size={13} /> {t <= 14 ? 'Bald dran' : 'Als Nächstes'} · {t === 1 ? 'morgen' : `in ${t} Tagen`}</small>
+        <button className="hs-fokus-txt" onClick={() => navigate(erste.to)}>
+          <b>{a.title}</b>
+          <span>{(a.note || how || '').split(/(?<=[.!?])\s/)[0] || BEREICHE[a.bereich].label}</span>
+        </button>
+        <div className="hs-actions">
+          <button className="hs-btn" onClick={() => erledigen(a)}><Check size={16} strokeWidth={2.6} /> Schon erledigt</button>
+          <button className="hs-btn ghost" onClick={() => navigate(erste.to)}>Ansehen</button>
+        </div>
+      </div>
+    )
+  } else fokus = (
+    <button className="sf-card hs-fokus hs-leer" onClick={() => navigate('/alltag')}>
+      <small className="hs-label"><Repeat size={13} /> Mein Alltag</small>
+      <b>Nichts Dringendes</b>
+      <span>Trag ein, was regelmäßig ansteht – Livo erinnert dich.</span>
+    </button>
+  )
+
+  return (
+    <div className="hs-alltag">
+      {fokus}
+
+      {rest.length > 0 && <>
+        <p className="sf-sec">Demnächst<button onClick={() => navigate('/alltag')}>Alle</button></p>
+        <div className="sf-card al-termine hs-termine">
+          {rest.map((t) => (
+            <button key={t.key} className={`al-termin${t.bald ? ' bald' : ''}`} onClick={() => navigate(t.to)}>
+              <i /><span>{t.title}</span><small>{t.date < todayISO() ? 'überfällig' : formatDate(t.date, { day: 'numeric', month: 'short' })}</small>
+            </button>
+          ))}
+        </div>
+      </>}
+
+      <p className="sf-sec">Bereiche<button onClick={() => navigate('/alltag')}>Öffnen</button></p>
+      <div className="al-grid hs-grid">
+        {karten.map((k) => {
+          const Icon = KARTEN_ICON[k.id]
+          const n = anzahl(k.id)
+          const leer = k.leer && k.ampel === 'ok'
+          return (
+            <button key={k.id} className={`al-tile${leer ? ' leer' : ''}`} onClick={() => navigate(k.to)}>
+              <Icon size={20} />
+              <span>{k.label.split(' & ')[0]}</span>
+              {k.ampel !== 'ok' ? <b className="al-badge bald">!</b> : n > 0 ? <b className="al-badge">{n}</b> : null}
+            </button>
+          )
+        })}
+      </div>
+
+      <button className="hs-neu" onClick={() => navigate('/alltag')}><Plus size={16} /> Etwas Neues eintragen<ChevronRight size={16} /></button>
     </div>
   )
 }

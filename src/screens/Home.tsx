@@ -16,10 +16,9 @@ import { BackOnTrack } from '../components/BackOnTrack'
 import { PullRefresh } from '../components/PullRefresh'
 import { addDays, daysUntil, dueText, formatDate, todayISO } from '../data/templates'
 import { Camera, Hourglass, SlidersHorizontal, Receipt, Repeat, ScrollText, Search } from 'lucide-react'
-import { startKarten, AUFGABE_KEY, type AlltagAufgabe, BELEG_KEY, eur, loadList, monatlich, useAlltagVersion, VERTRAG_KEY, type Beleg, type Vertrag } from '../data/alltag'
+import { BELEG_KEY, eur, loadList, monatlich, useAlltagVersion, VERTRAG_KEY, type Beleg, type Vertrag } from '../data/alltag'
 import { useWidgets, type WidgetId } from '../data/widgets'
-import { KARTEN_ICON } from '../components/AlltagIcons'
-import { AlltagFocus } from '../components/AlltagParts'
+import { AlltagStart, alltagBaldDran } from '../components/AlltagParts'
 import { showToast } from '../components/Toast'
 import { letterForTask } from '../data/letters'
 import { EventIcon } from '../components/Icons'
@@ -156,6 +155,24 @@ function kurz(iso: string) {
   return { n: String(Math.round(n / 30.4)), u: 'Monate' }
 }
 
+const ANSICHT_KEY = 'livo-home-ansicht'
+function useAnsicht() {
+  const [v, setV] = useState<'projekte' | 'alltag'>(() => { try { return localStorage.getItem(ANSICHT_KEY) === 'alltag' ? 'alltag' : 'projekte' } catch { return 'projekte' } })
+  const set = (n: 'projekte' | 'alltag') => { setV(n); try { localStorage.setItem(ANSICHT_KEY, n) } catch { /* egal */ } }
+  return [v, set] as const
+}
+
+/** Umschalter oben auf „Heute“: Lebensprojekte oder Alltag – immer nur eins zu sehen */
+function HomeSeg({ v, set }: { v: 'projekte' | 'alltag'; set: (n: 'projekte' | 'alltag') => void }) {
+  const dot = v !== 'alltag' && alltagBaldDran()
+  return (
+    <div className="seg home-seg" role="tablist">
+      <button role="tab" aria-selected={v === 'projekte'} className={v === 'projekte' ? 'on' : ''} onClick={() => set('projekte')}>Lebensprojekte</button>
+      <button role="tab" aria-selected={v === 'alltag'} className={v === 'alltag' ? 'on' : ''} onClick={() => set('alltag')}>Alltag{dot && <i className="home-seg-dot" aria-label="bald etwas dran" />}</button>
+    </div>
+  )
+}
+
 /** Startseite „Widgets“: Kachel-Raster mit großen Zahlen, die wichtigste Aufgabe oben */
 function SanftHome() {
   const { profile, projects, tasks, documents, expenses } = useStore()
@@ -166,6 +183,17 @@ function SanftHome() {
   const free = AREAS.filter(({ type }) => type !== 'sonstiges' && !projects.some((p) => p.type === type)).slice(0, 3)
   const firstName = profile?.name.split(' ')[0] ?? ''
   const firstOpen = useFirstSteps().open
+  const [ansicht, setAnsicht] = useAnsicht()
+
+  if (ansicht === 'alltag') return (
+    <div className="screen sf-home wg-home">
+      <PullRefresh />
+      <span className="sf-eyebrow wg-date">{new Date().toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' })}</span>
+      <h1 className="wg-hello">{greeting()}{firstName ? `, ${firstName}` : ''}</h1>
+      <HomeSeg v={ansicht} set={setAnsicht} />
+      <AlltagStart />
+    </div>
+  )
 
   if (!projects.length) return (
     <div className="screen sf-home">
@@ -174,6 +202,7 @@ function SanftHome() {
         <span className="sf-eyebrow">{new Date().toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' })}</span>
       </div>
       <h1 className="sf-hello">{greeting()}{firstName ? `, ${firstName}` : ''}.<br /><span>Womit möchtest du starten?</span></h1>
+      <HomeSeg v={ansicht} set={setAnsicht} />
       <button className="sf-card sf-hero" onClick={() => openProject()}>
         <div className="sf-hero-head">
           <span className="sf-ico"><Plus size={18} /></span>
@@ -209,16 +238,12 @@ function SanftHome() {
   const spent = expenses.reduce((n, e) => n + e.amount, 0)
   const budget = projects.reduce((n, p) => n + (p.budget ?? 0), 0)
   const paper = papierkram()
-  const karten = startKarten()
-  // Alltags-Aufgabe, die heute fällig ist, kommt nach oben – außer eine Projekt-Aufgabe ist genauso dringend
-  const alltagHeute = loadList<AlltagAufgabe>(AUFGABE_KEY).filter((a) => !a.done && a.due && a.due <= today).sort((x, y) => x.due.localeCompare(y.due))[0]
-  const zeigeAlltag = !!alltagHeute && !(focus?.due && focus.due <= today && focus.due <= alltagHeute.due)
   const vertraege = loadList<Vertrag>(VERTRAG_KEY).filter((v) => !v.gekuendigt)
   const jahr = String(new Date().getFullYear())
   const belege = loadList<Beleg>(BELEG_KEY).filter((b) => b.datum.startsWith(jahr))
 
   const tiles: Record<WidgetId, ReactNode> = {
-    aufgabe: zeigeAlltag ? <AlltagFocus key={alltagHeute!.id} a={alltagHeute!} /> : focus ? <WidgetFocus key={focus.id} t={focus} /> : (
+    aufgabe: focus ? <WidgetFocus key={focus.id} t={focus} /> : (
       <div className="wg wg-wide wg-focus">
         <small className="wg-label">Alles erledigt</small>
         <b className="wg-title">Stark – nichts mehr offen!</b>
@@ -298,21 +323,7 @@ function SanftHome() {
         <span className="wg-sub">{budget ? `von ${euro(Math.round(budget / 100))} Budget` : 'bisher ausgegeben'}</span>
       </Link>
     ),
-    alltag: (
-      <div className="wg wg-wide wg-alltag">
-        <small className="wg-label"><Repeat size={14} /> Mein Alltag<Link to="/alltag">Öffnen</Link></small>
-        <div className="wg-cats">
-          {karten.map((k) => {
-            const Icon = KARTEN_ICON[k.id]
-            return (
-              <Link key={k.id} to={k.to} className={`wg-cat ${k.ampel}${k.leer ? ' leer' : ''}`}>
-                <Icon size={17} /><b>{k.label}</b><small>{k.sub}</small>
-              </Link>
-            )
-          })}
-        </div>
-      </div>
-    ),
+    alltag: null,
     vertraege: (
       <Link to="/vertraege" className="wg">
         <small className="wg-label"><ScrollText size={14} /> Verträge</small>
@@ -344,6 +355,7 @@ function SanftHome() {
       <PullRefresh />
       <span className="sf-eyebrow wg-date">{new Date().toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' })}</span>
       <h1 className="wg-hello">{greeting()}{firstName ? `, ${firstName}` : ''}</h1>
+      <HomeSeg v={ansicht} set={setAnsicht} />
       <BackOnTrack />
 
       <div className="wg-grid">
