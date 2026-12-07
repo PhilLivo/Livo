@@ -939,3 +939,11 @@ html[data-look="sanft"][data-bg="abend"] .app::before, [data-look="sanft"] .bg-t
 html[data-look="sanft"]:is([data-bg="duene"], [data-bg="abend"]) body { background: transparent !important; }
 html[data-look="sanft"][data-bg="duene"] body::before { background: var(--sf-wall-duene); background-size: 100vw 100vh; background-position: top left; }
 html[data-look="sanft"][data-bg="abend"] body::before { background: var(--sf-wall-abend); background-size: 100vw 100vh; background-position: top left; }
+
+/* Hintergrund Meer (Türkis und Blau) */
+[data-look="sanft"] { --sf-wall-meer: radial-gradient(85% 50% at 100% 0%, rgba(90, 200, 200, .22), transparent 70%), radial-gradient(70% 40% at 0% 45%, rgba(120, 190, 230, .14), transparent 70%), radial-gradient(90% 50% at 60% 100%, rgba(70, 130, 210, .18), transparent 70%), #eef4f6; }
+[data-look="sanft"][data-theme="dark"] { --sf-wall-meer: radial-gradient(85% 50% at 100% 0%, rgba(40, 170, 170, .22), transparent 70%), radial-gradient(70% 40% at 0% 45%, rgba(60, 140, 200, .14), transparent 70%), radial-gradient(90% 50% at 60% 100%, rgba(40, 90, 190, .26), transparent 70%), #03070a; }
+@media (prefers-color-scheme: dark) { [data-look="sanft"]:not([data-theme="light"]) { --sf-wall-meer: radial-gradient(85% 50% at 100% 0%, rgba(40, 170, 170, .22), transparent 70%), radial-gradient(70% 40% at 0% 45%, rgba(60, 140, 200, .14), transparent 70%), radial-gradient(90% 50% at 60% 100%, rgba(40, 90, 190, .26), transparent 70%), #03070a; } }
+html[data-look="sanft"][data-bg="meer"] .app::before, [data-look="sanft"] .bg-tile[data-bg="meer"] { background: var(--sf-wall-meer) !important; }
+html[data-look="sanft"][data-bg="meer"] body { background: transparent !important; }
+html[data-look="sanft"][data-bg="meer"] body::before { background: var(--sf-wall-meer); background-size: 100vw 100vh; background-position: top left; }
