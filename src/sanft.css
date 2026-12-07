@@ -1086,9 +1086,21 @@ a[href^="mailto:"] { overflow-wrap: anywhere; }
 [data-look="sanft"] .hs-grid .al-tile { min-height: 84px; }
 [data-look="sanft"] .hs-neu { display: flex; align-items: center; gap: 8px; width: 100%; margin-top: 14px; padding: 14px 16px; border-radius: 16px; background: var(--sf-card); box-shadow: var(--sf-shadow, none); color: var(--sf-acc); font-size: 15.5px; font-weight: 600; text-align: left; }
 [data-look="sanft"] .hs-neu svg:last-child { margin-left: auto; color: var(--sf-mut); }
-[data-look="sanft"] .plan-tabs { margin-top: 0; }
-[data-look="sanft"] .hs-start-alltag { margin-top: 18px; color: var(--sf-ink); }
-[data-look="sanft"] .hs-start-alltag svg:first-child { color: var(--mint); }
+/* Plan: schlichte Textreiter unter dem Umschalter */
+[data-look="sanft"] .plan-tabs { display: flex; gap: 22px; margin: 2px 4px 10px; border-bottom: 1px solid var(--sf-line); }
+[data-look="sanft"] .plan-tabs button { position: relative; padding: 8px 0 10px; font-size: 15px; font-weight: 500; color: var(--sf-mut); }
+[data-look="sanft"] .plan-tabs button.on { color: var(--sf-ink); font-weight: 650; }
+[data-look="sanft"] .plan-tabs button.on::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2.5px; border-radius: 2px; background: var(--sf-acc); }
+/* Hinweis in der Projekt-Ansicht: im Alltag ist heute etwas fällig */
+[data-look="sanft"] .al-hinweis { display: flex; align-items: center; gap: 10px; width: 100%; margin: 0 0 12px; padding: 11px 14px; border-radius: 14px; background: color-mix(in srgb, #e07a1f 11%, var(--sf-card)); color: var(--sf-ink); font-size: 14.5px; text-align: left; }
+[data-look="sanft"] .al-hinweis i { width: 8px; height: 8px; border-radius: 50%; background: #e07a1f; flex: none; }
+[data-look="sanft"] .al-hinweis span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+[data-look="sanft"] .al-hinweis small { flex: none; font-size: 13px; font-weight: 600; color: #c4651a; }
+[data-look="sanft"] .al-hinweis svg { flex: none; color: var(--sf-mut); }
+[data-look="sanft"] .hs-gross { display: block; margin-top: 18px; padding: 16px; }
+[data-look="sanft"] .hs-gross b { display: block; font-size: 17px; font-weight: 700; }
+[data-look="sanft"] .hs-gross > span { display: block; margin-top: 3px; font-size: 14.5px; color: var(--sf-mut); line-height: 1.35; }
+[data-look="sanft"] .hs-gross .sf-chips { margin: 12px 0 0; }
 [data-look="sanft"] .al-anpassen { margin: 18px auto 0; }
 [data-look="sanft"] .al-planliste .sf-sec.late { color: #c4651a; }
 [data-look="sanft"] .al-planliste section + section { margin-top: 4px; }

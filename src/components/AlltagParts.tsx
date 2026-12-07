@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Check, ChevronRight, Plus, Repeat } from 'lucide-react'
 import { alltagKarten, anzahl, aufgabeErledigen, alleText, AUFGABE_KEY, AUS_KEY, BEREICHE, demnaechst, FRAG_BEREICHE, useList, VORLAGEN, wannText, type AlltagAufgabe, type Bereich } from '../data/alltag'
-import { type Ansicht } from '../data/ansicht'
+import { setAnsicht, type Ansicht } from '../data/ansicht'
 import { daysUntil, formatDate, todayISO } from '../data/templates'
 import { showToast } from './Toast'
 import { KARTEN_ICON } from './AlltagIcons'
@@ -113,7 +113,7 @@ export function AlltagStart() {
   return (
     <div className="hs-alltag">
       {!gefragt && <PasstZuDir aus={FRAG_BEREICHE} onDone={(l) => { saveAus(l); setGefragt(true) }} />}
-      {fokus}
+      {(gefragt || termine.length > 0) && fokus}
 
       {rest.length > 0 && <>
         <p className="sf-sec">Demnächst<button onClick={() => navigate('/alltag')}>Alle Termine</button></p>
@@ -209,5 +209,22 @@ export function AlltagPlanListe({ erledigt }: { erledigt?: boolean }) {
         </section>
       ))}
     </div>
+  )
+}
+
+/** In der Projekt-Ansicht: kleiner Hinweis, wenn im Alltag heute etwas fällig oder überfällig ist */
+export function AlltagHinweis() {
+  const heute = todayISO()
+  const faellig = demnaechst().filter((t) => t.date <= heute)
+  if (!faellig.length) return null
+  const t = faellig[0]
+  const spaet = faellig.some((x) => x.date < heute || (x.aufgabe ? x.aufgabe.due < heute : false))
+  return (
+    <button className={`al-hinweis${spaet ? ' late' : ''}`} onClick={() => { setAnsicht('alltag'); window.scrollTo({ top: 0 }) }}>
+      <i />
+      <span><b>Im Alltag:</b> {t.title}{faellig.length > 1 ? ` +${faellig.length - 1}` : ''}</span>
+      <small>{spaet ? 'überfällig' : 'heute'}</small>
+      <ChevronRight size={16} />
+    </button>
   )
 }

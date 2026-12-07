@@ -1,4 +1,4 @@
-import { AlltagPlanListe, AnsichtSeg, AufgabeZeile, useAlltagBald, useErledigen } from '../components/AlltagParts'
+import { AlltagHinweis, AlltagPlanListe, AnsichtSeg, AufgabeZeile, useAlltagBald, useErledigen } from '../components/AlltagParts'
 import { useAnsicht, useWischen } from '../data/ansicht'
 import { BEREICHE, type AlltagAufgabe } from '../data/alltag'
 import { PapierkramCard, VorausTimeline } from '../components/Proaktiv'
@@ -91,14 +91,15 @@ export function ProjectScreen() {
 }
 
 export function PlanScreen() {
-  const { tasks } = useStore()
+  const { tasks, projects } = useStore()
   const navigate = useNavigate()
   const { openTask } = useSheets()
   const [params, setParams] = useSearchParams()
   const tab = (params.get('ansicht') as 'offen' | 'kalender' | 'erledigt' | null) ?? 'offen'
   const setTab = (t: 'offen' | 'kalender' | 'erledigt') => setParams(t === 'offen' ? {} : { ansicht: t }, { replace: true })
   const done = tasks.filter((t) => t.status === 'erledigt')
-  const [ansicht, setAnsicht] = useAnsicht()
+  const [gewaehlt, setAnsicht] = useAnsicht()
+  const ansicht = projects.length ? gewaehlt : 'alltag'
   const wischen = useWischen()
   const alltag = useAlltagBald('9999-12-31')
   const alltagFertig = alltag.list.filter((a) => a.done).length
@@ -111,11 +112,12 @@ export function PlanScreen() {
       <PullRefresh />
       <Tip id="plan">Mit der <strong>Lupe</strong> oben rechts findest du alles. Ziehst du ganz oben <strong>nach unten</strong>, lädt Livo die neuesten Daten.</Tip>
       <div {...wischen}>
-      <AnsichtSeg v={ansicht} set={setAnsicht} />
-      <div className="seg seg3 plan-tabs">
-        <button className={tab === 'offen' ? 'on' : ''} onClick={() => setTab('offen')}>Offen ({openCount})</button>
-        <button className={tab === 'kalender' ? 'on' : ''} onClick={() => setTab('kalender')}>Kalender</button>
-        <button className={tab === 'erledigt' ? 'on' : ''} onClick={() => setTab('erledigt')}>Erledigt ({doneCount})</button>
+      {projects.length > 0 && <AnsichtSeg v={ansicht} set={setAnsicht} />}
+      {!istAlltag && <AlltagHinweis />}
+      <div className="plan-tabs" role="tablist" aria-label="Was zeigen?">
+        <button role="tab" aria-selected={tab === 'offen'} className={tab === 'offen' ? 'on' : ''} onClick={() => setTab('offen')}>Offen ({openCount})</button>
+        <button role="tab" aria-selected={tab === 'kalender'} className={tab === 'kalender' ? 'on' : ''} onClick={() => setTab('kalender')}>Kalender</button>
+        <button role="tab" aria-selected={tab === 'erledigt'} className={tab === 'erledigt' ? 'on' : ''} onClick={() => setTab('erledigt')}>Erledigt ({doneCount})</button>
       </div>
       {tab === 'kalender' ? <CalendarList nur={ansicht} /> : istAlltag ? <AlltagPlanListe erledigt={tab === 'erledigt'} /> : tab === 'offen' ? (
         <>

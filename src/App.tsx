@@ -109,7 +109,7 @@ function TabBar() {
   const { pathname } = useLocation()
   const tabs = TABS.filter((t): t is NonNullable<typeof t> => !!t)
   const current = activeTab(pathname)
-  const { profile } = useStore()
+  const { profile, projects } = useStore()
 
   const column = current < 2 ? current : current + 1 // Spalte 2 gehört dem „+“
   const tab = (i: number) => {
@@ -127,7 +127,7 @@ function TabBar() {
   // Im Alltag trägt „+“ etwas in den Alltag ein, sonst eine Projekt-Aufgabe
   const plus = () => {
     const b = pathname.match(/^\/alltag\/([^/?]+)/)?.[1]
-    if (pathname.startsWith('/alltag') || ((pathname === '/' || pathname === '/plan') && getAnsicht() === 'alltag')) {
+    if (pathname.startsWith('/alltag') || ((pathname === '/' || pathname === '/plan') && (getAnsicht() === 'alltag' || !projects.length))) {
       if (pathname === '/alltag') { document.getElementById('al-satz')?.focus(); return }
       navigate(b ? `/alltag?neu=1&b=${b}` : '/alltag?neu=1')
       return
