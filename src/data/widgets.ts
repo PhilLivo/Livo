@@ -19,7 +19,7 @@ export const WIDGETS: { id: WidgetId; label: string; desc: string }[] = [
   { id: 'dokumente', label: 'Dokumente', desc: 'Wie viele Dokumente gespeichert sind' },
   { id: 'ausgaben', label: 'Ausgaben', desc: 'Was deine Projekte bisher gekostet haben' },
   { id: 'papierkram', label: 'Papierkram', desc: 'Wie viele Stellen schon informiert sind' },
-  { id: 'alltag', label: 'Im Blick', desc: 'Ablaufende Ausweise und Kündigungsfristen' },
+  { id: 'alltag', label: 'Mein Alltag', desc: 'Ausweise, Verträge, Auto, Gesundheit und mehr' },
   { id: 'vertraege', label: 'Verträge', desc: 'Was deine Verträge im Monat kosten' },
   { id: 'steuer', label: 'Steuer-Belege', desc: 'Was du dieses Jahr gesammelt hast' },
 ]

@@ -50,6 +50,8 @@ const LeistungenScreen = lazy(() => import('./screens/Leistungen').then((m) => (
 const AusweiseScreen = lazy(() => import('./screens/Alltag').then((m) => ({ default: m.AusweiseScreen })))
 const VertraegeScreen = lazy(() => import('./screens/Alltag').then((m) => ({ default: m.VertraegeScreen })))
 const SteuerScreen = lazy(() => import('./screens/Alltag').then((m) => ({ default: m.SteuerScreen })))
+const AlltagScreen = lazy(() => import('./screens/Alltag').then((m) => ({ default: m.AlltagScreen })))
+const BereichScreen = lazy(() => import('./screens/Alltag').then((m) => ({ default: m.BereichScreen })))
 const MitteilenScreen = lazy(() => import('./screens/Mitteilen').then((m) => ({ default: m.MitteilenScreen })))
 const StartseiteScreen = lazy(() => import('./screens/Startseite').then((m) => ({ default: m.StartseiteScreen })))
 const SearchScreen = lazy(() => import('./screens/Search').then((m) => ({ default: m.SearchScreen })))
@@ -193,6 +195,8 @@ function Gate() {
             <Route path="/suche" element={<SearchScreen />} />
             <Route path="/leistungen" element={<LeistungenScreen />} />
             <Route path="/mitteilen/:art" element={<MitteilenScreen />} />
+            <Route path="/alltag" element={<AlltagScreen />} />
+            <Route path="/alltag/:bereich" element={<BereichScreen />} />
             <Route path="/ausweise" element={<AusweiseScreen />} />
             <Route path="/vertraege" element={<VertraegeScreen />} />
             <Route path="/steuer" element={<SteuerScreen />} />

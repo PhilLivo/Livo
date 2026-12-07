@@ -175,11 +175,11 @@ test('Startseite anpassen: Kacheln ausblenden, hinzufügen und sortieren', async
   expect(errors).toEqual([])
 })
 
-test('Ausweise: Ablaufdatum eintragen, Warnung und Kachel „Im Blick“', async ({ page }) => {
+test('Ausweise: Ablaufdatum eintragen, Warnung und Kachel „Mein Alltag“', async ({ page }) => {
   const errors = watchErrors(page)
   await onboard(page)
   await goHome(page)
-  await page.locator('.wg-tools a', { hasText: 'Ausweise' }).click()
+  await page.locator('.wg-cat', { hasText: 'Ausweise' }).click()
   await page.getByRole('button', { name: 'Reisepass' }).click()
   const in40 = new Date(Date.now() + 40 * 864e5).toISOString().slice(0, 10)
   await page.fill('#al-ablauf', in40)
@@ -187,7 +187,31 @@ test('Ausweise: Ablaufdatum eintragen, Warnung und Kachel „Im Blick“', async
   await expect(page.locator('.al-alert')).toContainText('Reisepass')
   await expect(page.locator('.al-row.bald')).toContainText('Läuft in 40 Tagen ab')
   await goHome(page)
-  await expect(page.locator('.wg-blick-row').first()).toContainText('Reisepass')
+  await expect(page.locator('.wg-cat').first()).toContainText('Reisepass läuft bald ab')
+  expect(errors).toEqual([])
+})
+
+test('Mein Alltag: Vorschlag anlegen, abhaken und es kommt wieder', async ({ page }) => {
+  const errors = watchErrors(page)
+  await onboard(page)
+  await goHome(page)
+  await page.locator('.wg-tools a', { hasText: 'Alltag' }).click()
+  await expect(page.locator('h1', { hasText: 'Mein Alltag' })).toBeVisible()
+  await page.locator('.al-row', { hasText: 'Gesundheit' }).click()
+  await page.locator('.al-sugg', { hasText: 'Zahnarzt-Kontrolle' }).click()
+  const in5 = new Date(Date.now() + 5 * 864e5)
+  await page.fill('#al-due', in5.toISOString().slice(0, 10))
+  await page.getByRole('button', { name: 'Speichern' }).click()
+  await expect(page.locator('.al-task')).toContainText('halbjährlich')
+  await page.locator('.al-task .g-check').click()
+  // halbjährlich: der nächste Termin liegt 6 Monate später, die Aufgabe bleibt offen
+  await expect(page.locator('.toast, [role=status]').first()).toContainText('nächster Termin')
+  const due = await page.evaluate(() => JSON.parse(localStorage.getItem('livo-alltag-aufgaben') ?? '[]')[0])
+  const expected = new Date(in5); expected.setMonth(expected.getMonth() + 6)
+  expect(due.due.slice(0, 7)).toBe(expected.toISOString().slice(0, 7))
+  expect(due.done).toBeUndefined()
+  await goHome(page)
+  await expect(page.locator('.wg-cat', { hasText: 'Gesundheit' })).toContainText('Zahnarzt-Kontrolle')
   expect(errors).toEqual([])
 })
 

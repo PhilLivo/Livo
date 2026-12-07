@@ -84,7 +84,82 @@ export const BELEG_ARTEN: Record<BelegArt, { label: string; hint: string }> = {
   sonstiges: { label: 'Sonstiges', hint: 'Livo sammelt den Beleg – ob er absetzbar ist, prüft dein Steuerprogramm oder Steuerberater.' },
 }
 
+/* ---------- Mein Alltag: Aufgaben, die immer wiederkommen ---------- */
+export type Bereich = 'auto' | 'gesundheit' | 'wohnung' | 'geld'
+export interface AlltagAufgabe {
+  id: string; bereich: Bereich; title: string; note?: string
+  due: string // nächster Termin
+  alle?: number // wiederholen alle n Monate
+  done?: string // erledigt am (nur ohne Wiederholung)
+  vorlage?: string
+}
+
+export const BEREICHE: Record<Bereich, { label: string; leer: string }> = {
+  auto: { label: 'Auto', leer: 'TÜV, Reifen, Versicherung' },
+  gesundheit: { label: 'Gesundheit', leer: 'Zahnarzt, Vorsorge, Impfungen' },
+  wohnung: { label: 'Wohnung', leer: 'Rauchmelder, Nebenkosten' },
+  geld: { label: 'Geld & Steuer', leer: 'Steuererklärung, Freistellungsauftrag' },
+}
+export const isBereich = (x: unknown): x is Bereich => typeof x === 'string' && x in BEREICHE
+
+export const WIEDERHOLEN: Record<string, string> = { '0': 'Nie', '1': 'Monatlich', '3': 'Alle 3 Monate', '6': 'Halbjährlich', '12': 'Jährlich', '24': 'Alle 2 Jahre' }
+export function alleText(n?: number) {
+  if (!n) return ''
+  return ({ 1: 'monatlich', 3: 'alle 3 Monate', 6: 'halbjährlich', 12: 'jährlich', 24: 'alle 2 Jahre', 36: 'alle 3 Jahre' } as Record<number, string>)[n] ?? `alle ${n} Monate`
+}
+
+export function plusMonths(iso: string, n: number) { return minusMonths(iso, -n) }
+
+/** Nächster Tag im Jahr (Monat 1–12), heute oder später */
+function naechster(month: number, day: number) {
+  const now = new Date()
+  const d = new Date(now.getFullYear(), month - 1, day)
+  if (toISO(d) < todayISO()) d.setFullYear(d.getFullYear() + 1)
+  return toISO(d)
+}
+const inMonaten = (n: number) => plusMonths(todayISO(), n)
+
+export interface Vorlage { id: string; title: string; alle?: number; note: string; frage?: string; datum: () => string }
+
+export const VORLAGEN: Record<Bereich, Vorlage[]> = {
+  auto: [
+    { id: 'tuev', title: 'TÜV / Hauptuntersuchung', alle: 24, datum: () => inMonaten(6), frage: 'Wann ist dein nächster TÜV? Monat und Jahr stehen auf der Plakette am hinteren Kennzeichen.', note: 'Termin bei TÜV, DEKRA oder GTÜ machen – oft auch direkt in der Werkstatt. Mitbringen: Fahrzeugschein (Zulassungsbescheinigung Teil I). Kosten etwa 140–170 €. Bis zu 2 Monate überziehen kostet noch kein Bußgeld.' },
+    { id: 'sommerreifen', title: 'Sommerreifen aufziehen', alle: 12, datum: () => naechster(4, 1), note: 'Faustregel „von O bis O“: Oktober bis Ostern Winterreifen. Profil prüfen – unter 3 mm lieber neue Reifen. Termin in der Werkstatt früh buchen, im Frühjahr ist viel los.' },
+    { id: 'winterreifen', title: 'Winterreifen aufziehen', alle: 12, datum: () => naechster(10, 15), note: 'Bei Glätte und Schnee sind Winterreifen Pflicht – sonst drohen Bußgeld und Ärger mit der Versicherung. Profil mindestens 4 mm empfohlen.' },
+    { id: 'kfz-versicherung', title: 'Kfz-Versicherung vergleichen', alle: 12, datum: () => naechster(11, 1), note: 'Die meisten Kfz-Versicherungen laufen bis 31. Dezember. Kündigen musst du bis zum 30. November. Vergleichsportale zeigen schnell, ob es günstiger geht – oft 100 € und mehr im Jahr.' },
+    { id: 'inspektion', title: 'Inspektion / Ölwechsel', alle: 12, datum: () => inMonaten(6), frage: 'Wann ist die nächste Inspektion fällig? Steht im Serviceheft oder im Display des Autos.', note: 'Inspektion laut Serviceheft machen lassen – wichtig für Garantie und Wiederverkauf. Freie Werkstätten sind oft günstiger als Vertragswerkstätten.' },
+  ],
+  gesundheit: [
+    { id: 'zahnarzt', title: 'Zahnarzt-Kontrolle', alle: 6, datum: () => inMonaten(1), note: 'Bonusheft mitnehmen und abstempeln lassen. Nach 5 Jahren lückenlos zahlt die Krankenkasse beim Zahnersatz 70 % statt 60 %, nach 10 Jahren 75 %.' },
+    { id: 'zahnreinigung', title: 'Professionelle Zahnreinigung', alle: 12, datum: () => inMonaten(2), note: 'Kostet etwa 80–120 €. Viele Krankenkassen geben einen Zuschuss – in der App deiner Kasse unter „Zusatzleistungen“ nachsehen.' },
+    { id: 'checkup', title: 'Gesundheits-Check-up', alle: 36, datum: () => inMonaten(2), note: 'Ab 35 Jahren alle 3 Jahre kostenlos beim Hausarzt (zwischen 18 und 34 einmal). Mit Blutwerten, Blutdruck und Gespräch.' },
+    { id: 'haut', title: 'Hautkrebs-Screening', alle: 24, datum: () => inMonaten(3), note: 'Ab 35 Jahren alle 2 Jahre kostenlos – beim Hautarzt oder bei vielen Hausärzten.' },
+    { id: 'impfpass', title: 'Impfpass prüfen', alle: 12, datum: () => inMonaten(1), note: 'Tetanus und Diphtherie alle 10 Jahre auffrischen. Einfach den Impfpass zum Hausarzt mitnehmen und fragen, was fehlt.' },
+  ],
+  wohnung: [
+    { id: 'rauchmelder', title: 'Rauchmelder testen', alle: 12, datum: () => inMonaten(1), note: 'Testknopf drücken, bis es laut piept. Piept er nicht oder zirpt er regelmäßig: Batterie wechseln. In Mietwohnungen kümmert sich oft der Vermieter um die Wartung.' },
+    { id: 'nebenkosten', title: 'Nebenkostenabrechnung prüfen', alle: 12, datum: () => inMonaten(3), frage: 'Wann kommt meist deine Abrechnung? Ungefähr reicht.', note: 'Prüfe Zeitraum, Wohnfläche, Verteilerschlüssel und deine Vorauszahlungen. Du darfst die Belege beim Vermieter einsehen. Einwände sind bis 12 Monate nach Erhalt möglich.' },
+    { id: 'zaehler', title: 'Zählerstände ablesen', alle: 12, datum: () => naechster(12, 31), note: 'Strom, Gas und Wasser ablesen und ein Foto machen. Hilft bei der Jahresabrechnung und wenn der Versorger sich verschätzt.' },
+    { id: 'heizung', title: 'Heizung entlüften', alle: 12, datum: () => naechster(10, 1), note: 'Wenn es gluckert oder der Heizkörper oben kalt bleibt: Lappen unterhalten, mit dem Entlüftungsschlüssel das Ventil kurz öffnen, bis Wasser kommt. Danach den Druck an der Heizung prüfen.' },
+  ],
+  geld: [
+    { id: 'steuer', title: 'Steuererklärung abgeben', alle: 12, datum: () => naechster(7, 31), note: 'Pflicht-Abgabe ohne Steuerberater bis 31. Juli des Folgejahres. Freiwillig geht es bis zu 4 Jahre rückwirkend – im Schnitt gibt es über 1.000 € zurück. Kostenlos geht es mit ELSTER. Tipp: Belege das ganze Jahr in Livo unter „Steuer-Belege“ sammeln.' },
+    { id: 'freistellung', title: 'Freistellungsauftrag prüfen', alle: 12, datum: () => naechster(1, 15), note: 'Bis 1.000 € Zinsen und Dividenden im Jahr sind steuerfrei (2.000 € für Ehepaare) – aber nur mit Freistellungsauftrag bei der Bank. Bei mehreren Banken passend aufteilen. Geht meist im Online-Banking.' },
+    { id: 'vertraege', title: 'Verträge durchsehen', alle: 12, datum: () => naechster(11, 1), note: 'Strom, Gas, Internet, Handy, Versicherungen: Gibt es Günstigeres? Unter „Verträge“ siehst du in Livo alle Kosten und Kündigungsfristen.' },
+    { id: 'rente', title: 'Renteninformation prüfen', alle: 12, datum: () => inMonaten(4), note: 'Die Deutsche Rentenversicherung schickt ab 27 jedes Jahr eine Renteninformation. Prüfe, ob alle Zeiten drin sind (Ausbildung, Kinder, Jobs). Lücken früh klären – später ist es schwerer.' },
+  ],
+}
+
+/** Abhaken: Wiederkehrendes rückt zum nächsten Termin, Einmaliges wird erledigt */
+export function aufgabeErledigen(a: AlltagAufgabe): AlltagAufgabe {
+  const today = todayISO()
+  if (!a.alle) return { ...a, done: today }
+  const basis = a.due > today ? a.due : today
+  return { ...a, due: plusMonths(basis, a.alle) }
+}
+
 /* ---------- Speichern ---------- */
+export const AUFGABE_KEY = 'livo-alltag-aufgaben'
 export const AUSWEIS_KEY = 'livo-ausweise'
 export const VERTRAG_KEY = 'livo-vertraege'
 export const BELEG_KEY = 'livo-belege'
@@ -127,7 +202,16 @@ export function useAlltagVersion() {
 }
 
 /* ---------- Was bald ansteht (Startseite und Erinnerungen) ---------- */
-export interface AlltagItem { live: boolean; title: string; sub: string; date: string; to: string; ampel: Ampel }
+export interface AlltagItem { live: boolean; title: string; sub: string; date: string; to: string; ampel: Ampel; aufgabe?: AlltagAufgabe }
+
+/** „18. Dez.“, „morgen“, „überfällig“ */
+export function wannText(iso: string) {
+  const t = daysUntil(iso)
+  if (t < 0) return 'überfällig'
+  if (t === 0) return 'heute'
+  if (t === 1) return 'morgen'
+  return formatDate(iso, t > 300 ? { month: 'short', year: 'numeric' } : { day: 'numeric', month: 'short' })
+}
 
 export function alltagItems(): AlltagItem[] {
   const out: AlltagItem[] = []
@@ -140,15 +224,20 @@ export function alltagItems(): AlltagItem[] {
     if (v.gekuendigt || !bis || daysUntil(bis) < 0) continue
     out.push({ live: true, title: v.name, sub: `kündigen bis ${formatDate(bis, { day: 'numeric', month: 'short' })}`, date: addDays(bis, -14), to: '/vertraege', ampel: daysUntil(bis) <= 60 ? 'bald' : 'ok' })
   }
+  for (const a of loadList<AlltagAufgabe>(AUFGABE_KEY)) {
+    if (a.done || !a.due) continue
+    const t = daysUntil(a.due)
+    out.push({ live: true, title: a.title, sub: t < 0 ? 'überfällig' : `fällig ${wannText(a.due)}`, date: addDays(a.due, -7), to: `/alltag/${a.bereich}`, ampel: t < 0 ? 'weg' : t <= 14 ? 'bald' : 'ok', aufgabe: a })
+  }
   return out.sort((a, b) => a.date.localeCompare(b.date))
 }
 
-/** Für den Erinnerungsdienst: Ausweise ab Vorlauf, Verträge 14 Tage vor Kündigungsschluss */
+/** Für den Erinnerungsdienst: Ausweise ab Vorlauf, Verträge 14 Tage vor Kündigungsschluss, Alltags-Aufgaben 7 Tage vorher */
 export function alltagReminders(limit: string) {
   const today = todayISO()
   return alltagItems()
     .filter((x) => x.date <= limit && x.live)
-    .map((x) => ({ title: x.to === '/ausweise' ? `${x.title} verlängern` : `${x.title} – ${x.sub}`, due: x.date < today ? today : x.date, project: x.to === '/ausweise' ? 'Ausweise' : 'Verträge' }))
+    .map((x) => ({ title: x.to === '/ausweise' ? `${x.title} verlängern` : `${x.title} – ${x.sub}`, due: x.date < today ? today : x.date, project: x.to === '/ausweise' ? 'Ausweise' : x.aufgabe ? 'Mein Alltag' : 'Verträge' }))
 }
 
 /* ---------- Beträge ---------- */
@@ -163,3 +252,41 @@ export const eur = (cent: number) =>
   (cent / 100).toLocaleString('de-DE', { minimumFractionDigits: cent % 100 ? 2 : 0, maximumFractionDigits: 2 }) + ' €'
 
 export const centToInput = (cent?: number) => (cent === undefined ? '' : (cent / 100).toLocaleString('de-DE', { maximumFractionDigits: 2, useGrouping: false }))
+
+/* ---------- Übersicht „Mein Alltag“ (Startseite und Übersichtsseite) ---------- */
+export type Bereichskarte = 'ausweise' | 'vertraege' | Bereich
+export interface Karte { id: Bereichskarte; label: string; to: string; sub: string; ampel: Ampel; leer: boolean }
+
+const gross = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
+
+export function alltagKarten(): Karte[] {
+  const ausweise = loadList<Ausweis>(AUSWEIS_KEY)
+  const vertraege = loadList<Vertrag>(VERTRAG_KEY)
+  const aufgaben = loadList<AlltagAufgabe>(AUFGABE_KEY).filter((a) => !a.done)
+  const out: Karte[] = []
+
+  const aw = [...ausweise].sort((a, b) => a.ablauf.localeCompare(b.ablauf)).find((a) => ausweisStatus(a).ampel !== 'ok')
+  out.push({ id: 'ausweise', label: 'Ausweise', to: '/ausweise', leer: !ausweise.length, ampel: aw ? ausweisStatus(aw).ampel : 'ok',
+    sub: aw ? `${ausweisName(aw)} ${ausweisStatus(aw).ampel === 'weg' ? 'abgelaufen' : 'läuft bald ab'}` : ausweise.length ? 'Alle gültig' : 'Ablaufdaten eintragen' })
+
+  const aktiv = vertraege.filter((v) => !v.gekuendigt)
+  const vb = aktiv.find((v) => vertragStatus(v).ampel === 'bald' && kuendigenBis(v) && daysUntil(kuendigenBis(v)!) >= 0)
+  const summe = aktiv.reduce((n, v) => n + monatlich(v), 0)
+  out.push({ id: 'vertraege', label: 'Verträge', to: '/vertraege', leer: !aktiv.length, ampel: vb ? 'bald' : 'ok',
+    sub: vb ? `${vb.name}: kündigen bis ${formatDate(kuendigenBis(vb)!, { day: 'numeric', month: 'short' })}` : aktiv.length ? (summe ? `${eur(Math.round(summe))} im Monat` : `${aktiv.length} ${aktiv.length === 1 ? 'Vertrag' : 'Verträge'}`) : 'Kosten und Fristen' })
+
+  for (const b of Object.keys(BEREICHE) as Bereich[]) {
+    const next = aufgaben.filter((a) => a.bereich === b).sort((x, y) => x.due.localeCompare(y.due))[0]
+    const t = next ? daysUntil(next.due) : 99
+    out.push({ id: b, label: BEREICHE[b].label, to: `/alltag/${b}`, leer: !next, ampel: !next ? 'ok' : t < 0 ? 'weg' : t <= 14 ? 'bald' : 'ok',
+      sub: next ? `${gross(wannText(next.due))}: ${next.title}` : BEREICHE[b].leer })
+  }
+  return out
+}
+
+/** Die vier wichtigsten Karten für die Startseite: Dringendes zuerst, dann Bereiche mit Inhalt */
+export function startKarten(): Karte[] {
+  const rang = (k: Karte) => (k.ampel !== 'ok' ? 0 : k.leer ? 2 : 1)
+  const order: Bereichskarte[] = ['ausweise', 'gesundheit', 'auto', 'vertraege', 'wohnung', 'geld']
+  return alltagKarten().sort((a, b) => rang(a) - rang(b) || order.indexOf(a.id) - order.indexOf(b.id)).slice(0, 4)
+}

@@ -1,14 +1,18 @@
 import { useState, type ReactNode } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Navigate, useNavigate, useParams } from 'react-router-dom'
 import {
+  Repeat, ScrollText,
   Briefcase, Camera, Check, ChevronRight, Copy, Dumbbell, ExternalLink, FileSignature, Flame, Hammer, HandHeart, HeartPulse,
   IdCard, Plus, Receipt, Share2, Shield, Smartphone, Sparkles, Trash2, Truck, Tv, Wifi, Zap, type LucideIcon,
 } from 'lucide-react'
 import { Page } from './Screens'
+import { KARTEN_ICON } from '../components/AlltagIcons'
 import { useStore } from '../data/store'
-import { formatDate, todayISO } from '../data/templates'
+import { addDays, formatDate, todayISO } from '../data/templates'
 import { showToast } from '../components/Toast'
 import {
+  aufgabeErledigen, alleText, alltagKarten, AUFGABE_KEY, BEREICHE, isBereich, VORLAGEN, wannText, WIEDERHOLEN,
+  type AlltagAufgabe, type Bereich, type Bereichskarte, type Vorlage,
   AUSWEIS_ARTEN, AUSWEIS_KEY, ausweisName, ausweisStatus, BELEG_ARTEN, BELEG_KEY, centToInput, eur, kuendigenBis, monatlich,
   parseEuro, useList, VERTRAG_ARTEN, VERTRAG_KEY, vertragStatus,
   type Ampel, type Ausweis, type AusweisArt, type Beleg, type BelegArt, type Vertrag, type VertragArt,
@@ -385,3 +389,183 @@ export function SteuerScreen() {
   )
 }
 
+
+/* ======================= Mein Alltag ======================= */
+
+/** Abhaken mit „Rückgängig“ – Wiederkehrendes springt zum nächsten Termin */
+function useErledigen(list: AlltagAufgabe[], save: (l: AlltagAufgabe[]) => boolean) {
+  return (a: AlltagAufgabe) => {
+    const before = list
+    const next = aufgabeErledigen(a)
+    save(list.map((x) => (x.id === a.id ? next : x)))
+    showToast(a.alle ? `Erledigt – nächster Termin ${formatDate(next.due, { day: 'numeric', month: 'long', year: 'numeric' })}` : 'Erledigt', { label: 'Rückgängig', run: () => save(before) })
+  }
+}
+
+function AufgabeZeile({ a, onCheck, onOpen, open, sub }: { a: AlltagAufgabe; onCheck: () => void; onOpen: () => void; open?: boolean; sub?: string }) {
+  const late = !a.done && a.due < todayISO()
+  return (
+    <div className={`al-task${open ? ' open' : ''}${a.done ? ' done' : ''}`}>
+      <button className={`g-check${a.done ? ' on' : ''}`} onClick={onCheck} aria-label={a.done ? 'Wieder öffnen' : 'Als erledigt markieren'}>{a.done && <Check size={14} strokeWidth={3} />}</button>
+      <button className="al-task-txt" onClick={onOpen}>
+        <b>{a.title}</b>
+        <small>{a.alle ? <Repeat size={12} className="al-rep" aria-label="wiederkehrend" /> : null}{sub ?? ([alleText(a.alle), a.done ? `erledigt ${formatDate(a.done, { day: 'numeric', month: 'short' })}` : ''].filter(Boolean).join(' · ') || 'einmalig')}</small>
+      </button>
+      {!a.done && <span className={`al-task-when${late ? ' late' : ''}`}>{wannText(a.due)}</span>}
+    </div>
+  )
+}
+
+export function AlltagScreen() {
+  const navigate = useNavigate()
+  const [aufgaben, save] = useList<AlltagAufgabe>(AUFGABE_KEY)
+  useList(AUSWEIS_KEY); useList(VERTRAG_KEY) // neu zeichnen, wenn sich etwas ändert
+  const erledigen = useErledigen(aufgaben, save)
+  const karten = alltagKarten()
+  const order: Bereichskarte[] = ['auto', 'gesundheit', 'wohnung', 'geld', 'ausweise', 'vertraege']
+  karten.sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id))
+  const bald = addDays(todayISO(), 60)
+  const naechste = aufgaben.filter((a) => !a.done && a.due <= bald).sort((x, y) => x.due.localeCompare(y.due)).slice(0, 3)
+  const dringend = karten.filter((k) => (k.id === 'ausweise' || k.id === 'vertraege') && k.ampel !== 'ok')
+
+  return (
+    <Page title="Mein Alltag" subtitle="Alles, was immer wieder ansteht – Livo denkt für dich mit.">
+      {(naechste.length > 0 || dringend.length > 0) && (
+        <>
+          <p className="sf-sec">Als Nächstes</p>
+          <div className="sf-card al-list">
+            {dringend.map((k) => <Row key={k.id} icon={KARTEN_ICON[k.id]} title={k.label} sub={k.sub} ampel={k.ampel} onClick={() => navigate(k.to)} />)}
+            {naechste.map((a) => <AufgabeZeile key={a.id} a={a} onCheck={() => erledigen(a)} onOpen={() => navigate(`/alltag/${a.bereich}?a=${a.id}`)} sub={BEREICHE[a.bereich].label + (a.alle ? ` · ${alleText(a.alle)}` : '')} />)}
+          </div>
+        </>
+      )}
+      <p className="sf-sec">Bereiche</p>
+      <div className="sf-card al-list al-areas">
+        {karten.map((k) => <Row key={k.id} icon={KARTEN_ICON[k.id]} title={k.label} sub={k.leer && k.id !== 'ausweise' && k.id !== 'vertraege' ? `Noch leer – z. B. ${k.sub}` : k.sub} ampel={k.ampel} onClick={() => navigate(k.to)} />)}
+      </div>
+      <p className="al-help center"><Sparkles size={14} /> Livo erinnert dich eine Woche vorher – wenn Erinnerungen eingeschaltet sind.</p>
+    </Page>
+  )
+}
+
+function AufgabeForm({ start, frage, onSave, onCancel, onDelete }: { start: AlltagAufgabe; frage?: string; onSave: (a: AlltagAufgabe) => void; onCancel: () => void; onDelete?: () => void }) {
+  const [a, setA] = useState(start)
+  const [err, setErr] = useState('')
+  return (
+    <form className="sf-card al-form" onSubmit={(e) => {
+      e.preventDefault()
+      if (!a.title.trim()) { setErr('Bitte kurz eintragen, worum es geht.'); return }
+      if (!a.due) { setErr('Bitte ein Datum eintragen – ungefähr reicht.'); return }
+      onSave({ ...a, title: a.title.trim(), note: a.note?.trim() || undefined })
+    }}>
+      <h3>{onDelete ? 'Bearbeiten' : start.vorlage ? start.title : 'Eigene Aufgabe'}</h3>
+      {(!start.vorlage || onDelete) && <label className="field">Was steht an?<input id="al-titel" value={a.title} onChange={(e) => { setA({ ...a, title: e.target.value }); setErr('') }} placeholder="z. B. Kita-Gebühren prüfen" /></label>}
+      {frage && <p className="al-help">{frage}</p>}
+      <label className="field">{a.alle ? 'Nächstes Mal fällig' : 'Fällig am'}<input id="al-due" type="date" value={a.due} onChange={(e) => { setA({ ...a, due: e.target.value }); setErr('') }} /></label>
+      <span className="field">Wiederholen</span>
+      <Chips label="Wiederholen" options={WIEDERHOLEN} value={String(a.alle ?? 0)} onChange={(v) => setA({ ...a, alle: Number(v) || undefined, done: undefined })} />
+      <label className="field"><span>Notiz <span className="opt">(optional)</span></span><textarea rows={3} value={a.note ?? ''} onChange={(e) => setA({ ...a, note: e.target.value })} /></label>
+      {err && <p className="form-error">{err}</p>}
+      <FormButtons onCancel={onCancel} onDelete={onDelete} />
+    </form>
+  )
+}
+
+export function BereichScreen() {
+  const { bereich } = useParams()
+  const navigate = useNavigate()
+  const [list, save] = useList<AlltagAufgabe>(AUFGABE_KEY)
+  const [edit, setEdit] = useState<{ a: AlltagAufgabe; frage?: string } | null>(null)
+  const [open, setOpen] = useState<string | null>(() => new URLSearchParams(location.search).get('a'))
+  const [zeigeErledigt, setZeigeErledigt] = useState(false)
+  const erledigen = useErledigen(list, save)
+  const remove = useRemove(list, save, 'Aufgabe')
+  if (!isBereich(bereich)) return <Navigate to="/alltag" replace />
+  const b: Bereich = bereich
+  const Icon = KARTEN_ICON[b]
+
+  const mine = list.filter((a) => a.bereich === b)
+  const offen = mine.filter((a) => !a.done).sort((x, y) => x.due.localeCompare(y.due))
+  const erledigt = mine.filter((a) => a.done).sort((x, y) => y.done!.localeCompare(x.done!))
+  const fehlt = VORLAGEN[b].filter((v) => !mine.some((a) => a.vorlage === v.id && !a.done))
+  const ausVorlage = (v: Vorlage) => setEdit({ a: { id: uid(), bereich: b, title: v.title, due: v.datum(), alle: v.alle, vorlage: v.id }, frage: v.frage })
+  const anleitung = (a: AlltagAufgabe) => VORLAGEN[b].find((v) => v.id === a.vorlage)?.note
+  const put = (a: AlltagAufgabe) => {
+    const neu = !list.some((x) => x.id === a.id)
+    save(neu ? [...list, a] : list.map((x) => (x.id === a.id ? a : x)))
+    setEdit(null)
+    showToast(neu ? 'Hinzugefügt – Livo erinnert dich rechtzeitig' : 'Gespeichert')
+  }
+  const fragKi = (a: AlltagAufgabe) => navigate(`/assistent?q=${encodeURIComponent(`Wie gehe ich vor bei: ${a.title}? Bitte Schritt für Schritt, mit Kosten und was ich brauche.`)}`)
+
+  return (
+    <Page title={BEREICHE[b].label} icon={<span className="sf-ico"><Icon size={20} /></span>}>
+      {edit && <AufgabeForm key={edit.a.id} start={edit.a} frage={edit.frage} onSave={put} onCancel={() => setEdit(null)} onDelete={list.some((x) => x.id === edit.a.id) ? () => { remove(edit.a.id); setEdit(null) } : undefined} />}
+
+      {!edit && (
+        <>
+          {offen.length > 0 ? (
+            <div className="sf-card al-list">
+              {offen.map((a) => (
+                <div key={a.id} className="al-item">
+                  <AufgabeZeile a={a} open={open === a.id} onCheck={() => erledigen(a)} onOpen={() => setOpen(open === a.id ? null : a.id)} />
+                  {open === a.id && (
+                    <div className="al-more">
+                      {anleitung(a) && <p className="al-how"><b>So geht’s:</b> {anleitung(a)}</p>}
+                      {a.note && <p className="al-note">{a.note}</p>}
+                      <div className="al-actions">
+                        <button className="sf-btn" onClick={() => erledigen(a)}><Check size={17} /> Erledigt</button>
+                        <button className="sf-btn soft" onClick={() => fragKi(a)}><Sparkles size={17} /> Frag die KI</button>
+                        <button className="sf-btn soft" onClick={() => setEdit({ a })}>Bearbeiten</button>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
+          ) : (
+            <Empty icon={Icon} title={`${BEREICHE[b].label}: alles im Blick`} text="Tippe unten auf alles, woran Livo dich erinnern soll. Wiederkehrendes legt Livo nach dem Abhaken automatisch neu an." />
+          )}
+
+          {fehlt.length > 0 && (
+            <>
+              <p className="sf-sec">{offen.length ? 'Fehlt noch?' : 'Vorschläge'}</p>
+              <div className="sf-card al-list">
+                {fehlt.map((v) => (
+                  <button key={v.id} className="al-row al-sugg" onClick={() => ausVorlage(v)}>
+                    <span className="al-sugg-plus"><Plus size={16} /></span>
+                    <span className="al-row-txt"><b>{v.title}</b><small>{alleText(v.alle) || 'einmalig'}</small></span>
+                  </button>
+                ))}
+              </div>
+            </>
+          )}
+          <button className="sf-btn soft al-add" onClick={() => setEdit({ a: { id: uid(), bereich: b, title: '', due: '' } })}><Plus size={18} /> Eigene Aufgabe</button>
+
+          {b === 'geld' && (
+            <div className="sf-card al-list">
+              <Row icon={Receipt} title="Steuer-Belege" sub="Rechnungen fürs Finanzamt sammeln" ampel="ok" onClick={() => navigate('/steuer')} />
+              <Row icon={ScrollText} title="Verträge" sub="Kosten und Kündigungsfristen" ampel="ok" onClick={() => navigate('/vertraege')} />
+            </div>
+          )}
+
+          {erledigt.length > 0 && (
+            <>
+              <button className="al-toggle" onClick={() => setZeigeErledigt(!zeigeErledigt)}>{zeigeErledigt ? 'Erledigte ausblenden' : `Erledigt (${erledigt.length})`}</button>
+              {zeigeErledigt && (
+                <div className="sf-card al-list">
+                  {erledigt.slice(0, 20).map((a) => (
+                    <div key={a.id} className="al-item done-row">
+                      <AufgabeZeile a={a} onCheck={() => save(list.map((x) => (x.id === a.id ? { ...x, done: undefined } : x)))} onOpen={() => save(list.map((x) => (x.id === a.id ? { ...x, done: undefined } : x)))} />
+                      <button className="al-undo" onClick={() => remove(a.id)} aria-label="Löschen"><Trash2 size={16} /></button>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </>
+          )}
+        </>
+      )}
+    </Page>
+  )
+}
