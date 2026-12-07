@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import {
-  BarChart3, Bell, Check, Crown, FolderHeart, Pencil, ChevronRight, Download, FileText, Info, Loader2, MessageSquareHeart, Shield, LogOut, Moon, ShieldCheck, Trash2, Users,
+  BarChart3, Bell, Check, Crown, FolderHeart, LayoutGrid, Pencil, ChevronRight, Download, FileText, Info, Loader2, MessageSquareHeart, Shield, LogOut, Moon, ShieldCheck, Trash2, Users,
 } from 'lucide-react'
 import { AccountCard, Page, ThemeSettings } from './Screens'
 import { ProfileFields } from './Onboarding'
@@ -101,6 +101,7 @@ export function ProfileScreen() {
           value={syncProblem ? 'Nicht gespeichert' : 'Gespeichert'} />}
         {cloudEnabled && <Row to="/familie" icon={<Users size={18} />} tone="orange" label="Familie & Teilen" value={sharedCount ? `${sharedCount} verbunden` : undefined} />}
         <Row to="/einstellungen/darstellung" icon={<Moon size={18} />} tone="blue" label="Darstellung" value={THEME_LABEL[loadTheme()]} />
+        <Row to="/startseite" icon={<LayoutGrid size={18} />} label="Startseite anpassen" />
       </Section>
 
       <Section title="Daten & Info">

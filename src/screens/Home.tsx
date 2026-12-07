@@ -1,6 +1,6 @@
 import { euro, geldRadar, readAntworten } from '../data/leistungen'
 import { vorausFor } from '../data/voraus'
-import { useState } from 'react'
+import { Fragment, useState, type ReactNode } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { Coins, Baby, Briefcase, ChevronRight, CalendarDays, FileText, Gem, Handshake, Home, FolderOpen, Users, FileSignature, Landmark, Plus, Sparkle, Wallet, Check, BookUser as Contact, Calculator, KeyRound, GraduationCap, Sunset, HeartHandshake, Flower2 } from 'lucide-react'
 import { ReminderPrompt, usePushEnabled } from '../components/Reminders'
@@ -15,7 +15,8 @@ import { Page } from './Screens'
 import { BackOnTrack } from '../components/BackOnTrack'
 import { PullRefresh } from '../components/PullRefresh'
 import { addDays, daysUntil, dueText, formatDate, todayISO } from '../data/templates'
-import { Camera, Hourglass } from 'lucide-react'
+import { Camera, Hourglass, SlidersHorizontal } from 'lucide-react'
+import { useWidgets, type WidgetId } from '../data/widgets'
 import { showToast } from '../components/Toast'
 import { letterForTask } from '../data/letters'
 import { EventIcon } from '../components/Icons'
@@ -130,6 +131,17 @@ const TOOLS = [
   { to: '/familie', label: 'Familie', icon: Users },
 ]
 
+/** Fortschritt im Papierkram-Assistenten (Adresse oder Name) */
+function papierkram(): { art: 'adresse' | 'name'; done: number; total: number } {
+  for (const art of ['adresse', 'name'] as const) {
+    try {
+      const st = JSON.parse(localStorage.getItem(`livo-mitteilen-${art}`) ?? 'null')
+      if (st?.neu?.trim() && st.picked?.length) return { art, done: st.done.filter((id: string) => st.picked.includes(id)).length, total: st.picked.length }
+    } catch { /* egal */ }
+  }
+  return { art: 'adresse', done: 0, total: 0 }
+}
+
 /** kurze Zeitangabe für große Zahlen: „5 Tage“, „3 Wochen“, „4 Monate“ */
 function kurz(iso: string) {
   const n = daysUntil(iso)
@@ -141,9 +153,10 @@ function kurz(iso: string) {
 
 /** Startseite „Widgets“: Kachel-Raster mit großen Zahlen, die wichtigste Aufgabe oben */
 function SanftHome() {
-  const { profile, projects, tasks, documents } = useStore()
+  const { profile, projects, tasks, documents, expenses } = useStore()
   const { openProject } = useSheets()
   const navigate = useNavigate()
+  const [widgets] = useWidgets()
   const free = AREAS.filter(({ type }) => type !== 'sonstiges' && !projects.some((p) => p.type === type)).slice(0, 3)
   const firstName = profile?.name.split(' ')[0] ?? ''
   const firstOpen = useFirstSteps().open
@@ -187,66 +200,55 @@ function SanftHome() {
     .flatMap((p) => vorausFor(p, tasks).filter((v) => !v.planned && v.date >= today).map((v) => ({ v, p })))
     .sort((x, y) => x.v.date.localeCompare(y.v.date))[0]
 
-  return (
-    <div className="screen sf-home wg-home">
-      <PullRefresh />
-      <span className="sf-eyebrow wg-date">{new Date().toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' })}</span>
-      <h1 className="wg-hello">{greeting()}{firstName ? `, ${firstName}` : ''}</h1>
-      <BackOnTrack />
+  const spent = expenses.reduce((n, e) => n + e.amount, 0)
+  const budget = projects.reduce((n, p) => n + (p.budget ?? 0), 0)
+  const paper = papierkram()
 
-      <div className="wg-grid">
-        {focus ? <WidgetFocus key={focus.id} t={focus} /> : (
-          <div className="wg wg-wide wg-focus">
-            <small className="wg-label">Alles erledigt</small>
-            <b className="wg-title">Stark – nichts mehr offen!</b>
-            <div className="wg-actions"><button className="wg-btn" onClick={() => openProject()}><Plus size={16} /> Neues Projekt</button></div>
-          </div>
-        )}
-
-        <Link to={`/projekt/${cp.id}`} className="wg">
-          <small className="wg-label"><EventIcon type={cp.type} size={14} /> {LIFE_EVENTS[cp.type].label}</small>
-          {countdown
-            ? <><b className="wg-num">{projectDays(countdown) === 0 ? 'Heute' : projectDays(countdown)}</b><span className="wg-sub">{projectDays(countdown) === 0 ? 'ist der große Tag' : `${projectDays(countdown) === 1 ? 'Tag' : 'Tage'} · ${formatDate(countdown.date!, { day: 'numeric', month: 'short' })}`}</span></>
-            : <><b className="wg-num">{cpOpen}</b><span className="wg-sub">{cpOpen === 1 ? 'Aufgabe offen' : 'Aufgaben offen'}</span></>}
-        </Link>
-
-        <Link to="/leistungen" className="wg">
-          <small className="wg-label"><Coins size={14} /> Geld-Radar</small>
-          {radar.hits.length
-            ? <><b className="wg-num sm">{euro(radar.sum)}</b><span className="wg-sub">im Jahr für dich</span></>
-            : <><b className="wg-num">?</b><span className="wg-sub">{stored ? 'Antworten ergänzen' : 'Steht dir Geld zu?'}</span></>}
-        </Link>
-
-        {next.length > 0 && (
-          <div className="wg wg-wide wg-list">
-            <small className="wg-label">Als Nächstes<Link to="/plan">Alle {open.length}</Link></small>
-            {next.map((t) => <WidgetTask key={t.id} t={t} />)}
-          </div>
-        )}
-
-        <Link to="/plan" className="wg">
-          <small className="wg-label"><Check size={14} /> Geschafft</small>
-          <b className="wg-num">{done}<span className="wg-of">/{tasks.length}</span></b>
-          <span className="wg-bar"><i style={{ width: `${tasks.length ? (done / tasks.length) * 100 : 0}%` }} /></span>
-        </Link>
-
-        {frist ? (
-          <Link to={`/projekt/${frist.p.id}`} className="wg">
-            <small className="wg-label"><Hourglass size={14} /> Nächste Frist</small>
-            <b className="wg-num">{kurz(frist.v.date).n}<span className="wg-of"> {kurz(frist.v.date).u}</span></b>
-            <span className="wg-sub clamp">{frist.v.title}</span>
-          </Link>
-        ) : (
-          <Link to="/dokumente" className="wg">
-            <small className="wg-label"><FolderOpen size={14} /> Dokumente</small>
-            <b className="wg-num">{documents.length}</b>
-            <span className="wg-sub">gespeichert</span>
-          </Link>
-        )}
+  const tiles: Record<WidgetId, ReactNode> = {
+    aufgabe: focus ? <WidgetFocus key={focus.id} t={focus} /> : (
+      <div className="wg wg-wide wg-focus">
+        <small className="wg-label">Alles erledigt</small>
+        <b className="wg-title">Stark – nichts mehr offen!</b>
+        <div className="wg-actions"><button className="wg-btn" onClick={() => openProject()}><Plus size={16} /> Neues Projekt</button></div>
       </div>
-
-      <FirstSteps />
-
+    ),
+    countdown: (
+      <Link to={`/projekt/${cp.id}`} className="wg">
+        <small className="wg-label"><EventIcon type={cp.type} size={14} /> {LIFE_EVENTS[cp.type].label}</small>
+        {countdown
+          ? <><b className="wg-num">{projectDays(countdown) === 0 ? 'Heute' : projectDays(countdown)}</b><span className="wg-sub">{projectDays(countdown) === 0 ? 'ist der große Tag' : `${projectDays(countdown) === 1 ? 'Tag' : 'Tage'} · ${formatDate(countdown.date!, { day: 'numeric', month: 'short' })}`}</span></>
+          : <><b className="wg-num">{cpOpen}</b><span className="wg-sub">{cpOpen === 1 ? 'Aufgabe offen' : 'Aufgaben offen'}</span></>}
+      </Link>
+    ),
+    geld: (
+      <Link to="/leistungen" className="wg">
+        <small className="wg-label"><Coins size={14} /> Geld-Radar</small>
+        {radar.hits.length
+          ? <><b className="wg-num sm">{euro(radar.sum)}</b><span className="wg-sub">im Jahr für dich</span></>
+          : <><b className="wg-num">?</b><span className="wg-sub">{stored ? 'Antworten ergänzen' : 'Steht dir Geld zu?'}</span></>}
+      </Link>
+    ),
+    naechstes: next.length > 0 && (
+      <div className="wg wg-wide wg-list">
+        <small className="wg-label">Als Nächstes<Link to="/plan">Alle {open.length}</Link></small>
+        {next.map((t) => <WidgetTask key={t.id} t={t} />)}
+      </div>
+    ),
+    geschafft: (
+      <Link to="/plan" className="wg">
+        <small className="wg-label"><Check size={14} /> Geschafft</small>
+        <b className="wg-num">{done}<span className="wg-of">/{tasks.length}</span></b>
+        <span className="wg-bar"><i style={{ width: `${tasks.length ? (done / tasks.length) * 100 : 0}%` }} /></span>
+      </Link>
+    ),
+    frist: frist && (
+      <Link to={`/projekt/${frist.p.id}`} className="wg">
+        <small className="wg-label"><Hourglass size={14} /> Nächste Frist</small>
+        <b className="wg-num">{kurz(frist.v.date).n}<span className="wg-of"> {kurz(frist.v.date).u}</span></b>
+        <span className="wg-sub clamp">{frist.v.title}</span>
+      </Link>
+    ),
+    projekte: (
       <div className="wg wg-wide wg-projects">
         <small className="wg-label">Deine Projekte<Link to="/projekte">Alle</Link></small>
         <div className="wg-chips">
@@ -261,12 +263,52 @@ function SanftHome() {
           <button className="wg-chip add" onClick={() => openProject()} aria-label="Neues Lebensprojekt"><Plus size={15} /><span>Neu</span></button>
         </div>
       </div>
-
+    ),
+    werkzeuge: (
       <div className="wg wg-wide wg-tools">
         {TOOLS.map(({ to, label, icon: Icon }) => (
           <Link key={to} to={to}><span className="sf-ico sm"><Icon size={17} /></span>{label}</Link>
         ))}
       </div>
+    ),
+    dokumente: (
+      <Link to="/dokumente" className="wg">
+        <small className="wg-label"><FolderOpen size={14} /> Dokumente</small>
+        <b className="wg-num">{documents.length}</b>
+        <span className="wg-sub">gespeichert</span>
+      </Link>
+    ),
+    ausgaben: (
+      <Link to="/finanzen" className="wg">
+        <small className="wg-label"><Wallet size={14} /> Ausgaben</small>
+        <b className="wg-num sm">{euro(Math.round(spent / 100))}</b>
+        <span className="wg-sub">{budget ? `von ${euro(Math.round(budget / 100))} Budget` : 'bisher ausgegeben'}</span>
+      </Link>
+    ),
+    papierkram: (
+      <Link to={`/mitteilen/${paper.art}`} className="wg">
+        <small className="wg-label"><FileSignature size={14} /> Papierkram</small>
+        {paper.total
+          ? <><b className="wg-num">{paper.done}<span className="wg-of">/{paper.total}</span></b><span className="wg-sub">Stellen informiert</span></>
+          : <><b className="wg-num sm">Adresse</b><span className="wg-sub">überall ändern</span></>}
+      </Link>
+    ),
+  }
+
+  return (
+    <div className="screen sf-home wg-home">
+      <PullRefresh />
+      <span className="sf-eyebrow wg-date">{new Date().toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' })}</span>
+      <h1 className="wg-hello">{greeting()}{firstName ? `, ${firstName}` : ''}</h1>
+      <BackOnTrack />
+
+      <div className="wg-grid">
+        {widgets.map((id) => <Fragment key={id}>{tiles[id]}</Fragment>)}
+      </div>
+
+      <FirstSteps />
+
+      <Link to="/startseite" className="wg-edit"><SlidersHorizontal size={15} /> Startseite anpassen</Link>
 
       {!firstOpen && <ReminderPrompt onOpen={() => navigate('/einstellungen/erinnerungen')} />}
     </div>

@@ -1,5 +1,5 @@
 /**
- * Einstellungen im Konto: Farbe, Hintergrund und Antworten zur Situation.
+ * Einstellungen im Konto: Farbe, Hintergrund, Startseiten-Kacheln und Antworten zur Situation.
  * Wer zuletzt geändert hat, gewinnt (Gerät oder Konto).
  */
 import { useEffect } from 'react'
@@ -7,8 +7,9 @@ import { supabase } from './cloud'
 import { applyAccent, applyBackground, isBackground, loadAccent, loadBackground, type Accent, type Background } from '../theme'
 import { SETTINGS_EVENT, SETTINGS_TIME_KEY } from './settingsEvents'
 import type { Answers } from './templates'
+import { isWidgetList, loadWidgets, saveWidgets, WIDGET_KEY, type WidgetId } from './widgets'
 
-interface SettingsData { accent?: Accent; hintergrund?: Background; answers?: Record<string, Answers>; checks?: Record<string, string[]> }
+interface SettingsData { accent?: Accent; hintergrund?: Background; answers?: Record<string, Answers>; checks?: Record<string, string[]>; widgets?: WidgetId[] }
 
 const ANSWER_PREFIX = 'livo-situation-'
 const CHECK_PREFIX = 'livo-check-'
@@ -25,13 +26,16 @@ function collect(): SettingsData {
       if (k.startsWith(CHECK_PREFIX)) checks[k.slice(CHECK_PREFIX.length)] = JSON.parse(localStorage.getItem(k) || '[]')
     }
   } catch { /* egal */ }
-  return { accent: loadAccent(), hintergrund: loadBackground(), answers, checks }
+  let widgets: WidgetId[] | undefined
+  try { if (localStorage.getItem(WIDGET_KEY)) widgets = loadWidgets() } catch { /* egal */ }
+  return { accent: loadAccent(), hintergrund: loadBackground(), answers, checks, widgets }
 }
 
 function apply(d: SettingsData, time: string) {
   try {
     if (d.accent) { localStorage.setItem('livo-accent', d.accent); applyAccent(d.accent) }
     if (isBackground(d.hintergrund)) { localStorage.setItem('livo-hintergrund', d.hintergrund); applyBackground(d.hintergrund) }
+    if (isWidgetList(d.widgets)) saveWidgets(d.widgets, false)
     for (const [id, a] of Object.entries(d.answers ?? {})) localStorage.setItem(ANSWER_PREFIX + id, JSON.stringify(a))
     for (const [id, c] of Object.entries(d.checks ?? {})) localStorage.setItem(CHECK_PREFIX + id, JSON.stringify(c))
     localStorage.setItem(SETTINGS_TIME_KEY, time)

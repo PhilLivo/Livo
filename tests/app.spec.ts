@@ -154,3 +154,22 @@ test('Papierkram: neue Adresse wird in die Nachricht übernommen', async ({ page
   await expect(page.locator('.radar-sub')).toContainText('1 von 6')
   expect(errors).toEqual([])
 })
+
+test('Startseite anpassen: Kacheln ausblenden, hinzufügen und sortieren', async ({ page }) => {
+  const errors = watchErrors(page)
+  await onboard(page)
+  await goHome(page)
+  await page.getByText('Startseite anpassen').click()
+  await page.getByRole('button', { name: 'Geld-Radar ausblenden' }).click()
+  await page.getByRole('button', { name: 'Ausgaben hinzufügen' }).click()
+  await page.getByRole('button', { name: 'Ausgaben nach oben' }).click()
+  await goHome(page)
+  await expect(page.locator('.wg', { hasText: 'Geld-Radar' })).toHaveCount(0)
+  // Ausgaben wurde ans Ende gesetzt und einmal nach oben geschoben: steht jetzt vor den Werkzeugen
+  const order = await page.locator('.wg-grid > *').evaluateAll((els) => els.map((e) => e.classList.contains('wg-tools') ? 'werkzeuge' : e.textContent ?? ''))
+  expect(order.findIndex((t) => t.includes('Ausgaben'))).toBe(order.indexOf('werkzeuge') - 1)
+  await page.reload()
+  await goHome(page)
+  await expect(page.locator('.wg', { hasText: 'Ausgaben' })).toBeVisible()
+  expect(errors).toEqual([])
+})
