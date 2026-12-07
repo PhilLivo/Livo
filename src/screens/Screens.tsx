@@ -26,12 +26,13 @@ import { AlertTriangle, Cloud, CloudOff, KeyRound, Loader2, LogOut, RefreshCw } 
 import { EventIcon } from '../components/Icons'
 import { DueChip, SanftTaskGroups, WeekStrip } from '../components/SanftParts'
 
-export function Page({ title, action, children, icon, subtitle }: { title: string; action?: ReactNode; children: ReactNode; icon?: ReactNode; subtitle?: string }) {
+/** tab: Hauptseite aus der unteren Leiste – ohne Zurück-Pfeil */
+export function Page({ title, action, children, icon, subtitle, tab }: { title: string; action?: ReactNode; children: ReactNode; icon?: ReactNode; subtitle?: string; tab?: boolean }) {
   const navigate = useNavigate()
   const p = useScrollProgress(4, 44)
-  const back = <button className="icon-btn" onClick={() => navigate(-1)} aria-label="Zurück"><ArrowLeft /></button>
+  const back = tab ? <span /> : <button className="icon-btn" onClick={() => navigate(-1)} aria-label="Zurück"><ArrowLeft /></button>
   return (
-    <div className="screen">
+    <div className={`screen${tab ? ' tab-page' : ''}`}>
       {/* Kompakte Leiste, die beim Scrollen erscheint (wie in Apple-Apps) */}
       <div className="nav-compact pinned" style={{ ['--p' as string]: p }}>
         {back}
@@ -97,7 +98,7 @@ export function PlanScreen() {
   const openCount = tasks.length - done.length
 
   return (
-    <Page title="Plan" action={<button className="icon-btn head-action" onClick={() => navigate('/suche')} aria-label="Suchen"><Search size={20} /></button>}>
+    <Page tab title="Plan" action={<button className="icon-btn head-action" onClick={() => navigate('/suche')} aria-label="Suchen"><Search size={20} /></button>}>
       <PullRefresh />
       <Tip id="plan">Mit der <strong>Lupe</strong> oben rechts findest du alles. Ziehst du ganz oben <strong>nach unten</strong>, lädt Livo die neuesten Daten.</Tip>
       <div className="seg seg3">

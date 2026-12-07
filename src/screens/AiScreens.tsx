@@ -118,7 +118,7 @@ export function AssistantScreen() {
   const lastIsStreaming = busy && msgs[msgs.length - 1]?.role === 'assistant'
 
   return (
-    <Page title="KI-Assistent" action={msgs.length > 0 ? (
+    <Page tab title="KI-Assistent" action={msgs.length > 0 ? (
       <button className="icon-btn head-action" onClick={() => { setMsgs([]); setError(null) }} aria-label="Neuer Chat"><RotateCcw size={18} /></button>
     ) : undefined}>
       <div className="chat">
