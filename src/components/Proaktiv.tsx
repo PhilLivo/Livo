@@ -1,35 +1,10 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { CalendarPlus, Check, ChevronRight, Coins, Mail, Telescope } from 'lucide-react'
+import { CalendarPlus, Check, ChevronRight, Mail, Telescope } from 'lucide-react'
 import { useStore, type Project } from '../data/store'
-import { euro, geldRadar, readAntworten } from '../data/leistungen'
 import { vorausFor, wannText, type VorausItem } from '../data/voraus'
 import { formatDate } from '../data/templates'
 import { showToast } from './Toast'
-
-/** Geld-Radar auf der Startseite: „Livo hat ca. X € für dich gefunden“ */
-export function GeldRadarCard() {
-  const { projects, tasks } = useStore()
-  const { a, stored } = readAntworten(projects)
-  const { hits, sum } = geldRadar(a)
-  if (!stored && !hits.length) return (
-    <Link to="/leistungen" className="sf-card radar-card teaser">
-      <span className="sf-ico radar-ico"><Coins size={18} /></span>
-      <span><b>Steht dir Geld zu?</b><small>Livo prüft es in 2 Minuten – ganz ohne Anmeldung bei Ämtern.</small></span>
-      <ChevronRight size={18} className="chev" />
-    </Link>
-  )
-  if (!hits.length) return null
-  const planned = hits.filter((l) => tasks.some((t) => t.title === l.task)).length
-  return (
-    <Link to="/leistungen" className="sf-card radar-card">
-      <span className="radar-eyebrow"><Coins size={15} /> Geld-Radar</span>
-      <span className="radar-line">Livo hat <b>ca. {euro(sum)}</b> im Jahr für dich gefunden</span>
-      <small>{hits.length} {hits.length === 1 ? 'Leistung' : 'Leistungen'}{planned ? ` · ${planned} schon geplant` : ' · jetzt ansehen'}</small>
-      <ChevronRight size={18} className="chev" />
-    </Link>
-  )
-}
 
 function useAddVoraus(p?: Project) {
   const { addTasks, deleteTask } = useStore()
@@ -74,27 +49,6 @@ export function VorausTimeline({ p }: { p: Project }) {
         {items.length > 4 && <button className="voraus-more" onClick={() => setAll(!all)}>{all ? 'Weniger anzeigen' : `Alle ${items.length} anzeigen`}</button>}
         {open.length > 1 && <button className="sf-btn soft voraus-all" onClick={() => add(open)}><CalendarPlus size={18} /> Alle {open.length} in den Plan</button>}
       </section>
-    </>
-  )
-}
-
-/** Startseite: der nächste noch nicht geplante Schritt aus allen Projekten */
-export function VorausHint() {
-  const { projects, tasks } = useStore()
-  const cand = projects.filter((p) => !p.ownerId)
-    .flatMap((p) => vorausFor(p, tasks).filter((v) => !v.planned).map((v) => ({ v, p })))
-    .sort((a, b) => a.v.date.localeCompare(b.v.date))[0]
-  const add = useAddVoraus(cand?.p)
-  if (!cand) return null
-  const { v, p } = cand
-  return (
-    <>
-      <p className="sf-sec">Livo denkt voraus<Link to={`/projekt/${p.id}`}>Zeitleiste</Link></p>
-      <div className="sf-card voraus-hint">
-        <span className="sf-ico"><Telescope size={18} /></span>
-        <span><small>{wannText(v.date)} · {p.title}</small><b>{v.title}</b></span>
-        <button className="voraus-add" onClick={() => add([v])} aria-label="In den Plan"><CalendarPlus size={18} /></button>
-      </div>
     </>
   )
 }

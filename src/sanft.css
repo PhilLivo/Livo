@@ -633,3 +633,57 @@ html[data-look="sanft"] { --safe-top: calc(env(safe-area-inset-top, 0px) + 46px)
 [data-look="sanft"] .paper-hint { margin: 0 0 8px; font-size: 14px; }
 [data-look="sanft"] .paper-fields .field { margin-top: 8px; }
 [data-look="sanft"] .paper-preview { margin: 12px 0; font-size: 14px; }
+
+/* ---------- Startseite „Widgets“ ---------- */
+[data-look="sanft"] .wg-date { display: block; margin: 4px 4px 0; }
+[data-look="sanft"] .wg-hello { font-size: 32px; font-weight: 800; letter-spacing: -.03em; line-height: 1.1; margin: 4px 4px 0; color: var(--sf-ink); }
+[data-look="sanft"] .wg-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 18px; }
+[data-look="sanft"] .wg { position: relative; display: flex; flex-direction: column; min-width: 0; min-height: 148px; padding: 15px 16px 16px; border-radius: 24px; background: var(--sf-card); box-shadow: var(--sf-shadow); color: var(--sf-ink); text-align: left; overflow: hidden; }
+[data-look="sanft"] .wg:active { transform: scale(.98); }
+[data-look="sanft"] .wg-wide { grid-column: 1 / -1; min-height: 0; }
+[data-look="sanft"] .wg-home > .wg-wide { margin-top: 12px; }
+[data-look="sanft"] .wg-label { display: flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--sf-mut); }
+[data-look="sanft"] .wg-label a { margin-left: auto; text-transform: none; letter-spacing: 0; font-size: 14px; font-weight: 600; color: var(--mint); }
+[data-look="sanft"] .wg-num { margin-top: auto; padding-top: 14px; font-size: 46px; font-weight: 800; letter-spacing: -.045em; line-height: 1; }
+[data-look="sanft"] .wg-num.sm { font-size: 32px; letter-spacing: -.035em; }
+[data-look="sanft"] .wg-of { font-size: 20px; font-weight: 700; letter-spacing: -.01em; color: var(--sf-mut); }
+[data-look="sanft"] .wg-sub { margin-top: 5px; font-size: 14px; color: var(--sf-mut); line-height: 1.3; }
+[data-look="sanft"] .wg-sub.clamp { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+[data-look="sanft"] .wg-bar { display: block; height: 6px; margin-top: 10px; border-radius: 6px; background: color-mix(in srgb, var(--sf-ink) 9%, transparent); overflow: hidden; }
+[data-look="sanft"] .wg-bar i { display: block; height: 100%; border-radius: 6px; background: var(--sf-acc); transition: width .4s ease; }
+
+/* Dunkle Kachel oben – in der Akzentfarbe */
+[data-look="sanft"] .wg-focus { background: var(--sf-acc); color: var(--on-accent, #fff); padding: 17px 18px 18px; }
+[data-look="sanft"] .wg-focus .wg-label { color: color-mix(in srgb, var(--on-accent, #fff) 65%, transparent); padding-right: 40px; }
+[data-look="sanft"] .wg-focus-txt { display: block; text-align: left; color: inherit; margin-top: 6px; padding-right: 34px; }
+[data-look="sanft"] .wg-title { display: block; font-size: 24px; font-weight: 800; letter-spacing: -.025em; line-height: 1.15; }
+[data-look="sanft"] .wg-focus-txt span { display: block; margin-top: 5px; font-size: 14.5px; line-height: 1.35; color: color-mix(in srgb, var(--on-accent, #fff) 70%, transparent); }
+[data-look="sanft"] .wg-focus .wg-check { position: absolute; top: 14px; right: 14px; width: 30px !important; height: 30px !important; border-radius: 10px !important; border-color: color-mix(in srgb, var(--on-accent, #fff) 45%, transparent) !important; background: transparent !important; color: var(--on-accent, #fff) !important; }
+[data-look="sanft"] .wg-actions { display: flex; gap: 8px; margin-top: 16px; }
+[data-look="sanft"] .wg-btn { height: 44px; padding: 0 18px; border-radius: 14px; display: inline-flex; align-items: center; justify-content: center; gap: 7px; font-size: 15px; font-weight: 700; background: var(--on-accent, #fff); color: var(--sf-acc); }
+[data-look="sanft"] .wg-btn.ghost { background: color-mix(in srgb, var(--on-accent, #fff) 16%, transparent); color: var(--on-accent, #fff); font-weight: 600; }
+[data-look="sanft"] .wg-btn:active { transform: scale(.97); }
+[data-look="sanft"] .wg-focus.leaving { opacity: .5; transition: opacity .3s; }
+
+/* Liste „Als Nächstes“ */
+[data-look="sanft"] .wg-list { padding-bottom: 6px; }
+[data-look="sanft"] .wg-row { display: flex; align-items: center; gap: 12px; padding: 11px 0; position: relative; transition: opacity .3s; }
+[data-look="sanft"] .wg-row + .wg-row::before { content: ""; position: absolute; top: 0; left: 34px; right: 0; height: 1px; background: var(--sf-line); }
+[data-look="sanft"] .wg-label + .wg-row { margin-top: 4px; }
+[data-look="sanft"] .wg-row .g-check { flex: none; }
+[data-look="sanft"] .wg-row.leaving { opacity: .35; }
+[data-look="sanft"] .wg-row-txt { flex: 1; min-width: 0; text-align: left; font-size: 16px; color: var(--sf-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+[data-look="sanft"] .wg-row small { flex: none; font-size: 13px; color: var(--sf-mut); font-weight: 500; }
+[data-look="sanft"] .wg-row small.late { color: var(--red, #e5484d); font-weight: 600; }
+
+/* Projekte und Werkzeuge */
+[data-look="sanft"] .wg-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+[data-look="sanft"] .wg-chip { display: inline-flex; align-items: center; gap: 7px; max-width: 100%; padding: 9px 13px; border-radius: 999px; background: var(--sf-fill, color-mix(in srgb, var(--sf-ink) 6%, transparent)); color: var(--sf-ink); font-size: 14.5px; font-weight: 600; }
+[data-look="sanft"] .wg-chip span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+[data-look="sanft"] .wg-chip small { color: var(--sf-mut); font-weight: 500; font-size: 13px; }
+[data-look="sanft"] .wg-chip svg { flex: none; color: var(--mint); }
+[data-look="sanft"] .wg-chip.add { color: var(--mint); }
+[data-look="sanft"] .wg-tools { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px 6px; padding: 16px 8px; }
+[data-look="sanft"] .wg-tools a { display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; color: var(--sf-ink); }
+[data-look="sanft"] .wg-tools a:active { opacity: .6; }
+[data-look="sanft"] .wg-home .sf-steps { margin-top: 12px; }

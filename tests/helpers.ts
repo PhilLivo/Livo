@@ -26,5 +26,5 @@ export async function onboard(page: Page, name = 'Test Person') {
 /** Zur Startseite „Heute“ */
 export async function goHome(page: Page) {
   await page.locator('.lg-tab', { hasText: 'Heute' }).click()
-  await expect(page.locator('.sf-day')).toBeVisible()
+  await expect(page.locator('.wg-hello')).toBeVisible()
 }

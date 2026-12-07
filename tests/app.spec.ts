@@ -5,9 +5,10 @@ test('Neuer Nutzer: Profil und Umzug anlegen, Plan wird erstellt', async ({ page
   const errors = watchErrors(page)
   await onboard(page)
   await goHome(page)
-  await expect(page.locator('.sf-day')).toHaveText('Heute')
-  await expect(page.locator('.sf-switch')).toContainText('Mein Umzug')
-  await expect(page.locator('.sf-focus')).toBeVisible()
+  await expect(page.locator('.wg-hello')).toContainText('Test')
+  await expect(page.locator('.wg-chip', { hasText: 'Mein Umzug' })).toBeVisible()
+  await expect(page.locator('.wg-focus')).toBeVisible()
+  await expect(page.locator('.wg', { hasText: 'Umzug' }).first()).toContainText('Tage')
   await expect(page.locator('.sf-steps')).toBeVisible() // Erste Schritte
   expect(errors).toEqual([])
 })
@@ -16,15 +17,15 @@ test('Daten bleiben nach dem Neuladen erhalten', async ({ page }) => {
   await onboard(page)
   await page.reload()
   await goHome(page)
-  await expect(page.locator('.sf-switch')).toContainText('Mein Umzug')
+  await expect(page.locator('.wg-chip', { hasText: 'Mein Umzug' })).toBeVisible()
 })
 
 test('Aufgabe abhaken: zählt in „Erste Schritte“ und erscheint unter Erledigt', async ({ page }) => {
   const errors = watchErrors(page)
   await onboard(page)
   await goHome(page)
-  const title = (await page.locator('.sf-focus-txt strong').first().textContent())!
-  await page.locator('.sf-focus .g-check').first().click()
+  const title = (await page.locator('.wg-focus .wg-title').textContent())!
+  await page.locator('.wg-focus .wg-check').click()
   await expect(page.locator('.sf-step.done')).toHaveCount(2)
   await page.locator('.lg-tab', { hasText: 'Plan' }).click()
   await page.locator('.seg button', { hasText: 'Erledigt' }).click()
@@ -35,27 +36,25 @@ test('Aufgabe abhaken: zählt in „Erste Schritte“ und erscheint unter Erledi
 test('„Später“ schiebt die heutige Aufgabe auf morgen', async ({ page }) => {
   await onboard(page)
   await goHome(page)
-  const focus = page.locator('.sf-focus').first()
-  const title = await focus.locator('.sf-focus-txt strong').textContent()
+  const focus = page.locator('.wg-focus')
+  const title = await focus.locator('.wg-title').textContent()
   await focus.getByRole('button', { name: 'Später' }).click()
   await expect(page.getByText('Auf morgen verschoben')).toBeVisible()
-  await page.locator('.sf-week-home button').nth(1).click() // Morgen
-  await expect(page.locator('.sf-day')).toHaveText('Morgen')
-  await expect(page.locator('.sf-focus-txt strong').first()).toHaveText(title!)
+  await expect(focus.locator('.wg-title')).toHaveText(title!)
+  await expect(focus.locator('.wg-label')).toContainText('Morgen')
 })
 
-test('Wochenleiste: anderer Tag zeigt dessen Aufgaben', async ({ page }) => {
+test('Startseite: „Als Nächstes“ zeigt höchstens 3 Aufgaben', async ({ page }) => {
   await onboard(page)
   await goHome(page)
-  await page.locator('.sf-week-home button').nth(3).click()
-  await expect(page.locator('.sf-week-home button').nth(3)).toHaveAttribute('aria-selected', 'true')
-  await expect(page.locator('.sf-day')).not.toHaveText('Heute')
+  await expect(page.locator('.wg-row').first()).toBeVisible()
+  expect(await page.locator('.wg-row').count()).toBeLessThanOrEqual(3)
 })
 
 test('Plus im Projekt legt die Aufgabe in diesem Projekt an', async ({ page }) => {
   await onboard(page)
   await goHome(page)
-  await page.locator('.sf-row', { hasText: 'Mein Umzug' }).first().click()
+  await page.locator('.wg-chip', { hasText: 'Mein Umzug' }).click()
   await page.locator('.lg-fab').click()
   await expect(page.locator('#task-project option:checked')).toHaveText('Mein Umzug')
 })
@@ -64,7 +63,7 @@ test('Finanzen: Budget festlegen zeigt danach den Ring', async ({ page }) => {
   const errors = watchErrors(page)
   await onboard(page)
   await goHome(page)
-  await page.locator('.sf-row', { hasText: 'Finanzen' }).last().click()
+  await page.locator('.wg-tools a', { hasText: 'Finanzen' }).click()
   await expect(page.locator('.fin-start')).toBeVisible()
   await page.locator('.fin-start .btn').click()
   await page.locator('.fin-start .btn', { hasText: 'Budget festlegen' }).click()
@@ -94,9 +93,9 @@ test('Alle Hauptseiten öffnen ohne Fehler und ohne seitliches Scrollen', async 
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
     expect(overflow, `seitliches Scrollen auf „${tab}“`).toBeLessThanOrEqual(1)
   }
-  for (const row of ['Musterbriefe', 'Finanzen', 'Rechner', 'Kontakte', 'Dokumente']) {
+  for (const tool of ['Scannen', 'Briefe', 'Finanzen', 'Rechner', 'Kontakte', 'Familie']) {
     await goHome(page)
-    await page.locator('.sf-row', { hasText: row }).last().click()
+    await page.locator('.wg-tools a', { hasText: tool }).click()
     await expect(page.locator('h1').first()).toBeVisible()
   }
   expect(errors).toEqual([])
@@ -118,13 +117,13 @@ test('Geld-Radar zeigt eine Summe, wenn Fragen beantwortet sind', async ({ page 
   const errors = watchErrors(page)
   await onboard(page)
   await goHome(page)
-  await page.locator('.radar-card').click()
+  await page.locator('.wg', { hasText: 'Geld-Radar' }).click()
   for (const q of ['Hast du Kinder', 'Wohnst du zur Miete', 'Einkommen eher knapp']) {
     await page.getByRole('group', { name: new RegExp(q) }).getByText('Ja').click()
   }
   await expect(page.locator('.radar-sum')).toContainText('€')
   await goHome(page)
-  await expect(page.locator('.radar-card')).toContainText('für dich gefunden')
+  await expect(page.locator('.wg', { hasText: 'Geld-Radar' })).toContainText('€')
   expect(errors).toEqual([])
 })
 
@@ -132,7 +131,7 @@ test('Livo denkt voraus: Schritt in den Plan übernehmen', async ({ page }) => {
   const errors = watchErrors(page)
   await onboard(page)
   await goHome(page)
-  await page.locator('.sf-list .sf-row', { hasText: 'Mein Umzug' }).click()
+  await page.locator('.wg-chip', { hasText: 'Mein Umzug' }).click()
   const first = page.locator('.voraus-list li').first()
   await expect(first).toBeVisible()
   await first.locator('.voraus-add').click()
@@ -145,7 +144,7 @@ test('Papierkram: neue Adresse wird in die Nachricht übernommen', async ({ page
   const errors = watchErrors(page)
   await onboard(page)
   await goHome(page)
-  await page.locator('.sf-list .sf-row', { hasText: 'Mein Umzug' }).click()
+  await page.locator('.wg-chip', { hasText: 'Mein Umzug' }).click()
   await page.getByText('Neue Adresse überall mitteilen').click()
   await page.fill('#mt-alt', 'Alte Straße 1\n12345 Altstadt')
   await page.fill('#mt-neu', 'Neue Straße 2\n54321 Neustadt')

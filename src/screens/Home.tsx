@@ -1,7 +1,8 @@
-import { GeldRadarCard, VorausHint } from '../components/Proaktiv'
+import { euro, geldRadar, readAntworten } from '../data/leistungen'
+import { vorausFor } from '../data/voraus'
 import { useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
-import { Coins, ChevronDown, Baby, Briefcase, ChevronRight, CalendarDays, FileText, Gem, Handshake, Home, FolderOpen, Users, FileSignature, Landmark, Plus, Sparkle, Wallet, Check, BookUser as Contact, Calculator, KeyRound, GraduationCap, Sunset, HeartHandshake, Flower2 } from 'lucide-react'
+import { Coins, Baby, Briefcase, ChevronRight, CalendarDays, FileText, Gem, Handshake, Home, FolderOpen, Users, FileSignature, Landmark, Plus, Sparkle, Wallet, Check, BookUser as Contact, Calculator, KeyRound, GraduationCap, Sunset, HeartHandshake, Flower2 } from 'lucide-react'
 import { ReminderPrompt, usePushEnabled } from '../components/Reminders'
 import { AssigneeChip } from '../components/People'
 import { useCloud } from '../data/cloud'
@@ -11,14 +12,10 @@ import { LIFE_EVENTS, useStore, type LifeEventType, type Project, type Task, typ
 import { EventArt } from '../components/ProjectArt'
 import { useComplete } from '../components/motion'
 import { Page } from './Screens'
-import { TaskSwipe } from '../components/TaskSwipe'
 import { BackOnTrack } from '../components/BackOnTrack'
-import { Tip, tipSeen } from '../components/Tip'
-import { ChecklistBadge } from '../components/ChecklistBadge'
 import { PullRefresh } from '../components/PullRefresh'
 import { addDays, daysUntil, dueText, formatDate, todayISO } from '../data/templates'
-import { Camera } from 'lucide-react'
-import { DueChip } from '../components/SanftParts'
+import { Camera, Hourglass } from 'lucide-react'
 import { showToast } from '../components/Toast'
 import { letterForTask } from '../data/letters'
 import { EventIcon } from '../components/Icons'
@@ -124,41 +121,32 @@ export function ProjectsScreen() {
 /* =====================================================================
    DESIGN „SANFT“: Startseite „Heute“
    ===================================================================== */
-const SF_MORE = [
-  { to: '/briefe', label: 'Musterbriefe & Papierkram', icon: FileSignature, tone: 'sf-i-blue' },
-  { to: '/finanzen', label: 'Finanzen', icon: Wallet, tone: 'sf-i-teal' },
-  { to: '/rechner', label: 'Rechner', icon: Calculator, tone: 'sf-i-orange' },
-  { to: '/kontakte', label: 'Kontakte & Anlaufstellen', icon: Contact, tone: 'sf-i-violet' },
-  { to: '/dokumente', label: 'Dokumente', icon: FolderOpen, tone: 'sf-i-gray' },
-  { to: '/familie', label: 'Familie & Teilen', icon: Users, tone: 'sf-i-pink' },
+const TOOLS = [
+  { to: '/dokumente', label: 'Scannen', icon: Camera },
+  { to: '/briefe', label: 'Briefe', icon: FileSignature },
+  { to: '/finanzen', label: 'Finanzen', icon: Wallet },
+  { to: '/rechner', label: 'Rechner', icon: Calculator },
+  { to: '/kontakte', label: 'Kontakte', icon: Contact },
+  { to: '/familie', label: 'Familie', icon: Users },
 ]
 
-const HOME_PROJ_KEY = 'livo-home-projekt'
-const dayTitle = (d: string) => d === todayISO() ? 'Heute' : d === addDays(todayISO(), 1) ? 'Morgen' : formatDate(d, { weekday: 'long' })
+/** kurze Zeitangabe für große Zahlen: „5 Tage“, „3 Wochen“, „4 Monate“ */
+function kurz(iso: string) {
+  const n = daysUntil(iso)
+  if (n <= 0) return { n: 'Jetzt', u: '' }
+  if (n < 14) return { n: String(n), u: n === 1 ? 'Tag' : 'Tage' }
+  if (n < 60) return { n: String(Math.round(n / 7)), u: 'Wochen' }
+  return { n: String(Math.round(n / 30.4)), u: 'Monate' }
+}
 
+/** Startseite „Widgets“: Kachel-Raster mit großen Zahlen, die wichtigste Aufgabe oben */
 function SanftHome() {
-  const { profile, projects, tasks } = useStore()
+  const { profile, projects, tasks, documents } = useStore()
   const { openProject } = useSheets()
   const navigate = useNavigate()
-  const today = todayISO()
-  const [day, setDay] = useState(today)
-  const [projSel, setProjSel] = useState<string>(() => { try { return localStorage.getItem(HOME_PROJ_KEY) ?? 'alle' } catch { return 'alle' } })
-  const chosen = projects.length === 1 ? projects[0] : projects.find((p) => p.id === projSel)
-  const pickProject = (id: string) => { setProjSel(id); try { localStorage.setItem(HOME_PROJ_KEY, id) } catch { /* egal */ } }
-  const scope = chosen ? tasks.filter((t) => t.projectId === chosen.id) : tasks
-  const open = scope.filter((t) => t.status !== 'erledigt').sort(byUrgency)
   const free = AREAS.filter(({ type }) => type !== 'sonstiges' && !projects.some((p) => p.type === type)).slice(0, 3)
   const firstName = profile?.name.split(' ')[0] ?? ''
   const firstOpen = useFirstSteps().open
-
-  const onDay = open.filter((t) => t.due && (day === today ? t.due <= today : t.due === day))
-  const [first, ...more] = onDay
-  const upNext = !first ? open.find((t) => !t.due || t.due > day) : undefined
-  const weekEnd = addDays(today, 7)
-  const inWeek = open.filter((t) => t.due && t.due > day && t.due <= weekEnd && t !== upNext)
-  const week = inWeek.length ? inWeek : open.filter((t) => t !== upNext && !onDay.includes(t) && (!t.due || t.due > day)).slice(0, 3)
-  const n = onDay.length
-  const sub = `${formatDate(day, { weekday: day === today ? 'long' : undefined, day: 'numeric', month: 'long' })} · ${n ? `${n} ${n === 1 ? 'Aufgabe' : 'Aufgaben'}` : 'nichts fällig'}`
 
   if (!projects.length) return (
     <div className="screen sf-home">
@@ -182,78 +170,157 @@ function SanftHome() {
     </div>
   )
 
-  return (
-    <div className="screen sf-home sf-home-c">
-      <PullRefresh />
-      <div className="sf-top">
-        <ProjectSwitch sel={chosen?.id ?? 'alle'} onPick={pickProject} />
-      </div>
-      <h1 className="sf-day">{dayTitle(day)}</h1>
-      <p className="sf-day-sub">{sub}</p>
 
-      <HomeWeek tasks={open} sel={day} onSel={setDay} />
+  const today = todayISO()
+  const open = tasks.filter((t) => t.status !== 'erledigt').sort(byUrgency)
+  const focus = open.find((t) => t.due && t.due <= today) ?? open[0]
+  const next = open.filter((t) => t !== focus).slice(0, 3)
+  const done = tasks.filter((t) => t.status === 'erledigt').length
+
+  const countdown = projects.filter((p) => (projectDays(p) ?? -1) >= 0).sort((x, y) => x.date!.localeCompare(y.date!))[0]
+  const cp = countdown ?? focusProject(projects, tasks) ?? projects[0]
+  const cpOpen = tasks.filter((t) => t.projectId === cp.id && t.status !== 'erledigt').length
+
+  const { a, stored } = readAntworten(projects)
+  const radar = geldRadar(a)
+  const frist = projects.filter((p) => !p.ownerId)
+    .flatMap((p) => vorausFor(p, tasks).filter((v) => !v.planned && v.date >= today).map((v) => ({ v, p })))
+    .sort((x, y) => x.v.date.localeCompare(y.v.date))[0]
+
+  return (
+    <div className="screen sf-home wg-home">
+      <PullRefresh />
+      <span className="sf-eyebrow wg-date">{new Date().toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' })}</span>
+      <h1 className="wg-hello">{greeting()}{firstName ? `, ${firstName}` : ''}</h1>
       <BackOnTrack />
 
-      {first ? <SanftFocus key={first.id} t={first} /> : (
-        <>
-          <div className="sf-card sf-empty-day">
-            <span className="g-check on"><Check size={14} strokeWidth={3} /></span>
-            <span><b>{open.length ? `${day === today ? 'Heute' : `Am ${dayTitle(day)}`} ist nichts fällig` : 'Alles erledigt – stark!'}</b>
-              <small>{open.length ? 'Du kannst trotzdem schon vorarbeiten.' : 'Neue Aufgaben legst du mit dem Plus an.'}</small></span>
+      <div className="wg-grid">
+        {focus ? <WidgetFocus key={focus.id} t={focus} /> : (
+          <div className="wg wg-wide wg-focus">
+            <small className="wg-label">Alles erledigt</small>
+            <b className="wg-title">Stark – nichts mehr offen!</b>
+            <div className="wg-actions"><button className="wg-btn" onClick={() => openProject()}><Plus size={16} /> Neues Projekt</button></div>
           </div>
-          {upNext && <><p className="sf-sec">Als Nächstes</p><SanftFocus key={upNext.id} t={upNext} /></>}
-        </>
-      )}
-      {more.length > 0 && <div className="sf-card sf-list">{more.map((t) => <SanftTask key={t.id} t={t} />)}</div>}
+        )}
+
+        <Link to={`/projekt/${cp.id}`} className="wg">
+          <small className="wg-label"><EventIcon type={cp.type} size={14} /> {LIFE_EVENTS[cp.type].label}</small>
+          {countdown
+            ? <><b className="wg-num">{projectDays(countdown) === 0 ? 'Heute' : projectDays(countdown)}</b><span className="wg-sub">{projectDays(countdown) === 0 ? 'ist der große Tag' : `${projectDays(countdown) === 1 ? 'Tag' : 'Tage'} · ${formatDate(countdown.date!, { day: 'numeric', month: 'short' })}`}</span></>
+            : <><b className="wg-num">{cpOpen}</b><span className="wg-sub">{cpOpen === 1 ? 'Aufgabe offen' : 'Aufgaben offen'}</span></>}
+        </Link>
+
+        <Link to="/leistungen" className="wg">
+          <small className="wg-label"><Coins size={14} /> Geld-Radar</small>
+          {radar.hits.length
+            ? <><b className="wg-num sm">{euro(radar.sum)}</b><span className="wg-sub">im Jahr für dich</span></>
+            : <><b className="wg-num">?</b><span className="wg-sub">{stored ? 'Antworten ergänzen' : 'Steht dir Geld zu?'}</span></>}
+        </Link>
+
+        {next.length > 0 && (
+          <div className="wg wg-wide wg-list">
+            <small className="wg-label">Als Nächstes<Link to="/plan">Alle {open.length}</Link></small>
+            {next.map((t) => <WidgetTask key={t.id} t={t} />)}
+          </div>
+        )}
+
+        <Link to="/plan" className="wg">
+          <small className="wg-label"><Check size={14} /> Geschafft</small>
+          <b className="wg-num">{done}<span className="wg-of">/{tasks.length}</span></b>
+          <span className="wg-bar"><i style={{ width: `${tasks.length ? (done / tasks.length) * 100 : 0}%` }} /></span>
+        </Link>
+
+        {frist ? (
+          <Link to={`/projekt/${frist.p.id}`} className="wg">
+            <small className="wg-label"><Hourglass size={14} /> Nächste Frist</small>
+            <b className="wg-num">{kurz(frist.v.date).n}<span className="wg-of"> {kurz(frist.v.date).u}</span></b>
+            <span className="wg-sub clamp">{frist.v.title}</span>
+          </Link>
+        ) : (
+          <Link to="/dokumente" className="wg">
+            <small className="wg-label"><FolderOpen size={14} /> Dokumente</small>
+            <b className="wg-num">{documents.length}</b>
+            <span className="wg-sub">gespeichert</span>
+          </Link>
+        )}
+      </div>
 
       <FirstSteps />
-      <GeldRadarCard />
-      <VorausHint />
 
-      {week.length > 0 && (
-        <>
-          <p className="sf-sec">{!inWeek.length ? 'Demnächst' : day === today ? 'Diese Woche' : 'Danach'}{open.length > 1 && <Link to="/plan">Alle {open.length}</Link>}</p>
-          {week.length > 1 && <Tip id="wischen">Wische eine Aufgabe <strong>nach rechts</strong>, um sie abzuhaken. <strong>Nach links</strong> kannst du sie auf morgen schieben oder löschen.</Tip>}
-          <div className={`sf-card sf-list${!tipSeen('wischen') ? ' swipe-demo' : ''}`}>
-            {week.slice(0, 4).map((t) => <SanftTask key={t.id} t={t} />)}
-          </div>
-        </>
-      )}
+      <div className="wg wg-wide wg-projects">
+        <small className="wg-label">Deine Projekte<Link to="/projekte">Alle</Link></small>
+        <div className="wg-chips">
+          {projects.map((p) => {
+            const d = projectDays(p)
+            return (
+              <Link key={p.id} to={`/projekt/${p.id}`} className="wg-chip">
+                <EventIcon type={p.type} size={15} /><span>{p.title}</span>{d !== undefined && d > 0 && <small>{d} T.</small>}
+              </Link>
+            )
+          })}
+          <button className="wg-chip add" onClick={() => openProject()} aria-label="Neues Lebensprojekt"><Plus size={15} /><span>Neu</span></button>
+        </div>
+      </div>
 
-      <SanftQuick project={chosen ?? focusProject(projects, tasks)} />
-
-      <p className="sf-sec">Deine Projekte<Link to="/projekte">Alle</Link></p>
-      <div className="sf-card sf-list">
-        {projects.map((p) => {
-          const pt = tasks.filter((t) => t.projectId === p.id)
-          const done = pt.filter((t) => t.status === 'erledigt').length
-          const d = projectDays(p)
-          return (
-            <Link key={p.id} to={`/projekt/${p.id}`} className="sf-row">
-              <span className="sf-ico sm"><EventIcon type={p.type} size={16} /></span>
-              <span><b>{p.title}</b><small>{p.ownerId ? 'Geteilt · ' : ''}{pt.length ? `${done} von ${pt.length}` : 'Noch keine Aufgaben'}{d !== undefined && d > 0 ? ` · noch ${d} ${d === 1 ? 'Tag' : 'Tage'}` : ''}</small></span>
-              <ChevronRight size={18} className="chev" />
-            </Link>
-          )
-        })}
-        <button className="sf-row add" onClick={() => openProject()}>
-          <span className="sf-ico sm"><Plus size={16} /></span>
-          <span><b>Neues Lebensprojekt</b></span>
-        </button>
+      <div className="wg wg-wide wg-tools">
+        {TOOLS.map(({ to, label, icon: Icon }) => (
+          <Link key={to} to={to}><span className="sf-ico sm"><Icon size={17} /></span>{label}</Link>
+        ))}
       </div>
 
       {!firstOpen && <ReminderPrompt onOpen={() => navigate('/einstellungen/erinnerungen')} />}
+    </div>
+  )
+}
 
-      <p className="sf-sec">Mehr</p>
-      <div className="sf-card sf-list">
-        {SF_MORE.map(({ to, label, icon: Icon, tone }) => (
-          <Link key={to} to={to} className="sf-row">
-            <span className={`sf-ico sm ${tone}`}><Icon size={16} /></span>
-            <span><b>{label}</b></span>
-            <ChevronRight size={18} className="chev" />
-          </Link>
-        ))}
+/** Dunkle Kachel oben: die wichtigste Aufgabe mit passendem Hauptknopf */
+function WidgetFocus({ t }: { t: Task }) {
+  const { complete, leaving } = useComplete()
+  const { openTask } = useSheets()
+  const { projects, updateTask } = useStore()
+  const navigate = useNavigate()
+  const type = projects.find((p) => p.id === t.projectId)?.type
+  const letter = letterForTask(t.title, type)
+  const note = (t.note ?? '').split(/(?<=[.!?])\s/)[0]
+  const on = leaving === t.id
+  const urgent = !!t.due && t.due <= todayISO()
+  const later = () => {
+    const before = t.due
+    updateTask(t.id, { due: addDays(todayISO(), 1) })
+    showToast('Auf morgen verschoben', { label: 'Rückgängig', run: () => updateTask(t.id, { due: before }) })
+  }
+  return (
+    <div className={`wg wg-wide wg-focus${on ? ' leaving' : ''}`}>
+      <small className="wg-label">Jetzt dran · {t.due ? dueText(t.due) : 'ohne Frist'}</small>
+      <button className="wg-check g-check" onClick={() => complete(t)} aria-label="Als erledigt markieren">{on && <Check size={14} strokeWidth={3} />}</button>
+      <button className="wg-focus-txt" onClick={() => openTask(t)}>
+        <b className="wg-title">{t.title}</b>
+        {note && <span>{note}</span>}
+      </button>
+      <div className="wg-actions">
+        {letter
+          ? <button className="wg-btn" onClick={() => navigate(`/briefe/${letter.id}`)}><FileSignature size={16} /> Brief schreiben</button>
+          : <button className="wg-btn" onClick={() => complete(t)}><Check size={16} strokeWidth={2.6} /> Erledigt</button>}
+        {urgent
+          ? <button className="wg-btn ghost" onClick={later}>Später</button>
+          : <button className="wg-btn ghost" onClick={() => openTask(t)}>Details</button>}
       </div>
+    </div>
+  )
+}
+
+/** Zeile in der Kachel „Als Nächstes“ */
+function WidgetTask({ t }: { t: Task }) {
+  const { complete, leaving } = useComplete()
+  const { openTask } = useSheets()
+  const on = leaving === t.id
+  const late = !!t.due && t.due < todayISO()
+  const when = !t.due ? '' : late ? 'überfällig' : daysUntil(t.due) < 7 ? formatDate(t.due, { weekday: 'short' }).replace('.', '') : formatDate(t.due, { day: 'numeric', month: 'short' })
+  return (
+    <div className={`wg-row${on ? ' leaving' : ''}`}>
+      <button className={`g-check${on ? ' on' : ''}`} onClick={() => complete(t)} aria-label="Als erledigt markieren">{on && <Check size={13} strokeWidth={3} />}</button>
+      <button className="wg-row-txt" onClick={() => openTask(t)}>{t.title}</button>
+      {when && <small className={late ? 'late' : ''}>{when}</small>}
     </div>
   )
 }
@@ -301,84 +368,8 @@ function FirstSteps() {
 
 const projectDays = (p: Project) => p.date && p.type !== 'todesfall' && p.type !== 'trennung' && p.type !== 'pflege' ? daysUntil(p.date) : undefined
 
-function MiniRing({ pct, size = 30 }: { pct: number; size?: number }) {
-  const r = size / 2 - 3, c = 2 * Math.PI * r
-  return (
-    <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} aria-hidden="true" className="sf-mini-ring">
-      <circle cx={size / 2} cy={size / 2} r={r} className="bg" />
-      {pct > 0 && <circle cx={size / 2} cy={size / 2} r={r} className="fg" strokeDasharray={`${(pct / 100) * c} ${c}`} transform={`rotate(-90 ${size / 2} ${size / 2})`} />}
-    </svg>
-  )
-}
 
-/** Projekt-Umschalter oben links: Mini-Ring, Name, Countdown. Tippen öffnet die Auswahl. */
-function ProjectSwitch({ sel, onPick }: { sel: string; onPick: (id: string) => void }) {
-  const { projects, tasks } = useStore()
-  const { openProject } = useSheets()
-  const [open, setOpen] = useState(false)
-  const pct = (ts: Task[]) => ts.length ? Math.round((ts.filter((t) => t.status === 'erledigt').length / ts.length) * 100) : 0
-  const info = (p?: Project) => {
-    if (!p) { const o = tasks.filter((t) => t.status !== 'erledigt').length; return { title: 'Alle Projekte', sub: `${o} offen`, pct: pct(tasks) } }
-    const pt = tasks.filter((t) => t.projectId === p.id)
-    const d = projectDays(p)
-    const o = pt.filter((t) => t.status !== 'erledigt').length
-    return { title: p.title, sub: d !== undefined && d > 0 ? `noch ${d} ${d === 1 ? 'Tag' : 'Tage'}` : d === 0 ? 'heute ist der Tag' : `${o} offen`, pct: pct(pt) }
-  }
-  const cur = info(projects.find((p) => p.id === sel))
-  const pick = (id: string) => { onPick(id); setOpen(false) }
-  return (
-    <div className="sf-switch-wrap">
-      <button className="sf-switch" onClick={() => setOpen(!open)} aria-expanded={open} aria-haspopup="listbox" aria-label={`Projekt: ${cur.title}, ${cur.sub}, ${cur.pct} Prozent erledigt. Ändern`}>
-        <MiniRing pct={cur.pct} />
-        <span><b>{cur.title}</b><small>{cur.sub}</small></span>
-        <ChevronDown size={15} className="chev" />
-      </button>
-      {open && (
-        <>
-          <button className="sf-switch-scrim" aria-label="Schließen" onClick={() => setOpen(false)} />
-          <div className="sf-switch-menu" role="listbox">
-            {projects.length > 1 && (
-              <button role="option" aria-selected={sel === 'alle'} className={sel === 'alle' ? 'on' : ''} onClick={() => pick('alle')}>
-                <MiniRing pct={info().pct} size={26} /><span><b>Alle Projekte</b><small>{info().sub}</small></span>{sel === 'alle' && <Check size={16} />}
-              </button>
-            )}
-            {projects.map((p) => {
-              const i = info(p)
-              return (
-                <button key={p.id} role="option" aria-selected={sel === p.id} className={sel === p.id ? 'on' : ''} onClick={() => pick(p.id)}>
-                  <MiniRing pct={i.pct} size={26} /><span><b>{i.title}</b><small>{i.sub} · {i.pct} % erledigt</small></span>{sel === p.id && <Check size={16} />}
-                </button>
-              )
-            })}
-            <button className="sf-new" onClick={() => { setOpen(false); openProject() }}><span className="sf-ico sm"><Plus size={15} /></span><span><b>Neues Lebensprojekt</b></span></button>
-          </div>
-        </>
-      )}
-    </div>
-  )
-}
 
-/** Wochenleiste auf der Startseite: wählt den Tag, der darunter gezeigt wird */
-function HomeWeek({ tasks, sel, onSel }: { tasks: Task[]; sel: string; onSel: (d: string) => void }) {
-  const { projects } = useStore()
-  const today = todayISO()
-  const days = Array.from({ length: 7 }, (_, i) => addDays(today, i))
-  const busy = new Set(tasks.filter((t) => t.due).map((t) => (t.due! < today ? today : t.due!)))
-  const late = tasks.some((t) => t.due && t.due < today)
-  const ms = new Set(projects.map((p) => p.date).filter(Boolean) as string[])
-  return (
-    <div className="sf-week sf-week-home" role="tablist" aria-label="Tag wählen">
-      {days.map((d) => (
-        <button key={d} role="tab" aria-selected={d === sel} className={d === sel ? 'on' : ''} onClick={() => onSel(d)}
-          aria-label={`${formatDate(d, { weekday: 'long', day: 'numeric', month: 'long' })}${busy.has(d) ? ', mit Aufgaben' : ''}`}>
-          <small>{formatDate(d, { weekday: 'short' }).replace('.', '').toUpperCase()}</small>
-          <b>{Number(d.slice(8))}</b>
-          <i className={ms.has(d) ? 'ms' : d === today && late ? 'r' : busy.has(d) ? 'y' : ''} />
-        </button>
-      ))}
-    </div>
-  )
-}
 
 /** Schnellzugriff: drei Glas-Kacheln */
 function SanftQuick({ project }: { project?: Project }) {
@@ -392,60 +383,4 @@ function SanftQuick({ project }: { project?: Project }) {
   )
 }
 
-/** Die wichtigste Aufgabe des Tages, groß – mit passendem Hauptknopf und „Später“ */
-function SanftFocus({ t }: { t: Task }) {
-  const { complete, leaving } = useComplete()
-  const { openTask } = useSheets()
-  const { projects, updateTask } = useStore()
-  const navigate = useNavigate()
-  const type = projects.find((p) => p.id === t.projectId)?.type
-  const letter = letterForTask(t.title, type)
-  const note = (t.note ?? '').split(/(?<=[.!?])\s/)[0]
-  const on = leaving === t.id
-  const urgent = !!t.due && t.due <= todayISO()
-  const later = () => {
-    const before = t.due
-    updateTask(t.id, { due: addDays(todayISO(), 1) })
-    showToast('Auf morgen verschoben', { label: 'Rückgängig', run: () => updateTask(t.id, { due: before }) })
-  }
-  return (
-    <div className={`sf-card sf-focus${urgent ? ' urgent' : ''}${on ? ' leaving' : ''}`}>
-      <div className="sf-focus-head">
-        <button className={`g-check${on ? ' on' : ''}`} onClick={() => complete(t)} aria-label="Als erledigt markieren">{on && <Check size={14} strokeWidth={3} />}</button>
-        <button className="sf-focus-txt" onClick={() => openTask(t)}>
-          <strong>{t.title}</strong>
-          {note && <span>{note}</span>}
-          <ChecklistBadge t={t} />
-        </button>
-        <DueChip due={t.due} />
-      </div>
-      <div className="sf-focus-actions">
-        {letter
-          ? <button className="sf-btn" onClick={() => navigate(`/briefe/${letter.id}`)}><FileSignature size={16} /> Brief schreiben</button>
-          : <button className="sf-btn" onClick={() => complete(t)}><Check size={16} strokeWidth={2.6} /> Erledigt</button>}
-        {urgent
-          ? <button className="sf-btn soft grey" onClick={later}>Später</button>
-          : <button className="sf-btn soft" onClick={() => openTask(t)}><FileText size={16} /> Details</button>}
-      </div>
-    </div>
-  )
-}
 
-function SanftTask({ t }: { t: Task }) {
-  const { complete, leaving } = useComplete()
-  const { openTask } = useSheets()
-  const on = leaving === t.id
-  return (
-    <TaskSwipe t={t} onComplete={() => complete(t)}>
-      <div className={`sf-task${on ? ' leaving' : ''}`}>
-        <button className={`g-check${on ? ' on' : ''}`} onClick={() => complete(t)} aria-label="Als erledigt markieren">{on && <Check size={14} strokeWidth={3} />}</button>
-        <button className="sf-task-txt" onClick={() => openTask(t)}>
-          <strong>{t.title}</strong>
-          {!t.due && <small>Ohne Frist</small>}
-          <ChecklistBadge t={t} />
-        </button>
-        <DueChip due={t.due} />
-      </div>
-    </TaskSwipe>
-  )
-}
