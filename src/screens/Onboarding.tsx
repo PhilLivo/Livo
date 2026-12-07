@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Camera, ArrowLeft, ArrowRight } from 'lucide-react'
+import { Camera, ArrowLeft, ArrowRight, Coins, FileText, ListChecks, Lock } from 'lucide-react'
 import { LogoMark } from '../components/Logo'
 import { EventPicker } from '../components/Sheets'
 import { Avatar } from '../components/ui'
@@ -74,23 +74,41 @@ export default function Onboarding({ skipWelcome = false }: { skipWelcome?: bool
     if (withProject) {
       const p = addProject({ type, title: LIFE_EVENTS[type].defaultTitle, date: date || undefined }, true, answers)
       saveAnswers(p.id, answers)
-      navigate(`/projekt/${p.id}`)
+      navigate('/', { state: { neu: p.id } })
     } else navigate('/')
   }
 
   return (
     <div className="onboarding">
       <div className="ob-head">
-        <LogoMark size={56} />
-        <div className="ob-steps">{[0, 1, 2, 3].map((i) => <span key={i} className={i <= step ? 'on' : ''} />)}</div>
+        {step === 0 || (step === 1 && skipWelcome)
+          ? <LogoMark size={44} />
+          : <button type="button" className="ob-backbtn" onClick={() => setStep(step - 1)} aria-label="Zurück"><ArrowLeft size={20} /></button>}
+        <div className="ob-steps" aria-label={`Schritt ${step + 1} von 4`}>{[0, 1, 2, 3].map((i) => <span key={i} className={i <= step ? 'on' : ''} />)}</div>
       </div>
 
       {step === 0 && (
-        <section className="ob-body">
+        <section className="ob-body ob-welcome">
+          <div className="ob-preview" aria-hidden="true">
+            <div className="obp-focus">
+              <small>Jetzt dran · Heute fällig</small>
+              <b>Alte Wohnung kündigen</b>
+              <span className="obp-btn">Brief schreiben</span>
+            </div>
+            <div className="obp-row">
+              <div className="obp-tile"><small>Umzug</small><b>50</b><span>Tage</span></div>
+              <div className="obp-tile"><small>Geld-Radar</small><b>4.800 €</b><span>im Jahr für dich</span></div>
+            </div>
+          </div>
           <h1>Willkommen bei Livo</h1>
-          <p className="ob-lead">Dein Begleiter für die großen Momente im Leben – vom Umzug über die Geburt bis zur Rente. Wir planen jeden Schritt mit dir, mit Fristen, Erinnerungen und Hilfe bei Behördenkram.</p>
+          <p className="ob-lead">Dein Begleiter für die großen Momente im Leben – vom Umzug über die Geburt bis zur Rente.</p>
+          <ul className="ob-points">
+            <li><span className="sf-ico sm"><ListChecks size={17} /></span><span><b>Fertiger Plan</b><small>Alle Aufgaben mit Fristen, Schritt für Schritt</small></span></li>
+            <li><span className="sf-ico sm"><Coins size={17} /></span><span><b>Geld, das dir zusteht</b><small>Livo findet Zuschüsse, die du sonst verpasst</small></span></li>
+            <li><span className="sf-ico sm"><FileText size={17} /></span><span><b>Papierkram fast von selbst</b><small>Briefe, Kündigungen und Ummeldungen</small></span></li>
+          </ul>
           <button className="btn block big" onClick={() => setStep(1)}>Profil erstellen <ArrowRight size={20} /></button>
-          <p className="ob-small">Deine Daten bleiben vorerst nur auf diesem Gerät gespeichert.</p>
+          <p className="ob-small"><Lock size={13} /> Deine Daten bleiben vorerst nur auf diesem Gerät.</p>
         </section>
       )}
 
@@ -125,7 +143,6 @@ export default function Onboarding({ skipWelcome = false }: { skipWelcome?: bool
 
       {step === 3 && (
         <form className="ob-body" onSubmit={(e) => { e.preventDefault(); finish(true) }}>
-          <button type="button" className="ob-back" onClick={() => setStep(2)}><ArrowLeft size={18} /> Zurück</button>
           <h1>Kurz zu deiner Situation</h1>
           <p className="ob-lead">{LIFE_EVENTS[type].label}: Ein paar Fragen, damit Livo nur Aufgaben vorschlägt, die wirklich zu dir passen.</p>
           <SituationQuestions type={type} value={answers} onChange={setAnswers} bare />
