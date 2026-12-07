@@ -2,7 +2,7 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Check, ChevronRight, Plus, Repeat } from 'lucide-react'
-import { alltagKarten, anzahl, aufgabeErledigen, alleText, AUFGABE_KEY, AUS_KEY, BEREICHE, demnaechst, FRAG_BEREICHE, useList, VORLAGEN, wannText, type AlltagAufgabe, type Bereich } from '../data/alltag'
+import { alltagKarten, anzahl, aufgabeErledigen, alleText, AUFGABE_KEY, AUS_KEY, BEREICHE, demnaechst, FRAG_BEREICHE, useList, VORLAGEN, wannText, type AlltagAufgabe, type Bereich, type Karte } from '../data/alltag'
 import { setAnsicht, type Ansicht } from '../data/ansicht'
 import { daysUntil, formatDate, todayISO } from '../data/templates'
 import { showToast } from './Toast'
@@ -50,7 +50,7 @@ export function AlltagFocus({ a }: { a: AlltagAufgabe }) {
   const late = a.due < todayISO()
   return (
     <div className="wg wg-wide wg-focus">
-      <small className="wg-label"><Icon size={13} /> Mein Alltag · {late ? 'überfällig' : 'heute fällig'}</small>
+      <small className="wg-label"><Icon size={13} /> {late ? 'Überfällig' : 'Heute fällig'}</small>
       <button className="wg-check g-check" onClick={() => erledigen(a)} aria-label="Als erledigt markieren" />
       <button className="wg-focus-txt" onClick={() => navigate(`/alltag/${a.bereich}?a=${a.id}`)}>
         <b className="wg-title">{a.title}</b>
@@ -79,6 +79,16 @@ export function AlltagStart() {
   const heute = erste?.aufgabe && erste.date <= todayISO() ? erste.aufgabe : undefined
   const rest = termine.filter((t) => t !== erste).slice(0, 4)
   const karten = alltagKarten()
+  // Kurze Info unter jeder Bereich-Kachel
+  const info = (k: Karte) => {
+    if (k.leer && k.ampel === 'ok') return 'eintragen'
+    if (k.id === 'ausweise') return k.ampel === 'weg' ? 'abgelaufen' : k.ampel === 'bald' ? 'läuft bald ab' : 'alle gültig'
+    if (k.id === 'vertraege') { const n = anzahl(k.id); return k.ampel === 'bald' ? 'Frist bald' : `${n} ${n === 1 ? 'Vertrag' : 'Verträge'}` }
+    const next = list.filter((a) => !a.done && a.bereich === k.id).sort((x, y) => x.due.localeCompare(y.due))[0]
+    if (!next) return 'eintragen'
+    const t = daysUntil(next.due)
+    return t < 0 ? 'überfällig' : t === 0 ? 'heute' : t === 1 ? 'morgen' : t <= 30 ? `in ${t} Tagen` : formatDate(next.due, { day: 'numeric', month: 'short' })
+  }
   const [, saveAus] = useList<Bereich>(AUS_KEY)
   const [gefragt, setGefragt] = useState(() => { try { return localStorage.getItem(AUS_KEY) !== null } catch { return true } })
 
@@ -90,14 +100,15 @@ export function AlltagStart() {
     const Icon = KARTEN_ICON[a.bereich]
     const how = VORLAGEN[a.bereich].find((v) => v.id === a.vorlage)?.note
     fokus = (
-      <div className="sf-card hs-fokus">
+      <div className="sf-card hs-fokus hs-streifen">
+        <button className="hs-check g-check" onClick={() => erledigen(a)} aria-label="Als erledigt markieren" />
         <small className="hs-label"><Icon size={13} /> {t <= 14 ? 'Bald dran' : 'Als Nächstes'} · {t === 1 ? 'morgen' : `in ${t} Tagen`}</small>
         <button className="hs-fokus-txt" onClick={() => navigate(erste.to)}>
           <b>{a.title}</b>
           <span>{(a.note || how || '').split(/(?<=[.!?])\s/)[0] || BEREICHE[a.bereich].label}</span>
         </button>
         <div className="hs-actions">
-          <button className="hs-btn" onClick={() => erledigen(a)}><Check size={16} strokeWidth={2.6} /> Schon erledigt</button>
+          <button className="hs-btn" onClick={() => erledigen(a)}><Check size={16} strokeWidth={2.6} /> Erledigt</button>
           <button className="hs-btn ghost" onClick={() => navigate(erste.to)}>Ansehen</button>
         </div>
       </div>
@@ -136,6 +147,7 @@ export function AlltagStart() {
             <button key={k.id} className={`al-tile${leer ? ' leer' : ''}`} onClick={() => navigate(k.to)}>
               <Icon size={20} />
               <span>{k.label.split(' & ')[0]}</span>
+              <small className="al-tile-info">{info(k)}</small>
               {k.ampel !== 'ok' ? <b className="al-badge bald">!</b> : n > 0 ? <b className="al-badge">{n}</b> : null}
             </button>
           )

@@ -15,7 +15,7 @@ import { Page } from './Screens'
 import { BackOnTrack } from '../components/BackOnTrack'
 import { PullRefresh } from '../components/PullRefresh'
 import { addDays, daysUntil, dueText, formatDate, todayISO } from '../data/templates'
-import { Camera, Hourglass, SlidersHorizontal, Receipt, ScrollText, Search } from 'lucide-react'
+import { Camera, Hourglass, LayoutGrid, SlidersHorizontal, Receipt, ScrollText, Search } from 'lucide-react'
 import { BELEG_KEY, eur, loadList, monatlich, useAlltagVersion, VERTRAG_KEY, type Beleg, type Vertrag } from '../data/alltag'
 import { useWidgets, type WidgetId } from '../data/widgets'
 import { WidgetGrid } from '../components/WidgetGrid'
@@ -164,6 +164,9 @@ function SanftHome() {
   const navigate = useNavigate()
   const [widgets, saveWidgets] = useWidgets()
   const [bearbeiten, setBearbeiten] = useState(false)
+  const [alleTools, setAlleTools] = useState(false)
+  const [tippGesehen, setTippGesehen] = useState(() => { try { return !!localStorage.getItem('livo-kachel-tipp') } catch { return true } })
+  const startBearbeiten = (b: boolean) => { setBearbeiten(b); if (b && !tippGesehen) { setTippGesehen(true); try { localStorage.setItem('livo-kachel-tipp', '1') } catch { /* egal */ } } }
   useAlltagVersion() // vor jedem frühen return, sonst stürzt die Seite beim ersten Projekt ab
   const free = AREAS.filter(({ type }) => type !== 'sonstiges' && !projects.some((p) => p.type === type)).slice(0, 3)
   const firstName = profile?.name.split(' ')[0] ?? ''
@@ -238,7 +241,7 @@ function SanftHome() {
         <small className="wg-label"><Coins size={14} /> Geld-Radar</small>
         {radar.hits.length
           ? <><b className="wg-num sm">{euro(radar.sum)}</b><span className="wg-sub">im Jahr für dich</span></>
-          : <><b className="wg-num">?</b><span className="wg-sub">{stored ? 'Antworten ergänzen' : 'Steht dir Geld zu?'}</span></>}
+          : <><b className="wg-txt">{stored ? 'Noch nichts gefunden' : 'Steht dir Geld zu?'}</b><span className="wg-go">{stored ? 'Antworten ergänzen' : 'In 2 Min. prüfen'}<ChevronRight size={15} /></span></>}
       </Link>
     ),
     naechstes: next.length > 0 && (
@@ -250,8 +253,10 @@ function SanftHome() {
     geschafft: (
       <Link to="/plan" className="wg">
         <small className="wg-label"><Check size={14} /> Geschafft</small>
-        <b className="wg-num">{done}<span className="wg-of">/{tasks.length}</span></b>
-        <span className="wg-bar"><i style={{ width: `${tasks.length ? (done / tasks.length) * 100 : 0}%` }} /></span>
+        {done === 0
+          ? <><b className="wg-txt">Los geht’s!</b><span className="wg-sub">{tasks.length} {tasks.length === 1 ? 'Schritt' : 'Schritte'} im Plan</span></>
+          : <><b className="wg-num">{done}<span className="wg-of">/{tasks.length}</span></b>
+            <span className="wg-bar"><i style={{ width: `${tasks.length ? (done / tasks.length) * 100 : 0}%` }} /></span></>}
       </Link>
     ),
     frist: frist && (
@@ -279,9 +284,10 @@ function SanftHome() {
     ),
     werkzeuge: (
       <div className="wg wg-wide wg-tools">
-        {TOOLS.map(({ to, label, icon: Icon }) => (
+        {(alleTools ? TOOLS : TOOLS.slice(0, 3)).map(({ to, label, icon: Icon }) => (
           <Link key={to} to={to}><span className="sf-ico sm"><Icon size={17} /></span>{label}</Link>
         ))}
+        {!alleTools && <button onClick={() => setAlleTools(true)}><span className="sf-ico sm"><LayoutGrid size={17} /></span>Mehr</button>}
       </div>
     ),
     dokumente: (
@@ -334,12 +340,12 @@ function SanftHome() {
       <AlltagHinweis />
       <BackOnTrack />
 
-      <WidgetGrid ids={widgets} tiles={tiles} save={saveWidgets} edit={bearbeiten} setEdit={setBearbeiten} />
+      <WidgetGrid ids={widgets} tiles={tiles} save={saveWidgets} edit={bearbeiten} setEdit={startBearbeiten} />
 
       <FirstSteps />
 
-      {!bearbeiten && <button className="wg-edit" onClick={() => { setBearbeiten(true); window.scrollTo({ top: 0, behavior: 'smooth' }) }}><SlidersHorizontal size={15} /> Kacheln anpassen</button>}
-      {!bearbeiten && <p className="wg-edit-tipp">Tipp: Kachel lange drücken</p>}
+      {!bearbeiten && <button className="wg-edit" onClick={() => { startBearbeiten(true); window.scrollTo({ top: 0, behavior: 'smooth' }) }}><SlidersHorizontal size={15} /> Kacheln anpassen</button>}
+      {!bearbeiten && !tippGesehen && <p className="wg-edit-tipp">Tipp: Kachel lange drücken</p>}
 
       {!firstOpen && <ReminderPrompt onOpen={() => navigate('/einstellungen/erinnerungen')} />}
     </div>
@@ -364,7 +370,7 @@ function WidgetFocus({ t }: { t: Task }) {
   }
   return (
     <div className={`wg wg-wide wg-focus${on ? ' leaving' : ''}`}>
-      <small className="wg-label">Jetzt dran · {t.due ? dueText(t.due) : 'ohne Frist'}</small>
+      <small className="wg-label">{t.due ? (dueText(t.due).charAt(0).toUpperCase() + dueText(t.due).slice(1)) : 'Ohne Frist'}</small>
       <button className="wg-check g-check" onClick={() => complete(t)} aria-label="Als erledigt markieren">{on && <Check size={14} strokeWidth={3} />}</button>
       <button className="wg-focus-txt" onClick={() => openTask(t)}>
         <b className="wg-title">{t.title}</b>

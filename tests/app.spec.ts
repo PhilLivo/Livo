@@ -96,6 +96,8 @@ test('Alle Hauptseiten öffnen ohne Fehler und ohne seitliches Scrollen', async 
   }
   for (const tool of ['Scannen', 'Briefe', 'Finanzen', 'Rechner', 'Kontakte', 'Familie', 'Verträge', 'Suche']) {
     await goHome(page)
+    // Werkzeuge zeigen erst 3 – „Mehr“ klappt den Rest auf
+    if (await page.locator('.wg-tools button', { hasText: 'Mehr' }).count()) await page.locator('.wg-tools button', { hasText: 'Mehr' }).click()
     await page.locator('.wg-tools a', { hasText: tool }).click()
     await expect(page.locator('h1').first()).toBeVisible()
   }
