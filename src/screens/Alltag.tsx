@@ -401,6 +401,7 @@ export function AlltagScreen() {
   const erledigen = useErledigen(aufgaben, save)
   const [gefragt, setGefragt] = useState(() => { try { return localStorage.getItem(AUS_KEY) !== null } catch { return true } })
   const [anpassen, setAnpassen] = useState(false)
+  const [tipps, setTipps] = useState(false)
   const karten = alltagKarten()
   const order: Bereichskarte[] = ['auto', 'gesundheit', 'kinder', 'wohnung', 'geld', 'haustier', 'arbeit', 'ausweise', 'vertraege']
   karten.sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id))
@@ -408,6 +409,8 @@ export function AlltagScreen() {
   const naechste = aufgaben.filter((a) => !a.done && a.due <= bald).sort((x, y) => x.due.localeCompare(y.due)).slice(0, 3)
   const dringend = karten.filter((k) => (k.id === 'ausweise' || k.id === 'vertraege') && k.ampel !== 'ok')
   const saison = saisonVorschlaege(aufgaben).slice(0, 3)
+  const voll = karten.filter((k) => !k.leer || k.ampel !== 'ok')
+  const leer = karten.filter((k) => !voll.includes(k))
   const monat = new Date().toLocaleDateString('de-DE', { month: 'long' })
   const add = (a: AlltagAufgabe) => { save([...aufgaben, a]); showToast(`In „${BEREICHE[a.bereich].label}“ eingetragen`) }
 
@@ -427,9 +430,14 @@ export function AlltagScreen() {
         </>
       )}
 
-      {saison.length > 0 && (
+      {saison.length > 0 && !tipps && (
+        <button className="sf-card al-tipps" onClick={() => setTipps(true)}>
+          <Sparkles size={17} /><span>{saison.length} {saison.length === 1 ? 'Tipp' : 'Tipps'} für {monat}</span><ChevronRight size={17} className="chev" />
+        </button>
+      )}
+      {saison.length > 0 && tipps && (
         <>
-          <p className="sf-sec">Passend zum {monat}</p>
+          <p className="sf-sec">Passend zum {monat}<button onClick={() => setTipps(false)}>Ausblenden</button></p>
           <div className="sf-card al-list">
             {saison.map(({ b, v }) => (
               <button key={v.id} className="al-row al-sugg" onClick={() => add({ id: uid(), bereich: b, title: v.title, due: v.datum(), alle: v.alle, vorlage: v.id, kosten: v.kosten })}>
@@ -442,9 +450,22 @@ export function AlltagScreen() {
       )}
 
       <p className="sf-sec">Bereiche{gefragt && !anpassen && <button onClick={() => setAnpassen(true)}>Anpassen</button>}</p>
-      <div className="sf-card al-list al-areas">
-        {karten.map((k) => <Row key={k.id} icon={KARTEN_ICON[k.id]} title={k.label} sub={k.leer && k.id !== 'ausweise' && k.id !== 'vertraege' ? `Noch leer – z. B. ${k.sub}` : k.sub} ampel={k.ampel} onClick={() => navigate(k.to)} />)}
-      </div>
+      {voll.length > 0 && (
+        <div className="sf-card al-list al-areas">
+          {voll.map((k) => <Row key={k.id} icon={KARTEN_ICON[k.id]} title={k.label} sub={k.sub} ampel={k.ampel} onClick={() => navigate(k.to)} />)}
+        </div>
+      )}
+      {leer.length > 0 && (
+        <>
+          {voll.length > 0 && <p className="al-weitere">Weitere Bereiche</p>}
+          <div className="al-areas-leer">
+            {leer.map((k) => {
+              const Icon = KARTEN_ICON[k.id]
+              return <button key={k.id} onClick={() => navigate(k.to)}><Icon size={16} /> {k.label}</button>
+            })}
+          </div>
+        </>
+      )}
       <p className="al-help center"><Sparkles size={14} /> Livo erinnert dich eine Woche vorher – wenn Erinnerungen eingeschaltet sind.</p>
     </Page>
   )
@@ -503,6 +524,7 @@ function AufgabeForm({ start, frage, onSave, onCancel, onDelete }: { start: Allt
   const [a, setA] = useState(start)
   const [kosten, setKosten] = useState(centToInput(start.kosten))
   const [err, setErr] = useState('')
+  const [mehr, setMehr] = useState(!!onDelete && !!(start.wer || start.kosten || start.foto || start.note))
   return (
     <form className="sf-card al-form" onSubmit={(e) => {
       e.preventDefault()
@@ -518,6 +540,9 @@ function AufgabeForm({ start, frage, onSave, onCancel, onDelete }: { start: Allt
       <label className="field">{a.alle ? 'Nächstes Mal fällig' : 'Fällig am'}<input id="al-due" type="date" value={a.due} onChange={(e) => { setA({ ...a, due: e.target.value }); setErr('') }} /></label>
       <span className="field">Wiederholen</span>
       <Chips label="Wiederholen" options={WIEDERHOLEN} value={String(a.alle ?? 0)} onChange={(v) => setA({ ...a, alle: Number(v) || undefined, done: undefined })} />
+      {!mehr && <button type="button" className="al-mehr" onClick={() => setMehr(true)}><Plus size={15} /> Mehr Details <small>Wer kümmert sich, Kosten, Foto, Notiz</small></button>}
+      {mehr && (
+        <>
       <div className="al-2">
         <label className="field"><span>Wer kümmert sich? <span className="opt">(optional)</span></span><input id="al-wer" value={a.wer ?? ''} onChange={(e) => setA({ ...a, wer: e.target.value })} placeholder="z. B. Phil" /></label>
         <label className="field"><span>Kosten pro Mal <span className="opt">(optional)</span></span><input id="al-kosten" inputMode="decimal" value={kosten} onChange={(e) => { setKosten(e.target.value); setErr('') }} placeholder="z. B. 155" /></label>
@@ -532,9 +557,22 @@ function AufgabeForm({ start, frage, onSave, onCancel, onDelete }: { start: Allt
       </label>
       {a.foto && <button type="button" className="link-btn" onClick={() => setA({ ...a, foto: undefined })}>Foto entfernen</button>}
       <label className="field"><span>Notiz <span className="opt">(optional)</span></span><textarea rows={3} value={a.note ?? ''} onChange={(e) => setA({ ...a, note: e.target.value })} /></label>
+        </>
+      )}
       {err && <p className="form-error">{err}</p>}
       <FormButtons onCancel={onCancel} onDelete={onDelete} />
     </form>
+  )
+}
+
+/** „So geht’s“ – erst zwei Zeilen, auf Wunsch alles */
+function Anleitung({ text }: { text: string }) {
+  const [ganz, setGanz] = useState(false)
+  return (
+    <div className={`al-how${ganz ? ' ganz' : ''}`}>
+      <p><b>So geht’s:</b> {text}</p>
+      {!ganz && <button onClick={() => setGanz(true)}>Mehr lesen</button>}
+    </div>
   )
 }
 
@@ -578,7 +616,7 @@ export function BereichScreen() {
             <section className="sf-card al-sum">
               <small>{BEREICHE[b].label} kostet dich etwa</small>
               <b>{eur(Math.round(kostenJahr / 100) * 100)}<span> im Jahr</span></b>
-              <p>Grob geschätzt aus den Kosten deiner wiederkehrenden Aufgaben. Unter „Bearbeiten“ kannst du sie anpassen.</p>
+              <p>Grob geschätzt aus den Kosten deiner wiederkehrenden Aufgaben. Unter „Ändern“ kannst du sie anpassen.</p>
             </section>
           )}
           {offen.length > 0 ? (
@@ -588,7 +626,7 @@ export function BereichScreen() {
                   <AufgabeZeile a={a} open={open === a.id} onCheck={() => erledigen(a)} onOpen={() => setOpen(open === a.id ? null : a.id)} />
                   {open === a.id && (
                     <div className="al-more">
-                      {anleitung(a) && <p className="al-how"><b>So geht’s:</b> {anleitung(a)}</p>}
+                      {anleitung(a) && <Anleitung text={anleitung(a)!} />}
                       {a.note && <p className="al-note">{a.note}</p>}
                       {(a.kosten || a.foto) && (
                         <div className="al-extra">
@@ -596,10 +634,10 @@ export function BereichScreen() {
                           {a.kosten ? <span>Kosten: {eur(a.kosten)}{a.alle ? ` · ${alleText(a.alle)}` : ''}</span> : null}
                         </div>
                       )}
-                      <div className="al-actions">
-                        <button className="sf-btn" onClick={() => erledigen(a)}><Check size={17} /> Erledigt</button>
-                        <button className="sf-btn soft" onClick={() => fragKi(a)}><Sparkles size={17} /> Frag die KI</button>
-                        <button className="sf-btn soft" onClick={() => setEdit({ a })}>Bearbeiten</button>
+                      <div className="al-actions al-actions-sm">
+                        <button className="sf-btn" onClick={() => erledigen(a)}><Check size={15} /> Erledigt</button>
+                        <button className="sf-btn soft" onClick={() => fragKi(a)}><Sparkles size={15} /> KI fragen</button>
+                        <button className="sf-btn soft" onClick={() => setEdit({ a })}>Ändern</button>
                       </div>
                     </div>
                   )}

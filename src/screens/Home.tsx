@@ -15,7 +15,7 @@ import { Page } from './Screens'
 import { BackOnTrack } from '../components/BackOnTrack'
 import { PullRefresh } from '../components/PullRefresh'
 import { addDays, daysUntil, dueText, formatDate, todayISO } from '../data/templates'
-import { Camera, Hourglass, SlidersHorizontal, Receipt, Repeat, ScrollText } from 'lucide-react'
+import { Camera, Hourglass, SlidersHorizontal, Receipt, Repeat, ScrollText, Search } from 'lucide-react'
 import { startKarten, AUFGABE_KEY, type AlltagAufgabe, BELEG_KEY, eur, loadList, monatlich, useAlltagVersion, VERTRAG_KEY, type Beleg, type Vertrag } from '../data/alltag'
 import { useWidgets, type WidgetId } from '../data/widgets'
 import { KARTEN_ICON } from '../components/AlltagIcons'
@@ -133,8 +133,7 @@ const TOOLS = [
   { to: '/kontakte', label: 'Kontakte', icon: Contact },
   { to: '/familie', label: 'Familie', icon: Users },
   { to: '/alltag', label: 'Alltag', icon: Repeat },
-  { to: '/vertraege', label: 'Verträge', icon: ScrollText },
-  { to: '/steuer', label: 'Steuer', icon: Receipt },
+  { to: '/suche', label: 'Suche', icon: Search },
 ]
 
 /** Fortschritt im Papierkram-Assistenten (Adresse oder Name) */

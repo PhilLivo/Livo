@@ -1011,3 +1011,22 @@ a[href^="mailto:"] { overflow-wrap: anywhere; }
 .al-lightbox { position: fixed; inset: 0; z-index: 200; background: rgba(0,0,0,.85); display: grid; place-items: center; padding: 20px; border: 0; }
 .al-lightbox img { max-width: 100%; max-height: 100%; border-radius: 12px; }
 .saved-note.link { border: 0; background: none; cursor: pointer; width: 100%; justify-content: center; }
+
+[data-look="sanft"] .wg-tools { grid-template-columns: repeat(4, 1fr); padding: 14px 4px; }
+[data-look="sanft"] .wg-tools a { font-size: 12px; text-align: center; }
+[data-look="sanft"] .al-tipps { display: flex; align-items: center; gap: 10px; width: 100%; padding: 14px 16px; margin: 14px 0 0; font-size: 15px; font-weight: 600; color: var(--sf-ink); text-align: left; }
+[data-look="sanft"] .al-tipps > svg:first-child { color: var(--mint); flex: none; }
+[data-look="sanft"] .al-tipps span { flex: 1; }
+[data-look="sanft"] .al-tipps .chev { color: var(--sf-mut); opacity: .6; }
+[data-look="sanft"] .al-weitere { font-size: 13px; font-weight: 600; color: var(--sf-mut); margin: 16px 6px 8px; }
+[data-look="sanft"] .al-areas-leer { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 14px; }
+[data-look="sanft"] .sf-sec + .al-areas-leer { margin-top: 10px; }
+[data-look="sanft"] .al-areas-leer button { display: inline-flex; align-items: center; gap: 6px; padding: 9px 13px; border-radius: 99px; background: var(--sf-card); box-shadow: var(--sf-shadow, none); font-size: 14px; font-weight: 600; color: var(--sf-ink); }
+[data-look="sanft"] .al-areas-leer button svg { color: var(--mint); }
+[data-look="sanft"] .al-mehr { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; margin-top: 12px; padding: 11px 12px; border-radius: 12px; background: var(--sf-fill); font-size: 14.5px; font-weight: 600; color: var(--sf-ink); text-align: left; }
+[data-look="sanft"] .al-mehr small { flex-basis: 100%; font-size: 12.5px; font-weight: 400; color: var(--sf-mut); padding-left: 21px; }
+[data-look="sanft"] .al-how p { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+[data-look="sanft"] .al-how.ganz p { display: block; }
+[data-look="sanft"] .al-how button { font-size: 13.5px; font-weight: 600; color: var(--mint); margin-top: 3px; }
+[data-look="sanft"] .al-actions-sm { flex-wrap: nowrap; gap: 6px; }
+[data-look="sanft"] .al-actions-sm .sf-btn { flex: 1 1 0; min-width: 0; height: 36px; font-size: 13.5px; padding: 0 8px; gap: 5px; white-space: nowrap; }

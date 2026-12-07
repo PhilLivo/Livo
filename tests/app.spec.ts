@@ -94,7 +94,7 @@ test('Alle Hauptseiten öffnen ohne Fehler und ohne seitliches Scrollen', async 
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
     expect(overflow, `seitliches Scrollen auf „${tab}“`).toBeLessThanOrEqual(1)
   }
-  for (const tool of ['Scannen', 'Briefe', 'Finanzen', 'Rechner', 'Kontakte', 'Familie']) {
+  for (const tool of ['Scannen', 'Briefe', 'Finanzen', 'Rechner', 'Kontakte', 'Familie', 'Alltag', 'Suche']) {
     await goHome(page)
     await page.locator('.wg-tools a', { hasText: tool }).click()
     await expect(page.locator('h1').first()).toBeVisible()
@@ -200,15 +200,15 @@ test('Mein Alltag: Vorschlag anlegen, abhaken und es kommt wieder', async ({ pag
   // Erste Frage: was passt? Nur Auto auswählen – Kinder, Haustier, Arbeit werden ausgeblendet
   await page.getByRole('checkbox', { name: /Auto/ }).click()
   await page.getByRole('button', { name: 'Fertig' }).click()
-  await expect(page.locator('.al-areas .al-row', { hasText: 'Haustier' })).toHaveCount(0)
-  await expect(page.locator('.al-areas .al-row', { hasText: 'Auto' })).toHaveCount(1)
+  await expect(page.locator('.al-areas-leer button', { hasText: 'Haustier' })).toHaveCount(0)
+  await expect(page.locator('.al-areas-leer button', { hasText: 'Auto' })).toHaveCount(1)
   // Schnell eintragen per Satz
   await page.fill('#al-satz', 'TÜV läuft im März ab')
   await expect(page.locator('.al-quickadd-preview')).toContainText('TÜV / Hauptuntersuchung')
   await expect(page.locator('.al-quickadd-preview')).toContainText('alle 2 Jahre')
   await page.getByRole('button', { name: 'Eintragen', exact: true }).click()
   await expect(page.locator('.al-areas .al-row', { hasText: 'Auto' })).toContainText('März: TÜV')
-  await page.locator('.al-row', { hasText: 'Gesundheit' }).click()
+  await page.locator('.al-areas-leer button', { hasText: 'Gesundheit' }).click()
   await page.locator('.al-sugg', { hasText: 'Zahnarzt-Kontrolle' }).click()
   const in5 = new Date(Date.now() + 5 * 864e5)
   await page.fill('#al-due', in5.toISOString().slice(0, 10))
@@ -249,7 +249,7 @@ test('Verträge: Kosten pro Monat und Kündigungsbrief vorausgefüllt', async ({
   const errors = watchErrors(page)
   await onboard(page)
   await goHome(page)
-  await page.locator('.wg-tools a', { hasText: 'Verträge' }).click()
+  await page.locator('.wg-cat', { hasText: 'Verträge' }).click()
   await page.getByRole('button', { name: 'Handy' }).click()
   await page.fill('#al-name', 'Handyvertrag')
   await page.getByPlaceholder('z. B. Telekom').fill('Telekom')
@@ -267,7 +267,10 @@ test('Steuer-Belege: Beleg sammeln und Summe sehen', async ({ page }) => {
   const errors = watchErrors(page)
   await onboard(page)
   await goHome(page)
-  await page.locator('.wg-tools a', { hasText: 'Steuer' }).click()
+  await page.locator('.wg-tools a', { hasText: 'Alltag' }).click()
+  await page.getByRole('button', { name: 'Fertig' }).click()
+  await page.locator('.al-areas-leer button', { hasText: 'Geld & Steuer' }).click()
+  await page.locator('.al-row', { hasText: 'Steuer-Belege' }).click()
   await page.getByRole('button', { name: 'Ersten Beleg hinzufügen' }).click()
   await page.fill('#al-titel', 'Rechnung Maler')
   await page.fill('#al-betrag', '1.250,50')
