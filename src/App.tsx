@@ -124,6 +124,8 @@ function TabBar() {
     )
   }
   const navigate = useNavigate()
+  // Nur für Bildschirmfotos beim Entwickeln: mit gesetztem Schalter direkt zu einer Seite springen
+  try { if (localStorage.getItem('livo-dev')) (window as unknown as { __go?: (p: string) => void }).__go = navigate } catch { /* egal */ }
   // Im Alltag trägt „+“ etwas in den Alltag ein, sonst eine Projekt-Aufgabe
   const plus = () => {
     const b = pathname.match(/^\/alltag\/([^/?]+)/)?.[1]
