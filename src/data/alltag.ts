@@ -438,3 +438,40 @@ export function verstehe(text: string): Verstanden | null {
   }
   return { title, bereich, due: due ?? vorlage?.datum() ?? addDays(today, 14), alle, vorlage: vorlage?.id, sicher: !!due }
 }
+
+/** Kurzer Name für Vorschlags-Knöpfe: „Sommerreifen“ statt „Sommerreifen aufziehen“ */
+const KURZ: Record<string, string> = {
+  tuev: 'TÜV', 'kfz-versicherung': 'Kfz-Versicherung', inspektion: 'Inspektion', zahnreinigung: 'Zahnreinigung', checkup: 'Check-up',
+  haut: 'Hautkrebs-Vorsorge', 'u-untersuchung': 'U-Untersuchung', 'kinder-impfung': 'Impfungen', kindergeld: 'Kindergeld',
+  'kita-gebuehren': 'Kita-Gebühren', schuljahr: 'Schulsachen', tierarzt: 'Tierarzt', floh: 'Zeckenschutz', vl: 'Vermögenswirksame Leistungen', rente: 'Renteninformation',
+}
+export const kurzName = (v: Vorlage) => KURZ[v.id] ?? v.title.replace(/ (aufziehen|vergleichen|prüfen|abgeben|ablesen|testen|entlüften|planen|durchsehen)$/, '')
+
+/** Alles, was in den nächsten 12 Monaten ansteht – für die Liste „Demnächst“ */
+export interface Termin { key: string; title: string; date: string; to: string; bald: boolean }
+export function demnaechst(): Termin[] {
+  const bis = plusMonths(todayISO(), 12)
+  const out: Termin[] = []
+  for (const a of loadList<AlltagAufgabe>(AUFGABE_KEY)) {
+    if (a.done || !a.due || a.due > bis) continue
+    out.push({ key: a.id, title: a.title, date: a.due, to: `/alltag/${a.bereich}?a=${a.id}`, bald: daysUntil(a.due) <= 14 })
+  }
+  for (const a of loadList<Ausweis>(AUSWEIS_KEY)) {
+    const s = ausweisStatus(a)
+    if (a.ablauf > bis && s.ampel === 'ok') continue
+    out.push({ key: a.id, title: `${ausweisName(a)}${a.wer?.trim() ? ` (${a.wer.trim()})` : ''} ${s.ampel === 'weg' ? 'abgelaufen' : 'läuft ab'}`, date: a.ablauf < todayISO() ? todayISO() : a.ablauf, to: '/ausweise', bald: s.ampel !== 'ok' })
+  }
+  for (const v of loadList<Vertrag>(VERTRAG_KEY)) {
+    const k = kuendigenBis(v)
+    if (v.gekuendigt || !k || k < todayISO() || k > bis) continue
+    out.push({ key: v.id, title: `${v.name} kündigen bis`, date: k, to: '/vertraege', bald: daysUntil(k) <= 60 })
+  }
+  return out.sort((a, b) => a.date.localeCompare(b.date))
+}
+
+/** Anzahl der Einträge je Bereich (für die Kacheln) */
+export function anzahl(id: Bereichskarte) {
+  if (id === 'ausweise') return loadList<Ausweis>(AUSWEIS_KEY).length
+  if (id === 'vertraege') return loadList<Vertrag>(VERTRAG_KEY).filter((v) => !v.gekuendigt).length
+  return loadList<AlltagAufgabe>(AUFGABE_KEY).filter((a) => a.bereich === id && !a.done).length
+}

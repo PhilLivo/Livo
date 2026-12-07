@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react'
 import { Navigate, useNavigate, useParams } from 'react-router-dom'
 import {
-  ScrollText,
+  Lightbulb, ScrollText,
   Briefcase, Camera, Check, ChevronRight, Copy, Dumbbell, ExternalLink, FileSignature, Flame, Hammer, HandHeart, HeartPulse,
   IdCard, Plus, Receipt, Share2, Shield, Smartphone, Sparkles, Trash2, Truck, Tv, Wifi, Zap, type LucideIcon,
 } from 'lucide-react'
@@ -9,10 +9,10 @@ import { Page } from './Screens'
 import { KARTEN_ICON } from '../components/AlltagIcons'
 import { AufgabeZeile, useErledigen } from '../components/AlltagParts'
 import { useStore } from '../data/store'
-import { addDays, formatDate, todayISO } from '../data/templates'
+import { formatDate, todayISO } from '../data/templates'
 import { showToast } from '../components/Toast'
 import {
-  alleText, alltagKarten, AUFGABE_KEY, AUS_KEY, BEREICHE, FRAG_BEREICHE, isBereich, jahresKosten, saisonVorschlaege, verstehe, VORLAGEN, wannText, WIEDERHOLEN,
+  anzahl, demnaechst, kurzName, alleText, alltagKarten, AUFGABE_KEY, AUS_KEY, BEREICHE, FRAG_BEREICHE, isBereich, jahresKosten, saisonVorschlaege, verstehe, VORLAGEN, WIEDERHOLEN,
   type AlltagAufgabe, type Bereich, type Bereichskarte, type Vorlage,
   AUSWEIS_ARTEN, AUSWEIS_KEY, ausweisName, ausweisStatus, BELEG_ARTEN, BELEG_KEY, centToInput, eur, kuendigenBis, monatlich,
   parseEuro, useList, VERTRAG_ARTEN, VERTRAG_KEY, vertragStatus,
@@ -398,75 +398,85 @@ export function AlltagScreen() {
   const [aufgaben, save] = useList<AlltagAufgabe>(AUFGABE_KEY)
   const [aus, saveAus] = useList<Bereich>(AUS_KEY)
   useList(AUSWEIS_KEY); useList(VERTRAG_KEY) // neu zeichnen, wenn sich etwas ändert
-  const erledigen = useErledigen(aufgaben, save)
   const [gefragt, setGefragt] = useState(() => { try { return localStorage.getItem(AUS_KEY) !== null } catch { return true } })
   const [anpassen, setAnpassen] = useState(false)
   const [tipps, setTipps] = useState(false)
+  const [alle, setAlle] = useState(false)
   const karten = alltagKarten()
-  const order: Bereichskarte[] = ['auto', 'gesundheit', 'kinder', 'wohnung', 'geld', 'haustier', 'arbeit', 'ausweise', 'vertraege']
-  karten.sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id))
-  const bald = addDays(todayISO(), 60)
-  const naechste = aufgaben.filter((a) => !a.done && a.due <= bald).sort((x, y) => x.due.localeCompare(y.due)).slice(0, 3)
-  const dringend = karten.filter((k) => (k.id === 'ausweise' || k.id === 'vertraege') && k.ampel !== 'ok')
+  const order: Bereichskarte[] = ['auto', 'gesundheit', 'ausweise', 'kinder', 'wohnung', 'geld', 'vertraege', 'haustier', 'arbeit']
+  karten.sort((a, b) => (Number(a.leer && a.ampel === 'ok') - Number(b.leer && b.ampel === 'ok')) || order.indexOf(a.id) - order.indexOf(b.id))
+  const termine = demnaechst()
+  const sichtbar = alle ? termine : termine.slice(0, 6)
   const saison = saisonVorschlaege(aufgaben).slice(0, 3)
-  const voll = karten.filter((k) => !k.leer || k.ampel !== 'ok')
-  const leer = karten.filter((k) => !voll.includes(k))
   const monat = new Date().toLocaleDateString('de-DE', { month: 'long' })
   const add = (a: AlltagAufgabe) => { save([...aufgaben, a]); showToast(`In „${BEREICHE[a.bereich].label}“ eingetragen`) }
 
+  // Termine nach Monat gruppieren
+  const gruppen: { monat: string; list: typeof termine }[] = []
+  for (const t of sichtbar) {
+    const m = formatDate(t.date, t.date.slice(0, 4) === todayISO().slice(0, 4) ? { month: 'long' } : { month: 'long', year: 'numeric' })
+    if (gruppen.at(-1)?.monat === m) gruppen.at(-1)!.list.push(t)
+    else gruppen.push({ monat: m, list: [t] })
+  }
+
   return (
-    <Page title="Mein Alltag" subtitle="Alles, was immer wieder ansteht – Livo denkt für dich mit.">
+    <Page title="Mein Alltag">
       {(!gefragt || anpassen) && <PasstZuDir aus={gefragt ? aus : FRAG_BEREICHE} onDone={(l) => { saveAus(l); setGefragt(true); setAnpassen(false) }} />}
 
       <SchnellEintrag onAdd={add} />
 
-      {(naechste.length > 0 || dringend.length > 0) && (
+      {termine.length > 0 && (
         <>
-          <p className="sf-sec">Als Nächstes</p>
-          <div className="sf-card al-list">
-            {dringend.map((k) => <Row key={k.id} icon={KARTEN_ICON[k.id]} title={k.label} sub={k.sub} ampel={k.ampel} onClick={() => navigate(k.to)} />)}
-            {naechste.map((a) => <AufgabeZeile key={a.id} a={a} onCheck={() => erledigen(a)} onOpen={() => navigate(`/alltag/${a.bereich}?a=${a.id}`)} sub={BEREICHE[a.bereich].label + (a.alle ? ` · ${alleText(a.alle)}` : '')} />)}
-          </div>
-        </>
-      )}
-
-      {saison.length > 0 && !tipps && (
-        <button className="sf-card al-tipps" onClick={() => setTipps(true)}>
-          <Sparkles size={17} /><span>{saison.length} {saison.length === 1 ? 'Tipp' : 'Tipps'} für {monat}</span><ChevronRight size={17} className="chev" />
-        </button>
-      )}
-      {saison.length > 0 && tipps && (
-        <>
-          <p className="sf-sec">Passend zum {monat}<button onClick={() => setTipps(false)}>Ausblenden</button></p>
-          <div className="sf-card al-list">
-            {saison.map(({ b, v }) => (
-              <button key={v.id} className="al-row al-sugg" onClick={() => add({ id: uid(), bereich: b, title: v.title, due: v.datum(), alle: v.alle, vorlage: v.id, kosten: v.kosten })}>
-                <span className="al-sugg-plus"><Plus size={16} /></span>
-                <span className="al-row-txt"><b>{v.title}</b><small>{BEREICHE[b].label} · {wannText(v.datum())}{v.alle ? ` · ${alleText(v.alle)}` : ''}</small></span>
-              </button>
+          <p className="sf-sec">Demnächst</p>
+          <div className="sf-card al-termine">
+            {gruppen.map((g) => (
+              <div key={g.monat}>
+                <p className="al-monat">{g.monat}</p>
+                {g.list.map((t) => (
+                  <button key={t.key} className={`al-termin${t.bald ? ' bald' : ''}`} onClick={() => navigate(t.to)}>
+                    <i /><span>{t.title}</span><small>{t.date < todayISO() ? 'überfällig' : t.date === todayISO() ? 'heute' : `${Number(t.date.slice(8))}.`}</small>
+                  </button>
+                ))}
+              </div>
             ))}
+            {termine.length > 6 && <button className="al-mehr-termine" onClick={() => setAlle(!alle)}>{alle ? 'Weniger zeigen' : `Alle ${termine.length} zeigen`}</button>}
           </div>
         </>
       )}
 
       <p className="sf-sec">Bereiche{gefragt && !anpassen && <button onClick={() => setAnpassen(true)}>Anpassen</button>}</p>
-      {voll.length > 0 && (
-        <div className="sf-card al-list al-areas">
-          {voll.map((k) => <Row key={k.id} icon={KARTEN_ICON[k.id]} title={k.label} sub={k.sub} ampel={k.ampel} onClick={() => navigate(k.to)} />)}
-        </div>
+      <div className="al-grid">
+        {karten.map((k) => {
+          const Icon = KARTEN_ICON[k.id]
+          const n = anzahl(k.id)
+          const leer = k.leer && k.ampel === 'ok'
+          return (
+            <button key={k.id} className={`al-tile${leer ? ' leer' : ''}`} onClick={() => navigate(k.to)}>
+              <Icon size={22} />
+              <span>{k.label}</span>
+              {k.ampel !== 'ok' ? <b className="al-badge bald">!</b> : n > 0 ? <b className="al-badge">{n}</b> : null}
+            </button>
+          )
+        })}
+      </div>
+
+      {saison.length > 0 && !tipps && (
+        <button className="al-tipp" onClick={() => setTipps(true)}>
+          <Lightbulb size={15} /><span><b>Tipp für {monat}:</b> {saison[0].v.title}{saison.length > 1 ? ` +${saison.length - 1}` : ''}</span><ChevronRight size={15} />
+        </button>
       )}
-      {leer.length > 0 && (
+      {saison.length > 0 && tipps && (
         <>
-          {voll.length > 0 && <p className="al-weitere">Weitere Bereiche</p>}
-          <div className="al-areas-leer">
-            {leer.map((k) => {
-              const Icon = KARTEN_ICON[k.id]
-              return <button key={k.id} onClick={() => navigate(k.to)}><Icon size={16} /> {k.label}</button>
-            })}
+          <p className="sf-sec">Passend zum {monat}<button onClick={() => setTipps(false)}>Ausblenden</button></p>
+          <div className="al-chipwrap">
+            {saison.map(({ b, v }) => (
+              <button key={v.id} className="al-sugg" onClick={() => add({ id: uid(), bereich: b, title: v.title, due: v.datum(), alle: v.alle, vorlage: v.id, kosten: v.kosten })}>
+                <Plus size={15} /> {kurzName(v)}
+              </button>
+            ))}
           </div>
         </>
       )}
-      <p className="al-help center"><Sparkles size={14} /> Livo erinnert dich eine Woche vorher – wenn Erinnerungen eingeschaltet sind.</p>
     </Page>
   )
 }
@@ -506,8 +516,8 @@ function SchnellEintrag({ onAdd }: { onAdd: (a: AlltagAufgabe) => void }) {
   return (
     <form className="sf-card al-quickadd" onSubmit={(e) => { e.preventDefault(); submit() }}>
       <div className="al-quickadd-row">
-        <Sparkles size={18} />
-        <input id="al-satz" value={text} onChange={(e) => { setText(e.target.value); setBereich(null) }} placeholder="z. B. „TÜV läuft im März ab“" enterKeyHint="done" autoComplete="off" />
+        <span className="al-plus"><Plus size={16} strokeWidth={2.6} /></span>
+        <input id="al-satz" value={text} onChange={(e) => { setText(e.target.value); setBereich(null) }} placeholder="Neu, z. B. „TÜV im März“" enterKeyHint="done" autoComplete="off" aria-label="Neue Aufgabe als Satz eintragen" />
       </div>
       {v && b && (
         <div className="al-quickadd-preview">
@@ -606,19 +616,13 @@ export function BereichScreen() {
   const fragKi = (a: AlltagAufgabe) => navigate(`/assistent?q=${encodeURIComponent(`Wie gehe ich vor bei: ${a.title}? Bitte Schritt für Schritt, mit Kosten und was ich brauche.`)}`)
 
   return (
-    <Page title={BEREICHE[b].label} icon={<span className="sf-ico"><Icon size={20} /></span>}>
+    <Page title={BEREICHE[b].label} icon={<span className="sf-ico"><Icon size={20} /></span>}
+      subtitle={[offen.length === 1 ? '1 Aufgabe' : `${offen.length || 'Noch keine'} Aufgaben`, kostenJahr > 0 ? `etwa ${eur(Math.round(kostenJahr / 100) * 100)} im Jahr` : ''].filter(Boolean).join(' · ')}>
       {bild && <button className="al-lightbox" onClick={() => setBild(null)} aria-label="Foto schließen"><img src={bild} alt="" /></button>}
       {edit && <AufgabeForm key={edit.a.id} start={edit.a} frage={edit.frage} onSave={put} onCancel={() => setEdit(null)} onDelete={list.some((x) => x.id === edit.a.id) ? () => { remove(edit.a.id); setEdit(null) } : undefined} />}
 
       {!edit && (
         <>
-          {kostenJahr > 0 && (
-            <section className="sf-card al-sum">
-              <small>{BEREICHE[b].label} kostet dich etwa</small>
-              <b>{eur(Math.round(kostenJahr / 100) * 100)}<span> im Jahr</span></b>
-              <p>Grob geschätzt aus den Kosten deiner wiederkehrenden Aufgaben. Unter „Ändern“ kannst du sie anpassen.</p>
-            </section>
-          )}
           {offen.length > 0 ? (
             <div className="sf-card al-list">
               {offen.map((a) => (
@@ -645,23 +649,15 @@ export function BereichScreen() {
               ))}
             </div>
           ) : (
-            <Empty icon={Icon} title={`${BEREICHE[b].label}: alles im Blick`} text="Tippe unten auf alles, woran Livo dich erinnern soll. Wiederkehrendes legt Livo nach dem Abhaken automatisch neu an." />
+            <p className="al-leer">Tippe unten auf alles, woran Livo dich erinnern soll. Wiederkehrendes kommt nach dem Abhaken von selbst wieder.</p>
           )}
 
-          {fehlt.length > 0 && (
-            <>
-              <p className="sf-sec">{offen.length ? 'Fehlt noch?' : 'Vorschläge'}</p>
-              <div className="sf-card al-list">
-                {fehlt.map((v) => (
-                  <button key={v.id} className="al-row al-sugg" onClick={() => ausVorlage(v)}>
-                    <span className="al-sugg-plus"><Plus size={16} /></span>
-                    <span className="al-row-txt"><b>{v.title}</b><small>{alleText(v.alle) || 'einmalig'}</small></span>
-                  </button>
-                ))}
-              </div>
-            </>
-          )}
-          <button className="sf-btn soft al-add" onClick={() => setEdit({ a: { id: uid(), bereich: b, title: '', due: '' } })}><Plus size={18} /> Eigene Aufgabe</button>
+          <p className="sf-sec">Antippen zum Hinzufügen</p>
+          <div className="al-chipwrap">
+            {fehlt.map((v) => <button key={v.id} className="al-sugg" onClick={() => ausVorlage(v)}><Plus size={15} /> {kurzName(v)}</button>)}
+            <button className="al-sugg eigene" onClick={() => setEdit({ a: { id: uid(), bereich: b, title: '', due: '' } })}><Plus size={15} /> Eigene</button>
+          </div>
+          {offen.length > 0 && !open && <p className="al-hint">Tippe auf eine Aufgabe für „So geht’s“, Erledigt und KI.</p>}
 
           {b === 'geld' && (
             <div className="sf-card al-list">
