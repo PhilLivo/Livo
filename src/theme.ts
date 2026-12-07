@@ -60,9 +60,9 @@ export function saveBackground(bg: Background) {
 // ---------- Akzentfarbe ----------
 export type Accent = 'gruen' | 'blau' | 'pink' | 'schwarz'
 export const ACCENTS: { id: Accent; label: string; color: string }[] = [
-  { id: 'gruen', label: 'Grün', color: 'linear-gradient(135deg, #5ee6a8, #17845a)' },
-  { id: 'blau', label: 'Blau', color: 'linear-gradient(135deg, #7db8ff, #1d5fc4)' },
-  { id: 'pink', label: 'Pink', color: 'linear-gradient(135deg, #ff8fc0, #b8236a)' },
+  { id: 'gruen', label: 'Grün', color: 'linear-gradient(135deg, #6fa98a, #33765a)' },
+  { id: 'blau', label: 'Blau', color: 'linear-gradient(135deg, #8aa6cf, #42659a)' },
+  { id: 'pink', label: 'Pink', color: 'linear-gradient(135deg, #d495ab, #a1566f)' },
   { id: 'schwarz', label: 'Schwarz', color: 'linear-gradient(135deg, #5b625e, #000000)' },
 ]
 const ACCENT_KEY = 'livo-accent'

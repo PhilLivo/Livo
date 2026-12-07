@@ -31,10 +31,10 @@ export function celebrate() {
   const box = document.createElement('div')
   box.className = 'confetti'
   const accent = document.documentElement.getAttribute('data-accent')
-  const colors = accent === 'blau' ? ['#5aa2ff', '#2f7ff0', '#8ecbff', '#6c7dff', '#f2f5f3', '#f0c56a']
+  const colors = accent === 'blau' ? ['#8eaad6', '#4c72a8', '#b9cbe6', '#7f8fbf', '#f2f5f3', '#e8cf8f']
     : accent === 'schwarz' ? ['#ffffff', '#9aa29e', '#2a2e2c', '#d4d8d6', '#f0c56a', '#5b625e']
-    : accent === 'pink' ? ['#ff6fae', '#e0478b', '#ffb3d1', '#c77dff', '#f2f5f3', '#f0c56a']
-    : ['#3ddc97', '#22b573', '#9be15d', '#2ec4b6', '#f2f5f3', '#f0c56a']
+    : accent === 'pink' ? ['#dba0b4', '#b5627f', '#ecc6d3', '#a98bc4', '#f2f5f3', '#e8cf8f']
+    : ['#7cbf9d', '#3d8b67', '#a9d3bd', '#6aa9a0', '#f2f5f3', '#e8cf8f']
   for (let i = 0; i < 70; i++) {
     const s = document.createElement('i')
     const x = Math.random() * 100
