@@ -59,7 +59,7 @@ export function ProfileScreen() {
   return (
     <Page title="Profil">
       <Link to="/einstellungen/profil" className="wg wg-wide wg-focus wg-me">
-        <Avatar profile={profile} size={64} />
+        <Avatar profile={profile} size={50} />
         <span className="wg-me-txt">
           <b className="wg-title">{profile?.name}</b>
           <span>{[profile?.city, cloud.session?.user.email].filter(Boolean).join(' · ') || 'Foto und Wohnort ergänzen'}</span>
