@@ -589,7 +589,7 @@ html[data-look="sanft"] body :is(.page-head .icon-btn, .topbar .icon-btn, .nav-c
 
 /* Neuere iPhones verwischen einen Streifen unter der Uhrzeit, der höher ist als die Statusleiste.
    Darum beginnt der Inhalt erst darunter; der Streifen selbst ist deckend in Hintergrundfarbe. */
-html[data-look="sanft"] { --safe-top: calc(env(safe-area-inset-top, 0px) + 46px); }
+html[data-look="sanft"] { --safe-top: calc(env(safe-area-inset-top, 0px) + 10px); }
 
 /* ---------- Geld-Radar (folgt Akzentfarbe, hell und dunkel) ---------- */
 [data-look="sanft"] .card.radar-hero { display: block; padding: 20px 20px 18px; margin-bottom: 14px; color: var(--sf-ink); border: 0;
