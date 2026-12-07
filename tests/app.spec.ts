@@ -120,13 +120,13 @@ test('Geld-Radar zeigt eine Summe, wenn Fragen beantwortet sind', async ({ page 
   const errors = watchErrors(page)
   await onboard(page)
   await goHome(page)
-  await page.locator('.wg', { hasText: 'Geld-Radar' }).click()
+  await page.locator('.wg-kz a', { hasText: 'Geld-Radar' }).click()
   for (const q of ['Hast du Kinder', 'Wohnst du zur Miete', 'Einkommen eher knapp']) {
     await page.getByRole('group', { name: new RegExp(q) }).getByText('Ja').click()
   }
   await expect(page.locator('.radar-sum')).toContainText('€')
   await goHome(page)
-  await expect(page.locator('.wg', { hasText: 'Geld-Radar' })).toContainText('€')
+  await expect(page.locator('.wg-kz a', { hasText: 'Geld-Radar' })).toContainText('€')
   expect(errors).toEqual([])
 })
 
@@ -164,27 +164,28 @@ test('Startseite anpassen: lange drücken, Kacheln entfernen, hinzufügen und ve
   await onboard(page)
   await goHome(page)
   // Lange auf eine Kachel drücken öffnet den Bearbeiten-Modus (und nicht die Kachel)
-  const countdown = page.locator('.wg-slot[data-id=countdown]')
-  const box = (await countdown.boundingBox())!
+  const kz = page.locator('.wg-slot[data-id=kennzahlen]')
+  await kz.scrollIntoViewIfNeeded()
+  const box = (await kz.boundingBox())!
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
   await page.mouse.down(); await page.waitForTimeout(700); await page.mouse.up()
   await expect(page.locator('.wg-grid.editing')).toBeVisible()
   await expect(page.locator('.wg-hello')).toBeVisible()
-  await page.getByRole('button', { name: 'Geld-Radar entfernen' }).click()
+  await page.getByRole('button', { name: /Kennzahlen.* entfernen/ }).click()
   await page.getByRole('button', { name: 'Ausgaben hinzufügen' }).click()
-  // Ausgaben auf den Countdown ziehen: steht dann davor
+  // Ausgaben nach vorne ziehen: steht dann weit oben
   await page.locator('.wg-slot[data-id=ausgaben]').scrollIntoViewIfNeeded()
   const von = (await page.locator('.wg-slot[data-id=ausgaben]').boundingBox())!
-  const nach = (await page.locator('.wg-slot[data-id=countdown]').boundingBox())!
+  const nach = (await page.locator('.wg-slot[data-id=projekte]').boundingBox())!
   await page.mouse.move(von.x + 30, von.y + 30)
   await page.mouse.down(); await page.waitForTimeout(350) // kurz halten, dann ziehen
   await page.mouse.move(nach.x + 40, nach.y + 20, { steps: 8 })
   await page.mouse.up()
   await page.getByRole('button', { name: 'Fertig' }).click()
   await expect(page.locator('.wg-grid.editing')).toHaveCount(0)
-  await expect(page.locator('.wg', { hasText: 'Geld-Radar' })).toHaveCount(0)
+  await expect(page.locator('.wg-slot[data-id=kennzahlen]')).toHaveCount(0)
   const order = await page.locator('.wg-slot').evaluateAll((els) => els.map((e) => (e as HTMLElement).dataset.id))
-  // Ausgaben stand ganz am Ende und liegt jetzt weit vorne, beim Countdown
+  // Ausgaben stand ganz am Ende und liegt jetzt weit vorne
   expect(order.indexOf('ausgaben')).toBeLessThanOrEqual(2)
   await page.reload()
   await goHome(page)
@@ -193,7 +194,7 @@ test('Startseite anpassen: lange drücken, Kacheln entfernen, hinzufügen und ve
   await page.getByText('Kacheln anpassen').click()
   await page.getByRole('button', { name: 'Wie am Anfang' }).click()
   await expect(page.locator('.wg-slot[data-id=ausgaben]')).toHaveCount(0)
-  await expect(page.locator('.wg-slot[data-id=geld]')).toHaveCount(1)
+  await expect(page.locator('.wg-slot[data-id=kennzahlen]')).toHaveCount(1)
   await expect(page.getByRole('button', { name: 'Wie am Anfang' })).toHaveCount(0)
   expect(errors).toEqual([])
 })

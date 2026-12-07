@@ -7,7 +7,7 @@ import { ReminderPrompt, usePushEnabled } from '../components/Reminders'
 import { AssigneeChip } from '../components/People'
 import { useCloud } from '../data/cloud'
 import { useSheets } from '../components/Sheets'
-import { Bar, StatusPill } from '../components/ui'
+import { Avatar, Bar, StatusPill } from '../components/ui'
 import { LIFE_EVENTS, useStore, type LifeEventType, type Project, type Task, type TaskKind } from '../data/store'
 import { EventArt } from '../components/ProjectArt'
 import { useComplete } from '../components/motion'
@@ -16,7 +16,7 @@ import { BackOnTrack } from '../components/BackOnTrack'
 import { PullRefresh } from '../components/PullRefresh'
 import { addDays, daysUntil, dueText, formatDate, todayISO } from '../data/templates'
 import { Camera, Hourglass, LayoutGrid, SlidersHorizontal, Receipt, ScrollText, Search } from 'lucide-react'
-import { BELEG_KEY, eur, loadList, monatlich, useAlltagVersion, VERTRAG_KEY, type Beleg, type Vertrag } from '../data/alltag'
+import { BELEG_KEY, demnaechst, eur, loadList, monatlich, useAlltagVersion, VERTRAG_KEY, type Beleg, type Vertrag } from '../data/alltag'
 import { useWidgets, type WidgetId } from '../data/widgets'
 import { WidgetGrid } from '../components/WidgetGrid'
 import { AlltagHinweis, AlltagStart, AnsichtSeg } from '../components/AlltagParts'
@@ -157,6 +157,33 @@ function kurz(iso: string) {
   return { n: String(Math.round(n / 30.4)), u: 'Monate' }
 }
 
+/** Kopf der Startseite: Datum, Begrüßung, Profilbild */
+function Kopf({ name }: { name: string }) {
+  const { profile } = useStore()
+  return (
+    <div className="wg-top">
+      <div>
+        <span className="sf-eyebrow wg-date">{new Date().toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' })}</span>
+        <h1 className="wg-hello">{greeting()}{name ? `, ${name}` : ''}</h1>
+      </div>
+      {profile && <Link to="/profil" className="wg-top-av" aria-label="Profil"><Avatar profile={profile} size={38} /></Link>}
+    </div>
+  )
+}
+
+/** Ein Satz, wie es im Alltag steht */
+function AlltagSatz() {
+  const heute = todayISO()
+  const termine = demnaechst()
+  const spaet = termine.filter((t) => t.date < heute || (t.aufgabe && t.aufgabe.due < heute)).length
+  const naechst = termine.find((t) => t.date >= heute && !(t.aufgabe && t.aufgabe.due < heute))
+  const tage = naechst ? daysUntil(naechst.date) : 0
+  return <>
+    {spaet ? <><b>{spaet} {spaet === 1 ? 'Sache ist' : 'Sachen sind'} überfällig</b>.</> : <>Im Alltag ist <b>nichts überfällig</b>.</>}
+    {naechst && <> Als Nächstes: {naechst.title} {tage === 0 ? 'heute' : tage === 1 ? 'morgen' : `in ${tage} Tagen`}.</>}
+  </>
+}
+
 /** Startseite „Widgets“: Kachel-Raster mit großen Zahlen, die wichtigste Aufgabe oben */
 function SanftHome() {
   const { profile, projects, tasks, documents, expenses } = useStore()
@@ -179,8 +206,8 @@ function SanftHome() {
   if (ansicht === 'alltag') return (
     <div className="screen sf-home wg-home" {...wischen}>
       <PullRefresh />
-      <span className="sf-eyebrow wg-date">{new Date().toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' })}</span>
-      <h1 className="wg-hello">{greeting()}{firstName ? `, ${firstName}` : ''}</h1>
+      <Kopf name={firstName} />
+      <p className="wg-sum"><AlltagSatz /></p>
       {projects.length > 0 && <AnsichtSeg v={ansicht} set={setAnsicht} />}
       <AlltagStart />
       {!projects.length && (
@@ -206,6 +233,12 @@ function SanftHome() {
   const countdown = projects.filter((p) => (projectDays(p) ?? -1) >= 0).sort((x, y) => x.date!.localeCompare(y.date!))[0]
   const cp = countdown ?? focusProject(projects, tasks) ?? projects[0]
   const cpOpen = tasks.filter((t) => t.projectId === cp.id && t.status !== 'erledigt').length
+  const faellig = open.filter((t) => t.due && t.due <= today).length
+  const tage = countdown ? projectDays(countdown) : undefined
+  const projektSatz = <>
+    {faellig ? <><b>{faellig} {faellig === 1 ? 'Aufgabe ist' : 'Aufgaben sind'}</b> heute fällig.</> : <>Heute ist <b>nichts fällig</b>.</>}
+    {countdown && tage !== undefined && tage > 0 && <> Noch <b>{tage} {tage === 1 ? 'Tag' : 'Tage'}</b> bis „{countdown.title}“.</>}
+  </>
 
   const { a, stored } = readAntworten(projects)
   const radar = geldRadar(a)
@@ -226,6 +259,27 @@ function SanftHome() {
         <small className="wg-label">Alles erledigt</small>
         <b className="wg-title">Stark – nichts mehr offen!</b>
         <div className="wg-actions"><button className="wg-btn" onClick={() => openProject()}><Plus size={16} /> Neues Projekt</button></div>
+      </div>
+    ),
+    kennzahlen: (
+      <div className="wg wg-wide wg-kz">
+        <Link to={`/projekt/${cp.id}`}>
+          <small>{LIFE_EVENTS[cp.type].label}</small>
+          {countdown && (projectDays(countdown) ?? 0) > 0
+            ? <><b>{projectDays(countdown)}<span>{projectDays(countdown) === 1 ? 'Tag' : 'Tage'}</span></b><em>{formatDate(countdown.date!, { day: 'numeric', month: 'long' })}</em></>
+            : <><b>{cpOpen}<span>offen</span></b><em>{cpOpen === 1 ? 'Aufgabe' : 'Aufgaben'}</em></>}
+        </Link>
+        <Link to="/plan">
+          <small>Geschafft</small>
+          <b>{done}<span>/{tasks.length}</span></b>
+          <span className="wg-bar"><i style={{ width: `${tasks.length ? (done / tasks.length) * 100 : 0}%` }} /></span>
+        </Link>
+        <Link to="/leistungen">
+          <small>Geld-Radar</small>
+          {radar.hits.length
+            ? <><b>{euro(radar.sum).replace(/\s?€/, '')}<span>€</span></b><em>pro Jahr</em></>
+            : <><b>?</b><em>{stored ? 'ergänzen' : 'jetzt prüfen'}</em></>}
+        </Link>
       </div>
     ),
     countdown: (
@@ -334,8 +388,8 @@ function SanftHome() {
   return (
     <div className="screen sf-home wg-home" {...(bearbeiten ? {} : wischen)}>
       {!bearbeiten && <PullRefresh />}
-      <span className="sf-eyebrow wg-date">{new Date().toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' })}</span>
-      <h1 className="wg-hello">{greeting()}{firstName ? `, ${firstName}` : ''}</h1>
+      <Kopf name={firstName} />
+      <p className="wg-sum">{projektSatz}</p>
       <AnsichtSeg v={ansicht} set={(v) => { setBearbeiten(false); setAnsicht(v) }} />
       <AlltagHinweis />
       <BackOnTrack />

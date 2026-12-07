@@ -4,7 +4,7 @@ import { Minus, Plus, RotateCcw } from 'lucide-react'
 import { DEFAULT_WIDGETS, WIDGETS, type WidgetId } from '../data/widgets'
 import { showToast } from './Toast'
 
-const BREIT = new Set<WidgetId>(['aufgabe', 'naechstes', 'projekte', 'werkzeuge'])
+const BREIT = new Set<WidgetId>(['aufgabe', 'kennzahlen', 'naechstes', 'projekte', 'werkzeuge'])
 const HALTEN_MS = 500
 const label = (id: WidgetId) => WIDGETS.find((w) => w.id === id)?.label ?? id
 

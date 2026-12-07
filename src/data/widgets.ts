@@ -5,10 +5,11 @@
 import { useEffect, useState } from 'react'
 import { markSettingsChanged } from './settingsEvents'
 
-export type WidgetId = 'aufgabe' | 'countdown' | 'geld' | 'naechstes' | 'geschafft' | 'frist' | 'projekte' | 'werkzeuge' | 'dokumente' | 'ausgaben' | 'papierkram' | 'alltag' | 'vertraege' | 'steuer'
+export type WidgetId = 'aufgabe' | 'countdown' | 'geld' | 'naechstes' | 'geschafft' | 'frist' | 'projekte' | 'werkzeuge' | 'dokumente' | 'ausgaben' | 'papierkram' | 'alltag' | 'vertraege' | 'steuer' | 'kennzahlen'
 
 export const WIDGETS: { id: WidgetId; label: string; desc: string }[] = [
   { id: 'aufgabe', label: 'Wichtigste Aufgabe', desc: 'Große Kachel mit dem, was jetzt dran ist' },
+  { id: 'kennzahlen', label: 'Kennzahlen', desc: 'Countdown, Geschafft und Geld-Radar in einer Leiste' },
   { id: 'countdown', label: 'Countdown', desc: 'Tage bis zum nächsten großen Tag' },
   { id: 'geld', label: 'Geld-Radar', desc: 'Geld, das dir wahrscheinlich zusteht' },
   { id: 'naechstes', label: 'Als Nächstes', desc: 'Die nächsten 3 Aufgaben zum Abhaken' },
@@ -24,7 +25,12 @@ export const WIDGETS: { id: WidgetId; label: string; desc: string }[] = [
   { id: 'steuer', label: 'Steuer-Belege', desc: 'Was du dieses Jahr gesammelt hast' },
 ]
 
-export const DEFAULT_WIDGETS: WidgetId[] = ['aufgabe', 'countdown', 'geld', 'naechstes', 'geschafft', 'frist', 'projekte', 'werkzeuge']
+export const DEFAULT_WIDGETS: WidgetId[] = ['aufgabe', 'kennzahlen', 'naechstes', 'projekte', 'werkzeuge']
+/** Frühere Standard-Auswahl: wer sie nie geändert hat, bekommt die neue */
+const ALTE_STANDARDS = [
+  ['aufgabe', 'countdown', 'geld', 'naechstes', 'geschafft', 'frist', 'projekte', 'werkzeuge'],
+  ['aufgabe', 'countdown', 'geld', 'naechstes', 'geschafft', 'frist', 'alltag', 'projekte', 'werkzeuge'],
+].map((l) => l.join())
 
 export const WIDGET_KEY = 'livo-widgets'
 const EVENT = 'livo-widgets-changed'
@@ -39,6 +45,7 @@ export function loadWidgets(): WidgetId[] {
     const v = JSON.parse(localStorage.getItem(WIDGET_KEY) ?? 'null')
     if (isWidgetList(v)) {
       // „Mein Alltag“ hat jetzt eine eigene Ansicht auf der Startseite (Umschalter oben)
+      if (ALTE_STANDARDS.includes(v.join())) return DEFAULT_WIDGETS
       const list = [...new Set(v)].filter((x) => x !== 'alltag')
       return list
     }
