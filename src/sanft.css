@@ -1115,7 +1115,9 @@ a[href^="mailto:"] { overflow-wrap: anywhere; }
 [data-look="sanft"] .wg-grid.editing .wg-slot:nth-child(2n) { animation-delay: -.16s; }
 [data-look="sanft"] .wg-grid.editing .wg-slot.breit { animation-name: wg-wackeln-breit; }
 [data-look="sanft"] .wg-grid.editing .wg-slot > .wg { pointer-events: none; }
-[data-look="sanft"] .wg-grid.editing .wg-slot.zieht { touch-action: none; animation: none; transform: scale(1.04); z-index: 2; cursor: grabbing; }
+[data-look="sanft"] .wg-grid { position: relative; }
+[data-look="sanft"] .wg-grid.dragging .wg-slot { animation: none; }
+[data-look="sanft"] .wg-grid.editing .wg-slot.zieht { touch-action: none; animation: none; z-index: 5; cursor: grabbing; transition: none !important; will-change: transform; }
 [data-look="sanft"] .wg-grid.editing .wg-slot.zieht > .wg { box-shadow: 0 14px 34px rgba(0, 0, 0, .18); }
 @keyframes wg-wackeln { from { transform: rotate(-1.1deg); } to { transform: rotate(1.1deg); } }
 @keyframes wg-wackeln-breit { from { transform: rotate(-.45deg); } to { transform: rotate(.45deg); } }

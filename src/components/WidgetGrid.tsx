@@ -1,5 +1,5 @@
 /** Kacheln der Startseite – lange drücken zum Bearbeiten: verschieben, entfernen, hinzufügen */
-import { Fragment, useEffect, useRef, useState, type ReactNode } from 'react'
+import { Fragment, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { Minus, Plus } from 'lucide-react'
 import { WIDGETS, type WidgetId } from '../data/widgets'
 
@@ -17,6 +17,11 @@ export function WidgetGrid({ ids, tiles, save, edit, setEdit }: {
   const ziehtRef = useRef<WidgetId | null>(null)
   const gridRef = useRef<HTMLDivElement>(null)
   const [liste, setListe] = useState(ids)
+  const listeRef = useRef(ids)
+  listeRef.current = liste
+  // Ziehen: Startpunkt des Fingers, Startlage der Kachel, letzter Tausch (gegen Hin-und-her-Springen)
+  const drag = useRef<{ el: HTMLElement; px: number; py: number; ox: number; oy: number; lx: number; ly: number; x: number; y: number } | null>(null)
+  const vorher = useRef<Map<string, DOMRect> | null>(null)
   useEffect(() => { if (!zieht) setListe(ids) }, [ids, zieht])
 
   const stopp = () => { window.clearTimeout(timer.current); timer.current = undefined }
@@ -30,6 +35,33 @@ export function WidgetGrid({ ids, tiles, save, edit, setEdit }: {
     return () => el.removeEventListener('touchmove', block)
   }, [])
 
+  /** Gezogene Kachel genau unter den Finger setzen */
+  const folgen = () => {
+    const d = drag.current
+    if (!d) return
+    d.el.style.transform = `translate(${d.ox + d.x - d.px - d.el.offsetLeft}px, ${d.oy + d.y - d.py - d.el.offsetTop}px) scale(1.04)`
+  }
+
+  // Nach dem Umsortieren: andere Kacheln gleiten von der alten an die neue Stelle (statt zu springen)
+  useLayoutEffect(() => {
+    const alt = vorher.current
+    vorher.current = null
+    const grid = gridRef.current
+    if (!alt || !grid) { folgen(); return }
+    grid.querySelectorAll<HTMLElement>('.wg-slot').forEach((el) => {
+      const r = alt.get(el.dataset.id!)
+      if (!r || el.dataset.id === ziehtRef.current) return
+      const n = el.getBoundingClientRect()
+      const dx = r.left - n.left, dy = r.top - n.top
+      if (!dx && !dy) return
+      el.style.transition = 'none'
+      el.style.transform = `translate(${dx}px, ${dy}px)`
+      void el.offsetWidth // Lage sofort übernehmen, dann gleiten
+      requestAnimationFrame(() => { el.style.transition = 'transform .22s cubic-bezier(.2,.8,.2,1)'; el.style.transform = '' })
+    })
+    folgen()
+  }, [liste])
+
   const down = (id: WidgetId) => (e: React.PointerEvent) => {
     if ((e.target as HTMLElement).closest('.wg-x')) return
     start.current = { x: e.clientX, y: e.clientY }
@@ -39,11 +71,14 @@ export function WidgetGrid({ ids, tiles, save, edit, setEdit }: {
       // Kurz halten, dann ziehen – so bleibt Scrollen möglich
       const el = e.currentTarget as HTMLElement
       const pid = e.pointerId
+      const px = e.clientX, py = e.clientY
       timer.current = window.setTimeout(() => {
+        drag.current = { el, px, py, ox: el.offsetLeft, oy: el.offsetTop, lx: px, ly: py, x: px, y: py }
         ziehtRef.current = id; setZieht(id)
         try { el.setPointerCapture(pid) } catch { /* egal */ }
         navigator.vibrate?.(8)
-      }, 200)
+        folgen()
+      }, 180)
       return
     }
     timer.current = window.setTimeout(() => {
@@ -54,21 +89,47 @@ export function WidgetGrid({ ids, tiles, save, edit, setEdit }: {
   }
   const move = (e: React.PointerEvent) => {
     if (!start.current) return
-    if (!ziehtRef.current) {
+    const d = drag.current
+    const zieht = ziehtRef.current
+    if (!d || !zieht) {
       if (Math.hypot(e.clientX - start.current.x, e.clientY - start.current.y) > 8) stopp()
       return
     }
-    const zieht = ziehtRef.current
-    const ziel = (document.elementFromPoint(e.clientX, e.clientY) as HTMLElement | null)?.closest<HTMLElement>('.wg-slot')?.dataset.id as WidgetId | undefined
-    if (!ziel || ziel === zieht) return
-    const n = liste.filter((x) => x !== zieht)
-    n.splice(liste.indexOf(ziel), 0, zieht)
+    d.x = e.clientX; d.y = e.clientY
+    folgen()
+    // Erst nach etwas Bewegung seit dem letzten Tausch wieder tauschen
+    if (Math.hypot(d.x - d.lx, d.y - d.ly) < 24) return
+    const grid = gridRef.current!
+    const g = grid.getBoundingClientRect()
+    const x = d.x - g.left, y = d.y - g.top
+    let ziel: WidgetId | undefined
+    grid.querySelectorAll<HTMLElement>('.wg-slot').forEach((el) => {
+      if (el.dataset.id === zieht) return
+      if (x >= el.offsetLeft && x <= el.offsetLeft + el.offsetWidth && y >= el.offsetTop && y <= el.offsetTop + el.offsetHeight) ziel = el.dataset.id as WidgetId
+    })
+    if (!ziel) return
+    const l = listeRef.current
+    const n = l.filter((v) => v !== zieht)
+    n.splice(l.indexOf(ziel), 0, zieht)
+    // Lage aller Kacheln merken, damit sie nach dem Tausch hinübergleiten
+    vorher.current = new Map([...grid.querySelectorAll<HTMLElement>('.wg-slot')].map((el) => [el.dataset.id!, el.getBoundingClientRect()]))
+    d.lx = d.x; d.ly = d.y
     setListe(n)
   }
   const up = () => {
     stopp()
     start.current = null
-    if (ziehtRef.current) { ziehtRef.current = null; setZieht(null); if (liste.join() !== ids.join()) save(liste) }
+    const d = drag.current
+    if (d && ziehtRef.current) {
+      // Sanft an den neuen Platz zurückgleiten lassen
+      d.el.style.transition = 'transform .2s cubic-bezier(.2,.8,.2,1)'
+      d.el.style.transform = ''
+      const el = d.el
+      window.setTimeout(() => { el.style.transition = '' }, 220)
+      drag.current = null
+      ziehtRef.current = null; setZieht(null)
+      if (listeRef.current.join() !== ids.join()) save(listeRef.current)
+    }
   }
   // Nach dem langen Drücken und im Bearbeiten-Modus öffnet ein Tippen nichts
   const click = (e: React.MouseEvent) => {
@@ -86,7 +147,7 @@ export function WidgetGrid({ ids, tiles, save, edit, setEdit }: {
           <button className="wg-fertig" onClick={() => setEdit(false)}>Fertig</button>
         </div>
       )}
-      <div ref={gridRef} className={`wg-grid${edit ? ' editing' : ''}`}>
+      <div ref={gridRef} className={`wg-grid${edit ? ' editing' : ''}${zieht ? ' dragging' : ''}`}>
         {liste.map((id) => {
           const inhalt = tiles[id]
           if (!inhalt && !edit) return <Fragment key={id} />
