@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import {
-  BarChart3, Bell, Check, Crown, ChevronRight, Download, FileText, Info, Loader2, MessageSquareHeart, Shield, LogOut, Moon, ShieldCheck, Trash2, Users,
+  BarChart3, Bell, Check, Crown, FolderHeart, Pencil, ChevronRight, Download, FileText, Info, Loader2, MessageSquareHeart, Shield, LogOut, Moon, ShieldCheck, Trash2, Users,
 } from 'lucide-react'
 import { AccountCard, Page, ThemeSettings } from './Screens'
 import { ProfileFields } from './Onboarding'
@@ -58,24 +58,37 @@ export function ProfileScreen() {
 
   return (
     <Page title="Profil">
-          <Link to="/einstellungen/profil" className="card sf-profile">
-            <Avatar profile={profile} size={60} />
-            <span className="sf-profile-txt">
-              <strong>{profile?.name}</strong>
-              <small>{[profile?.city, cloud.session?.user.email].filter(Boolean).join(' · ') || 'Profil, Wohnort und Foto'}</small>
-            </span>
-            <ChevronRight size={18} className="chev" />
-          </Link>
-          <div className="card sf-stats">
-            <div><b>{projects.length}</b><small>{projects.length === 1 ? 'Projekt' : 'Projekte'}</small></div>
-            <div><b>{tasks.length - done}</b><small>offen</small></div>
-            <div><b>{done}</b><small>erledigt</small></div>
-          </div>
+      <Link to="/einstellungen/profil" className="wg wg-wide wg-focus wg-me">
+        <Avatar profile={profile} size={64} />
+        <span className="wg-me-txt">
+          <b className="wg-title">{profile?.name}</b>
+          <span>{[profile?.city, cloud.session?.user.email].filter(Boolean).join(' · ') || 'Foto und Wohnort ergänzen'}</span>
+        </span>
+        <span className="wg-me-edit" aria-label="Bearbeiten"><Pencil size={16} /></span>
+      </Link>
 
-      <Section title="Abo">
-        <Row to="/einstellungen/abo" icon={<Crown size={18} />} label="Livo Abo"
-          value={plan.isAdmin ? 'Admin' : plan.tier === 'free' ? 'Free' : plan.tier === 'plus' ? (plan.source === 'test' ? `Plus · ${plan.daysLeft} T.` : 'Plus') : 'Familie'} />
-      </Section>
+      <div className="wg-grid">
+        <Link to="/projekte" className="wg">
+          <small className="wg-label"><FolderHeart size={14} /> Projekte</small>
+          <b className="wg-num">{projects.length}</b>
+          <span className="wg-sub">{projects.length === 1 ? 'Lebensprojekt' : 'Lebensprojekte'}</span>
+        </Link>
+        <Link to="/plan" className="wg">
+          <small className="wg-label"><Check size={14} /> Geschafft</small>
+          <b className="wg-num">{done}<span className="wg-of">/{tasks.length}</span></b>
+          <span className="wg-bar"><i style={{ width: `${tasks.length ? (done / tasks.length) * 100 : 0}%` }} /></span>
+        </Link>
+        <Link to="/einstellungen/abo" className="wg">
+          <small className="wg-label"><Crown size={14} /> Abo</small>
+          <b className="wg-num sm">{plan.isAdmin ? 'Admin' : plan.tier === 'free' ? 'Free' : plan.tier === 'plus' ? 'Plus' : 'Familie'}</b>
+          <span className="wg-sub">{plan.tier === 'plus' && plan.source === 'test' ? `noch ${plan.daysLeft} Tage` : plan.tier === 'free' && !plan.isAdmin ? 'Mehr freischalten' : 'aktiv'}</span>
+        </Link>
+        <Link to="/einstellungen/erinnerungen" className="wg">
+          <small className="wg-label"><Bell size={14} /> Erinnerungen</small>
+          <b className="wg-num sm">{push.enabled ? `${push.times}×` : 'Aus'}</b>
+          <span className="wg-sub">{push.enabled ? 'am Tag' : 'Jetzt einschalten'}</span>
+        </Link>
+      </div>
 
       {plan.isAdmin && (
         <Section title="Admin">
@@ -83,14 +96,10 @@ export function ProfileScreen() {
         </Section>
       )}
 
-      {cloudEnabled && <Section title="Konto">
+      <Section title="Einstellungen">
         {cloudEnabled && <Row to="/einstellungen/konto" icon={<ShieldCheck size={18} />} tone="blue" label="Konto & Sicherheit"
           value={syncProblem ? 'Nicht gespeichert' : 'Gespeichert'} />}
         {cloudEnabled && <Row to="/familie" icon={<Users size={18} />} tone="orange" label="Familie & Teilen" value={sharedCount ? `${sharedCount} verbunden` : undefined} />}
-      </Section>}
-
-      <Section title="App">
-        <Row to="/einstellungen/erinnerungen" icon={<Bell size={18} />} tone="orange" label="Erinnerungen" value={push.enabled ? `${push.times}× am Tag` : 'Aus'} />
         <Row to="/einstellungen/darstellung" icon={<Moon size={18} />} tone="blue" label="Darstellung" value={THEME_LABEL[loadTheme()]} />
       </Section>
 

@@ -687,3 +687,12 @@ html[data-look="sanft"] { --safe-top: calc(env(safe-area-inset-top, 0px) + 46px)
 [data-look="sanft"] .wg-tools a { display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; color: var(--sf-ink); }
 [data-look="sanft"] .wg-tools a:active { opacity: .6; }
 [data-look="sanft"] .wg-home .sf-steps { margin-top: 12px; }
+
+/* ---------- Profil im Widget-Design ---------- */
+[data-look="sanft"] .wg-me { flex-direction: row; align-items: center; gap: 14px; margin-top: 4px; }
+[data-look="sanft"] .wg-me .avatar { flex: none; border-radius: 50%; background: color-mix(in srgb, var(--on-accent, #fff) 18%, transparent) !important; color: var(--on-accent, #fff) !important; font-weight: 800; box-shadow: 0 0 0 3px color-mix(in srgb, var(--on-accent, #fff) 22%, transparent) !important; }
+[data-look="sanft"] .wg-me-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+[data-look="sanft"] .wg-me-txt .wg-title { font-size: 22px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+[data-look="sanft"] .wg-me-txt span { margin-top: 3px; font-size: 14px; color: color-mix(in srgb, var(--on-accent, #fff) 70%, transparent); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+[data-look="sanft"] .wg-me-edit { flex: none; display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border-radius: 999px; font-size: 13px; font-weight: 700; background: color-mix(in srgb, var(--on-accent, #fff) 16%, transparent); color: var(--on-accent, #fff); }
+[data-look="sanft"] .wg-me + .wg-grid { margin-top: 12px; }
