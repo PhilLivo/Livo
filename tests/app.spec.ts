@@ -186,6 +186,12 @@ test('Startseite anpassen: lange drücken, Kacheln entfernen, hinzufügen und ve
   await page.reload()
   await goHome(page)
   await expect(page.locator('.wg', { hasText: 'Ausgaben' })).toBeVisible()
+  // „Wie am Anfang“ stellt die ursprünglichen Kacheln wieder her
+  await page.getByText('Kacheln anpassen').click()
+  await page.getByRole('button', { name: 'Wie am Anfang' }).click()
+  await expect(page.locator('.wg-slot[data-id=ausgaben]')).toHaveCount(0)
+  await expect(page.locator('.wg-slot[data-id=geld]')).toHaveCount(1)
+  await expect(page.getByRole('button', { name: 'Wie am Anfang' })).toHaveCount(0)
   expect(errors).toEqual([])
 })
 

@@ -1,7 +1,8 @@
 /** Kacheln der Startseite – lange drücken zum Bearbeiten: verschieben, entfernen, hinzufügen */
 import { Fragment, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
-import { Minus, Plus } from 'lucide-react'
-import { WIDGETS, type WidgetId } from '../data/widgets'
+import { Minus, Plus, RotateCcw } from 'lucide-react'
+import { DEFAULT_WIDGETS, WIDGETS, type WidgetId } from '../data/widgets'
+import { showToast } from './Toast'
 
 const BREIT = new Set<WidgetId>(['aufgabe', 'naechstes', 'projekte', 'werkzeuge'])
 const HALTEN_MS = 500
@@ -161,6 +162,13 @@ export function WidgetGrid({ ids, tiles, save, edit, setEdit }: {
           )
         })}
       </div>
+      {edit && ids.join() !== DEFAULT_WIDGETS.join() && (
+        <button className="wg-reset" onClick={() => {
+          const vorher = ids
+          save([...DEFAULT_WIDGETS])
+          showToast('Kacheln wie am Anfang', { label: 'Rückgängig', run: () => save(vorher) })
+        }}><RotateCcw size={15} /> Wie am Anfang</button>
+      )}
       {edit && versteckt.length > 0 && (
         <>
           <p className="sf-sec">Hinzufügen</p>
