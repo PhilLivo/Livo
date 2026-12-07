@@ -68,8 +68,19 @@ export function useSettingsSync(userId: string | undefined) {
       if (row && (!mine || Date.parse(row.updated_at) > Date.parse(mine))) apply(row.data, row.updated_at)
       else if (mine) await push()
     })()
-    const onChange = () => { clearTimeout(timer); timer = setTimeout(push, 1000) }
+    // Schnell hochladen: Auf dem iPhone geht eine Änderung sonst verloren, wenn die App direkt danach geschlossen wird.
+    let pending = false
+    const flush = () => { clearTimeout(timer); if (pending) { pending = false; void push() } }
+    const onChange = () => { pending = true; clearTimeout(timer); timer = setTimeout(flush, 250) }
+    const onHide = () => { if (document.visibilityState === 'hidden') flush() }
     window.addEventListener(SETTINGS_EVENT, onChange)
-    return () => { cancelled = true; clearTimeout(timer); window.removeEventListener(SETTINGS_EVENT, onChange) }
+    document.addEventListener('visibilitychange', onHide)
+    window.addEventListener('pagehide', flush)
+    return () => {
+      cancelled = true; clearTimeout(timer)
+      window.removeEventListener(SETTINGS_EVENT, onChange)
+      document.removeEventListener('visibilitychange', onHide)
+      window.removeEventListener('pagehide', flush)
+    }
   }, [userId])
 }
