@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import {
-  BarChart3, Bell, Check, Crown, FolderHeart, LayoutGrid, Pencil, ChevronRight, Download, FileText, Info, Loader2, MessageSquareHeart, Shield, LogOut, Moon, ShieldCheck, Trash2, Users,
+  BarChart3, Bell, Check, Crown, Palette, LayoutGrid, Pencil, ChevronRight, Download, Loader2, LogOut, ShieldCheck, Trash2, Users,
 } from 'lucide-react'
 import { AccountCard, Page, ThemeSettings } from './Screens'
 import { ProfileFields } from './Onboarding'
@@ -10,7 +10,8 @@ import { Avatar } from '../components/ui'
 import { cloudEnabled, useCloud } from '../data/cloud'
 import { useStore, type Profile } from '../data/store'
 import { loadPushSettings } from '../push'
-import { loadTheme } from '../theme'
+import { ACCENTS, loadAccent, loadTheme } from '../theme'
+import { loadWidgets } from '../data/widgets'
 import { usePlan } from '../data/plan'
 import { DatenschutzScreen, FeedbackScreen, ImpressumScreen } from './Legal'
 import { AdminScreen } from './Admin'
@@ -40,6 +41,17 @@ function Row({ to, onClick, icon, tone = 'green', label, value, danger }: {
   return to ? <Link to={to} className="set-row">{inner}</Link> : <button className="set-row" onClick={onClick}>{inner}</button>
 }
 
+/** Kachel im Profil: Symbol, Name und aktueller Stand */
+function Tile({ to, icon, label, value, warn }: { to: string; icon: ReactNode; label: string; value: string; warn?: boolean }) {
+  return (
+    <Link to={to} className="card pf-tile">
+      <span className="sf-ico sm">{icon}</span>
+      <b>{label}</b>
+      <small className={warn ? 'warn' : ''}>{value}</small>
+    </Link>
+  )
+}
+
 const THEME_LABEL = { auto: 'Automatisch', light: 'Hell', dark: 'Dunkel' }
 const version = () => new Date(__BUILD_ID__).toLocaleString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })
 
@@ -55,62 +67,42 @@ export function ProfileScreen() {
   const push = loadPushSettings()
   const sharedCount = cloud.family.members.length
   const syncProblem = cloud.status === 'error' || cloud.status === 'offline'
+  const tier = plan.isAdmin ? 'Admin' : plan.tier === 'free' ? 'Free' : plan.tier === 'plus' ? 'Plus' : 'Familie'
+  const since = profile?.createdAt ? new Date(profile.createdAt).toLocaleDateString('de-DE', { month: 'short', year: 'numeric' }) : ''
 
   return (
     <Page title="Profil">
-      <Link to="/einstellungen/profil" className="wg wg-wide wg-focus wg-me">
-        <Avatar profile={profile} size={50} />
-        <span className="wg-me-txt">
-          <b className="wg-title">{profile?.name}</b>
-          <span>{[profile?.city, cloud.session?.user.email].filter(Boolean).join(' · ') || 'Foto und Wohnort ergänzen'}</span>
-        </span>
-        <span className="wg-me-edit" aria-label="Bearbeiten"><Pencil size={16} /></span>
-      </Link>
-
-      <div className="wg-grid">
-        <Link to="/projekte" className="wg">
-          <small className="wg-label"><FolderHeart size={14} /> Projekte</small>
-          <b className="wg-num">{projects.length}</b>
-          <span className="wg-sub">{projects.length === 1 ? 'Lebensprojekt' : 'Lebensprojekte'}</span>
-        </Link>
-        <Link to="/plan" className="wg">
-          <small className="wg-label"><Check size={14} /> Geschafft</small>
-          <b className="wg-num">{done}<span className="wg-of">/{tasks.length}</span></b>
-          <span className="wg-bar"><i style={{ width: `${tasks.length ? (done / tasks.length) * 100 : 0}%` }} /></span>
-        </Link>
-        <Link to="/einstellungen/abo" className="wg">
-          <small className="wg-label"><Crown size={14} /> Abo</small>
-          <b className="wg-num sm">{plan.isAdmin ? 'Admin' : plan.tier === 'free' ? 'Free' : plan.tier === 'plus' ? 'Plus' : 'Familie'}</b>
-          <span className="wg-sub">{plan.tier === 'plus' && plan.source === 'test' ? `noch ${plan.daysLeft} Tage` : plan.tier === 'free' && !plan.isAdmin ? 'Mehr freischalten' : 'aktiv'}</span>
-        </Link>
-        <Link to="/einstellungen/erinnerungen" className="wg">
-          <small className="wg-label"><Bell size={14} /> Erinnerungen</small>
-          <b className="wg-num sm">{push.enabled ? `${push.times}×` : 'Aus'}</b>
-          <span className="wg-sub">{push.enabled ? 'am Tag' : 'Jetzt einschalten'}</span>
-        </Link>
+      <div className="pf-head">
+        <Link to="/einstellungen/profil" className="pf-av" aria-label="Profilbild ändern"><Avatar profile={profile} size={88} /></Link>
+        <h2 className="pf-name">{profile?.name}</h2>
+        <p className="pf-sub">{[profile?.city, since && `Mitglied seit ${since}`].filter(Boolean).join(' · ')}</p>
+        <Link to="/einstellungen/profil" className="pf-edit"><Pencil size={14} /> Profil bearbeiten</Link>
       </div>
 
-      {plan.isAdmin && (
-        <Section title="Admin">
-          <Row to="/einstellungen/admin" icon={<BarChart3 size={18} />} tone="blue" label="Statistik & Codes" />
-        </Section>
-      )}
+      <div className="card pf-stats">
+        <Link to="/projekte"><b>{projects.length}</b><small>{projects.length === 1 ? 'Projekt' : 'Projekte'}</small></Link>
+        <Link to="/plan"><b>{done}<span>/{tasks.length}</span></b><small>geschafft</small></Link>
+        <Link to="/einstellungen/abo"><b>{tier}</b><small>Abo</small></Link>
+      </div>
 
-      <Section title="Einstellungen">
-        {cloudEnabled && <Row to="/einstellungen/konto" icon={<ShieldCheck size={18} />} tone="blue" label="Konto & Sicherheit"
-          value={syncProblem ? 'Nicht gespeichert' : 'Gespeichert'} />}
-        {cloudEnabled && <Row to="/familie" icon={<Users size={18} />} tone="orange" label="Familie & Teilen" value={sharedCount ? `${sharedCount} verbunden` : undefined} />}
-        <Row to="/einstellungen/darstellung" icon={<Moon size={18} />} tone="blue" label="Darstellung" value={THEME_LABEL[loadTheme()]} />
-        <Row to="/startseite" icon={<LayoutGrid size={18} />} label="Startseite anpassen" />
-      </Section>
+      <div className="pf-grid">
+        <Tile to="/einstellungen/abo" icon={<Crown size={17} />} label={plan.tier === 'free' && !plan.isAdmin ? 'Livo Plus' : 'Livo Abo'}
+          value={plan.tier === 'free' && !plan.isAdmin ? 'Mehr freischalten' : plan.tier === 'plus' && plan.source === 'test' ? `${tier} · noch ${plan.daysLeft} Tage` : `${tier} · aktiv`} />
+        <Tile to="/einstellungen/erinnerungen" icon={<Bell size={17} />} label="Erinnerungen" value={push.enabled ? `${push.times}× am Tag` : 'Aus'} />
+        <Tile to="/einstellungen/darstellung" icon={<Palette size={17} />} label="Darstellung" value={`${THEME_LABEL[loadTheme()]} · ${ACCENTS.find((x) => x.id === loadAccent())?.label ?? ''}`} />
+        <Tile to="/startseite" icon={<LayoutGrid size={17} />} label="Startseite" value={`${loadWidgets().length} Kacheln`} />
+        {cloudEnabled && <Tile to="/familie" icon={<Users size={17} />} label="Familie" value={sharedCount ? `${sharedCount} verbunden` : 'Teilen'} />}
+        {cloudEnabled && <Tile to="/einstellungen/konto" icon={<ShieldCheck size={17} />} label="Konto" value={syncProblem ? 'Nicht gespeichert' : 'Gespeichert ✓'} warn={syncProblem} />}
+        {plan.isAdmin && <Tile to="/einstellungen/admin" icon={<BarChart3 size={17} />} label="Admin" value="Statistik & Codes" />}
+      </div>
 
-      <Section title="Daten & Info">
-        <Row to="/einstellungen/daten" icon={<Download size={18} />} label="Meine Daten" />
-        <Row to="/einstellungen/info" icon={<Info size={18} />} tone="blue" label="Über Livo" value={version().slice(0, 10)} />
-        <Row to="/einstellungen/feedback" icon={<MessageSquareHeart size={18} />} label="Feedback & Problem melden" />
-        <Row to="/einstellungen/datenschutz" icon={<Shield size={18} />} tone="blue" label="Datenschutz" />
-        <Row to="/einstellungen/impressum" icon={<FileText size={18} />} tone="blue" label="Impressum" />
-      </Section>
+      <nav className="pf-links" aria-label="Daten und Info">
+        <Link to="/einstellungen/daten">Meine Daten</Link>
+        <Link to="/einstellungen/feedback">Feedback</Link>
+        <Link to="/einstellungen/info">Über Livo</Link>
+        <Link to="/einstellungen/datenschutz">Datenschutz</Link>
+        <Link to="/einstellungen/impressum">Impressum</Link>
+      </nav>
 
       {cloudEnabled && cloud.session && (
         <Section>
