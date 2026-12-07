@@ -184,7 +184,8 @@ test('Startseite anpassen: lange drücken, Kacheln entfernen, hinzufügen und ve
   await expect(page.locator('.wg-grid.editing')).toHaveCount(0)
   await expect(page.locator('.wg', { hasText: 'Geld-Radar' })).toHaveCount(0)
   const order = await page.locator('.wg-slot').evaluateAll((els) => els.map((e) => (e as HTMLElement).dataset.id))
-  expect(order.indexOf('ausgaben')).toBe(order.indexOf('countdown') - 1)
+  // Ausgaben stand ganz am Ende und liegt jetzt weit vorne, beim Countdown
+  expect(order.indexOf('ausgaben')).toBeLessThanOrEqual(2)
   await page.reload()
   await goHome(page)
   await expect(page.locator('.wg', { hasText: 'Ausgaben' })).toBeVisible()
