@@ -1,3 +1,4 @@
+import { GeldRadarCard, VorausHint } from '../components/Proaktiv'
 import { useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { Coins, ChevronDown, Baby, Briefcase, ChevronRight, CalendarDays, FileText, Gem, Handshake, Home, FolderOpen, Users, FileSignature, Landmark, Plus, Sparkle, Wallet, Check, BookUser as Contact, Calculator, KeyRound, GraduationCap, Sunset, HeartHandshake, Flower2 } from 'lucide-react'
@@ -124,7 +125,7 @@ export function ProjectsScreen() {
    DESIGN „SANFT“: Startseite „Heute“
    ===================================================================== */
 const SF_MORE = [
-  { to: '/briefe', label: 'Musterbriefe', icon: FileSignature, tone: 'sf-i-blue' },
+  { to: '/briefe', label: 'Musterbriefe & Papierkram', icon: FileSignature, tone: 'sf-i-blue' },
   { to: '/finanzen', label: 'Finanzen', icon: Wallet, tone: 'sf-i-teal' },
   { to: '/rechner', label: 'Rechner', icon: Calculator, tone: 'sf-i-orange' },
   { to: '/kontakte', label: 'Kontakte & Anlaufstellen', icon: Contact, tone: 'sf-i-violet' },
@@ -206,6 +207,8 @@ function SanftHome() {
       {more.length > 0 && <div className="sf-card sf-list">{more.map((t) => <SanftTask key={t.id} t={t} />)}</div>}
 
       <FirstSteps />
+      <GeldRadarCard />
+      <VorausHint />
 
       {week.length > 0 && (
         <>

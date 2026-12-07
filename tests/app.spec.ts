@@ -113,3 +113,45 @@ test('Oben unter der Uhrzeit wird nichts verschwommen', async ({ page }) => {
   expect(strip.backdrop === '' || strip.backdrop === 'none').toBeTruthy()
   expect(strip.bg).not.toBe('rgba(0, 0, 0, 0)')
 })
+
+test('Geld-Radar zeigt eine Summe, wenn Fragen beantwortet sind', async ({ page }) => {
+  const errors = watchErrors(page)
+  await onboard(page)
+  await goHome(page)
+  await page.locator('.radar-card').click()
+  for (const q of ['Hast du Kinder', 'Wohnst du zur Miete', 'Einkommen eher knapp']) {
+    await page.getByRole('group', { name: new RegExp(q) }).getByText('Ja').click()
+  }
+  await expect(page.locator('.radar-sum')).toContainText('€')
+  await goHome(page)
+  await expect(page.locator('.radar-card')).toContainText('für dich gefunden')
+  expect(errors).toEqual([])
+})
+
+test('Livo denkt voraus: Schritt in den Plan übernehmen', async ({ page }) => {
+  const errors = watchErrors(page)
+  await onboard(page)
+  await goHome(page)
+  await page.locator('.sf-list .sf-row', { hasText: 'Mein Umzug' }).click()
+  const first = page.locator('.voraus-list li').first()
+  await expect(first).toBeVisible()
+  await first.locator('.voraus-add').click()
+  await expect(first).toHaveClass(/planned/)
+  await expect(page.locator('.sf-task, .task-title, h4', { hasText: 'Hausratversicherung' }).first()).toBeVisible()
+  expect(errors).toEqual([])
+})
+
+test('Papierkram: neue Adresse wird in die Nachricht übernommen', async ({ page }) => {
+  const errors = watchErrors(page)
+  await onboard(page)
+  await goHome(page)
+  await page.locator('.sf-list .sf-row', { hasText: 'Mein Umzug' }).click()
+  await page.getByText('Neue Adresse überall mitteilen').click()
+  await page.fill('#mt-alt', 'Alte Straße 1\n12345 Altstadt')
+  await page.fill('#mt-neu', 'Neue Straße 2\n54321 Neustadt')
+  await page.locator('.paper-head').first().click()
+  await expect(page.locator('.paper-preview')).toContainText('Neue Anschrift: Neue Straße 2, 54321 Neustadt')
+  await page.getByText('Als informiert markieren').click()
+  await expect(page.locator('.radar-sub')).toContainText('1 von 6')
+  expect(errors).toEqual([])
+})

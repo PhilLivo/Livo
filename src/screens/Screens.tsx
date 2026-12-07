@@ -1,3 +1,4 @@
+import { PapierkramCard, VorausTimeline } from '../components/Proaktiv'
 import { useEffect, useState, type ReactNode } from 'react'
 import { Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { FileText } from 'lucide-react'
@@ -392,6 +393,7 @@ function SanftProject({ p }: { p: import('../data/store').Project }) {
       <BackOnTrack projectId={p.id} />
       <SanftTaskGroups tasks={pt} />
       {pt.length > 0 && <div className="sf-tip-slim"><Tip id="projekt">Tippe auf eine Aufgabe für Details – bei Behördengängen auch, <strong>was du mitbringen musst</strong>.</Tip></div>}
+      <VorausTimeline p={p} />
 
       <h2 className="section-title small proj-tools-title">Werkzeuge</h2>
       <button className="card ai-cta" onClick={() => navigate(`/ki-plan/${p.id}`)}>
@@ -400,6 +402,7 @@ function SanftProject({ p }: { p: import('../data/store').Project }) {
         <ChevronRight size={20} />
       </button>
       <SituationCard project={p} />
+      {(p.type === 'umzug' || p.type === 'hochzeit') && <PapierkramCard art={p.type === 'umzug' ? 'adresse' : 'name'} />}
       <CalendarExport project={p} />
       {p.type === 'geburt' && (
         <button className="card row calc-cta" onClick={() => navigate('/rechner/elterngeld')}>

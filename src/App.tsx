@@ -47,6 +47,7 @@ const RechnerScreen = lazy(() => load.rechner().then((m) => ({ default: m.Rechne
 const ElterngeldScreen = lazy(() => load.rechner().then((m) => ({ default: m.ElterngeldScreen })))
 const LettersScreen = lazy(() => load.letters().then((m) => ({ default: m.LettersScreen })))
 const LeistungenScreen = lazy(() => import('./screens/Leistungen').then((m) => ({ default: m.LeistungenScreen })))
+const MitteilenScreen = lazy(() => import('./screens/Mitteilen').then((m) => ({ default: m.MitteilenScreen })))
 const SearchScreen = lazy(() => import('./screens/Search').then((m) => ({ default: m.SearchScreen })))
 const LetterScreen = lazy(() => load.letters().then((m) => ({ default: m.LetterScreen })))
 
@@ -187,6 +188,7 @@ function Gate() {
             <Route path="/briefe" element={<LettersScreen />} />
             <Route path="/suche" element={<SearchScreen />} />
             <Route path="/leistungen" element={<LeistungenScreen />} />
+            <Route path="/mitteilen/:art" element={<MitteilenScreen />} />
             <Route path="/briefe/:id" element={<LetterScreen />} />
             <Route path="/rechner/elterngeld" element={<ElterngeldScreen />} />
             <Route path="/einstellungen/abo" element={<AboScreen />} />

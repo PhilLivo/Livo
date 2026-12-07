@@ -141,7 +141,7 @@ interface Store extends State {
   saveContact: (c: Omit<Contact, 'id'> & { id?: string }) => void
   deleteContact: (id: string) => void
   addTask: (t: Omit<Task, 'id'>) => void
-  addTasks: (list: Omit<Task, 'id'>[]) => void
+  addTasks: (list: Omit<Task, 'id'>[]) => string[]
   addDocument: (d: Omit<SavedDocument, 'id' | 'createdAt'>) => SavedDocument
   deleteDocument: (id: string) => void
   updateTask: (id: string, patch: Partial<Task>) => void
@@ -227,7 +227,11 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       ...s, expenses: s.expenses.filter((e) => e.id !== id), tombstones: [...s.tombstones, ...tomb('expenses', [id])],
     })),
     addTask: (t) => mutate((s) => ({ ...s, tasks: [...s.tasks, { ...t, id: uid(), updatedAt: now() }] })),
-    addTasks: (list) => mutate((s) => ({ ...s, tasks: [...s.tasks, ...list.map((t) => ({ ...t, id: uid(), updatedAt: now() }))] })),
+    addTasks: (list) => {
+      const ids = list.map(() => uid())
+      mutate((s) => ({ ...s, tasks: [...s.tasks, ...list.map((t, i) => ({ ...t, id: ids[i], updatedAt: now() }))] }))
+      return ids
+    },
     addDocument: (d) => {
       const doc: SavedDocument = { ...d, id: uid(), createdAt: now(), updatedAt: now() }
       mutate((s) => ({ ...s, documents: [doc, ...s.documents] }))

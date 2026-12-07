@@ -563,3 +563,74 @@ html[data-look="sanft"] body :is(.page-head .icon-btn, .topbar .icon-btn, .nav-c
 /* Neuere iPhones verwischen einen Streifen unter der Uhrzeit, der höher ist als die Statusleiste.
    Darum beginnt der Inhalt erst darunter; der Streifen selbst ist deckend in Hintergrundfarbe. */
 html[data-look="sanft"] { --safe-top: calc(env(safe-area-inset-top, 0px) + 46px); }
+
+/* ---------- Geld-Radar ---------- */
+[data-look="sanft"] .card.radar-hero { display: block; padding: 20px 20px 18px; background: linear-gradient(150deg, #174a33, #0b2a1c) !important; color: #fff; border: 0; margin-bottom: 14px; }
+[data-look="sanft"] .radar-eyebrow { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: #8fe0b4; }
+[data-look="sanft"] .radar-lead { margin: 10px 0 0; font-size: 16px; line-height: 1.35; color: rgba(255,255,255,.88); }
+[data-look="sanft"] .radar-sum { margin: 2px 0 0; font-size: 40px; font-weight: 700; letter-spacing: -.03em; line-height: 1.1; }
+[data-look="sanft"] .radar-sum small { font-size: 16px; font-weight: 500; letter-spacing: 0; color: rgba(255,255,255,.75); }
+[data-look="sanft"] .radar-sub { margin: 8px 0 0; font-size: 14px; color: rgba(255,255,255,.75); }
+[data-look="sanft"] .money-amount { margin: 6px 0 2px; font-weight: 700; color: var(--mint); font-size: 15px; }
+[data-look="sanft"] .radar-card { position: relative; display: flex; flex-direction: column; gap: 2px; padding: 14px 44px 14px 16px; background: linear-gradient(150deg, #174a33, #0b2a1c); color: #fff; }
+[data-look="sanft"] .radar-card .radar-eyebrow { font-size: 11.5px; }
+[data-look="sanft"] .radar-line { font-size: 17px; line-height: 1.3; margin-top: 4px; }
+[data-look="sanft"] .radar-line b { font-weight: 700; color: #b5f0cf; }
+[data-look="sanft"] .radar-card small { font-size: 13px; color: rgba(255,255,255,.7); }
+[data-look="sanft"] .radar-card .chev { position: absolute; right: 14px; top: 50%; translate: 0 -50%; color: rgba(255,255,255,.6); }
+[data-look="sanft"] .radar-card.teaser { flex-direction: row; align-items: center; gap: 12px; background: var(--sf-card); color: var(--sf-ink); }
+[data-look="sanft"] .radar-card.teaser > span:not(.sf-ico) { display: flex; flex-direction: column; flex: 1; }
+[data-look="sanft"] .radar-card.teaser b { font-size: 16px; font-weight: 600; }
+[data-look="sanft"] .radar-card.teaser small { color: var(--sf-mut); }
+[data-look="sanft"] .radar-card.teaser .chev { color: var(--sf-check); }
+[data-look="sanft"] .radar-ico { background: color-mix(in srgb, #e0a100 16%, transparent); color: #c98c00; }
+
+/* ---------- Livo denkt voraus ---------- */
+[data-look="sanft"] .voraus { padding: 14px 16px 16px; margin-top: 8px; }
+[data-look="sanft"] .voraus-intro { display: flex; gap: 8px; align-items: flex-start; margin: 0 0 12px; font-size: 14px; color: var(--sf-mut); line-height: 1.35; }
+[data-look="sanft"] .voraus-intro svg { flex: none; margin-top: 1px; color: var(--mint); }
+[data-look="sanft"] .voraus-list { list-style: none; margin: 0; padding: 0; position: relative; }
+[data-look="sanft"] .voraus-list li { display: flex; gap: 12px; align-items: flex-start; position: relative; padding-bottom: 16px; }
+[data-look="sanft"] .voraus-list li:last-child { padding-bottom: 0; }
+[data-look="sanft"] .voraus-list li::before { content: ""; position: absolute; left: 5px; top: 16px; bottom: -2px; width: 2px; background: var(--sf-line); }
+[data-look="sanft"] .voraus-list li:last-child::before { display: none; }
+[data-look="sanft"] .voraus-dot { flex: none; width: 12px; height: 12px; margin-top: 4px; border-radius: 50%; border: 2px solid var(--sf-acc); background: var(--sf-card); position: relative; }
+[data-look="sanft"] .voraus-list li.planned .voraus-dot { background: var(--sf-acc); }
+[data-look="sanft"] .voraus-body { flex: 1; min-width: 0; }
+[data-look="sanft"] .voraus-body small { display: block; font-size: 12.5px; font-weight: 600; color: var(--mint); }
+[data-look="sanft"] .voraus-body b { display: block; font-size: 15.5px; font-weight: 600; margin-top: 1px; }
+[data-look="sanft"] .voraus-body p { margin: 3px 0 0; font-size: 13.5px; line-height: 1.4; color: var(--sf-mut); }
+[data-look="sanft"] .voraus-list li.planned .voraus-body b { color: var(--sf-mut); }
+[data-look="sanft"] .voraus-add, [data-look="sanft"] .voraus-ok { flex: none; width: 36px; height: 36px; border-radius: 11px; display: grid; place-items: center; background: var(--sf-acc-soft); color: var(--mint); }
+[data-look="sanft"] .voraus-ok { background: transparent; }
+[data-look="sanft"] .voraus-add:active { transform: scale(.94); }
+[data-look="sanft"] .voraus-more { display: block; margin: 12px auto 0; font-size: 14px; font-weight: 600; color: var(--mint); padding: 4px 10px; }
+[data-look="sanft"] .voraus-all { width: 100%; flex: none; margin-top: 12px; }
+[data-look="sanft"] .voraus-hint { display: flex; align-items: center; gap: 12px; padding: 12px 12px 12px 16px; }
+[data-look="sanft"] .voraus-hint > span:nth-child(2) { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+[data-look="sanft"] .voraus-hint small { font-size: 13px; color: var(--sf-mut); }
+[data-look="sanft"] .voraus-hint b { font-size: 16px; font-weight: 500; }
+
+/* ---------- Papierkram ---------- */
+[data-look="sanft"] .paper-bar { margin: 14px 0 0; background: rgba(255,255,255,.18); }
+[data-look="sanft"] .paper-bar i { background: #8fe0b4; }
+[data-look="sanft"] .card.paper-pick { display: block; padding: 4px 0; }
+[data-look="sanft"] .paper-pick-row { display: flex; align-items: center; gap: 12px; padding: 11px 16px; font-size: 15.5px; position: relative; }
+[data-look="sanft"] .paper-pick-row + .paper-pick-row::before, [data-look="sanft"] .paper-extra::before { content: ""; position: absolute; top: 0; left: 46px; right: 0; height: 1px; background: var(--sf-line); }
+[data-look="sanft"] .paper-pick-row input { width: 20px; height: 20px; accent-color: var(--sf-acc); flex: none; }
+[data-look="sanft"] .paper-extra { display: flex; gap: 8px; align-items: center; padding: 8px 10px 8px 16px; position: relative; }
+[data-look="sanft"] .paper-extra input { flex: 1; min-width: 0; border: 0; background: transparent; font: inherit; font-size: 15.5px; color: var(--sf-ink); padding: 6px 0; outline: none; }
+[data-look="sanft"] .paper-wait { margin: 6px 6px 0; }
+[data-look="sanft"] .paper-list { display: flex; flex-direction: column; gap: 10px; }
+[data-look="sanft"] .card.paper-item { display: block; padding: 0; margin: 0; }
+[data-look="sanft"] .paper-head { display: flex; align-items: center; gap: 12px; width: 100%; padding: 13px 16px; text-align: left; color: var(--sf-ink); }
+[data-look="sanft"] .paper-title { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+[data-look="sanft"] .paper-title b { font-size: 16px; font-weight: 600; }
+[data-look="sanft"] .paper-title small { font-size: 13px; color: var(--sf-mut); }
+[data-look="sanft"] .paper-item.sent .paper-title b { color: var(--sf-mut); }
+[data-look="sanft"] .paper-chev { color: var(--sf-mut); transition: transform .2s; flex: none; }
+[data-look="sanft"] .paper-chev.open { transform: rotate(180deg); }
+[data-look="sanft"] .paper-body { padding: 0 16px 14px; }
+[data-look="sanft"] .paper-hint { margin: 0 0 8px; font-size: 14px; }
+[data-look="sanft"] .paper-fields .field { margin-top: 8px; }
+[data-look="sanft"] .paper-preview { margin: 12px 0; font-size: 14px; }

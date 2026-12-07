@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { AlertTriangle, Check, ChevronRight, Copy, Printer, Share2 } from 'lucide-react'
+import { AlertTriangle, Check, ChevronRight, Copy, Mail, Printer, Share2 } from 'lucide-react'
 import { Page } from './Screens'
 import { LETTERS, type LetterTemplate, type LetterValues } from '../data/letters'
 import { useStore } from '../data/store'
@@ -26,6 +26,19 @@ export function LettersScreen() {
   return (
     <Page title="Musterbriefe">
       <p className="muted fam-intro">Fertige Vorlagen mit deinen Angaben. Du kannst sie kopieren, teilen oder als PDF speichern.</p>
+      <h2 className="section-title small">Livo erledigt den Papierkram</h2>
+      <div className="card set-group">
+        <Link to="/mitteilen/adresse" className="set-row">
+          <span className="set-icon tone-green"><Mail size={18} /></span>
+          <span className="set-label">Neue Adresse überall mitteilen<small className="set-sub">Einmal eintippen – Nachrichten für Bank, Versicherungen, Arbeitgeber …</small></span>
+          <ChevronRight size={18} className="set-chev" />
+        </Link>
+        <Link to="/mitteilen/name" className="set-row">
+          <span className="set-icon tone-green"><Mail size={18} /></span>
+          <span className="set-label">Neuen Namen überall mitteilen<small className="set-sub">Nach der Hochzeit – für alle Stellen auf einmal</small></span>
+          <ChevronRight size={18} className="set-chev" />
+        </Link>
+      </div>
       {fitting.length > 0 && (
         <>
           <h2 className="section-title small">Passend zu deinen Projekten</h2>
@@ -63,7 +76,7 @@ export function LetterScreen() {
   const navigate = useNavigate()
   const { profile } = useStore()
   const l = LETTERS.find((x) => x.id === id)
-  const [sender, setSender] = useState(() => read(SENDER_KEY, { name: profile?.name ?? '', address: '' }))
+  const [sender, setSender] = useState(() => read(SENDER_KEY, { name: profile?.name ?? '', address: read<{ neu?: string }>('livo-mitteilen-adresse', {}).neu ?? '' }))
   const [recipient, setRecipient] = useState(() => read(valuesKey(id ?? '') + '-to', ''))
   const [values, setValues] = useState<LetterValues>(() => ({ ...(l?.defaults?.() ?? {}), ...read<LetterValues>(valuesKey(id ?? ''), {}) }))
   const [copied, setCopied] = useState(false)
