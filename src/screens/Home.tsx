@@ -18,7 +18,8 @@ import { addDays, daysUntil, dueText, formatDate, todayISO } from '../data/templ
 import { Camera, Hourglass, SlidersHorizontal, Receipt, Repeat, ScrollText, Search } from 'lucide-react'
 import { BELEG_KEY, eur, loadList, monatlich, useAlltagVersion, VERTRAG_KEY, type Beleg, type Vertrag } from '../data/alltag'
 import { useWidgets, type WidgetId } from '../data/widgets'
-import { AlltagStart, alltagBaldDran } from '../components/AlltagParts'
+import { AlltagStart, AnsichtSeg } from '../components/AlltagParts'
+import { useAnsicht, useWischen } from '../data/ansicht'
 import { showToast } from '../components/Toast'
 import { letterForTask } from '../data/letters'
 import { EventIcon } from '../components/Icons'
@@ -131,7 +132,7 @@ const TOOLS = [
   { to: '/rechner', label: 'Rechner', icon: Calculator },
   { to: '/kontakte', label: 'Kontakte', icon: Contact },
   { to: '/familie', label: 'Familie', icon: Users },
-  { to: '/alltag', label: 'Alltag', icon: Repeat },
+  { to: '/vertraege', label: 'Verträge', icon: ScrollText },
   { to: '/suche', label: 'Suche', icon: Search },
 ]
 
@@ -155,24 +156,6 @@ function kurz(iso: string) {
   return { n: String(Math.round(n / 30.4)), u: 'Monate' }
 }
 
-const ANSICHT_KEY = 'livo-home-ansicht'
-function useAnsicht() {
-  const [v, setV] = useState<'projekte' | 'alltag'>(() => { try { return localStorage.getItem(ANSICHT_KEY) === 'alltag' ? 'alltag' : 'projekte' } catch { return 'projekte' } })
-  const set = (n: 'projekte' | 'alltag') => { setV(n); try { localStorage.setItem(ANSICHT_KEY, n) } catch { /* egal */ } }
-  return [v, set] as const
-}
-
-/** Umschalter oben auf „Heute“: Lebensprojekte oder Alltag – immer nur eins zu sehen */
-function HomeSeg({ v, set }: { v: 'projekte' | 'alltag'; set: (n: 'projekte' | 'alltag') => void }) {
-  const dot = v !== 'alltag' && alltagBaldDran()
-  return (
-    <div className="seg home-seg" role="tablist">
-      <button role="tab" aria-selected={v === 'projekte'} className={v === 'projekte' ? 'on' : ''} onClick={() => set('projekte')}>Lebensprojekte</button>
-      <button role="tab" aria-selected={v === 'alltag'} className={v === 'alltag' ? 'on' : ''} onClick={() => set('alltag')}>Alltag{dot && <i className="home-seg-dot" aria-label="bald etwas dran" />}</button>
-    </div>
-  )
-}
-
 /** Startseite „Widgets“: Kachel-Raster mit großen Zahlen, die wichtigste Aufgabe oben */
 function SanftHome() {
   const { profile, projects, tasks, documents, expenses } = useStore()
@@ -184,25 +167,26 @@ function SanftHome() {
   const firstName = profile?.name.split(' ')[0] ?? ''
   const firstOpen = useFirstSteps().open
   const [ansicht, setAnsicht] = useAnsicht()
+  const wischen = useWischen()
 
   if (ansicht === 'alltag') return (
-    <div className="screen sf-home wg-home">
+    <div className="screen sf-home wg-home" {...wischen}>
       <PullRefresh />
       <span className="sf-eyebrow wg-date">{new Date().toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' })}</span>
       <h1 className="wg-hello">{greeting()}{firstName ? `, ${firstName}` : ''}</h1>
-      <HomeSeg v={ansicht} set={setAnsicht} />
+      <AnsichtSeg v={ansicht} set={setAnsicht} />
       <AlltagStart />
     </div>
   )
 
   if (!projects.length) return (
-    <div className="screen sf-home">
+    <div className="screen sf-home" {...wischen}>
       <PullRefresh />
       <div className="sf-top">
         <span className="sf-eyebrow">{new Date().toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' })}</span>
       </div>
       <h1 className="sf-hello">{greeting()}{firstName ? `, ${firstName}` : ''}.<br /><span>Womit möchtest du starten?</span></h1>
-      <HomeSeg v={ansicht} set={setAnsicht} />
+      <AnsichtSeg v={ansicht} set={setAnsicht} />
       <button className="sf-card sf-hero" onClick={() => openProject()}>
         <div className="sf-hero-head">
           <span className="sf-ico"><Plus size={18} /></span>
@@ -213,6 +197,7 @@ function SanftHome() {
         {free.map(({ type }) => <button key={type} onClick={() => openProject(undefined, type)}><Plus size={14} /> {LIFE_EVENTS[type].label}</button>)}
         <button onClick={() => openProject(undefined)}><Plus size={14} /> Weitere</button>
       </div>
+      <button className="sf-card hs-neu hs-start-alltag" onClick={() => setAnsicht('alltag')}><Repeat size={16} /> Oder starte mit deinem Alltag<ChevronRight size={16} /></button>
       <FirstSteps />
       <SanftQuick />
     </div>
@@ -351,11 +336,11 @@ function SanftHome() {
   }
 
   return (
-    <div className="screen sf-home wg-home">
+    <div className="screen sf-home wg-home" {...wischen}>
       <PullRefresh />
       <span className="sf-eyebrow wg-date">{new Date().toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' })}</span>
       <h1 className="wg-hello">{greeting()}{firstName ? `, ${firstName}` : ''}</h1>
-      <HomeSeg v={ansicht} set={setAnsicht} />
+      <AnsichtSeg v={ansicht} set={setAnsicht} />
       <BackOnTrack />
 
       <div className="wg-grid">
@@ -364,7 +349,7 @@ function SanftHome() {
 
       <FirstSteps />
 
-      <Link to="/startseite" className="wg-edit"><SlidersHorizontal size={15} /> Startseite anpassen</Link>
+      <Link to="/startseite" className="wg-edit"><SlidersHorizontal size={15} /> Kacheln anpassen</Link>
 
       {!firstOpen && <ReminderPrompt onOpen={() => navigate('/einstellungen/erinnerungen')} />}
     </div>

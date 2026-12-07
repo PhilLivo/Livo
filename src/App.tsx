@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
-import { NavLink, Route, Routes, useLocation, useNavigationType } from 'react-router-dom'
+import { NavLink, Route, Routes, useLocation, useNavigate, useNavigationType } from 'react-router-dom'
+import { getAnsicht } from './data/ansicht'
 import { CalendarDays, Home as HomeIcon, Plus, Sparkles, User } from 'lucide-react'
 import Home, { ProjectsScreen } from './screens/Home'
 import { CalendarScreen, PlanScreen, ProjectScreen } from './screens/Screens'
@@ -122,7 +123,19 @@ function TabBar() {
       </NavLink>
     )
   }
-  const fab = <button className="lg-fab" onClick={() => { const m = pathname.match(/^\/projekt\/([^/?]+)/); openTask(undefined, m ? { projectId: m[1] } : undefined) }} aria-label="Aufgabe hinzufügen"><Plus size={28} strokeWidth={2.4} /></button>
+  const navigate = useNavigate()
+  // Im Alltag trägt „+“ etwas in den Alltag ein, sonst eine Projekt-Aufgabe
+  const plus = () => {
+    const b = pathname.match(/^\/alltag\/([^/?]+)/)?.[1]
+    if (pathname.startsWith('/alltag') || ((pathname === '/' || pathname === '/plan') && getAnsicht() === 'alltag')) {
+      if (pathname === '/alltag') { document.getElementById('al-satz')?.focus(); return }
+      navigate(b ? `/alltag?neu=1&b=${b}` : '/alltag?neu=1')
+      return
+    }
+    const m = pathname.match(/^\/projekt\/([^/?]+)/)
+    openTask(undefined, m ? { projectId: m[1] } : undefined)
+  }
+  const fab = <button className="lg-fab" onClick={plus} aria-label="Aufgabe hinzufügen"><Plus size={28} strokeWidth={2.4} /></button>
   return (
     <div className="lg-dock">
       <nav className="lg-bar" aria-label="Hauptnavigation">

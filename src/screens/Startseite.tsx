@@ -17,7 +17,7 @@ export function StartseiteScreen() {
 
   return (
     <Page title="Startseite anpassen">
-      <p className="muted fam-intro">Wähle, welche Kacheln du auf „Heute“ sehen willst, und bring sie in deine Reihenfolge.</p>
+      <p className="muted fam-intro">Wähle, welche Kacheln du auf „Heute“ unter <strong>Lebensprojekte</strong> sehen willst, und bring sie in deine Reihenfolge. Dein Alltag hat oben seine eigene Ansicht.</p>
 
       <h2 className="section-title small">Angezeigt</h2>
       <div className="card wg-edit-list">

@@ -1,8 +1,10 @@
 /** Bausteine für „Mein Alltag“, die auch Startseite und Plan nutzen */
+import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Check, ChevronRight, Plus, Repeat } from 'lucide-react'
-import { alltagKarten, anzahl, aufgabeErledigen, alleText, AUFGABE_KEY, BEREICHE, demnaechst, useList, VORLAGEN, wannText, type AlltagAufgabe } from '../data/alltag'
-import { addDays, daysUntil, formatDate, todayISO } from '../data/templates'
+import { alltagKarten, anzahl, aufgabeErledigen, alleText, AUFGABE_KEY, AUS_KEY, BEREICHE, demnaechst, FRAG_BEREICHE, useList, VORLAGEN, wannText, type AlltagAufgabe, type Bereich } from '../data/alltag'
+import { type Ansicht } from '../data/ansicht'
+import { daysUntil, formatDate, todayISO } from '../data/templates'
 import { showToast } from './Toast'
 import { KARTEN_ICON } from './AlltagIcons'
 
@@ -36,22 +38,6 @@ export function useAlltagBald(bis: string) {
   const [list, save] = useList<AlltagAufgabe>(AUFGABE_KEY)
   const bald = list.filter((a) => !a.done && a.due && a.due <= bis).sort((x, y) => x.due.localeCompare(y.due))
   return { list, save, bald }
-}
-
-/** Plan: Alltags-Aufgaben der nächsten 14 Tage */
-export function AlltagImPlan() {
-  const navigate = useNavigate()
-  const { list, save, bald } = useAlltagBald(addDays(todayISO(), 14))
-  const erledigen = useErledigen(list, save)
-  if (!bald.length) return null
-  return (
-    <section className="al-plan">
-      <p className="sf-sec">Mein Alltag<button onClick={() => navigate('/alltag')}>Alle</button></p>
-      <div className="sf-card al-list">
-        {bald.map((a) => <AufgabeZeile key={a.id} a={a} onCheck={() => erledigen(a)} onOpen={() => navigate(`/alltag/${a.bereich}?a=${a.id}`)} sub={BEREICHE[a.bereich].label + (a.alle ? ` · ${alleText(a.alle)}` : '')} />)}
-      </div>
-    </section>
-  )
 }
 
 /** Startseite: große Kachel, wenn eine Alltags-Aufgabe heute fällig oder überfällig ist */
@@ -93,6 +79,8 @@ export function AlltagStart() {
   const heute = erste?.aufgabe && erste.date <= todayISO() ? erste.aufgabe : undefined
   const rest = termine.filter((t) => t !== erste).slice(0, 4)
   const karten = alltagKarten()
+  const [, saveAus] = useList<Bereich>(AUS_KEY)
+  const [gefragt, setGefragt] = useState(() => { try { return localStorage.getItem(AUS_KEY) !== null } catch { return true } })
 
   let fokus = null
   if (heute) fokus = <AlltagFocus key={heute.id} a={heute} />
@@ -124,10 +112,11 @@ export function AlltagStart() {
 
   return (
     <div className="hs-alltag">
+      {!gefragt && <PasstZuDir aus={FRAG_BEREICHE} onDone={(l) => { saveAus(l); setGefragt(true) }} />}
       {fokus}
 
       {rest.length > 0 && <>
-        <p className="sf-sec">Demnächst<button onClick={() => navigate('/alltag')}>Alle</button></p>
+        <p className="sf-sec">Demnächst<button onClick={() => navigate('/alltag')}>Alle Termine</button></p>
         <div className="sf-card al-termine hs-termine">
           {rest.map((t) => (
             <button key={t.key} className={`al-termin${t.bald ? ' bald' : ''}`} onClick={() => navigate(t.to)}>
@@ -137,7 +126,7 @@ export function AlltagStart() {
         </div>
       </>}
 
-      <p className="sf-sec">Bereiche<button onClick={() => navigate('/alltag')}>Öffnen</button></p>
+      <p className="sf-sec">Bereiche<button onClick={() => navigate('/alltag?anpassen=1')}>Anpassen</button></p>
       <div className="al-grid hs-grid">
         {karten.map((k) => {
           const Icon = KARTEN_ICON[k.id]
@@ -153,7 +142,72 @@ export function AlltagStart() {
         })}
       </div>
 
-      <button className="hs-neu" onClick={() => navigate('/alltag')}><Plus size={16} /> Etwas Neues eintragen<ChevronRight size={16} /></button>
+      <button className="hs-neu" onClick={() => navigate('/alltag?neu=1')}><Plus size={16} /> Etwas Neues eintragen<ChevronRight size={16} /></button>
+    </div>
+  )
+}
+
+/** Umschalter oben auf „Heute“ und im „Plan“: Lebensprojekte oder Alltag – immer nur eins zu sehen */
+export function AnsichtSeg({ v, set }: { v: Ansicht; set: (n: Ansicht) => void }) {
+  const dot = v !== 'alltag' && alltagBaldDran()
+  return (
+    <div className="seg home-seg" role="tablist" aria-label="Ansicht">
+      <button role="tab" aria-selected={v === 'projekte'} className={v === 'projekte' ? 'on' : ''} onClick={() => set('projekte')}>Lebensprojekte</button>
+      <button role="tab" aria-selected={v === 'alltag'} className={v === 'alltag' ? 'on' : ''} onClick={() => set('alltag')}>Alltag{dot && <i className="home-seg-dot" aria-label="bald etwas dran" />}</button>
+    </div>
+  )
+}
+
+/** Welche Bereiche passen? (beim ersten Mal und über „Anpassen“) */
+export function PasstZuDir({ aus, onDone }: { aus: Bereich[]; onDone: (aus: Bereich[]) => void }) {
+  const [an, setAn] = useState<Set<Bereich>>(() => new Set(FRAG_BEREICHE.filter((b) => !aus.includes(b))))
+  const toggle = (b: Bereich) => { const n = new Set(an); if (n.has(b)) n.delete(b); else n.add(b); setAn(n) }
+  return (
+    <section className="sf-card al-form al-fit">
+      <h3>Was gehört zu deinem Alltag?</h3>
+      <p className="al-help">Dann zeigt Livo nur, was zu dir passt. Gesundheit, Wohnung und Geld sind immer dabei.</p>
+      <div className="al-chips">
+        {FRAG_BEREICHE.map((b) => {
+          const Icon = KARTEN_ICON[b]
+          return <button key={b} type="button" role="checkbox" aria-checked={an.has(b)} className={an.has(b) ? 'on' : ''} onClick={() => toggle(b)}><Icon size={15} /> {b === 'auto' ? 'Ich habe ein Auto' : b === 'kinder' ? 'Ich habe Kinder' : b === 'haustier' ? 'Ich habe ein Haustier' : 'Ich bin angestellt'}</button>
+        })}
+      </div>
+      <button className="btn" onClick={() => onDone(FRAG_BEREICHE.filter((b) => !an.has(b)))}>Fertig</button>
+    </section>
+  )
+}
+
+/** Plan, Ansicht „Alltag“: alle offenen Alltags-Aufgaben nach Monat */
+export function AlltagPlanListe({ erledigt }: { erledigt?: boolean }) {
+  const navigate = useNavigate()
+  const [list, save] = useList<AlltagAufgabe>(AUFGABE_KEY)
+  const erledigen = useErledigen(list, save)
+  const zeigen = erledigt
+    ? list.filter((a) => a.done).sort((x, y) => y.done!.localeCompare(x.done!))
+    : list.filter((a) => !a.done).sort((x, y) => x.due.localeCompare(y.due))
+  if (!zeigen.length) return (
+    <div className="sf-card hs-fokus hs-leer">
+      <b>{erledigt ? 'Noch nichts erledigt' : 'Noch nichts eingetragen'}</b>
+      <span>{erledigt ? 'Einmalige Alltags-Aufgaben, die du abhakst, sammeln sich hier. Wiederkehrende springen zum nächsten Termin.' : 'Tippe unten auf „+“ und schreib z. B. „Zahnarzt im März“.'}</span>
+    </div>
+  )
+  const gruppen: { titel: string; list: AlltagAufgabe[] }[] = []
+  for (const a of zeigen) {
+    const d = erledigt ? a.done! : a.due
+    const titel = !erledigt && d < todayISO() ? 'Überfällig' : formatDate(d, d.slice(0, 4) === todayISO().slice(0, 4) ? { month: 'long' } : { month: 'long', year: 'numeric' })
+    if (gruppen.at(-1)?.titel === titel) gruppen.at(-1)!.list.push(a)
+    else gruppen.push({ titel, list: [a] })
+  }
+  return (
+    <div className="al-planliste">
+      {gruppen.map((g) => (
+        <section key={g.titel}>
+          <p className={`sf-sec${g.titel === 'Überfällig' ? ' late' : ''}`}>{g.titel}</p>
+          <div className="sf-card al-list">
+            {g.list.map((a) => <AufgabeZeile key={a.id} a={a} onCheck={() => (erledigt ? save(list.map((x) => (x.id === a.id ? { ...x, done: undefined } : x))) : erledigen(a))} onOpen={() => navigate(`/alltag/${a.bereich}?a=${a.id}`)} sub={BEREICHE[a.bereich].label + (a.alle ? ` · ${alleText(a.alle)}` : '')} />)}
+          </div>
+        </section>
+      ))}
     </div>
   )
 }

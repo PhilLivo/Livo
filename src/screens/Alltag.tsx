@@ -1,19 +1,19 @@
 import { useState, type ReactNode } from 'react'
-import { Navigate, useNavigate, useParams } from 'react-router-dom'
+import { Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import {
-  Lightbulb, ScrollText,
+  Lightbulb, ScrollText, SlidersHorizontal,
   Briefcase, Camera, Check, ChevronRight, Copy, Dumbbell, ExternalLink, FileSignature, Flame, Hammer, HandHeart, HeartPulse,
   IdCard, Plus, Receipt, Share2, Shield, Smartphone, Sparkles, Trash2, Truck, Tv, Wifi, Zap, type LucideIcon,
 } from 'lucide-react'
 import { Page } from './Screens'
 import { KARTEN_ICON } from '../components/AlltagIcons'
-import { AufgabeZeile, useErledigen } from '../components/AlltagParts'
+import { AufgabeZeile, PasstZuDir, useErledigen } from '../components/AlltagParts'
 import { useStore } from '../data/store'
 import { formatDate, todayISO } from '../data/templates'
 import { showToast } from '../components/Toast'
 import {
-  anzahl, demnaechst, kurzName, alleText, alltagKarten, AUFGABE_KEY, AUS_KEY, BEREICHE, FRAG_BEREICHE, isBereich, jahresKosten, saisonVorschlaege, verstehe, VORLAGEN, WIEDERHOLEN,
-  type AlltagAufgabe, type Bereich, type Bereichskarte, type Vorlage,
+  demnaechst, kurzName, alleText, AUFGABE_KEY, AUS_KEY, BEREICHE, FRAG_BEREICHE, isBereich, jahresKosten, saisonVorschlaege, verstehe, VORLAGEN, WIEDERHOLEN,
+  type AlltagAufgabe, type Bereich, type Vorlage,
   AUSWEIS_ARTEN, AUSWEIS_KEY, ausweisName, ausweisStatus, BELEG_ARTEN, BELEG_KEY, centToInput, eur, kuendigenBis, monatlich,
   parseEuro, useList, VERTRAG_ARTEN, VERTRAG_KEY, vertragStatus,
   type Ampel, type Ausweis, type AusweisArt, type Beleg, type BelegArt, type Vertrag, type VertragArt,
@@ -395,25 +395,22 @@ export function SteuerScreen() {
 
 export function AlltagScreen() {
   const navigate = useNavigate()
+  const [params] = useSearchParams()
   const [aufgaben, save] = useList<AlltagAufgabe>(AUFGABE_KEY)
   const [aus, saveAus] = useList<Bereich>(AUS_KEY)
   useList(AUSWEIS_KEY); useList(VERTRAG_KEY) // neu zeichnen, wenn sich etwas ändert
   const [gefragt, setGefragt] = useState(() => { try { return localStorage.getItem(AUS_KEY) !== null } catch { return true } })
-  const [anpassen, setAnpassen] = useState(false)
+  const [anpassen, setAnpassen] = useState(params.has('anpassen'))
   const [tipps, setTipps] = useState(false)
-  const [alle, setAlle] = useState(false)
-  const karten = alltagKarten()
-  const order: Bereichskarte[] = ['auto', 'gesundheit', 'ausweise', 'kinder', 'wohnung', 'geld', 'vertraege', 'haustier', 'arbeit']
-  karten.sort((a, b) => (Number(a.leer && a.ampel === 'ok') - Number(b.leer && b.ampel === 'ok')) || order.indexOf(a.id) - order.indexOf(b.id))
   const termine = demnaechst()
-  const sichtbar = alle ? termine : termine.slice(0, 6)
   const saison = saisonVorschlaege(aufgaben).slice(0, 3)
   const monat = new Date().toLocaleDateString('de-DE', { month: 'long' })
   const add = (a: AlltagAufgabe) => { save([...aufgaben, a]); showToast(`In „${BEREICHE[a.bereich].label}“ eingetragen`) }
+  const neuIn = params.get('b')
 
   // Termine nach Monat gruppieren
   const gruppen: { monat: string; list: typeof termine }[] = []
-  for (const t of sichtbar) {
+  for (const t of termine) {
     const m = formatDate(t.date, t.date.slice(0, 4) === todayISO().slice(0, 4) ? { month: 'long' } : { month: 'long', year: 'numeric' })
     if (gruppen.at(-1)?.monat === m) gruppen.at(-1)!.list.push(t)
     else gruppen.push({ monat: m, list: [t] })
@@ -423,42 +420,7 @@ export function AlltagScreen() {
     <Page title="Mein Alltag">
       {(!gefragt || anpassen) && <PasstZuDir aus={gefragt ? aus : FRAG_BEREICHE} onDone={(l) => { saveAus(l); setGefragt(true); setAnpassen(false) }} />}
 
-      <SchnellEintrag onAdd={add} />
-
-      {termine.length > 0 && (
-        <>
-          <p className="sf-sec">Demnächst</p>
-          <div className="sf-card al-termine">
-            {gruppen.map((g) => (
-              <div key={g.monat}>
-                <p className="al-monat">{g.monat}</p>
-                {g.list.map((t) => (
-                  <button key={t.key} className={`al-termin${t.bald ? ' bald' : ''}`} onClick={() => navigate(t.to)}>
-                    <i /><span>{t.title}</span><small>{t.date < todayISO() ? 'überfällig' : t.date === todayISO() ? 'heute' : `${Number(t.date.slice(8))}.`}</small>
-                  </button>
-                ))}
-              </div>
-            ))}
-            {termine.length > 6 && <button className="al-mehr-termine" onClick={() => setAlle(!alle)}>{alle ? 'Weniger zeigen' : `Alle ${termine.length} zeigen`}</button>}
-          </div>
-        </>
-      )}
-
-      <p className="sf-sec">Bereiche{gefragt && !anpassen && <button onClick={() => setAnpassen(true)}>Anpassen</button>}</p>
-      <div className="al-grid">
-        {karten.map((k) => {
-          const Icon = KARTEN_ICON[k.id]
-          const n = anzahl(k.id)
-          const leer = k.leer && k.ampel === 'ok'
-          return (
-            <button key={k.id} className={`al-tile${leer ? ' leer' : ''}`} onClick={() => navigate(k.to)}>
-              <Icon size={22} />
-              <span>{k.label}</span>
-              {k.ampel !== 'ok' ? <b className="al-badge bald">!</b> : n > 0 ? <b className="al-badge">{n}</b> : null}
-            </button>
-          )
-        })}
-      </div>
+      <SchnellEintrag key={params.toString()} onAdd={add} fokus={params.has('neu')} start={neuIn && isBereich(neuIn) ? neuIn : null} />
 
       {saison.length > 0 && !tipps && (
         <button className="al-tipp" onClick={() => setTipps(true)}>
@@ -477,47 +439,46 @@ export function AlltagScreen() {
           </div>
         </>
       )}
+
+      <p className="sf-sec">Alle Termine</p>
+      {termine.length > 0 ? (
+        <div className="sf-card al-termine">
+          {gruppen.map((g) => (
+            <div key={g.monat}>
+              <p className="al-monat">{g.monat}</p>
+              {g.list.map((t) => (
+                <button key={t.key} className={`al-termin${t.bald ? ' bald' : ''}`} onClick={() => navigate(t.to)}>
+                  <i /><span>{t.title}</span><small>{t.date < todayISO() ? 'überfällig' : t.date === todayISO() ? 'heute' : `${Number(t.date.slice(8))}.`}</small>
+                </button>
+              ))}
+            </div>
+          ))}
+        </div>
+      ) : <p className="al-leer">Noch keine Termine. Schreib oben einfach, was ansteht – z. B. „Zahnarzt im März“.</p>}
+
+      {gefragt && !anpassen && <button className="wg-edit al-anpassen" onClick={() => { setAnpassen(true); window.scrollTo({ top: 0, behavior: 'smooth' }) }}><SlidersHorizontal size={15} /> Bereiche anpassen</button>}
     </Page>
   )
 }
 
-/** Beim ersten Öffnen: Welche Bereiche passen? */
-function PasstZuDir({ aus, onDone }: { aus: Bereich[]; onDone: (aus: Bereich[]) => void }) {
-  const [an, setAn] = useState<Set<Bereich>>(() => new Set(FRAG_BEREICHE.filter((b) => !aus.includes(b))))
-  const toggle = (b: Bereich) => { const n = new Set(an); if (n.has(b)) n.delete(b); else n.add(b); setAn(n) }
-  return (
-    <section className="sf-card al-form al-fit">
-      <h3>Was gehört zu deinem Alltag?</h3>
-      <p className="al-help">Dann zeigt Livo nur, was zu dir passt. Gesundheit, Wohnung und Geld sind immer dabei.</p>
-      <div className="al-chips">
-        {FRAG_BEREICHE.map((b) => {
-          const Icon = KARTEN_ICON[b]
-          return <button key={b} type="button" role="checkbox" aria-checked={an.has(b)} className={an.has(b) ? 'on' : ''} onClick={() => toggle(b)}><Icon size={15} /> {b === 'auto' ? 'Ich habe ein Auto' : b === 'kinder' ? 'Ich habe Kinder' : b === 'haustier' ? 'Ich habe ein Haustier' : 'Ich bin angestellt'}</button>
-        })}
-      </div>
-      <button className="btn" onClick={() => onDone(FRAG_BEREICHE.filter((b) => !an.has(b)))}>Fertig</button>
-    </section>
-  )
-}
-
 /** Satz eintippen – Livo erkennt Bereich, Datum und Wiederholung */
-function SchnellEintrag({ onAdd }: { onAdd: (a: AlltagAufgabe) => void }) {
+function SchnellEintrag({ onAdd, fokus, start }: { onAdd: (a: AlltagAufgabe) => void; fokus?: boolean; start?: Bereich | null }) {
   const [text, setText] = useState('')
-  const [bereich, setBereich] = useState<Bereich | null>(null)
+  const [bereich, setBereich] = useState<Bereich | null>(start ?? null)
   const v = verstehe(text)
   const b = bereich ?? v?.bereich
   const submit = () => {
     if (!v || !b) return
     const vorlage = VORLAGEN[b].find((x) => x.id === v.vorlage)
     onAdd({ id: uid(), bereich: b, title: v.title, due: v.due, alle: v.alle, vorlage: vorlage ? v.vorlage : undefined, kosten: vorlage?.kosten })
-    setText(''); setBereich(null)
+    setText(''); setBereich(start ?? null)
   }
   const labels = Object.fromEntries(Object.entries(BEREICHE).map(([k, x]) => [k, x.label])) as Record<Bereich, string>
   return (
     <form className="sf-card al-quickadd" onSubmit={(e) => { e.preventDefault(); submit() }}>
       <div className="al-quickadd-row">
         <span className="al-plus"><Plus size={16} strokeWidth={2.6} /></span>
-        <input id="al-satz" value={text} onChange={(e) => { setText(e.target.value); setBereich(null) }} placeholder="Neu, z. B. „TÜV im März“" enterKeyHint="done" autoComplete="off" aria-label="Neue Aufgabe als Satz eintragen" />
+        <input id="al-satz" autoFocus={fokus} value={text} onChange={(e) => { setText(e.target.value); setBereich(start ?? null) }} placeholder="Neu, z. B. „TÜV im März“" enterKeyHint="done" autoComplete="off" aria-label="Neue Aufgabe als Satz eintragen" />
       </div>
       {v && b && (
         <div className="al-quickadd-preview">

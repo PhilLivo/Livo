@@ -1,4 +1,5 @@
-import { AlltagImPlan, AufgabeZeile, useAlltagBald, useErledigen } from '../components/AlltagParts'
+import { AlltagPlanListe, AnsichtSeg, AufgabeZeile, useAlltagBald, useErledigen } from '../components/AlltagParts'
+import { useAnsicht, useWischen } from '../data/ansicht'
 import { BEREICHE, type AlltagAufgabe } from '../data/alltag'
 import { PapierkramCard, VorausTimeline } from '../components/Proaktiv'
 import { useEffect, useState, type ReactNode } from 'react'
@@ -97,27 +98,36 @@ export function PlanScreen() {
   const tab = (params.get('ansicht') as 'offen' | 'kalender' | 'erledigt' | null) ?? 'offen'
   const setTab = (t: 'offen' | 'kalender' | 'erledigt') => setParams(t === 'offen' ? {} : { ansicht: t }, { replace: true })
   const done = tasks.filter((t) => t.status === 'erledigt')
-  const openCount = tasks.length - done.length
+  const [ansicht, setAnsicht] = useAnsicht()
+  const wischen = useWischen()
+  const alltag = useAlltagBald('9999-12-31')
+  const alltagFertig = alltag.list.filter((a) => a.done).length
+  const istAlltag = ansicht === 'alltag'
+  const openCount = istAlltag ? alltag.bald.length : tasks.length - done.length
+  const doneCount = istAlltag ? alltagFertig : done.length
 
   return (
     <Page tab title="Plan" action={<button className="icon-btn head-action" onClick={() => navigate('/suche')} aria-label="Suchen"><Search size={20} /></button>}>
       <PullRefresh />
       <Tip id="plan">Mit der <strong>Lupe</strong> oben rechts findest du alles. Ziehst du ganz oben <strong>nach unten</strong>, lädt Livo die neuesten Daten.</Tip>
-      <div className="seg seg3">
+      <div {...wischen}>
+      <AnsichtSeg v={ansicht} set={setAnsicht} />
+      <div className="seg seg3 plan-tabs">
         <button className={tab === 'offen' ? 'on' : ''} onClick={() => setTab('offen')}>Offen ({openCount})</button>
         <button className={tab === 'kalender' ? 'on' : ''} onClick={() => setTab('kalender')}>Kalender</button>
-        <button className={tab === 'erledigt' ? 'on' : ''} onClick={() => setTab('erledigt')}>Erledigt ({done.length})</button>
+        <button className={tab === 'erledigt' ? 'on' : ''} onClick={() => setTab('erledigt')}>Erledigt ({doneCount})</button>
       </div>
-      {tab === 'kalender' ? <CalendarList /> : tab === 'offen' ? (
+      {tab === 'kalender' ? <CalendarList nur={ansicht} /> : istAlltag ? <AlltagPlanListe erledigt={tab === 'erledigt'} /> : tab === 'offen' ? (
         <>
           {openCount === 0 && <EmptyHint title={tasks.length ? 'Alles erledigt – stark!' : 'Noch keine Aufgaben'} text={tasks.length ? 'Gönn dir eine Pause. Neue Aufgaben kannst du jederzeit anlegen.' : 'Leg ein Lebensprojekt an oder erstelle deine erste Aufgabe.'} onAdd={() => openTask()} />}
           <BackOnTrack />
-          <WeekStrip tasks={tasks} /><AlltagImPlan /><SanftTaskGroups tasks={tasks} showProject byDay />
+          <WeekStrip tasks={tasks} /><SanftTaskGroups tasks={tasks} showProject byDay />
         </>
       ) : (
         done.length ? <div className="task-list">{done.map((t) => <TaskRow key={t.id} t={t} showProject />)}</div>
           : <EmptyState art="aufgaben" title="Noch nichts erledigt" text="Hake Aufgaben ab, dann sammeln sie sich hier – gut, um zu sehen, was du schon geschafft hast." />
       )}
+      </div>
     </Page>
   )
 }
@@ -126,8 +136,10 @@ const WEEKDAYS = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So']
 const isoOf = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 
 /** Monatskalender mit Punkten an Tagen mit Fristen; darunter die Aufgaben des gewählten Tages */
-function CalendarList() {
-  const { tasks, projects } = useStore()
+function CalendarList({ nur }: { nur: 'projekte' | 'alltag' }) {
+  const store = useStore()
+  const tasks = nur === 'alltag' ? [] : store.tasks
+  const projects = nur === 'alltag' ? [] : store.projects
   const { openTask } = useSheets()
   const navigate = useNavigate()
   const alltag = useAlltagBald('9999-12-31')
@@ -151,7 +163,7 @@ function CalendarList() {
   const list = byDay.get(selected) ?? []
   const ms = milestones.get(selected)
   const alltagAm = new Map<string, AlltagAufgabe[]>()
-  alltag.list.filter((a) => !a.done && a.due).forEach((a) => alltagAm.set(a.due, [...(alltagAm.get(a.due) ?? []), a]))
+  if (nur === 'alltag') alltag.list.filter((a) => !a.done && a.due).forEach((a) => alltagAm.set(a.due, [...(alltagAm.get(a.due) ?? []), a]))
   const alltagHeute = alltagAm.get(selected) ?? []
   const overdue = open.filter((t) => t.due! < today)
 
@@ -196,7 +208,7 @@ function CalendarList() {
           <div className="task-list">{overdue.map((t) => <TaskRow key={t.id} t={t} showProject />)}</div>
         </>
       )}
-      {open.length === 0 && <EmptyHint title="Keine Termine" text="Aufgaben mit Frist erscheinen hier im Kalender." onAdd={() => openTask()} />}
+ {open.length === 0 && nur === 'projekte' && <EmptyHint title="Keine Termine" text="Aufgaben mit Frist erscheinen hier im Kalender." onAdd={() => openTask()} />}
     </>
   )
 }
