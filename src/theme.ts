@@ -35,14 +35,16 @@ export function initTheme() {
 
 // ---------- Hintergrund ----------
 // Eigener Speicher-Schlüssel, damit alte Einstellungen aus dem früheren Design nicht ungewollt greifen
-export type Background = 'pur' | 'wald' | 'aurora'
+export type Background = 'pur' | 'wald' | 'aurora' | 'duene' | 'abend'
 export const BACKGROUNDS: { id: Background; label: string }[] = [
   { id: 'pur', label: 'Pur' },
   { id: 'wald', label: 'Wald' },
   { id: 'aurora', label: 'Aurora' },
+  { id: 'duene', label: 'Düne' },
+  { id: 'abend', label: 'Abend' },
 ]
 const BG_KEY = 'livo-hintergrund'
-export const isBackground = (v: unknown): v is Background => v === 'pur' || v === 'wald' || v === 'aurora'
+export const isBackground = (v: unknown): v is Background => v === 'pur' || v === 'wald' || v === 'aurora' || v === 'duene' || v === 'abend'
 
 export function loadBackground(): Background {
   try { const v = localStorage.getItem(BG_KEY); if (isBackground(v)) return v } catch { /* egal */ }

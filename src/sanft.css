@@ -929,3 +929,13 @@ html[data-look="sanft"] { --safe-top: calc(env(safe-area-inset-top, 0px) + 10px)
 .accent-picks { gap: 2px; }
 .accent-pick { min-width: 0; font-size: 12.5px; }
 .accent-dot { width: 46px; height: 46px; }
+
+/* Hintergründe Düne (warmer Sand) und Abend (Sonnenuntergang) */
+[data-look="sanft"] { --sf-wall-duene: radial-gradient(85% 50% at 100% 0%, rgba(240, 170, 120, .26), transparent 70%), radial-gradient(80% 50% at 0% 100%, rgba(200, 140, 100, .16), transparent 70%), #f6f1ea; --sf-wall-abend: radial-gradient(90% 50% at 85% 0%, rgba(245, 150, 140, .26), transparent 70%), radial-gradient(70% 40% at 0% 30%, rgba(250, 190, 130, .18), transparent 70%), radial-gradient(90% 50% at 50% 100%, rgba(150, 130, 220, .2), transparent 70%), #f4f1f5; }
+[data-look="sanft"][data-theme="dark"] { --sf-wall-duene: radial-gradient(85% 50% at 100% 0%, rgba(220, 140, 90, .22), transparent 70%), radial-gradient(80% 50% at 0% 100%, rgba(170, 110, 70, .16), transparent 70%), #0a0705; --sf-wall-abend: radial-gradient(90% 50% at 85% 0%, rgba(220, 100, 110, .26), transparent 70%), radial-gradient(70% 40% at 0% 30%, rgba(230, 150, 90, .14), transparent 70%), radial-gradient(90% 50% at 50% 100%, rgba(110, 90, 200, .26), transparent 70%), #07050b; }
+@media (prefers-color-scheme: dark) { [data-look="sanft"]:not([data-theme="light"]) { --sf-wall-duene: radial-gradient(85% 50% at 100% 0%, rgba(220, 140, 90, .22), transparent 70%), radial-gradient(80% 50% at 0% 100%, rgba(170, 110, 70, .16), transparent 70%), #0a0705; --sf-wall-abend: radial-gradient(90% 50% at 85% 0%, rgba(220, 100, 110, .26), transparent 70%), radial-gradient(70% 40% at 0% 30%, rgba(230, 150, 90, .14), transparent 70%), radial-gradient(90% 50% at 50% 100%, rgba(110, 90, 200, .26), transparent 70%), #07050b; } }
+html[data-look="sanft"][data-bg="duene"] .app::before, [data-look="sanft"] .bg-tile[data-bg="duene"] { background: var(--sf-wall-duene) !important; }
+html[data-look="sanft"][data-bg="abend"] .app::before, [data-look="sanft"] .bg-tile[data-bg="abend"] { background: var(--sf-wall-abend) !important; }
+html[data-look="sanft"]:is([data-bg="duene"], [data-bg="abend"]) body { background: transparent !important; }
+html[data-look="sanft"][data-bg="duene"] body::before { background: var(--sf-wall-duene); background-size: 100vw 100vh; background-position: top left; }
+html[data-look="sanft"][data-bg="abend"] body::before { background: var(--sf-wall-abend); background-size: 100vw 100vh; background-position: top left; }

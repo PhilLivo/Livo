@@ -60,7 +60,7 @@
         if (a && a !== 'gruen') r.setAttribute('data-accent', a)
         var b = localStorage.getItem('livo-hintergrund')
         r.setAttribute('data-look', 'sanft')
-        r.setAttribute('data-bg', b === 'wald' || b === 'aurora' ? b : 'pur')
+        r.setAttribute('data-bg', /^(wald|aurora|duene|abend)$/.test(b) ? b : 'pur')
         var dk = t === 'dark' || (t !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches)
         document.querySelector('meta[name="theme-color"]').setAttribute('content', dk ? '#000000' : '#f2f2f6')
       } catch (e) {}
