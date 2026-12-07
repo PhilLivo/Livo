@@ -27,6 +27,7 @@ export function DatenschutzContent() {
           <li><strong>Konto:</strong> E-Mail-Adresse und Passwort (nur verschlüsselt gespeichert).</li>
           <li><strong>Profil:</strong> Name, optional Wohnort und Profilbild.</li>
           <li><strong>Deine Inhalte:</strong> Lebensprojekte, Aufgaben, Fristen, Notizen, Finanzen, Kontakte, erklärte Briefe (Zusammenfassung und kleines Vorschaubild, nicht das Original) und Angaben zu deiner Situation.</li>
+          <li><strong>Ausweise, Verträge und Steuer-Belege:</strong> Art und Ablaufdatum deiner Ausweise (keine Ausweisnummern), deine Verträge mit Anbieter, Kosten, Laufzeit und – falls du sie einträgst – Vertragsnummer sowie Steuer-Belege mit Betrag, Datum und einem verkleinerten Foto, wenn du eins hinzufügst.</li>
           <li><strong>Gemeinsame Projekte:</strong> Wenn du ein Projekt teilst, sehen die eingeladenen Personen dieses Projekt und deinen Namen.</li>
           <li><strong>Technische Daten:</strong> Beim Aufruf der App verarbeitet unser Hoster automatisch IP-Adresse, Zeitpunkt und Browser-Angaben, damit die App sicher ausgeliefert werden kann.</li>
         </ul>
@@ -34,11 +35,11 @@ export function DatenschutzContent() {
       </S>
 
       <S title="4. Besonders sensible Angaben">
-        <p>Bei manchen Lebensereignissen trägst du vielleicht Gesundheitsdaten ein, z. B. eine Schwangerschaft, oder Briefe enthalten solche Angaben. Diese verarbeitet Livo nur mit deiner ausdrücklichen Einwilligung (Art. 9 Abs. 2 lit. a DSGVO), die du bei der Registrierung gibst. Du kannst sie jederzeit widerrufen, indem du die Angaben löschst oder dein Konto löschst.</p>
+        <p>Bei manchen Lebensereignissen trägst du vielleicht Gesundheitsdaten ein, z. B. eine Schwangerschaft, oder Briefe und Steuer-Belege (z. B. Arztrechnungen) enthalten solche Angaben. Diese verarbeitet Livo nur mit deiner ausdrücklichen Einwilligung (Art. 9 Abs. 2 lit. a DSGVO), die du bei der Registrierung gibst. Du kannst sie jederzeit widerrufen, indem du die Angaben löschst oder dein Konto löschst.</p>
       </S>
 
       <S title="5. Hosting und Speicherung">
-        <p><strong>Netlify</strong> (Netlify, Inc., USA) stellt die App bereit, verarbeitet die technischen Daten aus Abschnitt 3 und speichert für die Erinnerungen die Titel und Fristen deiner Aufgaben der nächsten 7 Tage. Außerdem gehen Nachrichten aus dem Kontakt- und Feedback-Formular über Netlify an mich.</p>
+        <p><strong>Netlify</strong> (Netlify, Inc., USA) stellt die App bereit, verarbeitet die technischen Daten aus Abschnitt 3 und speichert für die Erinnerungen die Titel und Fristen deiner Aufgaben der nächsten 7 Tage – dazu gehören auch Hinweise auf ablaufende Ausweise und Kündigungsfristen. Außerdem gehen Nachrichten aus dem Kontakt- und Feedback-Formular über Netlify an mich.</p>
         <p><strong>Supabase</strong> (Supabase, Inc., USA) speichert dein Konto und deine Inhalte auf Servern in Frankfurt am Main. Nur so kannst du Livo auf mehreren Geräten nutzen und Projekte teilen.</p>
         <p>Mit beiden Anbietern bestehen Verträge zur Auftragsverarbeitung (Art. 28 DSGVO).</p>
       </S>

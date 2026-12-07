@@ -1,3 +1,4 @@
+import { AUSWEIS_KEY, BELEG_KEY, VERTRAG_KEY, loadList } from '../data/alltag'
 import { useState, type ReactNode } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import {
@@ -201,7 +202,7 @@ function DataPage() {
   const [confirm, setConfirm] = useState(false)
 
   const download = async () => {
-    const data = { exportiertAm: new Date().toISOString(), app: 'Livo', profil: profile, lebensprojekte: projects, aufgaben: tasks, ausgaben: expenses, dokumente: documents }
+    const data = { exportiertAm: new Date().toISOString(), app: 'Livo', profil: profile, lebensprojekte: projects, aufgaben: tasks, ausgaben: expenses, dokumente: documents, ausweise: loadList(AUSWEIS_KEY), vertraege: loadList(VERTRAG_KEY), steuerBelege: loadList(BELEG_KEY) }
     const file = new File([JSON.stringify(data, null, 2)], `livo-daten-${new Date().toISOString().slice(0, 10)}.json`, { type: 'application/json' })
     try {
       if (navigator.canShare?.({ files: [file] })) { await navigator.share({ files: [file], title: 'Meine Livo-Daten' }); setMsg('Datei bereitgestellt.'); return }
