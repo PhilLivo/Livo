@@ -26,7 +26,8 @@ test('Aufgabe abhaken: zählt in „Erste Schritte“ und erscheint unter Erledi
   await goHome(page)
   const title = (await page.locator('.wg-focus .wg-title').textContent())!
   await page.locator('.wg-focus .wg-check').click()
-  await expect(page.locator('.sf-step.done')).toHaveCount(2)
+  await expect(page.locator('.sf-steps-n')).toHaveText('2 von 4')
+  await expect(page.locator('.sf-step')).toHaveCount(2)
   await page.locator('.lg-tab', { hasText: 'Plan' }).click()
   await page.locator('.seg button', { hasText: 'Erledigt' }).click()
   await expect(page.getByText(title).first()).toBeVisible()
