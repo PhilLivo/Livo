@@ -71,7 +71,7 @@ export function ProfileScreen() {
   const since = profile?.createdAt ? new Date(profile.createdAt).toLocaleDateString('de-DE', { month: 'short', year: 'numeric' }) : ''
 
   return (
-    <Page title="Profil">
+    <div className="screen pf-page">
       <div className="pf-head">
         <Link to="/einstellungen/profil" className="pf-av" aria-label="Profilbild ändern"><Avatar profile={profile} size={88} /></Link>
         <h2 className="pf-name">{profile?.name}</h2>
@@ -122,7 +122,7 @@ export function ProfileScreen() {
       )}
 
       <p className="version-note">Livo · Version vom {version()} Uhr</p>
-    </Page>
+    </div>
   )
 }
 

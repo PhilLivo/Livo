@@ -765,3 +765,4 @@ html[data-look="sanft"] { --safe-top: calc(env(safe-area-inset-top, 0px) + 10px)
 [data-look="sanft"] .pf-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 16px; margin: 20px 10px 0; }
 [data-look="sanft"] .pf-links a { font-size: 13px; font-weight: 600; color: var(--sf-mut); padding: 4px 0; }
 [data-look="sanft"] .pf-links + .set-section { margin-top: 18px; }
+[data-look="sanft"] .pf-page .pf-head { margin-top: 4px; }
