@@ -90,9 +90,15 @@ async function applySub(env: BillingEnv, subId: string) {
   if (!userId) { console.warn('Livo: Stripe-Abo ohne Livo-Konto', sub.id); return }
   if (sub.status === 'incomplete') return // Zahlung läuft noch
   const { tier, until } = tierFromSub(sub)
-  await supabaseRpc(env, 'billing_apply', {
-    p_secret: env.billingSecret, p_user: userId, p_tier: tier, p_until: until, p_customer: sub.customer, p_subscription: sub.id,
-  })
+  try {
+    await supabaseRpc(env, 'billing_apply', {
+      p_secret: env.billingSecret, p_user: userId, p_tier: tier, p_until: until, p_customer: sub.customer, p_subscription: sub.id,
+    })
+  } catch (err) {
+    // Konto wurde inzwischen gelöscht: nichts mehr einzutragen (sonst wiederholt Stripe die Meldung tagelang)
+    if (String(err).includes('unknown_user')) { console.warn('Livo: Stripe-Abo für gelöschtes Konto', sub.id); return }
+    throw err
+  }
 }
 
 // ---------- HTTP-Schnittstelle ----------

@@ -14,6 +14,7 @@ export function TaskSwipe({ t, onComplete, children }: { t: Task; onComplete: ()
     showToast('Auf morgen verschoben', { label: 'Rückgängig', run: () => updateTask(t.id, { due: before }) })
   }
   const remove = () => {
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
     const { id: _id, updatedAt: _u, ...copy } = t
     deleteTask(t.id)
     showToast('Aufgabe gelöscht', { label: 'Rückgängig', run: () => addTask(copy) })

@@ -108,7 +108,7 @@ export function AssistantScreen() {
   useEffect(() => {
     const q = params.get('q')
     if (q && !asked.current) { asked.current = true; send(q) }
-  }) // eslint-disable-line react-hooks/exhaustive-deps
+  })
 
   const firstName = profile?.name.split(' ')[0] ?? ''
   const suggestions = [

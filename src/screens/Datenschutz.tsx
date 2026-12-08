@@ -42,7 +42,8 @@ export function DatenschutzContent() {
       <S title="5. Hosting und Speicherung">
         <p><strong>Netlify</strong> (Netlify, Inc., USA) stellt die App bereit, verarbeitet die technischen Daten aus Abschnitt 3 und speichert für die Erinnerungen die Titel und Fristen deiner Aufgaben der nächsten 7 Tage – dazu gehören auch Hinweise auf ablaufende Ausweise und Kündigungsfristen. Außerdem gehen Nachrichten aus dem Kontakt- und Feedback-Formular über Netlify an mich.</p>
         <p><strong>Supabase</strong> (Supabase, Inc., USA) speichert dein Konto und deine Inhalte auf Servern in Frankfurt am Main. Nur so kannst du Livo auf mehreren Geräten nutzen und Projekte teilen.</p>
-        <p>Mit beiden Anbietern bestehen Verträge zur Auftragsverarbeitung (Art. 28 DSGVO).</p>
+        <p><strong>Stripe</strong> (Stripe Payments Europe, Ltd., Irland) wickelt die Bezahlung von Livo Plus ab. Wenn du ein Abo buchst, gibst du deine Zahlungsdaten direkt bei Stripe ein – Livo sieht sie nie. Livo erhält von Stripe nur, ob und bis wann dein Abo bezahlt ist, sowie eine Kundennummer. Rechtsgrundlage ist die Vertragserfüllung (Art. 6 Abs. 1 lit. b DSGVO). Stripe ist für die Zahlung selbst eigener Verantwortlicher und muss Zahlungsdaten aus gesetzlichen Gründen aufbewahren.</p>
+        <p>Mit Netlify und Supabase bestehen Verträge zur Auftragsverarbeitung (Art. 28 DSGVO).</p>
       </S>
 
       <S title="6. Künstliche Intelligenz">
@@ -52,7 +53,7 @@ export function DatenschutzContent() {
       </S>
 
       <S title="7. Übermittlung in die USA">
-        <p>Netlify, Supabase und Anthropic sind US-Unternehmen. Die Übermittlung ist abgesichert über das EU-US Data Privacy Framework, soweit der Anbieter zertifiziert ist, und über EU-Standardvertragsklauseln (Art. 46 DSGVO).</p>
+        <p>Netlify, Supabase und Anthropic sind US-Unternehmen; Stripe kann Daten an die Stripe, Inc. in den USA weitergeben. Die Übermittlung ist abgesichert über das EU-US Data Privacy Framework, soweit der Anbieter zertifiziert ist, und über EU-Standardvertragsklauseln (Art. 46 DSGVO).</p>
       </S>
 
       <S title="8. Erinnerungen (Mitteilungen)">

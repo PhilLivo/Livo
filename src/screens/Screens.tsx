@@ -230,6 +230,8 @@ export function AccountCard() {
   const [busy, setBusy] = useState<'' | 'out' | 'delete'>('')
   const [confirm, setConfirm] = useState(false)
   const [error, setError] = useState('')
+  const plan = usePlan()
+  const paidAbo = plan.source === 'stripe' && plan.isPlus
   const [, tick] = useState(0)
   useEffect(() => { const t = setInterval(() => tick((x) => x + 1), 30000); return () => clearInterval(t) }, [])
   const problem = status === 'error' || status === 'offline'
@@ -258,6 +260,10 @@ export function AccountCard() {
         <button className="btn-danger-link" onClick={() => setConfirm(true)}>Konto löschen</button>
       ) : (
         <div className="confirm">
+          {paidAbo && (
+            <p className="form-error"><AlertTriangle size={16} /> Du hast ein bezahltes <strong>Livo Plus</strong>. Kündige es bitte zuerst, sonst wird es weiter abgebucht.{' '}
+              <button className="link-btn" onClick={() => plan.portal()}>Abo kündigen</button></p>
+          )}
           <p><AlertTriangle size={16} /> Dein Konto und <strong>alle</strong> Daten (Profil, Projekte, Aufgaben, Dokumente) werden endgültig gelöscht. Das kann nicht rückgängig gemacht werden.</p>
           <div className="confirm-row">
             <button className="btn ghost" onClick={() => { setConfirm(false); setError('') }} disabled={!!busy}>Abbrechen</button>

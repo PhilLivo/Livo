@@ -752,7 +752,7 @@ html[data-look="sanft"] { --safe-top: calc(env(safe-area-inset-top, 0px) + 10px)
 [data-look="sanft"] .wg-edit-btn { flex: none; width: 34px; height: 34px; border-radius: 11px; display: grid; place-items: center; background: color-mix(in srgb, var(--sf-ink) 6%, transparent); color: var(--sf-ink); }
 [data-look="sanft"] .wg-edit-btn:disabled { opacity: .3; }
 [data-look="sanft"] .wg-edit-btn.remove { width: 26px; height: 26px; border-radius: 50%; background: #e5484d; color: #fff; }
-[data-look="sanft"] .wg-edit-btn.add { width: 26px; height: 26px; border-radius: 50%; background: #3d8b67; color: #fff; }
+[data-look="sanft"] .wg-edit-btn.add { width: 26px; height: 26px; border-radius: 50%; background: var(--green); color: #fff; }
 [data-look="sanft"] .wg-edit-empty { padding: 12px 16px; }
 
 /* ---------- Profil „Übersichtlich“ ---------- */

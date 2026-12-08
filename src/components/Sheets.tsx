@@ -28,10 +28,16 @@ export const useSheets = () => useContext(SheetContext)!
 export function SheetProvider({ children }: { children: ReactNode }) {
   const [sheet, setSheet] = useState<SheetState>(null)
   const close = () => setSheet(null)
+  const { projects } = useStore()
+  const plan = usePlan()
   return (
     <SheetContext.Provider value={{
       openTask: (task, defaults) => setSheet({ type: 'task', task, defaults }),
-      openProject: (project, presetType) => setSheet({ type: 'project', project, presetType }),
+      openProject: (project, presetType) => {
+        // Grenze der kostenlosen Version gleich beim Antippen zeigen, nicht erst nach dem Ausfüllen
+        if (!project && projects.filter((x) => !x.ownerId).length >= FREE.projects && !plan.require('projekte')) return
+        setSheet({ type: 'project', project, presetType })
+      },
     }}>
       {children}
       {sheet?.type === 'task' && <TaskSheet task={sheet.task} defaults={sheet.defaults} onClose={close} />}
