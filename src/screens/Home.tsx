@@ -166,7 +166,7 @@ function Kopf({ name }: { name: string }) {
         <span className="sf-eyebrow wg-date">{new Date().toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' })}</span>
         <h1 className="wg-hello">{greeting()}{name ? `, ${name}` : ''}</h1>
       </div>
-      <span className="wg-top-logo"><LogoMark size={30} /></span>
+      <span className="wg-top-logo"><LogoMark size={28} nurWeg /></span>
     </div>
   )
 }

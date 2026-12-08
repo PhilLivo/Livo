@@ -1418,3 +1418,5 @@ a[href^="mailto:"] { overflow-wrap: anywhere; }
 :root[data-theme="dark"] [data-look="sanft"] .wg-top-logo .logo-mark, [data-look="sanft"][data-theme="dark"] .wg-top-logo .logo-mark { box-shadow: 0 0 0 1px rgba(255, 255, 255, .1); }
 @media (prefers-color-scheme: dark) { [data-look="sanft"]:not([data-theme="light"]) .wg-top-logo .logo-mark { box-shadow: 0 0 0 1px rgba(255, 255, 255, .1); } }
 [data-look="sanft"] .accent-picks { gap: 4px; } [data-look="sanft"] .accent-name { overflow: visible; text-overflow: clip; max-width: none; font-size: 11.5px; letter-spacing: -.015em; }
+[data-look="sanft"] .wg-top-logo { color: var(--sf-ink); margin-top: 6px; }
+[data-look="sanft"] .wg-top-logo .logo-weg { box-shadow: none !important; border-radius: 0; }
