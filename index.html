@@ -57,7 +57,8 @@
       try {
         var t = localStorage.getItem('livo-theme'), a = localStorage.getItem('livo-accent'), r = document.documentElement
         if (t === 'light' || t === 'dark') r.setAttribute('data-theme', t)
-        if (/^(pink|burgund|schwarz)$/.test(a)) r.setAttribute('data-accent', a)
+        if (a === 'burgund') a = 'lila'
+        if (/^(pink|lila|schwarz)$/.test(a)) r.setAttribute('data-accent', a)
         var b = localStorage.getItem('livo-hintergrund')
         r.setAttribute('data-look', 'sanft')
         r.setAttribute('data-bg', /^(wald|aurora|duene|abend|meer)$/.test(b) ? b : 'pur')
@@ -80,7 +81,7 @@
       @media (prefers-color-scheme: dark) { html:not([data-theme="light"]):not([data-accent]) #boot { --b1: #72d4ab; --b2: #1f7d58; --b3: #55c99c; --b4: #155f43; } }
       html[data-accent="blau"] #boot { --b1: #8aa6cf; --b2: #42659a; --b3: #7393c4; --b4: #34507a; }
       html[data-accent="pink"] #boot { --b1: #d495ab; --b2: #a1566f; --b3: #c98199; --b4: #7f4257; }
-      html[data-accent="burgund"] #boot { --b1: #a8566a; --b2: #5e1f2e; --b3: #8f3f52; --b4: #4a1823; }
+      html[data-accent="lila"] #boot { --b1: #7c64bf; --b2: #43307a; --b3: #6a54a8; --b4: #2f2157; }
       html[data-accent="schwarz"] #boot { --b1: #5b625e; --b2: #0d0f0e; --b3: #2a2e2c; --b4: #000000; }
       html[data-theme="dark"][data-accent="schwarz"] #boot { --b1: #ffffff; --b2: #9aa29e; --b3: #f1f4f2; --b4: #8a918d; }
       @media (prefers-color-scheme: dark) { html:not([data-theme="light"])[data-accent="schwarz"] #boot { --b1: #ffffff; --b2: #9aa29e; --b3: #f1f4f2; --b4: #8a918d; } }

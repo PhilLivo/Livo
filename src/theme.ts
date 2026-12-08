@@ -61,17 +61,17 @@ export function saveBackground(bg: Background) {
 }
 
 // ---------- Akzentfarbe ----------
-export type Accent = 'nachtblau' | 'pink' | 'burgund' | 'schwarz'
+export type Accent = 'nachtblau' | 'pink' | 'lila' | 'schwarz'
 export const ACCENTS: { id: Accent; label: string; color: string }[] = [
   { id: 'nachtblau', label: 'Nachtblau', color: 'linear-gradient(135deg, #3d4c7c, #1b2340)' },
   { id: 'pink', label: 'Pink', color: 'linear-gradient(135deg, #d495ab, #a1566f)' },
-  { id: 'burgund', label: 'Burgunder', color: 'linear-gradient(135deg, #a8566a, #5e1f2e)' },
+  { id: 'lila', label: 'Lila', color: 'linear-gradient(135deg, #9d88d6, #553e8c)' },
   { id: 'schwarz', label: 'Schwarz', color: 'linear-gradient(135deg, #5b625e, #000000)' },
 ]
 const ACCENT_KEY = 'livo-accent'
 
 export function loadAccent(): Accent {
-  try { const v = localStorage.getItem(ACCENT_KEY); if (v === 'pink' || v === 'burgund' || v === 'schwarz') return v } catch { /* egal */ }
+  try { const v = localStorage.getItem(ACCENT_KEY); if (v === 'pink' || v === 'lila' || v === 'schwarz') return v; if (v === 'burgund') return 'lila' /* Burgunder gibt es nicht mehr */ } catch { /* egal */ }
   return 'nachtblau' // Standard (früher Grün – wer Grün hatte, bekommt jetzt Nachtblau)
 }
 export function applyAccent(a: Accent) {
