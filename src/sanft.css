@@ -1420,3 +1420,17 @@ a[href^="mailto:"] { overflow-wrap: anywhere; }
 [data-look="sanft"] .accent-picks { gap: 4px; } [data-look="sanft"] .accent-name { overflow: visible; text-overflow: clip; max-width: none; font-size: 11.5px; letter-spacing: -.015em; }
 [data-look="sanft"] .wg-top-logo { color: var(--sf-ink); margin-top: 6px; }
 [data-look="sanft"] .wg-top-logo .logo-weg { box-shadow: none !important; border-radius: 0; }
+/* Auswahl (z. B. Erinnerungen 2×/5×/7×): feiner Rahmen, runder Auswahlpunkt rechts */
+[data-look="sanft"] .freq-opt, [data-look="sanft"] .freq-opt.on {
+  position: relative; padding: 13px 52px 13px 16px !important; border-radius: 14px !important;
+  background: var(--sf-card) !important; color: var(--sf-ink) !important;
+  border: 1px solid var(--sf-line) !important; box-shadow: none !important; text-align: left;
+}
+[data-look="sanft"] .freq-opt strong, [data-look="sanft"] .freq-opt.on strong { color: var(--sf-ink) !important; font-weight: 600; }
+[data-look="sanft"] .freq-opt span, [data-look="sanft"] .freq-opt.on span { color: var(--sf-mut) !important; }
+[data-look="sanft"] .freq-opt.on { border-color: var(--sf-ink) !important; box-shadow: inset 0 0 0 .5px var(--sf-ink) !important; }
+[data-look="sanft"] .freq-opt::after {
+  content: ""; position: absolute; right: 16px; top: 50%; width: 22px; height: 22px; margin-top: -11px;
+  border-radius: 50%; border: 1.5px solid var(--sf-check); box-sizing: border-box;
+}
+[data-look="sanft"] .freq-opt.on::after { border: 7px solid var(--sf-ink); background: var(--sf-card); }
