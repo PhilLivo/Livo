@@ -56,7 +56,7 @@ export function IntroScreen({ onDone }: { onDone: (mode: 'signup' | 'login') => 
   return (
     <div className="intro">
       <div className="intro-top">
-        <LogoMark size={40} />
+        <LogoMark size={34} nurWeg />
         {!last && <button className="link-btn" onClick={() => finish('signup')}>Überspringen</button>}
       </div>
       <div className="intro-track" ref={track} onScroll={(e) => setI(Math.round(e.currentTarget.scrollLeft / e.currentTarget.clientWidth))}>

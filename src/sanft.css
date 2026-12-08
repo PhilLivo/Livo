@@ -1550,3 +1550,6 @@ a[href^="mailto:"] { overflow-wrap: anywhere; }
 [data-look="sanft"] .abo-now .abo-manage { margin-top: 12px; }
 [data-look="sanft"] .abo-thanks .abo-reason-ic { background: var(--sf-gold-soft); color: var(--sf-gold-ink); }
 [data-look="sanft"] .abo-kuendigen { display: block; margin: 4px auto 0; font-size: 14px; color: var(--sf-mut); text-decoration: underline; }
+
+/* Logo nur als Weg (Anmeldung, Einführung, Rechtstexte) – ohne blaues Quadrat */
+.logo-weg { color: var(--sf-ink, var(--text)); box-shadow: none !important; border-radius: 0 !important; background: none !important; }

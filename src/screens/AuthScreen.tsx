@@ -51,14 +51,14 @@ export default function AuthScreen({ startMode = 'signup' }: { startMode?: 'sign
 
   if (forgot) return (
     <div className="onboarding auth">
-      <div className="ob-head"><LogoMark size={56} /></div>
+      <div className="ob-head"><LogoMark size={48} nurWeg /></div>
       <ForgotPassword initialEmail={email} onBack={(mail) => { setForgot(false); setEmail(mail); setError(''); setInfo('') }} />
     </div>
   )
 
   return (
     <div className="onboarding auth">
-      <div className="ob-head"><LogoMark size={56} /></div>
+      <div className="ob-head"><LogoMark size={48} nurWeg /></div>
 
       <form className="ob-body" onSubmit={(e) => { e.preventDefault(); submit() }}>
         <h1>{hasLocalData && mode === 'signup' ? 'Sichere deine Daten' : mode === 'signup' ? 'Willkommen bei Livo' : 'Willkommen zurück'}</h1>
@@ -175,7 +175,7 @@ export function NewPasswordScreen() {
 
   return (
     <div className="onboarding auth">
-      <div className="ob-head"><LogoMark size={56} /></div>
+      <div className="ob-head"><LogoMark size={48} nurWeg /></div>
       {done ? (
         <section className="ob-body">
           <h1>Passwort geändert</h1>

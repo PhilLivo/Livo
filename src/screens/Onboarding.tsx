@@ -82,7 +82,7 @@ export default function Onboarding({ skipWelcome = false }: { skipWelcome?: bool
     <div className="onboarding">
       <div className="ob-head">
         {step === 0 || (step === 1 && skipWelcome)
-          ? <LogoMark size={44} />
+          ? <LogoMark size={38} nurWeg />
           : <button type="button" className="ob-backbtn" onClick={() => setStep(step - 1)} aria-label="Zurück"><ArrowLeft size={20} /></button>}
         <div className="ob-steps" aria-label={`Schritt ${step + 1} von 4`}>{[0, 1, 2, 3].map((i) => <span key={i} className={i <= step ? 'on' : ''} />)}</div>
       </div>

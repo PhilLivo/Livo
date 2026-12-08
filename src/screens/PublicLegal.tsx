@@ -8,7 +8,7 @@ export default function PublicLegal({ page }: { page: 'datenschutz' | 'impressum
   document.title = `${title} – Livo`
   return (
     <div className="public-legal">
-      <header><LogoMark size={36} /><strong>Livo</strong></header>
+      <header><LogoMark size={28} nurWeg /><strong>Livo</strong></header>
       <h1>{title}</h1>
       {page === 'datenschutz' ? <DatenschutzContent /> : <ImpressumContent />}
       <p className="muted small public-legal-links">
