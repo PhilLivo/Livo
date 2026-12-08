@@ -1468,3 +1468,33 @@ a[href^="mailto:"] { overflow-wrap: anywhere; }
 [data-look="sanft"] .card.ai-cta strong, [data-look="sanft"] .fin-mini .task-body h4 { font-size: 16px !important; font-weight: 400 !important; letter-spacing: -.01em; }
 [data-look="sanft"] .card.ai-cta span { font-size: 13.5px; }
 [data-look="sanft"] .fin-mini { margin-top: 8px !important; }
+
+/* =====================================================================
+   GOLD-AKZENT aus dem Logo: für Fortschritt, Ziele und Tipps
+   ===================================================================== */
+[data-look="sanft"] { --sf-gold: #e2a33a; --sf-gold-ink: #b67a12; --sf-gold-soft: #fbf1df; }
+[data-look="sanft"][data-theme="dark"] { --sf-gold: #f2b04a; --sf-gold-ink: #f2b04a; --sf-gold-soft: rgba(242, 169, 59, .14); }
+@media (prefers-color-scheme: dark) { [data-look="sanft"]:not([data-theme="light"]) { --sf-gold: #f2b04a; --sf-gold-ink: #f2b04a; --sf-gold-soft: rgba(242, 169, 59, .14); } }
+
+/* Fortschrittsbalken in Gold */
+[data-look="sanft"] .wg-bar i, [data-look="sanft"] .bar-fill { background: var(--sf-gold) !important; }
+[data-look="sanft"] .bar, [data-look="sanft"] .wg-bar { background: var(--sf-fill) !important; }
+/* Countdown: goldener Ziel-Punkt wie im Logo */
+[data-look="sanft"] .wg-kz > a:first-child small::before {
+  content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--sf-gold);
+  margin-right: 6px; vertical-align: 1px;
+}
+/* Geld-Radar ohne Fragezeichen */
+[data-look="sanft"] .wg-kz .kz-go { display: inline-flex; align-items: center; gap: 1px; font-size: 21px !important; letter-spacing: -.02em; }
+[data-look="sanft"] .wg-kz .kz-go svg { color: var(--sf-mut); margin-top: 1px; }
+
+/* Hinweise: schlanke Zeile mit goldener Glühbirne statt grauem Kasten */
+[data-look="sanft"] .tip {
+  background: transparent !important; border: 0 !important; box-shadow: none !important;
+  padding: 2px 30px 2px 0 !important; margin: 4px 0 12px !important; gap: 8px; align-items: flex-start; border-radius: 0;
+}
+[data-look="sanft"] .tip .tip-icon { width: 18px !important; height: 18px !important; background: transparent !important; color: var(--sf-gold-ink) !important; margin-top: 1px; }
+[data-look="sanft"] .tip .tip-icon svg { width: 16px; height: 16px; }
+[data-look="sanft"] .tip p { font-size: 13px; line-height: 1.45; color: var(--sf-mut); }
+[data-look="sanft"] .tip p :is(strong, b) { color: var(--sf-ink); font-weight: 600; }
+[data-look="sanft"] .tip .tip-x { top: 0; right: 0; width: 26px; height: 26px; color: var(--sf-check); }

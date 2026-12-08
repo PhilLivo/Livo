@@ -278,7 +278,7 @@ function SanftHome() {
           <small>Geld-Radar</small>
           {radar.hits.length
             ? <><b>{euro(radar.sum).replace(/\s?€/, '')}<span>€</span></b><em>pro Jahr</em></>
-            : <><b>?</b><em>{stored ? 'ergänzen' : 'jetzt prüfen'}</em></>}
+            : <><b className="kz-go">{stored ? 'Ergänzen' : 'Prüfen'}<ChevronRight size={18} strokeWidth={2.4} /></b><em>{stored ? 'noch nichts gefunden' : 'in 2 Minuten'}</em></>}
         </Link>
       </div>
     ),
