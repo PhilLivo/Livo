@@ -6,17 +6,8 @@
 [build.environment]
   NODE_VERSION = "22"
 
-# Öffentliche Rechtstexte (z. B. für Google Play)
-[[redirects]]
-  from = "/datenschutz/"
-  to = "/datenschutz"
-  status = 301
-
-[[redirects]]
-  from = "/impressum/"
-  to = "/impressum"
-  status = 301
-
+# Öffentliche Rechtstexte (z. B. für Google Play).
+# Keine Weiterleitung /x/ → /x: Netlify behandelt beide gleich, das ergäbe eine Endlosschleife.
 [[redirects]]
   from = "/datenschutz"
   to = "/index.html"
