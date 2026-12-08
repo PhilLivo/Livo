@@ -357,3 +357,15 @@ test('Suche findet die Seiten Ausweise, Verträge und Steuer-Belege', async ({ p
   await page.getByText('Ausweise', { exact: true }).click()
   await expect(page.locator('h1')).toHaveText('Ausweise')
 })
+
+test('Alte Einzel-Kacheln werden zur Kennzahlen-Leiste zusammengefasst', async ({ page }) => {
+  const errors = watchErrors(page)
+  await onboard(page)
+  await page.evaluate(() => localStorage.setItem('livo-widgets', JSON.stringify(['aufgabe', 'countdown', 'geld', 'naechstes', 'geschafft'])))
+  await page.reload()
+  await goHome(page)
+  const order = await page.locator('.wg-slot').evaluateAll((els) => els.map((e) => (e as HTMLElement).dataset.id))
+  expect(order).toEqual(['aufgabe', 'kennzahlen', 'naechstes'])
+  await expect(page.locator('.wg-kz')).toBeVisible()
+  expect(errors).toEqual([])
+})

@@ -1,13 +1,13 @@
 import { ArrowDown, ArrowUp, Minus, Plus, RotateCcw } from 'lucide-react'
 import { Page } from './Screens'
-import { DEFAULT_WIDGETS, WIDGETS, useWidgets, type WidgetId } from '../data/widgets'
+import { DEFAULT_WIDGETS, NICHT_WAEHLBAR, WIDGETS, useWidgets, type WidgetId } from '../data/widgets'
 
 const info = (id: WidgetId) => WIDGETS.find((w) => w.id === id)!
 
 /** „Startseite anpassen“: Kacheln ein- und ausblenden und sortieren */
 export function StartseiteScreen() {
   const [list, save] = useWidgets()
-  const hidden = WIDGETS.filter((w) => !list.includes(w.id) && w.id !== 'alltag')
+  const hidden = WIDGETS.filter((w) => !list.includes(w.id) && !NICHT_WAEHLBAR.has(w.id))
   const move = (i: number, d: -1 | 1) => {
     const next = [...list]
     ;[next[i], next[i + d]] = [next[i + d], next[i]]

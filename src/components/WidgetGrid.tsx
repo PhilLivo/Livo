@@ -1,7 +1,7 @@
 /** Kacheln der Startseite – lange drücken zum Bearbeiten: verschieben, entfernen, hinzufügen */
 import { Fragment, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { Minus, Plus, RotateCcw } from 'lucide-react'
-import { DEFAULT_WIDGETS, WIDGETS, type WidgetId } from '../data/widgets'
+import { DEFAULT_WIDGETS, NICHT_WAEHLBAR, WIDGETS, type WidgetId } from '../data/widgets'
 import { showToast } from './Toast'
 
 const BREIT = new Set<WidgetId>(['aufgabe', 'kennzahlen', 'naechstes', 'projekte', 'werkzeuge'])
@@ -138,7 +138,7 @@ export function WidgetGrid({ ids, tiles, save, edit, setEdit }: {
     if (edit || gehalten.current) { e.preventDefault(); e.stopPropagation(); gehalten.current = false }
   }
 
-  const versteckt = WIDGETS.filter((w) => w.id !== 'alltag' && !ids.includes(w.id))
+  const versteckt = WIDGETS.filter((w) => !NICHT_WAEHLBAR.has(w.id) && !ids.includes(w.id))
 
   return (
     <>

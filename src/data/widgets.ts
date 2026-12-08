@@ -35,6 +35,9 @@ const ALTE_STANDARDS = [
 export const WIDGET_KEY = 'livo-widgets'
 const EVENT = 'livo-widgets-changed'
 const valid = new Set<string>(WIDGETS.map((w) => w.id))
+/** Alte Einzel-Kacheln, die jetzt in „Kennzahlen“ stecken (und „Mein Alltag“ mit eigener Ansicht) */
+const IN_KENNZAHLEN: WidgetId[] = ['countdown', 'geld', 'geschafft']
+export const NICHT_WAEHLBAR = new Set<WidgetId>(['alltag', ...IN_KENNZAHLEN])
 
 export function isWidgetList(v: unknown): v is WidgetId[] {
   return Array.isArray(v) && v.every((x) => typeof x === 'string' && valid.has(x))
@@ -47,7 +50,12 @@ export function loadWidgets(): WidgetId[] {
       // „Mein Alltag“ hat jetzt eine eigene Ansicht auf der Startseite (Umschalter oben)
       if (ALTE_STANDARDS.includes(v.join())) return DEFAULT_WIDGETS
       const list = [...new Set(v)].filter((x) => x !== 'alltag')
-      return list
+      // Countdown, Geld-Radar und Geschafft sind jetzt eine Kennzahlen-Leiste – sie steht an der Stelle der ersten davon
+      const out: WidgetId[] = []
+      for (const x of list) {
+        if (x === 'kennzahlen' || IN_KENNZAHLEN.includes(x)) { if (!out.includes('kennzahlen')) out.push('kennzahlen') } else out.push(x)
+      }
+      return out
     }
   } catch { /* egal */ }
   return DEFAULT_WIDGETS
