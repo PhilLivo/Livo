@@ -1,6 +1,6 @@
 import { ArrowDown, ArrowUp, Minus, Plus, RotateCcw } from 'lucide-react'
 import { Page } from './Screens'
-import { DEFAULT_WIDGETS, NICHT_WAEHLBAR, WIDGETS, useWidgets, type WidgetId } from '../data/widgets'
+import { DEFAULT_WIDGETS, FEST, NICHT_WAEHLBAR, WIDGETS, useWidgets, type WidgetId } from '../data/widgets'
 
 const info = (id: WidgetId) => WIDGETS.find((w) => w.id === id)!
 
@@ -24,7 +24,7 @@ export function StartseiteScreen() {
         {list.length === 0 && <p className="muted wg-edit-empty">Keine Kacheln – füge unten welche hinzu.</p>}
         {list.map((id, i) => (
           <div key={id} className="wg-edit-row">
-            <button className="wg-edit-btn remove" onClick={() => save(list.filter((x) => x !== id))} aria-label={`${info(id).label} ausblenden`}><Minus size={16} strokeWidth={3} /></button>
+            {id === FEST ? <span className="wg-edit-btn fest" aria-hidden="true" /> : <button className="wg-edit-btn remove" onClick={() => save(list.filter((x) => x !== id))} aria-label={`${info(id).label} ausblenden`}><Minus size={16} strokeWidth={3} /></button>}
             <span><b>{info(id).label}</b><small>{info(id).desc}</small></span>
             <button className="wg-edit-btn" disabled={i === 0} onClick={() => move(i, -1)} aria-label={`${info(id).label} nach oben`}><ArrowUp size={17} /></button>
             <button className="wg-edit-btn" disabled={i === list.length - 1} onClick={() => move(i, 1)} aria-label={`${info(id).label} nach unten`}><ArrowDown size={17} /></button>

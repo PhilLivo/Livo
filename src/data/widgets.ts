@@ -37,6 +37,8 @@ const EVENT = 'livo-widgets-changed'
 const valid = new Set<string>(WIDGETS.map((w) => w.id))
 /** Alte Einzel-Kacheln, die jetzt in „Kennzahlen“ stecken (und „Mein Alltag“ mit eigener Ansicht) */
 const IN_KENNZAHLEN: WidgetId[] = ['countdown', 'geld', 'geschafft']
+/** Diese Kachel hat jeder (mit goldenem Ziel-Punkt und Fortschritt) – sie lässt sich verschieben, aber nicht entfernen */
+export const FEST: WidgetId = 'kennzahlen'
 export const NICHT_WAEHLBAR = new Set<WidgetId>(['alltag', ...IN_KENNZAHLEN])
 
 export function isWidgetList(v: unknown): v is WidgetId[] {
@@ -55,6 +57,8 @@ export function loadWidgets(): WidgetId[] {
       for (const x of list) {
         if (x === 'kennzahlen' || IN_KENNZAHLEN.includes(x)) { if (!out.includes('kennzahlen')) out.push('kennzahlen') } else out.push(x)
       }
+      // Kennzahlen hat jeder: fehlt sie, kommt sie direkt unter die wichtigste Aufgabe (sonst ganz nach oben)
+      if (!out.includes(FEST)) out.splice(out[0] === 'aufgabe' ? 1 : 0, 0, FEST)
       return out
     }
   } catch { /* egal */ }

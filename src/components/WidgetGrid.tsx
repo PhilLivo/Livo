@@ -1,7 +1,7 @@
 /** Kacheln der Startseite – lange drücken zum Bearbeiten: verschieben, entfernen, hinzufügen */
 import { Fragment, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { Minus, Plus, RotateCcw } from 'lucide-react'
-import { DEFAULT_WIDGETS, NICHT_WAEHLBAR, WIDGETS, type WidgetId } from '../data/widgets'
+import { DEFAULT_WIDGETS, FEST, NICHT_WAEHLBAR, WIDGETS, type WidgetId } from '../data/widgets'
 import { showToast } from './Toast'
 
 const BREIT = new Set<WidgetId>(['aufgabe', 'kennzahlen', 'naechstes', 'projekte', 'werkzeuge'])
@@ -157,7 +157,7 @@ export function WidgetGrid({ ids, tiles, save, edit, setEdit }: {
               onPointerDown={down(id)} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onClickCapture={click}
               onContextMenu={(e) => e.preventDefault()}>
               {inhalt || <div className="wg wg-ghost"><b>{label(id)}</b><small>gerade leer</small></div>}
-              {edit && <button className="wg-x" onClick={() => save(ids.filter((x) => x !== id))} aria-label={`${label(id)} entfernen`}><Minus size={14} strokeWidth={3} /></button>}
+              {edit && id !== FEST && <button className="wg-x" onClick={() => save(ids.filter((x) => x !== id))} aria-label={`${label(id)} entfernen`}><Minus size={14} strokeWidth={3} /></button>}
             </div>
           )
         })}
