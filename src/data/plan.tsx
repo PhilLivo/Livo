@@ -1,8 +1,8 @@
 /**
  * Livo-Abos: Free, Plus, Familie.
  *
- * Vorerst ohne Bezahlung: Plus lässt sich 7 Tage testen oder per Code freischalten.
- * Die echte Bezahlung kommt mit der App-Store-Version (In-App-Kauf über Apple).
+ * Plus lässt sich 7 Tage testen, per Code freischalten oder über Stripe bezahlen
+ * (server/billing-core.ts, sobald die Schlüssel in Netlify stehen).
  *
  * Mit Konto (Supabase, Update 5) gilt das Abo im Konto auf allen Geräten und wird
  * auf dem Server geprüft. Codes liegen nur in der Datenbank.
@@ -10,7 +10,7 @@
  */
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { supabase, useCloud } from './cloud'
+import { authHeaders, supabase, useCloud } from './cloud'
 
 export type Tier = 'free' | 'plus' | 'familie'
 export type Feature = 'projekte' | 'ki' | 'ki-plan' | 'brief' | 'aemter' | 'kosten' | 'familie' | 'erinnerungen' | 'design'
@@ -70,6 +70,13 @@ interface Plan extends PlanState {
   reset: () => Promise<void>
   /** Prüft ein Feature; ohne Zugriff → Abo-Seite öffnen und false zurückgeben */
   require: (f: Feature) => boolean
+  /** Bezahlen über Stripe ist eingerichtet (Server meldet es); buchen geht nur mit Konto */
+  billing: boolean
+  /** Bezahlseite öffnen; Rückgabe: Fehlertext oder null */
+  checkout: (interval: 'month' | 'year') => Promise<string | null>
+  /** Abo verwalten oder kündigen (Stripe) */
+  portal: () => Promise<string | null>
+  refresh: () => Promise<void>
   /** KI-Frage zählen (Free: max. FREE.kiPerMonth) – false, wenn das Limit erreicht ist */
   useKi: () => boolean
 }
@@ -125,6 +132,16 @@ export function PlanProvider({ children }: { children: ReactNode }) {
   }, [userId])
 
   useEffect(() => { refresh() }, [refresh])
+  // Nach dem Bezahlen (anderes Fenster) zurück in der App: Abo neu laden
+  useEffect(() => {
+    const onVisible = () => { if (document.visibilityState === 'visible') refresh() }
+    document.addEventListener('visibilitychange', onVisible)
+    return () => document.removeEventListener('visibilitychange', onVisible)
+  }, [refresh])
+  const [billing, setBilling] = useState(false)
+  useEffect(() => {
+    fetch('./api/billing/config').then((r) => (r.ok ? r.json() : null)).then((d) => setBilling(!!d?.enabled)).catch(() => {})
+  }, [])
   useEffect(() => {
     const onRequired = (e: Event) => { refresh(); navigate(`/einstellungen/abo?grund=${(e as CustomEvent<string>).detail || 'ki'}`) }
     window.addEventListener(PLAN_EVENT, onRequired)
@@ -146,6 +163,16 @@ export function PlanProvider({ children }: { children: ReactNode }) {
     await refresh()
   }
 
+  const billingCall = async (path: string, body: object) => {
+    try {
+      const res = await fetch(`./api/billing/${path}`, { method: 'POST', headers: { 'content-type': 'application/json', ...(await authHeaders()) }, body: JSON.stringify(body) })
+      const d = (await res.json().catch(() => ({}))) as { url?: string; error?: string }
+      if (!res.ok || !d.url) return d.error ?? 'Das hat nicht geklappt. Bitte versuche es noch einmal.'
+      window.location.href = d.url
+      return null
+    } catch { return 'Keine Verbindung. Bitte prüfe dein Internet.' }
+  }
+
   const value: Plan = {
     ...state, isPlus, isFamily, trialUsed, daysLeft, inAccount, isAdmin: inAccount && !!remote?.admin,
     startTrial: async () => {
@@ -163,6 +190,10 @@ export function PlanProvider({ children }: { children: ReactNode }) {
       if (inAccount) { try { await rpc('reset_plan') } catch { /* egal */ } return }
       setLocalPlan({ tier: 'free' })
     },
+    billing,
+    checkout: (interval) => billingCall('checkout', { interval }),
+    portal: () => billingCall('portal', {}),
+    refresh,
     require: (f) => {
       if (has(f)) return true
       navigate(`/einstellungen/abo?grund=${f}`)

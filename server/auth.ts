@@ -9,7 +9,7 @@ export function normalizeSupabaseUrl(url?: string) {
   return url?.trim().replace(/\/(rest|auth|storage|functions)\/v1\/?.*$/i, '').replace(/\/+$/, '') || undefined
 }
 
-export type AuthResult = { ok: true; userId: string | null; token: string | null } | { ok: false; response: Response }
+export type AuthResult = { ok: true; userId: string | null; token: string | null; email?: string } | { ok: false; response: Response }
 
 const json = (status: number, body: unknown) =>
   new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } })
@@ -22,9 +22,9 @@ export async function verifyUser(request: Request, rawEnv: SupabaseEnv): Promise
   try {
     const res = await fetch(`${env.url}/auth/v1/user`, { headers: { apikey: env.anonKey, authorization: `Bearer ${token}` } })
     if (!res.ok) return { ok: false, response: json(401, { error: 'Deine Anmeldung ist abgelaufen. Bitte melde dich erneut an.' }) }
-    const user = (await res.json()) as { id?: string }
+    const user = (await res.json()) as { id?: string; email?: string }
     if (!user.id) return { ok: false, response: json(401, { error: 'Bitte melde dich an.' }) }
-    return { ok: true, userId: user.id, token }
+    return { ok: true, userId: user.id, token, email: user.email }
   } catch (err) {
     console.error('Livo: Anmeldeprüfung fehlgeschlagen', err)
     return { ok: false, response: json(503, { error: 'Die Anmeldung kann gerade nicht geprüft werden. Bitte versuche es gleich noch einmal.' }) }

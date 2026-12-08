@@ -92,3 +92,15 @@ on conflict do nothing;
 
 Admins haben immer Livo Familie, 200 statt 40 KI-Anfragen pro Tag und sehen im Profil den Bereich
 **Admin → Statistik & Codes** (nur Zahlen, keine persönlichen Daten; Codes anlegen und deaktivieren).
+
+## Bezahlung (Livo Plus über Stripe)
+
+Solange die Schlüssel fehlen, zeigt die App nur „7 Tage testen“ und „Code einlösen“. So wird die Bezahlung eingeschaltet:
+
+1. In Supabase `supabase/update-7-bezahlung.sql` im SQL Editor ausführen. Unten erscheint ein langer Wert: in Netlify als `LIVO_BILLING_SECRET` eintragen.
+2. Bei Stripe (dashboard.stripe.com) unter „Entwickler → API-Schlüssel“ den **Geheimschlüssel** (`sk_…`) kopieren und in Netlify als `STRIPE_SECRET_KEY` eintragen.
+3. Bei Stripe unter „Entwickler → Webhooks → Endpunkt hinzufügen“ die Adresse `https://<deine-seite>/api/billing/webhook` eintragen und diese Ereignisse wählen: `checkout.session.completed`, `customer.subscription.created`, `customer.subscription.updated`, `customer.subscription.deleted`, `invoice.paid`. Das **Signatur-Geheimnis** (`whsec_…`) in Netlify als `STRIPE_WEBHOOK_SECRET` eintragen.
+4. Bei Stripe unter „Einstellungen → Billing → Kundenportal“ das Portal aktivieren (Kündigen erlauben).
+5. In Netlify neu veröffentlichen.
+
+Zum Ausprobieren erst den **Testmodus** von Stripe nutzen (Schlüssel beginnen mit `sk_test_`, Testkarte `4242 4242 4242 4242`). Kein Schlüssel gehört in den Code oder in einen Chat.

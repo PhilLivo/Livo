@@ -1545,3 +1545,8 @@ a[href^="mailto:"] { overflow-wrap: anywhere; }
   content: ""; position: absolute; top: -3px; right: -3px; width: 12px; height: 12px; border-radius: 50%;
   background: var(--sf-gold); box-shadow: 0 0 0 3px var(--sf-card);
 }
+
+/* Bezahlung: Abo verwalten / kündigen */
+[data-look="sanft"] .abo-now .abo-manage { margin-top: 12px; }
+[data-look="sanft"] .abo-thanks .abo-reason-ic { background: var(--sf-gold-soft); color: var(--sf-gold-ink); }
+[data-look="sanft"] .abo-kuendigen { display: block; margin: 4px auto 0; font-size: 14px; color: var(--sf-mut); text-decoration: underline; }
