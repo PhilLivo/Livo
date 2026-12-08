@@ -16,7 +16,7 @@ import { Page } from './Screens'
 import { BackOnTrack } from '../components/BackOnTrack'
 import { PullRefresh } from '../components/PullRefresh'
 import { addDays, daysUntil, dueText, formatDate, todayISO } from '../data/templates'
-import { Camera, Hourglass, LayoutGrid, SlidersHorizontal, Receipt, ScrollText, Search } from 'lucide-react'
+import { Camera, Hourglass, LayoutGrid, Receipt, ScrollText, Search } from 'lucide-react'
 import { BELEG_KEY, demnaechst, eur, loadList, monatlich, useAlltagVersion, VERTRAG_KEY, type Beleg, type Vertrag } from '../data/alltag'
 import { useWidgets, type WidgetId } from '../data/widgets'
 import { WidgetGrid } from '../components/WidgetGrid'
@@ -322,7 +322,6 @@ function SanftHome() {
     ),
     projekte: (
       <div className="wg wg-wide wg-projects">
-        <small className="wg-label">Deine Projekte<Link to="/projekte">Alle</Link></small>
         <div className="wg-chips">
           {projects.map((p) => {
             const d = projectDays(p)
@@ -334,16 +333,15 @@ function SanftHome() {
           })}
           <button className="wg-chip add" onClick={() => openProject()} aria-label="Neues Lebensprojekt"><Plus size={15} /><span>Neu</span></button>
         </div>
+        <div className="wg-tools">
+          {(alleTools ? TOOLS : TOOLS.slice(0, 3)).map(({ to, label, icon: Icon }) => (
+            <Link key={to} to={to}><span className="sf-ico sm"><Icon size={16} /></span>{label}</Link>
+          ))}
+          {!alleTools && <button onClick={() => setAlleTools(true)}><span className="sf-ico sm"><LayoutGrid size={16} /></span>Mehr</button>}
+        </div>
       </div>
     ),
-    werkzeuge: (
-      <div className="wg wg-wide wg-tools">
-        {(alleTools ? TOOLS : TOOLS.slice(0, 3)).map(({ to, label, icon: Icon }) => (
-          <Link key={to} to={to}><span className="sf-ico sm"><Icon size={17} /></span>{label}</Link>
-        ))}
-        {!alleTools && <button onClick={() => setAlleTools(true)}><span className="sf-ico sm"><LayoutGrid size={17} /></span>Mehr</button>}
-      </div>
-    ),
+    werkzeuge: null, // steckt jetzt in der Projekte-Karte
     dokumente: (
       <Link to="/dokumente" className="wg">
         <small className="wg-label"><FolderOpen size={14} /> Dokumente</small>
@@ -398,7 +396,7 @@ function SanftHome() {
 
       <FirstSteps />
 
-      {!bearbeiten && <button className="wg-edit" onClick={() => { startBearbeiten(true); window.scrollTo({ top: 0, behavior: 'smooth' }) }}><SlidersHorizontal size={15} /> Kacheln anpassen</button>}
+      {!bearbeiten && <button className="wg-edit" onClick={() => { startBearbeiten(true); window.scrollTo({ top: 0, behavior: 'smooth' }) }}>Kacheln anpassen</button>}
       {!bearbeiten && !tippGesehen && <p className="wg-edit-tipp">Tipp: Kachel lange drücken</p>}
 
       {!firstOpen && <ReminderPrompt onOpen={() => navigate('/einstellungen/erinnerungen')} />}

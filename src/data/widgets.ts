@@ -15,8 +15,8 @@ export const WIDGETS: { id: WidgetId; label: string; desc: string }[] = [
   { id: 'naechstes', label: 'Als Nächstes', desc: 'Die nächsten 3 Aufgaben zum Abhaken' },
   { id: 'geschafft', label: 'Geschafft', desc: 'Wie viele Aufgaben erledigt sind' },
   { id: 'frist', label: 'Nächste Frist', desc: 'Was Livo vorausdenkt' },
-  { id: 'projekte', label: 'Deine Projekte', desc: 'Alle Lebensprojekte als Knöpfe' },
-  { id: 'werkzeuge', label: 'Werkzeuge', desc: 'Scannen, Briefe, Finanzen und mehr' },
+  { id: 'projekte', label: 'Projekte & Werkzeuge', desc: 'Deine Lebensprojekte und Scannen, Briefe, Finanzen' },
+  { id: 'werkzeuge', label: 'Werkzeuge', desc: 'Steckt jetzt in „Projekte & Werkzeuge“' }, // bleibt für alte gespeicherte Listen gültig
   { id: 'dokumente', label: 'Dokumente', desc: 'Wie viele Dokumente gespeichert sind' },
   { id: 'ausgaben', label: 'Ausgaben', desc: 'Was deine Projekte bisher gekostet haben' },
   { id: 'papierkram', label: 'Papierkram', desc: 'Wie viele Stellen schon informiert sind' },
@@ -25,7 +25,7 @@ export const WIDGETS: { id: WidgetId; label: string; desc: string }[] = [
   { id: 'steuer', label: 'Steuer-Belege', desc: 'Was du dieses Jahr gesammelt hast' },
 ]
 
-export const DEFAULT_WIDGETS: WidgetId[] = ['aufgabe', 'kennzahlen', 'naechstes', 'projekte', 'werkzeuge']
+export const DEFAULT_WIDGETS: WidgetId[] = ['aufgabe', 'kennzahlen', 'naechstes', 'projekte']
 /** Frühere Standard-Auswahl: wer sie nie geändert hat, bekommt die neue */
 const ALTE_STANDARDS = [
   ['aufgabe', 'countdown', 'geld', 'naechstes', 'geschafft', 'frist', 'projekte', 'werkzeuge'],
@@ -39,7 +39,7 @@ const valid = new Set<string>(WIDGETS.map((w) => w.id))
 const IN_KENNZAHLEN: WidgetId[] = ['countdown', 'geld', 'geschafft']
 /** Diese Kachel hat jeder (mit goldenem Ziel-Punkt und Fortschritt) – sie lässt sich verschieben, aber nicht entfernen */
 export const FEST: WidgetId = 'kennzahlen'
-export const NICHT_WAEHLBAR = new Set<WidgetId>(['alltag', ...IN_KENNZAHLEN])
+export const NICHT_WAEHLBAR = new Set<WidgetId>(['alltag', 'werkzeuge', ...IN_KENNZAHLEN])
 
 export function isWidgetList(v: unknown): v is WidgetId[] {
   return Array.isArray(v) && v.every((x) => typeof x === 'string' && valid.has(x))
@@ -55,7 +55,10 @@ export function loadWidgets(): WidgetId[] {
       // Countdown, Geld-Radar und Geschafft sind jetzt eine Kennzahlen-Leiste – sie steht an der Stelle der ersten davon
       const out: WidgetId[] = []
       for (const x of list) {
-        if (x === 'kennzahlen' || IN_KENNZAHLEN.includes(x)) { if (!out.includes('kennzahlen')) out.push('kennzahlen') } else out.push(x)
+        if (x === 'kennzahlen' || IN_KENNZAHLEN.includes(x)) { if (!out.includes('kennzahlen')) out.push('kennzahlen') }
+        // Werkzeuge stecken jetzt mit in der Projekte-Karte
+        else if (x === 'werkzeuge' || x === 'projekte') { if (!out.includes('projekte')) out.push('projekte') }
+        else out.push(x)
       }
       // Kennzahlen hat jeder: fehlt sie, kommt sie direkt unter die wichtigste Aufgabe (sonst ganz nach oben)
       if (!out.includes(FEST)) out.splice(out[0] === 'aufgabe' ? 1 : 0, 0, FEST)

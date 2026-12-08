@@ -173,7 +173,7 @@ test('Startseite anpassen: lange drücken, Kacheln entfernen, hinzufügen und ve
   await expect(page.locator('.wg-hello')).toBeVisible()
   // Die Kennzahlen-Leiste hat jeder: sie lässt sich nicht entfernen
   await expect(page.getByRole('button', { name: /Kennzahlen.* entfernen/ })).toHaveCount(0)
-  await page.getByRole('button', { name: 'Werkzeuge entfernen' }).click()
+  await page.getByRole('button', { name: 'Als Nächstes entfernen' }).click()
   await page.getByRole('button', { name: 'Ausgaben hinzufügen' }).click()
   // Ausgaben nach vorne ziehen: steht dann weit oben
   await page.locator('.wg-slot[data-id=ausgaben]').scrollIntoViewIfNeeded()
@@ -185,7 +185,7 @@ test('Startseite anpassen: lange drücken, Kacheln entfernen, hinzufügen und ve
   await page.mouse.up()
   await page.getByRole('button', { name: 'Fertig' }).click()
   await expect(page.locator('.wg-grid.editing')).toHaveCount(0)
-  await expect(page.locator('.wg-slot[data-id=werkzeuge]')).toHaveCount(0)
+  await expect(page.locator('.wg-slot[data-id=naechstes]')).toHaveCount(0)
   const order = await page.locator('.wg-slot').evaluateAll((els) => els.map((e) => (e as HTMLElement).dataset.id))
   // Ausgaben stand ganz am Ende und liegt jetzt weit vorne
   expect(order.indexOf('ausgaben')).toBeLessThan(order.length - 1)

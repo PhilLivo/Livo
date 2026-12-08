@@ -1499,3 +1499,49 @@ a[href^="mailto:"] { overflow-wrap: anywhere; }
 [data-look="sanft"] .tip p :is(strong, b) { color: var(--sf-ink); font-weight: 600; }
 [data-look="sanft"] .tip .tip-x { top: 0; right: 0; width: 26px; height: 26px; color: var(--sf-check); }
 [data-look="sanft"] .wg-edit-btn.fest { visibility: hidden; }
+
+/* =====================================================================
+   KOMPAKTE STARTSEITE + RUNDER PLUS-KNOPF
+   ===================================================================== */
+/* Als Nächstes: engere Zeilen */
+[data-look="sanft"] .wg-home .wg-list { padding: 14px 18px 6px !important; }
+[data-look="sanft"] .wg-home .wg-list .wg-label { margin-bottom: 2px !important; }
+[data-look="sanft"] .wg-home .wg-list .wg-row { padding: 9px 0 !important; min-height: 0 !important; gap: 12px !important; }
+[data-look="sanft"] .wg-home .wg-list .wg-row-txt { font-size: 15.5px !important; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-width: 0; flex: 1; text-align: left; }
+[data-look="sanft"] .wg-home .wg-list .wg-row small { font-size: 13px; }
+[data-look="sanft"] .wg-home .wg-list .g-check { width: 21px !important; height: 21px !important; }
+/* Projekte & Werkzeuge in einer Karte */
+[data-look="sanft"] .wg-home .wg-projects { padding: 14px 16px 12px !important; display: block; }
+[data-look="sanft"] .wg-home .wg-projects .wg-chips { margin: 0 !important; }
+[data-look="sanft"] .wg-projects .wg-tools {
+  display: flex !important; justify-content: space-between; gap: 4px; padding: 12px 0 0 !important; margin-top: 12px;
+  border-top: 1px solid var(--sf-line); background: none !important; border-radius: 0;
+}
+[data-look="sanft"] .wg-projects .wg-tools > :is(a, button) {
+  flex: 1; display: flex; flex-direction: column; align-items: center; gap: 5px; font-size: 12px; font-weight: 500; color: var(--sf-ink); background: none;
+}
+[data-look="sanft"] .wg-projects .wg-tools .sf-ico { width: 30px !important; height: 30px !important; border-radius: 9px !important; }
+/* „Kacheln anpassen“ als dezente Textzeile */
+[data-look="sanft"] .wg-edit { background: none !important; border: 0 !important; box-shadow: none !important; padding: 6px 10px !important; margin-top: 8px !important; font-size: 13.5px !important; font-weight: 500 !important; color: var(--sf-mut) !important; }
+/* Plus-Knopf: rund und etwas kleiner */
+[data-look="sanft"] .lg-fab { width: 42px !important; height: 42px !important; border-radius: 50% !important; }
+[data-look="sanft"] .lg-fab svg { width: 20px; height: 20px; }
+/* Leere Bereiche: Symbol-Kästchen statt Zeichnung */
+[data-look="sanft"] .empty-art {
+  position: relative; display: grid; place-items: center; margin: 2px auto 8px; border-radius: 20px !important;
+  background: var(--sf-fill) !important; color: var(--sf-ink) !important; box-shadow: none !important;
+}
+[data-look="sanft"] .empty-art svg { width: auto; filter: none !important; }
+[data-look="sanft"] .empty-art .empty-dot { position: absolute; top: -3px; right: -3px; width: 12px; height: 12px; border-radius: 50%; background: var(--sf-gold); box-shadow: 0 0 0 3px var(--sf-card); }
+[data-look="sanft"] .empty-state h3 { font-size: 18px; font-weight: 650; letter-spacing: -.02em; }
+[data-look="sanft"] .empty-state p { font-size: 14.5px; color: var(--sf-mut); }
+/* Gleiche Symbol-Kästchen auf allen leeren Seiten (Ausweise, Verträge, Steuer, Finanzen, Familie) */
+[data-look="sanft"] :is(.al-empty > .sf-ico, .fin-start > .sf-ico, .card.empty > .task-icon) {
+  position: relative; width: 58px !important; height: 58px !important; border-radius: 20px !important; margin: 2px auto 8px !important;
+  background: var(--sf-fill) !important; color: var(--sf-ink) !important; display: grid !important; place-items: center;
+}
+[data-look="sanft"] :is(.al-empty > .sf-ico, .fin-start > .sf-ico, .card.empty > .task-icon) svg { width: 26px; height: 26px; stroke-width: 1.8; }
+[data-look="sanft"] :is(.al-empty > .sf-ico, .fin-start > .sf-ico, .card.empty > .task-icon)::after {
+  content: ""; position: absolute; top: -3px; right: -3px; width: 12px; height: 12px; border-radius: 50%;
+  background: var(--sf-gold); box-shadow: 0 0 0 3px var(--sf-card);
+}
