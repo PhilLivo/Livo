@@ -1,14 +1,25 @@
 // Service Worker: immer zuerst das Netz (neueste Version), bei Ausfall die gespeicherte.
 const CACHE = 'livo-cache'
+const ASSETS = 'livo-assets'
+/** Nur die neuesten Dateien behalten, damit der Speicher nicht wächst */
+const aufraeumen = (c) => c.keys().then((keys) => { if (keys.length > 80) return Promise.all(keys.slice(0, keys.length - 80).map((k) => c.delete(k))) })
 self.addEventListener('install', () => self.skipWaiting())
 self.addEventListener('activate', (e) => e.waitUntil(
   // alte Caches früherer Versionen aufräumen
-  caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+  caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== CACHE && k !== ASSETS).map((k) => caches.delete(k))))
     .then(() => self.clients.claim()),
 ))
 self.addEventListener('fetch', (e) => {
   const url = new URL(e.request.url)
   if (e.request.method !== 'GET' || url.origin !== location.origin || url.pathname.endsWith('version.json') || url.pathname.includes('/api/')) return
+  // Dateien in /assets/ haben einen Fingerabdruck im Namen und ändern sich nie: sofort aus dem Speicher
+  if (url.pathname.includes('/assets/')) {
+    e.respondWith(caches.open(ASSETS).then((c) => c.match(e.request).then((hit) => hit || fetch(e.request).then((res) => {
+      if (res.ok) { c.put(e.request, res.clone()); aufraeumen(c) }
+      return res
+    }))))
+    return
+  }
   e.respondWith(
     fetch(e.request, { cache: 'no-cache' })
       .then((res) => {

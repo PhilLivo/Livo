@@ -57,5 +57,16 @@ export default defineConfig(({ mode }) => {
     plugins: [react(), versionFile(), localAiApi(env)],
     base: './',
     define: { __BUILD_ID__: JSON.stringify(BUILD_ID) },
+    build: {
+      rollupOptions: {
+        output: {
+          // React in ein eigenes Paket: ändert sich selten, bleibt nach Updates im Handy-Speicher
+          manualChunks(id) {
+            if (/node_modules\/(react|react-dom|scheduler|react-router|react-router-dom|@remix-run)\//.test(id)) return 'react'
+            if (/node_modules\/lucide-react\//.test(id)) return 'icons'
+          },
+        },
+      },
+    },
   }
 })
