@@ -35,7 +35,7 @@ function collect(): SettingsData {
 
 function apply(d: SettingsData, time: string) {
   try {
-    if (d.accent) { localStorage.setItem('livo-accent', d.accent); applyAccent(d.accent) }
+    if (d.accent) { localStorage.setItem('livo-accent', d.accent); applyAccent(loadAccent()) } // unbekannte/alte Farbe (z. B. Grün) → Nachtblau
     if (isBackground(d.hintergrund)) { localStorage.setItem('livo-hintergrund', d.hintergrund); applyBackground(d.hintergrund) }
     if (isWidgetList(d.widgets)) saveWidgets(d.widgets, false)
     if (Array.isArray(d.ausweise)) saveList(AUSWEIS_KEY, d.ausweise, false)

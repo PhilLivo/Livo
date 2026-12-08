@@ -1,3 +1,4 @@
+import { LogoMark } from '../components/Logo'
 import { euro, geldRadar, readAntworten } from '../data/leistungen'
 import { vorausFor } from '../data/voraus'
 import { useState, type ReactNode } from 'react'
@@ -7,7 +8,7 @@ import { ReminderPrompt, usePushEnabled } from '../components/Reminders'
 import { AssigneeChip } from '../components/People'
 import { useCloud } from '../data/cloud'
 import { useSheets } from '../components/Sheets'
-import { Avatar, Bar, StatusPill } from '../components/ui'
+import { Bar, StatusPill } from '../components/ui'
 import { LIFE_EVENTS, useStore, type LifeEventType, type Project, type Task, type TaskKind } from '../data/store'
 import { EventArt } from '../components/ProjectArt'
 import { useComplete } from '../components/motion'
@@ -159,14 +160,13 @@ function kurz(iso: string) {
 
 /** Kopf der Startseite: Datum, Begrüßung, Profilbild */
 function Kopf({ name }: { name: string }) {
-  const { profile } = useStore()
   return (
     <div className="wg-top">
       <div>
         <span className="sf-eyebrow wg-date">{new Date().toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' })}</span>
         <h1 className="wg-hello">{greeting()}{name ? `, ${name}` : ''}</h1>
       </div>
-      {profile && <Link to="/profil" className="wg-top-av" aria-label="Profil"><Avatar profile={profile} size={38} /></Link>}
+      <span className="wg-top-logo"><LogoMark size={30} /></span>
     </div>
   )
 }

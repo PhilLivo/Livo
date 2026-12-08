@@ -57,7 +57,7 @@
       try {
         var t = localStorage.getItem('livo-theme'), a = localStorage.getItem('livo-accent'), r = document.documentElement
         if (t === 'light' || t === 'dark') r.setAttribute('data-theme', t)
-        if (a && a !== 'gruen') r.setAttribute('data-accent', a)
+        if (a && a !== 'gruen' && a !== 'nachtblau') r.setAttribute('data-accent', a)
         var b = localStorage.getItem('livo-hintergrund')
         r.setAttribute('data-look', 'sanft')
         r.setAttribute('data-bg', /^(wald|aurora|duene|abend|meer)$/.test(b) ? b : 'pur')

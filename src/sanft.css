@@ -37,19 +37,22 @@
     --text-2: #d1d1d6 !important; --muted-2: #6e6e73 !important;
   }
 }
-/* Livo-Grün: klar und ruhig, ohne Verlauf */
+/* Livo-Nachtblau (Standardfarbe, wie das Logo): klar und ruhig, ohne Verlauf */
 [data-look="sanft"]:not([data-accent]) {
-  --green: #3d8b67 !important; --mint: #33765a !important; --green-dark: #33765a !important; --green-soft: #e8f1ec !important;
-  --grad1: #3d8b67 !important; --grad2: #3d8b67 !important; --grad3: #3d8b67 !important; --on-accent: #fff !important;
+  --green: #1b2340 !important; --mint: #2b3a68 !important; --green-dark: #1b2340 !important; --green-soft: #e7e9f1 !important;
+  --grad1: #1b2340 !important; --grad2: #1b2340 !important; --grad3: #1b2340 !important; --on-accent: #fff !important;
+  --blue: #2b3a68 !important; --blue-soft: #e7e9f1 !important;
 }
 [data-look="sanft"][data-theme="dark"]:not([data-accent]) {
-  --green: #4a8a6b !important; --mint: #7cbf9d !important; --green-dark: #7cbf9d !important; --green-soft: rgba(95, 167, 132, .16) !important;
-  --grad1: #4a8a6b !important; --grad2: #4a8a6b !important; --grad3: #4a8a6b !important;
+  --green: #3d4c7c !important; --mint: #a9b8e6 !important; --green-dark: #a9b8e6 !important; --green-soft: rgba(120, 142, 210, .17) !important;
+  --grad1: #3d4c7c !important; --grad2: #3d4c7c !important; --grad3: #3d4c7c !important;
+  --blue: #a9b8e6 !important; --blue-soft: rgba(120, 142, 210, .17) !important;
 }
 @media (prefers-color-scheme: dark) {
   [data-look="sanft"]:not([data-theme="light"]):not([data-accent]) {
-    --green: #4a8a6b !important; --mint: #7cbf9d !important; --green-dark: #7cbf9d !important; --green-soft: rgba(95, 167, 132, .16) !important;
-    --grad1: #4a8a6b !important; --grad2: #4a8a6b !important; --grad3: #4a8a6b !important;
+    --green: #3d4c7c !important; --mint: #a9b8e6 !important; --green-dark: #a9b8e6 !important; --green-soft: rgba(120, 142, 210, .17) !important;
+    --grad1: #3d4c7c !important; --grad2: #3d4c7c !important; --grad3: #3d4c7c !important;
+    --blue: #a9b8e6 !important; --blue-soft: rgba(120, 142, 210, .17) !important;
   }
 }
 /* Gedämpfte Akzentfarben Blau und Pink (ruhiger, nicht grell) */
@@ -1409,3 +1412,9 @@ a[href^="mailto:"] { overflow-wrap: anywhere; }
 [data-look="sanft"] :is(.ob-body, .profile-fields, .sheet, .field) :is(input, textarea, select):focus,
 [data-look="sanft"] .ob-body input:focus { outline: none !important; box-shadow: none !important; border-color: var(--sf-ink) !important; }
 [data-look="sanft"] .event-chip:not(.on) .event-emoji { background: var(--sf-fill) !important; color: var(--sf-ink) !important; }
+/* Oben rechts auf der Startseite: kleines, dezentes Logo statt Profilbild */
+[data-look="sanft"] .wg-top-logo { display: grid; flex: none; margin-top: 4px; opacity: .92; }
+[data-look="sanft"] .wg-top-logo .logo-mark { display: block; border-radius: 8px; }
+:root[data-theme="dark"] [data-look="sanft"] .wg-top-logo .logo-mark, [data-look="sanft"][data-theme="dark"] .wg-top-logo .logo-mark { box-shadow: 0 0 0 1px rgba(255, 255, 255, .1); }
+@media (prefers-color-scheme: dark) { [data-look="sanft"]:not([data-theme="light"]) .wg-top-logo .logo-mark { box-shadow: 0 0 0 1px rgba(255, 255, 255, .1); } }
+[data-look="sanft"] .accent-picks { gap: 4px; } [data-look="sanft"] .accent-name { overflow: visible; text-overflow: clip; max-width: none; font-size: 11.5px; letter-spacing: -.015em; }
