@@ -91,7 +91,7 @@ export default function Onboarding({ skipWelcome = false }: { skipWelcome?: bool
         <section className="ob-body ob-welcome">
           <div className="ob-preview" aria-hidden="true">
             <div className="obp-focus">
-              <small>Jetzt dran · Heute fällig</small>
+              <small>Heute fällig</small>
               <b>Alte Wohnung kündigen</b>
               <span className="obp-btn">Brief schreiben</span>
             </div>

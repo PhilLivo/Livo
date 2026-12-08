@@ -16,7 +16,7 @@ export function applyTheme(mode: ThemeMode) {
   const isDark = mode === 'dark' || (mode === 'auto' && dark().matches)
   // Farbe der iPhone-Statusleiste / Browserleiste
   const sanft = root.getAttribute('data-look') !== 'klassisch'
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', sanft ? (isDark ? '#000000' : '#f2f2f6') : (isDark ? '#040706' : '#f3f6f4'))
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', sanft ? (isDark ? '#0c0d0e' : '#f7f6f3') : (isDark ? '#040706' : '#f3f6f4'))
 }
 
 export function saveTheme(mode: ThemeMode) {
@@ -35,17 +35,16 @@ export function initTheme() {
 
 // ---------- Hintergrund ----------
 // Eigener Speicher-Schlüssel, damit alte Einstellungen aus dem früheren Design nicht ungewollt greifen
-export type Background = 'pur' | 'wald' | 'aurora' | 'duene' | 'abend' | 'meer'
+export type Background = 'pur' | 'aurora' | 'duene' | 'abend' | 'meer'
 export const BACKGROUNDS: { id: Background; label: string }[] = [
   { id: 'pur', label: 'Pur' },
-  { id: 'wald', label: 'Wald' },
   { id: 'aurora', label: 'Aurora' },
   { id: 'duene', label: 'Düne' },
   { id: 'abend', label: 'Abend' },
   { id: 'meer', label: 'Meer' },
 ]
 const BG_KEY = 'livo-hintergrund'
-export const isBackground = (v: unknown): v is Background => v === 'pur' || v === 'wald' || v === 'aurora' || v === 'duene' || v === 'abend' || v === 'meer'
+export const isBackground = (v: unknown): v is Background => v === 'pur' || v === 'aurora' || v === 'duene' || v === 'abend' || v === 'meer'
 
 export function loadBackground(): Background {
   try { const v = localStorage.getItem(BG_KEY); if (isBackground(v)) return v } catch { /* egal */ }
