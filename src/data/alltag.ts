@@ -261,12 +261,33 @@ export function alltagItems(): AlltagItem[] {
   return out.sort((a, b) => a.date.localeCompare(b.date))
 }
 
-/** Für den Erinnerungsdienst: Ausweise ab Vorlauf, Verträge 14 Tage vor Kündigungsschluss, Alltags-Aufgaben 7 Tage vorher */
+/** Für den Erinnerungsdienst: Ausweise ab Vorlauf, Verträge 14 Tage vor Kündigungsschluss, Alltags-Aufgaben 7 Tage vorher.
+ *  Ausweise und Verträge bekommen das echte Datum mit, damit der Dienst ganze Sätze bilden kann („Morgen läuft dein Personalausweis ab“). */
 export function alltagReminders(limit: string) {
   const today = todayISO()
-  return alltagItems()
-    .filter((x) => x.date <= limit && x.live)
-    .map((x) => ({ title: x.to === '/ausweise' ? `${x.title} verlängern` : `${x.title} – ${x.sub}`, due: x.date < today ? today : x.date, project: x.to === '/ausweise' ? 'Ausweise' : x.aufgabe ? 'Mein Alltag' : 'Verträge' }))
+  const out: { title: string; due: string; project?: string; url?: string; art?: 'ausweis' | 'vertrag'; am?: string; name?: string }[] = []
+  for (const a of loadList<Ausweis>(AUSWEIS_KEY)) {
+    const s = ausweisStatus(a)
+    const start = addDays(a.ablauf, -AUSWEIS_ARTEN[a.art].vorlauf)
+    if (start > limit || s.tage < -30) continue
+    const label = ausweisName(a)
+    const wer = a.wer?.trim()
+    const eigen = a.art === 'sonstiges' ? `„${label}“` : `${label.endsWith('karte') ? 'deine' : 'dein'} ${label}`
+    const name = wer ? `${a.art === 'sonstiges' ? `„${label}“` : `${label.endsWith('karte') ? 'die' : 'der'} ${label}`} von ${wer}` : eigen
+    out.push({ title: `${label}${wer ? ` (${wer})` : ''} verlängern`, due: start, project: 'Ausweise', url: '/ausweise', art: 'ausweis', am: a.ablauf, name })
+  }
+  for (const v of loadList<Vertrag>(VERTRAG_KEY)) {
+    const bis = kuendigenBis(v)
+    if (v.gekuendigt || !bis || daysUntil(bis) < 0) continue
+    const start = addDays(bis, -14)
+    if (start > limit) continue
+    out.push({ title: `${v.name} – kündigen bis ${formatDate(bis, { day: 'numeric', month: 'short' })}`, due: start, project: 'Verträge', url: '/vertraege', art: 'vertrag', am: bis, name: v.name })
+  }
+  for (const x of alltagItems()) {
+    if (!x.aufgabe || x.date > limit) continue
+    out.push({ title: `${x.title} – ${x.sub}`, due: x.date < today ? today : x.date, project: 'Mein Alltag', url: `/alltag/${x.aufgabe.bereich}?a=${x.aufgabe.id}` })
+  }
+  return out
 }
 
 /* ---------- Beträge ---------- */

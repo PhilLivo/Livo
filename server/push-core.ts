@@ -12,7 +12,13 @@ import { verifyUser, type SupabaseEnv } from './auth'
 
 // ---------- Typen ----------
 
-export interface Reminder { title: string; due: string; project?: string }
+export interface Reminder {
+  title: string; due: string; project?: string
+  /** Seite in der App, die beim Antippen geöffnet wird (z. B. /ausweise) */
+  url?: string
+  /** Ausweis läuft ab / Vertrag kündigen: das eigentliche Datum und ein Name mit Artikel („dein Personalausweis“) */
+  art?: 'ausweis' | 'vertrag'; am?: string; name?: string
+}
 
 export interface Device {
   subscription: PushSubscription
@@ -42,7 +48,7 @@ export interface KV {
   keys(): Promise<string[]>
 }
 
-export interface Payload { title: string; body: string; badge: number; tag: string }
+export interface Payload { title: string; body: string; badge: number; tag: string; url?: string }
 export type Sender = (sub: PushSubscription, payload: Payload) => Promise<'ok' | 'gone'>
 
 interface Vapid { publicKey: string; privateKey: string }
@@ -100,36 +106,69 @@ const list = (items: Reminder[]) => {
   return names.join(', ') + (items.length > 3 ? ` und ${items.length - 3} weitere` : '')
 }
 
+const tageBis = (from: string, to: string) => Math.round((Date.parse(to) - Date.parse(from)) / 86400000)
+const gross = (t: string) => t.charAt(0).toUpperCase() + t.slice(1)
+/** An diesen Tagen vor dem Termin wird an Ausweise und Verträge erinnert – nicht jeden Tag */
+const MEILENSTEINE = [0, 1, 3, 7, 14, 30, 60]
+
+/** Ein ganzer Satz für Ausweise und Verträge, z. B. „Morgen läuft dein Personalausweis ab“ */
+export function terminSatz(r: Reminder, today: string): { title: string; body: string } | null {
+  if (!r.art || !r.am) return null
+  const t = tageBis(today, r.am)
+  const name = r.name || r.title
+  if (r.art === 'ausweis') {
+    const title = t < 0 ? `${gross(name)} ist abgelaufen` : t === 0 ? `Heute läuft ${name} ab` : t === 1 ? `Morgen läuft ${name} ab` : `${gross(name)} läuft in ${t} Tagen ab`
+    return { title, body: t <= 30 ? 'Tippe hier – Livo zeigt dir, was du für die Verlängerung brauchst.' : 'Noch genug Zeit, aber jetzt ist ein guter Moment für einen Termin. Tippe für die Checkliste.' }
+  }
+  if (t < 0) return null
+  const title = t === 0 ? `Heute letzter Tag: ${name} kündigen` : t === 1 ? `Morgen letzter Tag, um ${name} zu kündigen` : `Noch ${t} Tage, um ${name} zu kündigen`
+  return { title, body: 'Tippe hier – der Kündigungsbrief ist schon vorbereitet.' }
+}
+
+/** Ausweise und Verträge nur am ersten Tag der Vorlaufzeit und an den Meilensteinen melden */
+function terminHeute(r: Reminder, today: string) {
+  const t = tageBis(today, r.am!)
+  if (r.due === today || MEILENSTEINE.includes(t)) return true
+  return r.art === 'ausweis' && t < 0 && -t % 7 === 0 && -t <= 28
+}
+
 /** first: erste Erinnerung des Tages (mit „morgen fällig“). Spätere nur, wenn heute noch etwas offen ist. */
 export function buildDigest(reminders: Reminder[], today: string, first = true): Payload | null {
   const tomorrow = addDays(today, 1)
-  const overdue = reminders.filter((r) => r.due < today)
-  const dueToday = reminders.filter((r) => r.due === today)
-  const dueTomorrow = first ? reminders.filter((r) => r.due === tomorrow) : []
-  const total = overdue.length + dueToday.length + dueTomorrow.length
+  const termine = first ? reminders.filter((r) => r.art && r.am && terminHeute(r, today) && terminSatz(r, today)) : []
+  const plain = reminders.filter((r) => !(r.art && r.am))
+  const overdue = plain.filter((r) => r.due < today)
+  const dueToday = plain.filter((r) => r.due === today)
+  const dueTomorrow = first ? plain.filter((r) => r.due === tomorrow) : []
+  const total = overdue.length + dueToday.length + dueTomorrow.length + termine.length
   if (!total) return null
+  const dringend = termine.filter((r) => tageBis(today, r.am!) <= 1).length
+  const badge = overdue.length + dueToday.length + dringend
+  const alle = [...overdue, ...dueToday, ...termine, ...dueTomorrow]
+  const urls = new Set(alle.map((r) => r.url || '/'))
+  const url = urls.size === 1 ? [...urls][0] : '/'
+  const tag = `digest-${today}`
+
+  if (total === 1) {
+    const r = alle[0]
+    const satz = terminSatz(r, today)
+    if (satz) return { ...satz, badge, tag, url }
+    const title = overdue.length ? `Überfällig: ${r.title}` : dueToday.length ? `Heute fällig: ${r.title}` : `Morgen fällig: ${r.title}`
+    return { title, body: r.project ? `Aus „${r.project}“. Tippe, um sie zu erledigen.` : 'Tippe, um sie zu erledigen.', badge, tag, url }
+  }
 
   let title: string
-  if (total === 1) {
-    const r = overdue[0] ?? dueToday[0] ?? dueTomorrow[0]
-    title = overdue.length ? `Überfällig: ${r.title}` : dueToday.length ? `Heute fällig: ${r.title}` : `Morgen fällig: ${r.title}`
-  } else if (overdue.length + dueToday.length) {
-    const n = overdue.length + dueToday.length
-    title = `${n} Aufgabe${n === 1 ? '' : 'n'} brauch${n === 1 ? 't' : 'en'} heute deine Aufmerksamkeit`
-  } else {
-    title = `Morgen ${dueTomorrow.length === 1 ? 'ist 1 Aufgabe' : `sind ${dueTomorrow.length} Aufgaben`} fällig`
-  }
+  const n = overdue.length + dueToday.length
+  if (n) title = `${n} Aufgabe${n === 1 ? '' : 'n'} brauch${n === 1 ? 't' : 'en'} heute deine Aufmerksamkeit`
+  else if (termine.length) title = terminSatz(termine[0], today)!.title + (termine.length + dueTomorrow.length > 1 ? ` – und ${termine.length + dueTomorrow.length - 1} weitere${termine.length + dueTomorrow.length - 1 === 1 ? 's' : ''}` : '')
+  else title = `Morgen ${dueTomorrow.length === 1 ? 'ist 1 Aufgabe' : `sind ${dueTomorrow.length} Aufgaben`} fällig`
 
   const lines: string[] = []
-  if (total === 1) {
-    const r = overdue[0] ?? dueToday[0] ?? dueTomorrow[0]
-    lines.push(r.project ? `Aus „${r.project}“. Tippe, um sie zu erledigen.` : 'Tippe, um sie zu erledigen.')
-  } else {
-    if (overdue.length) lines.push(`Überfällig: ${list(overdue)}`)
-    if (dueToday.length) lines.push(`Heute: ${list(dueToday)}`)
-    if (dueTomorrow.length) lines.push(`Morgen: ${list(dueTomorrow)}`)
-  }
-  return { title, body: lines.join('\n'), badge: overdue.length + dueToday.length, tag: `digest-${today}` }
+  if (overdue.length) lines.push(`Überfällig: ${list(overdue)}`)
+  if (dueToday.length) lines.push(`Heute: ${list(dueToday)}`)
+  for (const r of termine.slice(0, n ? 3 : 4).slice(n ? 0 : 1)) lines.push(terminSatz(r, today)!.title)
+  if (dueTomorrow.length) lines.push(`Morgen: ${list(dueTomorrow)}`)
+  return { title, body: lines.join('\n'), badge, tag, url }
 }
 
 // ---------- Eingaben prüfen ----------
@@ -142,7 +181,11 @@ function cleanReminders(input: unknown): Reminder[] {
   if (!Array.isArray(input)) return []
   return input.slice(0, 200).flatMap((r) => {
     if (!r || typeof r.title !== 'string' || typeof r.due !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(r.due)) return []
-    return [{ title: r.title.slice(0, 140), due: r.due, project: typeof r.project === 'string' ? r.project.slice(0, 80) : undefined }]
+    const datum = (v: unknown) => (typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : undefined)
+    const text = (v: unknown, n: number) => (typeof v === 'string' ? v.slice(0, n) : undefined)
+    const url = typeof r.url === 'string' && /^\/[\w\-/?=&%.]{0,199}$/.test(r.url) ? r.url : undefined
+    const art = r.art === 'ausweis' || r.art === 'vertrag' ? r.art : undefined
+    return [{ title: r.title.slice(0, 140), due: r.due, project: text(r.project, 80), url, ...(art && datum(r.am) ? { art, am: datum(r.am), name: text(r.name, 100) } : {}) }]
   })
 }
 

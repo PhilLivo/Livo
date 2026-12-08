@@ -39,7 +39,7 @@ self.addEventListener('push', (e) => {
     icon: 'icon-192.png',
     badge: 'icon-192.png',
     tag: d.tag || 'livo',
-    data: { url: './' },
+    data: { url: typeof d.url === 'string' && d.url.startsWith('/') ? d.url : '/' },
   })]
   // Zahl am App-Symbol
   if (typeof d.badge === 'number' && self.navigator.setAppBadge) {
@@ -50,8 +50,11 @@ self.addEventListener('push', (e) => {
 
 self.addEventListener('notificationclick', (e) => {
   e.notification.close()
+  const ziel = (e.notification.data && e.notification.data.url) || '/'
   e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((list) => {
     const open = list.find((c) => 'focus' in c)
-    return open ? open.focus() : self.clients.openWindow('./')
+    // Offene App: direkt zur passenden Seite springen. Sonst die App mit dem Ziel starten.
+    if (open) { open.postMessage({ type: 'livo-oeffnen', url: ziel }); return open.focus() }
+    return self.clients.openWindow('./?ziel=' + encodeURIComponent(ziel))
   }))
 })

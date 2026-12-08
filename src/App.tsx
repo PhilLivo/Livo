@@ -126,6 +126,19 @@ function TabBar() {
   const navigate = useNavigate()
   // Nur für Bildschirmfotos beim Entwickeln: mit gesetztem Schalter direkt zu einer Seite springen
   try { if (localStorage.getItem('livo-dev')) (window as unknown as { __go?: (p: string) => void }).__go = navigate } catch { /* egal */ }
+  // Tipp auf eine Erinnerung: direkt zur passenden Seite (z. B. Ausweise)
+  useEffect(() => {
+    const gueltig = (u: unknown): u is string => typeof u === 'string' && u.startsWith('/') && !u.startsWith('//')
+    const q = new URLSearchParams(location.search).get('ziel')
+    if (gueltig(q)) {
+      history.replaceState(null, '', location.pathname)
+      navigate(q)
+    }
+    if (!('serviceWorker' in navigator)) return
+    const onMsg = (e: MessageEvent) => { if (e.data?.type === 'livo-oeffnen' && gueltig(e.data.url)) navigate(e.data.url) }
+    navigator.serviceWorker.addEventListener('message', onMsg)
+    return () => navigator.serviceWorker.removeEventListener('message', onMsg)
+  }, [navigate])
   // Im Alltag trägt „+“ etwas in den Alltag ein, sonst eine Projekt-Aufgabe
   const plus = () => {
     const b = pathname.match(/^\/alltag\/([^/?]+)/)?.[1]

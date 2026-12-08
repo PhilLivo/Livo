@@ -377,3 +377,19 @@ test('Alte Einzel-Kacheln werden zur Kennzahlen-Leiste zusammengefasst', async (
   expect(order2).toEqual(['aufgabe', 'kennzahlen', 'naechstes', 'projekte'])
   expect(errors).toEqual([])
 })
+
+test('Tipp auf eine Erinnerung öffnet direkt die passende Seite', async ({ page }) => {
+  const errors = watchErrors(page)
+  await onboard(page)
+  // App wird von der Mitteilung neu gestartet
+  await page.goto('/?ziel=%2Fausweise')
+  await expect(page.getByRole('heading', { name: /Ausweise/ }).first()).toBeVisible()
+  expect(new URL(page.url()).search).toBe('')
+  // App war schon offen: der Service Worker schickt eine Nachricht
+  await page.evaluate(() => navigator.serviceWorker.dispatchEvent(new MessageEvent('message', { data: { type: 'livo-oeffnen', url: '/vertraege' } })))
+  await expect(page.getByRole('heading', { name: /Verträge/ }).first()).toBeVisible()
+  // fremde Ziele werden ignoriert
+  await page.goto('/?ziel=https%3A%2F%2Fevil.example')
+  await expect(page.locator('.wg-hello')).toBeVisible()
+  expect(errors).toEqual([])
+})

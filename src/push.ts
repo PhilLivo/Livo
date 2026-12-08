@@ -52,7 +52,7 @@ export function remindersFrom(tasks: Task[], projects: Project[], myId?: string)
     .filter((t) => t.status !== 'erledigt' && t.due && t.due <= limit && (!t.assignee || !myId || t.assignee === myId))
     .sort((a, b) => a.due!.localeCompare(b.due!))
     .slice(0, 100)
-    .map((t) => ({ title: t.title, due: t.due!, project: projects.find((p) => p.id === t.projectId)?.title as string | undefined }))
+    .map((t) => ({ title: t.title, due: t.due!, project: projects.find((p) => p.id === t.projectId)?.title as string | undefined, url: t.projectId ? `/projekt/${t.projectId}` : '/plan' } as ReturnType<typeof alltagReminders>[number]))
     .concat(alltagReminders(limit))
     .sort((a, b) => a.due.localeCompare(b.due))
 }
