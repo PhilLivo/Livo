@@ -1,6 +1,6 @@
 /**
  * Prüft auf dem Server, ob eine Anfrage von einer angemeldeten Person kommt (Supabase).
- * Ist Supabase nicht eingerichtet, ist die Prüfung aus (Livo läuft dann ohne Konten).
+ * Ist Supabase nicht eingerichtet, ist die Prüfung aus (Fristo läuft dann ohne Konten).
  */
 export interface SupabaseEnv { url?: string; anonKey?: string }
 
@@ -26,7 +26,7 @@ export async function verifyUser(request: Request, rawEnv: SupabaseEnv): Promise
     if (!user.id) return { ok: false, response: json(401, { error: 'Bitte melde dich an.' }) }
     return { ok: true, userId: user.id, token, email: user.email }
   } catch (err) {
-    console.error('Livo: Anmeldeprüfung fehlgeschlagen', err)
+    console.error('Fristo: Anmeldeprüfung fehlgeschlagen', err)
     return { ok: false, response: json(503, { error: 'Die Anmeldung kann gerade nicht geprüft werden. Bitte versuche es gleich noch einmal.' }) }
   }
 }
@@ -40,10 +40,10 @@ export async function bumpAiUsage(rawEnv: SupabaseEnv, token: string): Promise<n
       headers: { apikey: env.anonKey!, authorization: `Bearer ${token}`, 'content-type': 'application/json' },
       body: '{}',
     })
-    if (!res.ok) { console.error('Livo: KI-Zähler', res.status, await res.text()); return null }
+    if (!res.ok) { console.error('Fristo: KI-Zähler', res.status, await res.text()); return null }
     return Number(await res.json())
   } catch (err) {
-    console.error('Livo: KI-Zähler nicht erreichbar', err)
+    console.error('Fristo: KI-Zähler nicht erreichbar', err)
     return null
   }
 }
@@ -60,10 +60,10 @@ export async function aiUse(rawEnv: SupabaseEnv, token: string, kind: string): P
       body: JSON.stringify({ p_kind: kind }),
     })
     if (res.status === 404) return null
-    if (!res.ok) { console.error('Livo: ai_use', res.status, await res.text()); return null }
+    if (!res.ok) { console.error('Fristo: ai_use', res.status, await res.text()); return null }
     return (await res.json()) as AiUse
   } catch (err) {
-    console.error('Livo: ai_use nicht erreichbar', err)
+    console.error('Fristo: ai_use nicht erreichbar', err)
     return null
   }
 }

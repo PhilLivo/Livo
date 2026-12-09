@@ -117,7 +117,7 @@ export function AlltagStart() {
     <button className="sf-card hs-fokus hs-leer" onClick={() => navigate('/alltag')}>
       <small className="hs-label"><Repeat size={13} /> Mein Alltag</small>
       <b>Nichts Dringendes</b>
-      <span>Trag ein, was regelmäßig ansteht – Livo erinnert dich.</span>
+      <span>Trag ein, was regelmäßig ansteht – Fristo erinnert dich.</span>
     </button>
   )
 
@@ -177,7 +177,7 @@ export function PasstZuDir({ aus, onDone }: { aus: Bereich[]; onDone: (aus: Bere
   return (
     <section className="sf-card al-form al-fit">
       <h3>Was gehört zu deinem Alltag?</h3>
-      <p className="al-help">Dann zeigt Livo nur, was zu dir passt. Gesundheit, Wohnung und Geld sind immer dabei.</p>
+      <p className="al-help">Dann zeigt Fristo nur, was zu dir passt. Gesundheit, Wohnung und Geld sind immer dabei.</p>
       <div className="al-chips">
         {FRAG_BEREICHE.map((b) => {
           const Icon = KARTEN_ICON[b]

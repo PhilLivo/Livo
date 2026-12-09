@@ -1,5 +1,5 @@
 /**
- * „Livo denkt voraus“: was nach dem Stichtag eines Lebensprojekts über Monate und Jahre noch kommt.
+ * „Fristo denkt voraus“: was nach dem Stichtag eines Lebensprojekts über Monate und Jahre noch kommt.
  * Ergänzt die Vorlagen (templates.ts) um die langfristigen Folgen. Allgemeine Orientierung ohne Gewähr.
  */
 import type { LifeEventType, Project, Task, TaskKind } from './store'
@@ -51,7 +51,7 @@ export const VORAUS: Partial<Record<LifeEventType, Voraus[]>> = {
     { id: 'versicherungen', title: 'Versicherungen zusammenlegen', kind: 'vertrag', due: days(60), note: 'Haftpflicht, Hausrat und Rechtsschutz gibt es als Familien- oder Paartarif. Doppelte Verträge kündigen.' },
     { id: 'vorsorge', title: 'Vorsorge regeln: Vollmacht und Testament', kind: 'dokument', due: months(6), note: 'Ehepartner dürfen sich in Notfällen nur begrenzt vertreten. Eine Vorsorgevollmacht schafft Klarheit.' },
     { id: 'steuer-ehe', title: 'Erste gemeinsame Steuererklärung', kind: 'dokument', due: steuer, note: 'Für das ganze Hochzeitsjahr könnt ihr schon zusammen veranlagt werden – oft gibt es Geld zurück.' },
-    { id: 'jahrestag', title: 'Hochzeitstag 💍', kind: 'termin', due: months(12), yearly: true, note: 'Ein kleiner Gruß von Livo.' },
+    { id: 'jahrestag', title: 'Hochzeitstag 💍', kind: 'termin', due: months(12), yearly: true, note: 'Ein kleiner Gruß von Fristo.' },
   ],
   jobwechsel: [
     { id: 'abrechnung', title: 'Erste Gehaltsabrechnung prüfen', kind: 'dokument', due: days(35), note: 'Steuerklasse, Kinderfreibeträge und Krankenkasse kontrollieren.' },

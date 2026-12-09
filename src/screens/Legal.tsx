@@ -15,7 +15,7 @@ export function ImpressumContent() {
       <section className="card pad">
         <h3>Angaben gemäß § 5 DDG</h3>
         <p>{ANBIETER.name}</p>
-        <p className="muted small">Livo ist noch in der Testphase. Die vollständige Anschrift wird vor der Veröffentlichung ergänzt.</p>
+        <p className="muted small">Fristo ist noch in der Testphase. Die vollständige Anschrift wird vor der Veröffentlichung ergänzt.</p>
       </section>
       <section className="card pad">
         <h3>Kontakt</h3>
@@ -32,11 +32,11 @@ export function ImpressumContent() {
       </section>
       <section className="card pad">
         <h3>Haftung für Inhalte</h3>
-        <p>Livo gibt allgemeine Hinweise und ersetzt keine Rechts-, Steuer- oder Finanzberatung. Inhalte, die von der KI erstellt werden, werden automatisch erzeugt und können Fehler enthalten. Fristen, Beträge und Zuständigkeiten bitte im Zweifel bei der zuständigen Stelle prüfen.</p>
+        <p>Fristo gibt allgemeine Hinweise und ersetzt keine Rechts-, Steuer- oder Finanzberatung. Inhalte, die von der KI erstellt werden, werden automatisch erzeugt und können Fehler enthalten. Fristen, Beträge und Zuständigkeiten bitte im Zweifel bei der zuständigen Stelle prüfen.</p>
       </section>
       <section className="card pad">
         <h3>Haftung für Links</h3>
-        <p>Livo enthält Links zu Websites Dritter, z. B. Behörden. Für deren Inhalte sind ausschließlich die jeweiligen Anbieter verantwortlich. Werden mir Rechtsverstöße bekannt, entferne ich solche Links umgehend.</p>
+        <p>Fristo enthält Links zu Websites Dritter, z. B. Behörden. Für deren Inhalte sind ausschließlich die jeweiligen Anbieter verantwortlich. Werden mir Rechtsverstöße bekannt, entferne ich solche Links umgehend.</p>
       </section>
       <ContactForm />
     </div>
@@ -117,8 +117,8 @@ export function LegalOverlay({ page, onClose }: { page: LegalPage; onClose: () =
 // ---------- Feedback ----------
 const KINDS = [
   { id: 'problem', label: 'Problem', icon: Bug, placeholder: 'Was ist passiert? Was hast du vorher gemacht?' },
-  { id: 'idee', label: 'Idee', icon: Lightbulb, placeholder: 'Was würde dir in Livo helfen?' },
-  { id: 'lob', label: 'Lob', icon: Heart, placeholder: 'Was gefällt dir an Livo?' },
+  { id: 'idee', label: 'Idee', icon: Lightbulb, placeholder: 'Was würde dir in Fristo helfen?' },
+  { id: 'lob', label: 'Lob', icon: Heart, placeholder: 'Was gefällt dir an Fristo?' },
 ] as const
 
 export function FeedbackScreen({ email: accountEmail, version }: { email?: string; version: string }) {
@@ -147,7 +147,7 @@ export function FeedbackScreen({ email: accountEmail, version }: { email?: strin
         <section className="card pad feedback-done">
           <span className="task-icon tone-green"><Check size={22} /></span>
           <h3>Danke für dein Feedback!</h3>
-          <p className="muted">Jede Nachricht hilft, Livo besser zu machen.{email ? ' Wenn nötig, melde ich mich bei dir.' : ''}</p>
+          <p className="muted">Jede Nachricht hilft, Fristo besser zu machen.{email ? ' Wenn nötig, melde ich mich bei dir.' : ''}</p>
           <button className="btn ghost block" onClick={() => setState('idle')}>Noch etwas senden</button>
         </section>
       ) : (

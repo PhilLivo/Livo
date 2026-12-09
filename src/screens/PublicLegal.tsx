@@ -5,10 +5,10 @@ import { ImpressumContent } from './Legal'
 /** Öffentliche Seiten ohne Anmeldung: /datenschutz und /impressum (z. B. für Google Play) */
 export default function PublicLegal({ page }: { page: 'datenschutz' | 'impressum' }) {
   const title = page === 'datenschutz' ? 'Datenschutzerklärung' : 'Impressum'
-  document.title = `${title} – Livo`
+  document.title = `${title} – Fristo`
   return (
     <div className="public-legal">
-      <header><LogoMark size={28} nurWeg /><strong>Livo</strong></header>
+      <header><LogoMark size={28} nurWeg /><strong>Fristo</strong></header>
       <h1>{title}</h1>
       {page === 'datenschutz' ? <DatenschutzContent /> : <ImpressumContent />}
       <p className="muted small public-legal-links">

@@ -18,18 +18,18 @@ export function buildIcs(project: Project, tasks: Task[]): string {
     `DTSTART;VALUE=DATE:${day(t.due!)}`,
     `DTEND;VALUE=DATE:${nextDay(t.due!)}`,
     `SUMMARY:${esc(t.title)}`,
-    `DESCRIPTION:${esc([t.note, `Livo – ${project.title}`].filter(Boolean).join('\n\n'))}`,
+    `DESCRIPTION:${esc([t.note, `Fristo – ${project.title}`].filter(Boolean).join('\n\n'))}`,
     'TRANSP:TRANSPARENT',
     'BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${esc(t.title)}`, 'TRIGGER:-PT15H', 'END:VALARM',
     'END:VEVENT',
   ])
-  return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Livo//Fristen//DE', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH',
-    `X-WR-CALNAME:${esc(`Livo – ${project.title}`)}`, ...events, 'END:VCALENDAR'].map(fold).join('\r\n') + '\r\n'
+  return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Fristo//Fristen//DE', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH',
+    `X-WR-CALNAME:${esc(`Fristo – ${project.title}`)}`, ...events, 'END:VCALENDAR'].map(fold).join('\r\n') + '\r\n'
 }
 
 const b64url = (bytes: Uint8Array) => btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
 
-/** Link zur Kalenderdatei über den Livo-Server (komprimiert in der Adresse, nichts wird gespeichert). */
+/** Link zur Kalenderdatei über den Fristo-Server (komprimiert in der Adresse, nichts wird gespeichert). */
 export async function icsLink(ics: string, name: string): Promise<string> {
   const data = new TextEncoder().encode(ics)
   let packed = data, z = '0'

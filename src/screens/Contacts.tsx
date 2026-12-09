@@ -118,7 +118,7 @@ function PlacesSearch({ city, office, onSave }: { city: string; office: OfficeTy
       {!result && !busy && (
         <button className="btn block" onClick={search}><Sparkles size={18} /> {office.label} in {city} suchen</button>
       )}
-      {busy && <div className="thinking"><Loader2 size={18} className="spin" /> Livo sucht auf offiziellen Seiten … (bis zu 1 Minute)</div>}
+      {busy && <div className="thinking"><Loader2 size={18} className="spin" /> Fristo sucht auf offiziellen Seiten … (bis zu 1 Minute)</div>}
       {error && (
         <>
           <p className="form-error">{error.notConfigured ? 'Die KI-Suche ist noch nicht eingerichtet. So findest du die Stelle trotzdem:' : error.message}</p>
@@ -127,7 +127,7 @@ function PlacesSearch({ city, office, onSave }: { city: string; office: OfficeTy
       )}
       {result && (
         <>
-          {result.orte.length === 0 && <><p className="muted">Livo hat dazu nichts Verlässliches gefunden.</p>{fallback}</>}
+          {result.orte.length === 0 && <><p className="muted">Fristo hat dazu nichts Verlässliches gefunden.</p>{fallback}</>}
           {result.orte.map((p, i) => (
             <div key={i} className="card pad place">
               <h4>{p.name}</h4>

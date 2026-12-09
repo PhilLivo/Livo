@@ -1,4 +1,4 @@
-# Livo – Dein Leben. Unser Plan.
+# Fristo – Dein Leben. Unser Plan.
 
 Mobile Web-App (React + TypeScript + Vite) für Lebensereignisse wie Umzug, Geburt, Hochzeit, Jobwechsel und Trennung.
 
@@ -18,7 +18,7 @@ Jeder Push auf `main` wird von Netlify automatisch gebaut und veröffentlicht. D
 - Abgleich Gerät ↔ Cloud mit „neueste Änderung gewinnt“, inkl. Löschungen (`src/data/sync.ts`, `src/data/cloud.tsx`).
 - Datenbank-Schema mit Zugriffsschutz (Row Level Security): `supabase/schema.sql`.
 - KI und Erinnerungen nehmen nur Anfragen angemeldeter Personen an (`server/auth.ts`), KI max. 40 Anfragen pro Person und Tag.
-- Ohne `VITE_SUPABASE_URL` / `VITE_SUPABASE_ANON_KEY` läuft Livo wie bisher nur auf dem Gerät.
+- Ohne `VITE_SUPABASE_URL` / `VITE_SUPABASE_ANON_KEY` läuft Fristo wie bisher nur auf dem Gerät.
 
 Einrichtung:
 1. Projekt auf supabase.com anlegen (Region: Frankfurt).
@@ -90,10 +90,10 @@ select id from auth.users where lower(email) = lower('deine@mail.de')
 on conflict do nothing;
 ```
 
-Admins haben immer Livo Familie, 200 statt 40 KI-Anfragen pro Tag und sehen im Profil den Bereich
+Admins haben immer Fristo Familie, 200 statt 40 KI-Anfragen pro Tag und sehen im Profil den Bereich
 **Admin → Statistik & Codes** (nur Zahlen, keine persönlichen Daten; Codes anlegen und deaktivieren).
 
-## Bezahlung (Livo Plus über Stripe)
+## Bezahlung (Fristo Plus über Stripe)
 
 Solange die Schlüssel fehlen, zeigt die App nur „7 Tage testen“ und „Code einlösen“. So wird die Bezahlung eingeschaltet:
 

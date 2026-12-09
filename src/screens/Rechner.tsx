@@ -62,7 +62,7 @@ export function ElterngeldScreen() {
     let due: string | undefined
     if (geburt.date) { const d = new Date(geburt.date); d.setDate(d.getDate() + 42); due = d.toISOString().slice(0, 10) }
     addTask({ projectId: geburt.id, title: 'Elterngeld beantragen', kind: 'behoerde', status: 'offen', due,
-      note: `Livo-Schätzung: ca. ${eur(r.basis)} Basiselterngeld bzw. ${eur(r.plus)} ElterngeldPlus im Monat. Rückwirkend gibt es höchstens 3 Monate.` })
+      note: `Fristo-Schätzung: ca. ${eur(r.basis)} Basiselterngeld bzw. ${eur(r.plus)} ElterngeldPlus im Monat. Rückwirkend gibt es höchstens 3 Monate.` })
     setAdded(true)
   }
 

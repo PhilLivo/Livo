@@ -53,7 +53,7 @@ async function push() {
   if (!supabase) return
   const time = localTime() ?? new Date().toISOString()
   const { error } = await supabase.from('user_settings').upsert({ data: collect(), updated_at: time })
-  if (error && !/does not exist|schema cache|PGRST205|42P01/i.test(`${error.code} ${error.message}`)) console.warn('Livo: Einstellungen', error.message)
+  if (error && !/does not exist|schema cache|PGRST205|42P01/i.test(`${error.code} ${error.message}`)) console.warn('Fristo: Einstellungen', error.message)
 }
 
 /** Nach dem Anmelden abgleichen und spätere Änderungen hochladen. */

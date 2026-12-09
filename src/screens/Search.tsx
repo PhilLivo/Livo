@@ -22,7 +22,7 @@ const stem = (w: string) => {
   return w
 }
 
-/** Wörter, die Menschen suchen, die in Livo aber anders heißen */
+/** Wörter, die Menschen suchen, die in Fristo aber anders heißen */
 const SYNONYMS: Record<string, string[]> = {
   witwe: ['hinterbliebenen'], witwer: ['hinterbliebenen'], witwenrente: ['hinterbliebenen'],
   sorgerecht: ['sorge'], umgangsrecht: ['umgang'], scheidung: ['trennungsjahr', 'scheidung', 'anwalt'],
@@ -66,7 +66,7 @@ const PLACES = [
   { label: 'Familie & Teilen', to: '/familie', words: 'familie teilen partner einladen' },
   { label: 'Erinnerungen', to: '/einstellungen/erinnerungen', words: 'erinnerungen mitteilungen push' },
   { label: 'Darstellung', to: '/einstellungen/darstellung', words: 'darstellung farbe dunkel hell hintergrund' },
-  { label: 'Livo Abo', to: '/einstellungen/abo', words: 'abo plus familie code' },
+  { label: 'Fristo Abo', to: '/einstellungen/abo', words: 'abo plus familie code' },
   { label: 'Datenschutz', to: '/einstellungen/datenschutz', words: 'datenschutz privatsphaere' },
   { label: 'Feedback & Problem melden', to: '/einstellungen/feedback', words: 'feedback problem fehler hilfe' },
 ]
@@ -109,14 +109,14 @@ export function SearchScreen() {
         ...Object.values(BENEFITS).flat().filter((b) => has(b.title, b.value, b.how)).map((b) => ({
           key: `b-${b.id}`, title: b.title, sub: b.value, icon: <Coins size={18} />, go: () => navigate('/finanzen') })),
       ].filter((h, i, all) => all.findIndex((x) => x.title === h.title) === i).slice(0, 8) },
-      { title: 'Vorschläge aus Livo', hits: (Object.entries(TEMPLATES) as [LifeEventType, (typeof TEMPLATES)[LifeEventType]][])
+      { title: 'Vorschläge aus Fristo', hits: (Object.entries(TEMPLATES) as [LifeEventType, (typeof TEMPLATES)[LifeEventType]][])
         .flatMap(([type, list]) => list.map((t) => ({ type, t })))
         .filter(({ t }) => has(t.title, t.note, checklistFor(t.title)?.join(' ')) && !tasks.some((x) => x.title === t.title || x.title === t.was))
         .filter((x, i, all) => all.findIndex((y) => y.t.title === x.t.title) === i).slice(0, 8)
         .map(({ type, t }) => ({
           key: `t-${type}-${t.title}`, title: t.title, sub: `${LIFE_EVENTS[type].label} · als Aufgabe anlegen`, icon: <EventIcon type={type} />,
           go: () => openTask(undefined, { title: t.title, note: t.note, kind: t.kind, projectId: projects.find((p) => p.type === type && !p.ownerId)?.id ?? '' }) })) },
-      { title: 'In Livo', hits: PLACES.filter((p) => has(p.label, p.words)).map((p) => ({
+      { title: 'In Fristo', hits: PLACES.filter((p) => has(p.label, p.words)).map((p) => ({
         key: p.to, title: p.label, icon: p.to.startsWith('/einstellungen') ? <Settings size={18} /> : p.to.startsWith('/rechner') ? <Calculator size={18} /> : <FolderOpen size={18} />, go: () => navigate(p.to) })) },
     ]
     return out.filter((g) => g.hits.length)

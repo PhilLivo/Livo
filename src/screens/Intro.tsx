@@ -6,7 +6,7 @@ const KEY = 'livo-intro-seen'
 export const introSeen = () => { try { return localStorage.getItem(KEY) === '1' } catch { return true } }
 const markSeen = () => { try { localStorage.setItem(KEY, '1') } catch { /* egal */ } }
 
-/** Linien-Illustrationen im Livo-Stil */
+/** Linien-Illustrationen im Fristo-Stil */
 const ART: ReactElement[] = [
   // Fristen im Blick: Kalenderblatt mit Haken und Glocke
   <g key="a">
@@ -40,7 +40,7 @@ const ART: ReactElement[] = [
 ]
 
 const SLIDES = [
-  { title: 'Alle Fristen im Blick', text: 'Umzug, Baby, Hochzeit, Jobwechsel und mehr: Livo erstellt dir einen passenden Plan und erinnert dich rechtzeitig.' },
+  { title: 'Alle Fristen im Blick', text: 'Umzug, Baby, Hochzeit, Jobwechsel und mehr: Fristo erstellt dir einen passenden Plan und erinnert dich rechtzeitig.' },
   { title: 'Behördenkram, einfach erklärt', text: 'Briefe verstehen, wissen was du mitbringen musst, fertige Musterbriefe und das zuständige Amt – alles an einem Ort.' },
   { title: 'Gemeinsam planen', text: 'Teile Projekte mit Partner:in oder Familie und frag den KI-Assistenten, wenn du nicht weiterweißt.' },
 ]

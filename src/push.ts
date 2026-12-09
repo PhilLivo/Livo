@@ -1,6 +1,6 @@
 /**
  * Erinnerungen per Push-Benachrichtigung.
- * Auf dem iPhone geht das nur, wenn Livo über „Zum Home-Bildschirm“ installiert ist (ab iOS 16.4).
+ * Auf dem iPhone geht das nur, wenn Fristo über „Zum Home-Bildschirm“ installiert ist (ab iOS 16.4).
  */
 import type { Project, Task } from './data/store'
 import { addDays, todayISO } from './data/templates'
@@ -77,8 +77,8 @@ function base64ToBytes(b64: string) {
 export async function enablePush(settings: PushSettings, reminders: ReturnType<typeof remindersFrom>): Promise<PushSettings> {
   const permission = await Notification.requestPermission()
   if (permission !== 'granted') throw new Error(permission === 'denied'
-    ? 'Du hast Mitteilungen abgelehnt. Du kannst sie in den iPhone-Einstellungen unter „Mitteilungen → Livo“ wieder erlauben.'
-    : 'Ohne deine Erlaubnis kann Livo keine Erinnerungen schicken.')
+    ? 'Du hast Mitteilungen abgelehnt. Du kannst sie in den iPhone-Einstellungen unter „Mitteilungen → Fristo“ wieder erlauben.'
+    : 'Ohne deine Erlaubnis kann Fristo keine Erinnerungen schicken.')
 
   const keyRes = await fetch('./api/push/key').catch(() => null)
   if (!keyRes?.ok) throw new Error('Der Erinnerungsdienst ist gerade nicht erreichbar.')

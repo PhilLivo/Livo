@@ -141,7 +141,7 @@ export function ProjectFinanceScreen() {
         <div className="card fin-start">
           <span className="sf-ico"><Wallet size={24} /></span>
           <h3>Wie viel darf {p.title} kosten?</h3>
-          <p>Leg ein Budget fest – Livo zeigt dir dann, was schon verplant ist und was noch übrig bleibt. Unsicher? Lass die KI die Kosten schätzen.</p>
+          <p>Leg ein Budget fest – Fristo zeigt dir dann, was schon verplant ist und was noch übrig bleibt. Unsicher? Lass die KI die Kosten schätzen.</p>
           <div className="fin-start-acts">
             <button className="btn" onClick={() => setEditBudget(true)}>Budget festlegen</button>
             <button className="btn ghost" onClick={() => document.getElementById('ki-kosten')?.scrollIntoView({ behavior: 'smooth' })}><Sparkles size={16} /> Kosten schätzen</button>
@@ -186,7 +186,7 @@ export function ProjectFinanceScreen() {
       )}
 
       {list.length === 0 && (p.budget != null || editBudget) && (
-        <EmptyState art="finanzen" title="Noch keine Ausgaben" text="Trag geplante und bezahlte Kosten ein, z. B. Umzugsfirma, Kaution oder Möbel. Livo behält das Budget im Blick." action="Erste Ausgabe erfassen" onAction={() => setSheet('new')} />
+        <EmptyState art="finanzen" title="Noch keine Ausgaben" text="Trag geplante und bezahlte Kosten ein, z. B. Umzugsfirma, Kaution oder Möbel. Fristo behält das Budget im Blick." action="Erste Ausgabe erfassen" onAction={() => setSheet('new')} />
       )}
 
       {planned.length > 0 && <h2 className="section-title small">Geplant ({euro(t.planned)})</h2>}
@@ -348,13 +348,13 @@ function CostEstimate({ project }: { project: Project }) {
   return (
     <section id="ki-kosten" className="card pad ki-costs">
       <h3><Sparkles size={18} /> Kosten mit KI schätzen</h3>
-      <p className="muted">Beschreibe kurz deine Situation. Livo schätzt typische Kosten, die du als „geplant“ übernehmen kannst.</p>
+      <p className="muted">Beschreibe kurz deine Situation. Fristo schätzt typische Kosten, die du als „geplant“ übernehmen kannst.</p>
       <label className="field">Deine Situation
         <textarea id="costs-situation" rows={3} value={situation} onChange={(e) => setSituation(e.target.value)}
           placeholder={project.type === 'umzug' ? 'z. B. 3-Zimmer-Wohnung, 2. Stock ohne Aufzug, 40 km, Umzugsfirma gewünscht' : 'Beschreibe kurz deine Situation'} />
       </label>
       <button className="btn block" onClick={run} disabled={busy}>
-        {busy ? <><Loader2 size={18} className="spin" /> Livo rechnet …</> : <><Sparkles size={18} /> {result ? 'Neu schätzen' : 'Kosten schätzen'}</>}
+        {busy ? <><Loader2 size={18} className="spin" /> Fristo rechnet …</> : <><Sparkles size={18} /> {result ? 'Neu schätzen' : 'Kosten schätzen'}</>}
       </button>
       {error && <p className="form-error">{error.notConfigured ? 'Die KI ist noch nicht eingerichtet.' : error.message}</p>}
       {added > 0 && <p className="saved-note"><Check size={16} /> {added} geschätzte Kosten als „geplant“ übernommen.</p>}

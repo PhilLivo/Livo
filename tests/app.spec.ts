@@ -130,7 +130,7 @@ test('Geld-Radar zeigt eine Summe, wenn Fragen beantwortet sind', async ({ page 
   expect(errors).toEqual([])
 })
 
-test('Livo denkt voraus: Schritt in den Plan übernehmen', async ({ page }) => {
+test('Fristo denkt voraus: Schritt in den Plan übernehmen', async ({ page }) => {
   const errors = watchErrors(page)
   await onboard(page)
   await goHome(page)

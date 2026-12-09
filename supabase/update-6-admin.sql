@@ -1,5 +1,5 @@
 -- =====================================================================
--- Livo Update 6: Admin-Rolle (Statistik und Codes in der App verwalten)
+-- Fristo Update 6: Admin-Rolle (Statistik und Codes in der App verwalten)
 -- Voraussetzung: Update 5. In Supabase: SQL Editor → New query → einfügen → Run.
 -- Kann gefahrlos mehrmals ausgeführt werden.
 -- Wer Admin ist, wird NICHT hier festgelegt (die Datei ist öffentlich),
@@ -18,7 +18,7 @@ returns boolean language sql stable security definer set search_path = public as
 $$;
 revoke all on function public.is_admin(uuid) from public, anon, authenticated;
 
--- Admins haben immer Livo Familie
+-- Admins haben immer Fristo Familie
 create or replace function public.current_tier(uid uuid)
 returns text language sql stable security definer set search_path = public as $$
   select case when public.is_admin(uid) then 'familie' else coalesce((

@@ -27,7 +27,7 @@ export function LeistungenScreen() {
       {hits.length > 0 ? (
         <section className="card radar-hero" aria-live="polite">
           <span className="radar-eyebrow"><Coins size={16} /> Geld-Radar</span>
-          <p className="radar-lead">Livo hat für dich gefunden:</p>
+          <p className="radar-lead">Fristo hat für dich gefunden:</p>
           <p className="radar-sum">ca. {euro(sum)}<small> pro Jahr</small></p>
           <p className="radar-sub">{hits.length} {hits.length === 1 ? 'Leistung' : 'Leistungen'}, die du wahrscheinlich bekommen kannst{planned ? ` · ${planned} schon in deinen Aufgaben` : ''}.</p>
         </section>
@@ -36,7 +36,7 @@ export function LeistungenScreen() {
           <span className="money-icon"><Coins size={24} /></span>
           <div>
             <h3>{answered === 0 ? 'Finde heraus, was dir zusteht' : 'Noch nichts Passendes'}</h3>
-            <p className="muted">Viele Menschen verschenken jedes Jahr Geld, weil sie Leistungen nicht kennen. Beantworte ein paar Fragen – Livo zeigt dir, was du beantragen kannst.</p>
+            <p className="muted">Viele Menschen verschenken jedes Jahr Geld, weil sie Leistungen nicht kennen. Beantworte ein paar Fragen – Fristo zeigt dir, was du beantragen kannst.</p>
           </div>
         </section>
       )}

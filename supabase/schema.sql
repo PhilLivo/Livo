@@ -1,5 +1,5 @@
 -- =====================================================================
--- Livo – Datenbank für Konten und Online-Speicher (Supabase)
+-- Fristo – Datenbank für Konten und Online-Speicher (Supabase)
 --
 -- So wird es eingerichtet: Supabase → SQL Editor → „New query“ →
 -- diesen kompletten Text einfügen → „Run“. Das Skript kann gefahrlos
@@ -128,7 +128,7 @@ begin
   if auth.uid() is null then
     raise exception 'Nicht angemeldet';
   end if;
-  delete from auth.users where id = auth.uid();   -- löscht über "on delete cascade" auch alle Livo-Daten
+  delete from auth.users where id = auth.uid();   -- löscht über "on delete cascade" auch alle Fristo-Daten
 end;
 $$;
 
@@ -326,7 +326,7 @@ notify pgrst, 'reload schema';
 -- =====================================================================
 -- (aus update-5-abo.sql)
 -- =====================================================================
--- Livo Update 5: Abo und Einstellungen im Konto, KI-Grenzen auf dem Server
+-- Fristo Update 5: Abo und Einstellungen im Konto, KI-Grenzen auf dem Server
 -- In Supabase: SQL Editor → New query → alles einfügen → Run.
 -- Kann gefahrlos mehrmals ausgeführt werden.
 -- Freischalt-Codes stehen NICHT hier (die Datei ist öffentlich), sondern
@@ -480,7 +480,7 @@ grant execute on function public.redeem_code(text), public.start_trial(), public
 -- =====================================================================
 -- (aus update-6-admin.sql)
 -- =====================================================================
--- Livo Update 6: Admin-Rolle (Statistik und Codes in der App verwalten)
+-- Fristo Update 6: Admin-Rolle (Statistik und Codes in der App verwalten)
 -- Voraussetzung: Update 5. In Supabase: SQL Editor → New query → einfügen → Run.
 -- Kann gefahrlos mehrmals ausgeführt werden.
 -- Wer Admin ist, wird NICHT hier festgelegt (die Datei ist öffentlich),
@@ -499,7 +499,7 @@ returns boolean language sql stable security definer set search_path = public as
 $$;
 revoke all on function public.is_admin(uuid) from public, anon, authenticated;
 
--- Admins haben immer Livo Familie
+-- Admins haben immer Fristo Familie
 create or replace function public.current_tier(uid uuid)
 returns text language sql stable security definer set search_path = public as $$
   select case when public.is_admin(uid) then 'familie' else coalesce((

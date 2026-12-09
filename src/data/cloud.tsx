@@ -2,7 +2,7 @@
  * Konten und Online-Speicher (Supabase).
  *
  * Ist Supabase nicht eingerichtet (VITE_SUPABASE_URL / VITE_SUPABASE_ANON_KEY fehlen),
- * läuft Livo wie bisher nur auf dem Gerät.
+ * läuft Fristo wie bisher nur auf dem Gerät.
  */
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
 import { createClient, type Session, type SupabaseClient } from '@supabase/supabase-js'
@@ -48,7 +48,7 @@ export async function sendPasswordReset(email: string) {
   if (error) throw error
 }
 
-/** Anmelde-Token für Anfragen an den Livo-Server (KI, Erinnerungen). */
+/** Anmelde-Token für Anfragen an den Fristo-Server (KI, Erinnerungen). */
 export async function authHeaders(): Promise<Record<string, string>> {
   if (!supabase) return {}
   const { data } = await supabase.auth.getSession()
@@ -236,7 +236,7 @@ export function CloudProvider({ children, onSignedOut }: { children: ReactNode; 
       setStatus('ok'); setLastSync(new Date()); setLastError('')
       loadFamily(supabase, userId).then(setFamily).catch(() => setFamily(NO_FAMILY))
     } catch (err) {
-      console.warn('Livo Abgleich fehlgeschlagen', err)
+      console.warn('Fristo Abgleich fehlgeschlagen', err)
       const e = err as { code?: string; message?: string; status?: number }
       setLastError([e?.code, e?.message].filter(Boolean).join(': ') || String(err))
       setStatus(navigator.onLine ? 'error' : 'offline')

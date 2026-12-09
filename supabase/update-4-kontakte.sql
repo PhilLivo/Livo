@@ -1,5 +1,5 @@
 -- =====================================================================
--- Livo – Update 4: Eigene Kontakte (Vermieter, Hebamme, Umzugsfirma …)
+-- Fristo – Update 4: Eigene Kontakte (Vermieter, Hebamme, Umzugsfirma …)
 -- Supabase → SQL Editor → New query → einfügen → Run.
 -- Kann gefahrlos mehrmals ausgeführt werden.
 -- =====================================================================

@@ -213,7 +213,7 @@ function SanftHome() {
       {!projects.length && (
         <section className="sf-card hs-gross">
           <b>Steht etwas Großes an?</b>
-          <span>Umzug, Hochzeit, Baby … Livo macht dir einen Plan mit allen Schritten.</span>
+          <span>Umzug, Hochzeit, Baby … Fristo macht dir einen Plan mit allen Schritten.</span>
           <div className="sf-chips">
             {free.map(({ type }) => <button key={type} onClick={() => openProject(undefined, type)}><Plus size={14} /> {LIFE_EVENTS[type].label}</button>)}
             <button onClick={() => openProject(undefined)}><Plus size={14} /> Weitere</button>
@@ -466,9 +466,9 @@ function useFirstSteps() {
   const push = usePushEnabled()
   const [hidden, setHidden] = useState(() => { try { return localStorage.getItem(FIRST_KEY) === 'aus' } catch { return false } })
   const steps = [
-    { done: projects.length > 0, title: 'Lebensprojekt anlegen', sub: 'Livo erstellt dir den passenden Plan.', go: () => openProject() },
+    { done: projects.length > 0, title: 'Lebensprojekt anlegen', sub: 'Fristo erstellt dir den passenden Plan.', go: () => openProject() },
     { done: tasks.some((t) => t.status === 'erledigt'), title: 'Erste Aufgabe abhaken', sub: 'Tippe auf das Kästchen oder wische nach rechts.', go: () => navigate('/plan') },
-    { done: documents.length > 0, title: 'Einen Brief erklären lassen', sub: 'Foto machen – Livo erklärt ihn und findet Fristen.', go: () => navigate('/dokumente') },
+    { done: documents.length > 0, title: 'Einen Brief erklären lassen', sub: 'Foto machen – Fristo erklärt ihn und findet Fristen.', go: () => navigate('/dokumente') },
     { done: push, title: 'Erinnerungen einschalten', sub: 'Damit du keine Frist verpasst.', go: () => navigate('/einstellungen/erinnerungen') },
   ]
   const n = steps.filter((x) => x.done).length

@@ -18,7 +18,7 @@ export class AiError extends Error {
 }
 
 /**
- * Schickt eine Anfrage an den Livo-KI-Server und liefert den Text Stück für Stück.
+ * Schickt eine Anfrage an den Fristo-KI-Server und liefert den Text Stück für Stück.
  * Gibt am Ende den vollständigen Text zurück.
  */
 export async function askAi(body: object, onText?: (fullText: string) => void, signal?: AbortSignal): Promise<string> {

@@ -87,7 +87,7 @@ export function ProfileScreen() {
       </div>
 
       <div className="pf-grid">
-        <Tile to="/einstellungen/abo" icon={<Crown size={17} />} label={plan.tier === 'free' && !plan.isAdmin ? 'Livo Plus' : 'Livo Abo'}
+        <Tile to="/einstellungen/abo" icon={<Crown size={17} />} label={plan.tier === 'free' && !plan.isAdmin ? 'Fristo Plus' : 'Fristo Abo'}
           value={plan.tier === 'free' && !plan.isAdmin ? 'Mehr freischalten' : plan.tier === 'plus' && plan.source === 'test' ? `${tier} · noch ${plan.daysLeft} Tage` : `${tier} · aktiv`} />
         {!cloudEnabled && <Tile to="/einstellungen/erinnerungen" icon={<Bell size={17} />} label="Erinnerungen" value={push.enabled ? `${push.times}× am Tag` : 'Aus'} />}
         <Tile to="/einstellungen/darstellung" icon={<Palette size={17} />} label="Darstellung" value={`${THEME_LABEL[loadTheme()]} · ${ACCENTS.find((x) => x.id === loadAccent())?.label ?? ''}`} />
@@ -100,7 +100,7 @@ export function ProfileScreen() {
       <nav className="pf-links" aria-label="Daten und Info">
         <Link to="/einstellungen/daten">Meine Daten</Link>
         <Link to="/einstellungen/feedback">Feedback</Link>
-        <Link to="/einstellungen/info">Über Livo</Link>
+        <Link to="/einstellungen/info">Über Fristo</Link>
         <Link to="/einstellungen/datenschutz">Datenschutz</Link>
         <Link to="/einstellungen/impressum">Impressum</Link>
       </nav>
@@ -122,7 +122,7 @@ export function ProfileScreen() {
         </Section>
       )}
 
-      <p className="version-note">Livo · Version vom {version()} Uhr</p>
+      <p className="version-note">Fristo · Version vom {version()} Uhr</p>
     </div>
   )
 }
@@ -207,10 +207,10 @@ function DataPage() {
   const [confirm, setConfirm] = useState(false)
 
   const download = async () => {
-    const data = { exportiertAm: new Date().toISOString(), app: 'Livo', profil: profile, lebensprojekte: projects, aufgaben: tasks, ausgaben: expenses, dokumente: documents, ausweise: loadList(AUSWEIS_KEY), vertraege: loadList(VERTRAG_KEY), steuerBelege: loadList(BELEG_KEY), alltag: loadList(AUFGABE_KEY) }
+    const data = { exportiertAm: new Date().toISOString(), app: 'Fristo', profil: profile, lebensprojekte: projects, aufgaben: tasks, ausgaben: expenses, dokumente: documents, ausweise: loadList(AUSWEIS_KEY), vertraege: loadList(VERTRAG_KEY), steuerBelege: loadList(BELEG_KEY), alltag: loadList(AUFGABE_KEY) }
     const file = new File([JSON.stringify(data, null, 2)], `livo-daten-${new Date().toISOString().slice(0, 10)}.json`, { type: 'application/json' })
     try {
-      if (navigator.canShare?.({ files: [file] })) { await navigator.share({ files: [file], title: 'Meine Livo-Daten' }); setMsg('Datei bereitgestellt.'); return }
+      if (navigator.canShare?.({ files: [file] })) { await navigator.share({ files: [file], title: 'Meine Fristo-Daten' }); setMsg('Datei bereitgestellt.'); return }
     } catch { /* abgebrochen → Download versuchen */ }
     const url = URL.createObjectURL(file)
     const a = document.createElement('a'); a.href = url; a.download = file.name; a.click()
@@ -230,7 +230,7 @@ function DataPage() {
       <div className="card pad">
         <h3>Wo liegen meine Daten?</h3>
         <p className="muted">{cloudEnabled
-          ? 'Verschlüsselt auf Servern in der EU (Supabase, Frankfurt) und zusätzlich auf diesem Gerät, damit Livo auch offline funktioniert. KI-Anfragen gehen zur Beantwortung an Anthropic.'
+          ? 'Verschlüsselt auf Servern in der EU (Supabase, Frankfurt) und zusätzlich auf diesem Gerät, damit Fristo auch offline funktioniert. KI-Anfragen gehen zur Beantwortung an Anthropic.'
           : 'Nur auf diesem Gerät. Wenn du die App oder die Website-Daten löschst, sind sie weg.'}</p>
       </div>
 
@@ -260,16 +260,16 @@ function DataPage() {
 
 function InfoPage() {
   return (
-    <Page title="Über Livo">
+    <Page title="Über Fristo">
       <div className="card pad info-card">
         <img src="./icon-192.png" alt="" className="info-logo" />
-        <h3>Livo – Dein Leben. Unser Plan.</h3>
+        <h3>Fristo – Dein Leben. Unser Plan.</h3>
         <p className="muted">Dein Begleiter für die großen Momente im Leben – vom Umzug über die Geburt bis zur Rente.</p>
         <p className="muted small">Version vom {version()} Uhr</p>
       </div>
       <div className="card pad">
         <h3>Hinweis</h3>
-        <p className="muted">Livo gibt allgemeine Hinweise und ersetzt keine Rechts-, Steuer- oder Finanzberatung. Fristen und Beträge können sich ändern. Im Zweifel bei der zuständigen Stelle nachfragen.</p>
+        <p className="muted">Fristo gibt allgemeine Hinweise und ersetzt keine Rechts-, Steuer- oder Finanzberatung. Fristen und Beträge können sich ändern. Im Zweifel bei der zuständigen Stelle nachfragen.</p>
       </div>
       <Link to="/einstellungen/feedback" className="btn block">Feedback geben</Link>
       <Link to="/einstellungen/datenschutz" className="btn ghost block">Datenschutz</Link>

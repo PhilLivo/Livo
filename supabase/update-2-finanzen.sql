@@ -1,5 +1,5 @@
 -- =====================================================================
--- Livo – Update 2: Finanzen (Budget, Ausgaben, Zuschüsse)
+-- Fristo – Update 2: Finanzen (Budget, Ausgaben, Zuschüsse)
 -- Supabase → SQL Editor → New query → einfügen → Run.
 -- Kann gefahrlos mehrmals ausgeführt werden.
 -- =====================================================================

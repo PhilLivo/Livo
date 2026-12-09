@@ -916,7 +916,7 @@ h1, h2, h3, .fin-big, .ob-body h1 { font-family: 'Inter', system-ui, sans-serif 
 .abo-reset { display: block; margin: 18px auto 0; }
 
 /* Fremde Einblendungen (z. B. „Powered by Netlify“-Schild) ausblenden.
-   Livo zeichnet alles innerhalb von #root, nichts außerhalb wird gebraucht. */
+   Fristo zeichnet alles innerhalb von #root, nichts außerhalb wird gebraucht. */
 body > *:not(#root):not(script):not(style):not(link):not(noscript) { display: none !important; }
 html > *:not(head):not(body) { display: none !important; }
 /* KI-Chat: Eingabefeld liegt immer über dem Verlauf, Verlauf hält Abstand */

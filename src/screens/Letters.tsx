@@ -26,7 +26,7 @@ export function LettersScreen() {
   return (
     <Page title="Musterbriefe">
       <p className="muted fam-intro">Fertige Vorlagen mit deinen Angaben. Du kannst sie kopieren, teilen oder als PDF speichern.</p>
-      <h2 className="section-title small">Livo erledigt den Papierkram</h2>
+      <h2 className="section-title small">Fristo erledigt den Papierkram</h2>
       <div className="card set-group">
         <Link to="/mitteilen/adresse" className="set-row">
           <span className="set-icon tone-green"><Mail size={18} /></span>

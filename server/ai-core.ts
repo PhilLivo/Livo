@@ -1,5 +1,5 @@
 /**
- * Livo KI-Server: läuft bei Netlify als Edge Function (siehe netlify/edge-functions/ai.ts)
+ * Fristo KI-Server: läuft bei Netlify als Edge Function (siehe netlify/edge-functions/ai.ts)
  * und lokal über das Vite-Plugin in vite.config.ts.
  *
  * Der API-Schlüssel bleibt immer auf dem Server, nie in der App.
@@ -42,7 +42,7 @@ type AiRequest =
 
 // ---------- Prompts ----------
 
-const BASE = `Du bist der persönliche Assistent der App „Livo – Dein Leben. Unser Plan.“. Livo hilft Menschen in Deutschland bei Lebensereignissen wie Umzug, Geburt, Hochzeit, Jobwechsel und Trennung.
+const BASE = `Du bist der persönliche Assistent der App „Fristo – Dein Leben. Unser Plan.“. Fristo hilft Menschen in Deutschland bei Lebensereignissen wie Umzug, Geburt, Hochzeit, Jobwechsel und Trennung.
 
 So arbeitest du:
 - Antworte immer auf Deutsch, duze die Person, freundlich und klar. Einfache Sprache, keine Behörden-Floskeln.
@@ -337,7 +337,7 @@ export async function handleAi(request: Request, env: { apiKey?: string; baseURL
     if (use && !use.allowed) {
       if (use.reason === 'daily') return json(429, { error: `Du hast heute schon ${DAILY_AI_LIMIT} KI-Anfragen gestellt. Morgen geht es weiter.` })
       const grund = PLAN_FEATURE[kind] ?? 'ki'
-      return json(402, { error: use.reason === 'limit' ? LIMIT_TEXT[kind] ?? 'Dein kostenloses Kontingent ist aufgebraucht.' : 'Diese Funktion gibt es mit Livo Plus.', grund })
+      return json(402, { error: use.reason === 'limit' ? LIMIT_TEXT[kind] ?? 'Dein kostenloses Kontingent ist aufgebraucht.' : 'Diese Funktion gibt es mit Fristo Plus.', grund })
     }
     if (!use) {
       const used = await bumpAiUsage(env.supabase, auth.token)
@@ -388,7 +388,7 @@ export async function handleAi(request: Request, env: { apiKey?: string; baseURL
         else if (final.stop_reason === 'max_tokens') send({ t: 'error', message: 'Die Antwort wurde zu lang und ist abgebrochen. Bitte versuche es mit weniger Inhalt.' })
         else send({ t: 'done' })
       } catch (err) {
-        console.error('Livo KI-Fehler:', err)
+        console.error('Fristo KI-Fehler:', err)
         send({ t: 'error', message: friendlyError(err) })
       } finally {
         clearInterval(ping)
