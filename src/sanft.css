@@ -37,7 +37,7 @@
     --text-2: #d1d1d6 !important; --muted-2: #6e6e73 !important;
   }
 }
-/* Fristo-Nachtblau (Standardfarbe, wie das Logo): klar und ruhig, ohne Verlauf */
+/* Livoja-Nachtblau (Standardfarbe, wie das Logo): klar und ruhig, ohne Verlauf */
 [data-look="sanft"]:not([data-accent]) {
   --green: #1b2340 !important; --mint: #2b3a68 !important; --green-dark: #1b2340 !important; --green-soft: #e7e9f1 !important;
   --grad1: #1b2340 !important; --grad2: #1b2340 !important; --grad3: #1b2340 !important; --on-accent: #fff !important;
@@ -627,7 +627,7 @@ html[data-look="sanft"] { --safe-top: calc(env(safe-area-inset-top, 0px) + 10px)
 [data-look="sanft"] .radar-card.teaser b { font-size: 16px; font-weight: 600; }
 [data-look="sanft"] .radar-ico { background: var(--sf-acc-soft); color: var(--mint); }
 
-/* ---------- Fristo denkt voraus ---------- */
+/* ---------- Livoja denkt voraus ---------- */
 [data-look="sanft"] .voraus { padding: 14px 16px 16px; margin-top: 8px; }
 [data-look="sanft"] .voraus-intro { display: flex; gap: 8px; align-items: flex-start; margin: 0 0 12px; font-size: 14px; color: var(--sf-mut); line-height: 1.35; }
 [data-look="sanft"] .voraus-intro svg { flex: none; margin-top: 1px; color: var(--mint); }

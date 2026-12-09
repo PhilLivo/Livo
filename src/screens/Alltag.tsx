@@ -100,11 +100,11 @@ export function AusweiseScreen() {
   const sorted = [...list].sort((a, b) => a.ablauf.localeCompare(b.ablauf))
   const urgent = sorted.find((a) => ausweisStatus(a).ampel !== 'ok')
   const neu = (art: AusweisArt = 'personalausweis'): Ausweis => ({ id: uid(), art, ablauf: '' })
-  const put = (a: Ausweis) => { save(list.some((x) => x.id === a.id) ? list.map((x) => (x.id === a.id ? a : x)) : [...list, a]); setEdit(null); showToast('Gespeichert – Fristo erinnert dich rechtzeitig') }
+  const put = (a: Ausweis) => { save(list.some((x) => x.id === a.id) ? list.map((x) => (x.id === a.id ? a : x)) : [...list, a]); setEdit(null); showToast('Gespeichert – Livoja erinnert dich rechtzeitig') }
   const amtLink = (amt: string) => `https://www.google.com/search?q=${encodeURIComponent(`${amt} Termin ${profile?.city ?? ''}`.trim())}`
 
   return (
-    <Page title="Ausweise" subtitle="Fristo erinnert dich, bevor etwas abläuft.">
+    <Page title="Ausweise" subtitle="Livoja erinnert dich, bevor etwas abläuft.">
       {urgent && !edit && (
         <section className={`sf-card al-alert ${ausweisStatus(urgent).ampel}`}>
           <small>{ausweisStatus(urgent).ampel === 'weg' ? 'Abgelaufen' : 'Bald verlängern'}</small>
@@ -131,7 +131,7 @@ export function AusweiseScreen() {
           <button className="sf-btn soft al-add" onClick={() => setEdit(neu())}><Plus size={18} /> Ausweis hinzufügen</button>
         </>
       ) : (
-        <Empty icon={IdCard} title="Nie wieder mit abgelaufenem Ausweis dastehen" text="Trag ein, bis wann deine Ausweise gültig sind. Fristo meldet sich rechtzeitig – beim Reisepass sogar 4 Monate vorher.">
+        <Empty icon={IdCard} title="Nie wieder mit abgelaufenem Ausweis dastehen" text="Trag ein, bis wann deine Ausweise gültig sind. Livoja meldet sich rechtzeitig – beim Reisepass sogar 4 Monate vorher.">
           <div className="al-quick">
             {(['personalausweis', 'reisepass', 'fuehrerschein', 'gesundheitskarte'] as AusweisArt[]).map((k) => (
               <button key={k} onClick={() => setEdit(neu(k))}><Plus size={15} /> {AUSWEIS_ARTEN[k].label}</button>
@@ -139,7 +139,7 @@ export function AusweiseScreen() {
           </div>
         </Empty>
       ))}
-      <p className="privacy">Fristo speichert nur Art und Ablaufdatum – keine Ausweisnummern.</p>
+      <p className="privacy">Livoja speichert nur Art und Ablaufdatum – keine Ausweisnummern.</p>
     </Page>
   )
 }
@@ -178,7 +178,7 @@ function VertragForm({ start, onSave, onCancel, onDelete }: { start: Vertrag; on
         </label>
       </div>
       <label className="field"><span>Kunden- oder Vertragsnummer <span className="opt">(optional, für den Kündigungsbrief)</span></span><input value={v.nummer ?? ''} onChange={(e) => setV({ ...v, nummer: e.target.value })} /></label>
-      <p className="al-help">„Läuft bis“ und die Frist stehen im Vertrag oder im Kundenkonto des Anbieters. Fristo erinnert dich 2 Wochen vor dem letzten Kündigungstag.</p>
+      <p className="al-help">„Läuft bis“ und die Frist stehen im Vertrag oder im Kundenkonto des Anbieters. Livoja erinnert dich 2 Wochen vor dem letzten Kündigungstag.</p>
       {err && <p className="form-error">{err}</p>}
       <FormButtons onCancel={onCancel} onDelete={onDelete} />
     </form>
@@ -245,7 +245,7 @@ export function VertraegeScreen() {
           <p className="al-help center"><Sparkles size={14} /> Tipp: Strom, Gas und Internet jedes Jahr vergleichen – wer wechselt, spart oft über 100 €.</p>
         </>
       ) : (
-        <Empty icon={FileSignature} title="Nie wieder eine Kündigungsfrist verpassen" text="Trag deine Verträge ein. Fristo zeigt, was sie im Monat kosten, und erinnert dich rechtzeitig, wenn du kündigen oder wechseln kannst.">
+        <Empty icon={FileSignature} title="Nie wieder eine Kündigungsfrist verpassen" text="Trag deine Verträge ein. Livoja zeigt, was sie im Monat kosten, und erinnert dich rechtzeitig, wenn du kündigen oder wechseln kannst.">
           <div className="al-quick">
             {(['strom', 'internet', 'handy', 'versicherung', 'fitness', 'streaming'] as VertragArt[]).map((k) => (
               <button key={k} onClick={() => setEdit(neu(k))}><Plus size={15} /> {VERTRAG_ARTEN[k]}</button>
@@ -321,7 +321,7 @@ function steuerListe(jahr: number, belege: Beleg[]) {
     for (const b of g.items) lines.push(`  • ${formatDate(b.datum, { day: '2-digit', month: '2-digit', year: 'numeric' })}  ${b.titel}: ${eur(b.betrag)}`)
     lines.push('')
   }
-  lines.push(`Gesamt: ${eur(belege.reduce((s, b) => s + b.betrag, 0))}`, '', 'Erstellt mit Fristo')
+  lines.push(`Gesamt: ${eur(belege.reduce((s, b) => s + b.betrag, 0))}`, '', 'Erstellt mit Livoja')
   return lines.join('\n')
 }
 
@@ -385,7 +385,7 @@ export function SteuerScreen() {
           <button className="sf-btn" onClick={() => setEdit(neu())}><Camera size={18} /> Ersten Beleg hinzufügen</button>
         </Empty>
       ))}
-      <p className="privacy">Fristo ersetzt keine Steuerberatung. Bewahre die Originalrechnungen auf.</p>
+      <p className="privacy">Livoja ersetzt keine Steuerberatung. Bewahre die Originalrechnungen auf.</p>
     </Page>
   )
 }
@@ -461,7 +461,7 @@ export function AlltagScreen() {
   )
 }
 
-/** Satz eintippen – Fristo erkennt Bereich, Datum und Wiederholung */
+/** Satz eintippen – Livoja erkennt Bereich, Datum und Wiederholung */
 function SchnellEintrag({ onAdd, fokus, start }: { onAdd: (a: AlltagAufgabe) => void; fokus?: boolean; start?: Bereich | null }) {
   const [text, setText] = useState('')
   const [bereich, setBereich] = useState<Bereich | null>(start ?? null)
@@ -572,7 +572,7 @@ export function BereichScreen() {
     const neu = !list.some((x) => x.id === a.id)
     if (!save(neu ? [...list, a] : list.map((x) => (x.id === a.id ? a : x)))) { showToast('Der Speicher ist voll – bitte ein Foto entfernen'); return }
     setEdit(null)
-    showToast(neu ? 'Hinzugefügt – Fristo erinnert dich rechtzeitig' : 'Gespeichert')
+    showToast(neu ? 'Hinzugefügt – Livoja erinnert dich rechtzeitig' : 'Gespeichert')
   }
   const fragKi = (a: AlltagAufgabe) => navigate(`/assistent?q=${encodeURIComponent(`Wie gehe ich vor bei: ${a.title}? Bitte Schritt für Schritt, mit Kosten und was ich brauche.`)}`)
 
@@ -610,7 +610,7 @@ export function BereichScreen() {
               ))}
             </div>
           ) : (
-            <p className="al-leer">Tippe unten auf alles, woran Fristo dich erinnern soll. Wiederkehrendes kommt nach dem Abhaken von selbst wieder.</p>
+            <p className="al-leer">Tippe unten auf alles, woran Livoja dich erinnern soll. Wiederkehrendes kommt nach dem Abhaken von selbst wieder.</p>
           )}
 
           <p className="sf-sec">Antippen zum Hinzufügen</p>

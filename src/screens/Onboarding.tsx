@@ -100,11 +100,11 @@ export default function Onboarding({ skipWelcome = false }: { skipWelcome?: bool
               <div className="obp-tile"><small>Geld-Radar</small><b>4.800 €</b><span>im Jahr für dich</span></div>
             </div>
           </div>
-          <h1>Willkommen bei Fristo</h1>
+          <h1>Willkommen bei Livoja</h1>
           <p className="ob-lead">Dein Begleiter für die großen Momente im Leben – vom Umzug über die Geburt bis zur Rente.</p>
           <ul className="ob-points">
             <li><span className="sf-ico sm"><ListChecks size={17} /></span><span><b>Fertiger Plan</b><small>Alle Aufgaben mit Fristen, Schritt für Schritt</small></span></li>
-            <li><span className="sf-ico sm"><Coins size={17} /></span><span><b>Geld, das dir zusteht</b><small>Fristo findet Zuschüsse, die du sonst verpasst</small></span></li>
+            <li><span className="sf-ico sm"><Coins size={17} /></span><span><b>Geld, das dir zusteht</b><small>Livoja findet Zuschüsse, die du sonst verpasst</small></span></li>
             <li><span className="sf-ico sm"><FileText size={17} /></span><span><b>Papierkram fast von selbst</b><small>Briefe, Kündigungen und Ummeldungen</small></span></li>
           </ul>
           <button className="btn block big" onClick={() => setStep(1)}>Profil erstellen <ArrowRight size={20} /></button>
@@ -119,7 +119,7 @@ export default function Onboarding({ skipWelcome = false }: { skipWelcome?: bool
           setStep(2)
         }}>
           <h1>Dein Profil</h1>
-          <p className="ob-lead">Damit Fristo dich persönlich ansprechen kann.</p>
+          <p className="ob-lead">Damit Livoja dich persönlich ansprechen kann.</p>
           <ProfileFields value={profile} onChange={(v) => { setProfile(v); setError('') }} />
           {error && <p className="form-error">{error}</p>}
           <button className="btn block big" type="submit">Weiter <ArrowRight size={20} /></button>
@@ -129,7 +129,7 @@ export default function Onboarding({ skipWelcome = false }: { skipWelcome?: bool
       {step === 2 && (
         <form className="ob-body" onSubmit={(e) => { e.preventDefault(); if (QUESTIONS[type].length) setStep(3); else finish(true) }}>
           <h1>Was steht bei dir an, {profile.name.trim()}?</h1>
-          <p className="ob-lead">Wähle dein erstes Lebensprojekt. Fristo schlägt dir passende Aufgaben vor, die du jederzeit ändern kannst.</p>
+          <p className="ob-lead">Wähle dein erstes Lebensprojekt. Livoja schlägt dir passende Aufgaben vor, die du jederzeit ändern kannst.</p>
           <EventPicker value={type} onChange={(t) => { setType(t); setAnswers({}) }} />
           <label><span>{LIFE_EVENTS[type].dateLabel} <span className="opt">(optional, für Fristen)</span></span>
             <input id="ob-date" type="date" value={date} onChange={(e) => setDate(e.target.value)} />
@@ -144,7 +144,7 @@ export default function Onboarding({ skipWelcome = false }: { skipWelcome?: bool
       {step === 3 && (
         <form className="ob-body" onSubmit={(e) => { e.preventDefault(); finish(true) }}>
           <h1>Kurz zu deiner Situation</h1>
-          <p className="ob-lead">{LIFE_EVENTS[type].label}: Ein paar Fragen, damit Fristo nur Aufgaben vorschlägt, die wirklich zu dir passen.</p>
+          <p className="ob-lead">{LIFE_EVENTS[type].label}: Ein paar Fragen, damit Livoja nur Aufgaben vorschlägt, die wirklich zu dir passen.</p>
           <SituationQuestions type={type} value={answers} onChange={setAnswers} bare />
           <button className="btn block big" type="submit">Los geht’s mit {count} Aufgaben <ArrowRight size={20} /></button>
           <button type="button" className="link-btn center" onClick={() => { setAnswers({}); finish(true) }}>Fragen überspringen</button>

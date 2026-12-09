@@ -1,5 +1,5 @@
 -- =====================================================================
--- Fristo Update 7: Fristo Plus bezahlen (Stripe)
+-- Livoja Update 7: Livoja Plus bezahlen (Stripe)
 -- Voraussetzung: Update 5 und 6. In Supabase: SQL Editor → New query → alles einfügen → Run.
 -- Kann gefahrlos mehrmals ausgeführt werden.
 -- Am Ende zeigt Supabase einen langen Wert an: diesen in Netlify als
@@ -9,7 +9,7 @@
 alter table public.subscriptions add column if not exists stripe_customer text;
 alter table public.subscriptions add column if not exists stripe_subscription text;
 
--- Geheimer Wert, mit dem nur der Fristo-Server Zahlungen eintragen darf
+-- Geheimer Wert, mit dem nur der Livoja-Server Zahlungen eintragen darf
 create table if not exists public.billing_secret (
   id          integer primary key default 1 check (id = 1),
   secret      text not null default replace(gen_random_uuid()::text || gen_random_uuid()::text, '-', ''),
@@ -19,7 +19,7 @@ alter table public.billing_secret enable row level security;   -- keine Regeln: 
 revoke all on public.billing_secret from anon, authenticated;
 insert into public.billing_secret (id) values (1) on conflict (id) do nothing;
 
--- Vom Fristo-Server (Stripe-Webhook) aufgerufen: Abo eintragen oder beenden
+-- Vom Livoja-Server (Stripe-Webhook) aufgerufen: Abo eintragen oder beenden
 create or replace function public.billing_apply(p_secret text, p_user uuid, p_tier text, p_until timestamptz, p_customer text, p_subscription text)
 returns void language plpgsql security definer set search_path = public as $$
 begin
@@ -46,7 +46,7 @@ returns json language sql stable security definer set search_path = public as $$
   from public.subscriptions s where s.user_id = auth.uid()
 $$;
 
--- „Zurück zu Fristo Free“ beendet kein bezahltes Abo (das geht nur über „Abo verwalten“)
+-- „Zurück zu Livoja Free“ beendet kein bezahltes Abo (das geht nur über „Abo verwalten“)
 create or replace function public.reset_plan()
 returns void language plpgsql security definer set search_path = public as $$
 begin

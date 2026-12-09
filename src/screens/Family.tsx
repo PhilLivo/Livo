@@ -19,7 +19,7 @@ export function FamilyScreen() {
   if (!cloudEnabled) return (
     <Page title="Familie">
       <div className="card empty"><span className="task-icon tone-green"><Users /></span><h3>Gemeinsam planen</h3>
-        <p className="muted">Zum Teilen von Projekten brauchst du ein Fristo-Konto.</p></div>
+        <p className="muted">Zum Teilen von Projekten brauchst du ein Livoja-Konto.</p></div>
     </Page>
   )
 
@@ -89,9 +89,9 @@ function OwnProject({ project }: { project: Project }) {
     setBusy(true); setError('')
     try { setCode(await createInvite(project.id)) } catch (err) { setError(familyErrorText(err)) } finally { setBusy(false) }
   }
-  const text = `Hallo! Plane mit mir „${project.title}“ in Fristo.\n1. Öffne ${location.origin}\n2. Konto erstellen\n3. Familie → Code eingeben: ${code}`
+  const text = `Hallo! Plane mit mir „${project.title}“ in Livoja.\n1. Öffne ${location.origin}\n2. Konto erstellen\n3. Familie → Code eingeben: ${code}`
   const share = async () => {
-    try { await navigator.share({ title: 'Einladung zu Fristo', text }) } catch { /* abgebrochen */ }
+    try { await navigator.share({ title: 'Einladung zu Livoja', text }) } catch { /* abgebrochen */ }
   }
   const copy = async () => {
     try { await navigator.clipboard.writeText(text); setCopied(true); setTimeout(() => setCopied(false), 2000) } catch { setError('Kopieren ging nicht. Bitte den Code abschreiben.') }

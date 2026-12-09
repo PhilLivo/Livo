@@ -1,5 +1,5 @@
 -- =====================================================================
--- Fristo Update 5: Abo und Einstellungen im Konto, KI-Grenzen auf dem Server
+-- Livoja Update 5: Abo und Einstellungen im Konto, KI-Grenzen auf dem Server
 -- In Supabase: SQL Editor → New query → alles einfügen → Run.
 -- Kann gefahrlos mehrmals ausgeführt werden.
 -- Freischalt-Codes stehen NICHT hier (die Datei ist öffentlich), sondern

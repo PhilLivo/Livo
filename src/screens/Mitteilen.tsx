@@ -7,8 +7,8 @@ import { fmtDate } from '../data/letters'
 import { showToast } from '../components/Toast'
 
 /**
- * „Fristo erledigt den Papierkram“: neue Adresse (oder neuen Namen) einmal eintippen,
- * Fristo schreibt für jede Stelle eine fertige Nachricht.
+ * „Livoja erledigt den Papierkram“: neue Adresse (oder neuen Namen) einmal eintippen,
+ * Livoja schreibt für jede Stelle eine fertige Nachricht.
  */
 type Art = 'adresse' | 'name'
 
@@ -122,8 +122,8 @@ export function MitteilenScreen() {
   return (
     <Page title={title}>
       <section className="card radar-hero paper-hero">
-        <span className="radar-eyebrow"><Mail size={16} /> Fristo erledigt den Papierkram</span>
-        <p className="radar-lead">{art === 'adresse' ? 'Neue Adresse einmal eintippen – Fristo schreibt die Nachrichten an alle Stellen.' : 'Neuen Namen einmal eintippen – Fristo schreibt die Nachrichten an alle Stellen.'}</p>
+        <span className="radar-eyebrow"><Mail size={16} /> Livoja erledigt den Papierkram</span>
+        <p className="radar-lead">{art === 'adresse' ? 'Neue Adresse einmal eintippen – Livoja schreibt die Nachrichten an alle Stellen.' : 'Neuen Namen einmal eintippen – Livoja schreibt die Nachrichten an alle Stellen.'}</p>
         {picked.length > 0 && ready && (
           <>
             <div className="sf-steps-bar paper-bar"><i style={{ width: `${(done / picked.length) * 100}%` }} /></div>

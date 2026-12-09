@@ -137,7 +137,7 @@ export function AssistantScreen() {
             {m.role === 'assistant' ? <RichText text={m.text} /> : m.text}
           </div>
         ))}
-        {busy && !lastIsStreaming && <Thinking label="Fristo denkt nach …" />}
+        {busy && !lastIsStreaming && <Thinking label="Livoja denkt nach …" />}
         {error && (error.notConfigured ? <NotConfigured /> : <ErrorBox message={error.message} onRetry={retry} />)}
         {msgs.length === 0 && <p className="privacy">{PRIVACY}</p>}
         <div ref={end} />
@@ -210,7 +210,7 @@ export function AiPlanScreen() {
         </label>
         <p className="privacy">Je genauer du beschreibst, desto besser passt die Liste. Vorhandene Aufgaben werden nicht doppelt vorgeschlagen.</p>
         <button className="btn block" onClick={run} disabled={busy}>
-          {busy ? <><Loader2 size={18} className="spin" /> {found ? `${found} Aufgaben gefunden …` : 'Fristo plant …'}</> : <><Sparkles size={18} /> {result ? 'Neu erstellen' : 'Aufgaben erstellen'}</>}
+          {busy ? <><Loader2 size={18} className="spin" /> {found ? `${found} Aufgaben gefunden …` : 'Livoja plant …'}</> : <><Sparkles size={18} /> {result ? 'Neu erstellen' : 'Aufgaben erstellen'}</>}
         </button>
       </div>
 
@@ -302,7 +302,7 @@ export function DocumentsScreen() {
       <div className="card pad doc-upload">
         {documents.length === 0 && files.length === 0 && <EmptyArt name="brief" size={120} />}
         <h3>Brief oder Vertrag verstehen</h3>
-        <p className="muted">Fotografiere ein Schreiben oder lade eine PDF hoch. Fristo erklärt es in einfacher Sprache und findet alle Fristen.</p>
+        <p className="muted">Fotografiere ein Schreiben oder lade eine PDF hoch. Livoja erklärt es in einfacher Sprache und findet alle Fristen.</p>
         <input ref={fileInput} type="file" accept="image/*,application/pdf" multiple hidden onChange={(e) => pick(e.target.files)} />
         {files.length > 0 && (
           <div className="file-chips">
@@ -326,11 +326,11 @@ export function DocumentsScreen() {
               <input id="doc-hint" value={hint} onChange={(e) => setHint(e.target.value)} placeholder="z. B. Muss ich darauf antworten?" />
             </label>
             <button className="btn block big" onClick={() => analyse()} disabled={busy}>
-              {busy ? <><Loader2 size={18} className="spin" /> Fristo liest das Schreiben …</> : <><Sparkles size={18} /> Erklären lassen</>}
+              {busy ? <><Loader2 size={18} className="spin" /> Livoja liest das Schreiben …</> : <><Sparkles size={18} /> Erklären lassen</>}
             </button>
           </>
         )}
-        <p className="privacy">Das Schreiben wird zur Auswertung an unseren KI-Anbieter Anthropic übermittelt. In Fristo gespeichert werden nur die Erklärung und ein kleines Vorschaubild.</p>
+        <p className="privacy">Das Schreiben wird zur Auswertung an unseren KI-Anbieter Anthropic übermittelt. In Livoja gespeichert werden nur die Erklärung und ein kleines Vorschaubild.</p>
       </div>
 
       {error && (error.notConfigured ? <NotConfigured /> : <ErrorBox message={error.message} onRetry={files.length ? () => analyse() : undefined} />)}
@@ -451,7 +451,7 @@ export function DocumentDetailScreen() {
               : <p className="saved-note"><Check size={16} /> Als Aufgaben gespeichert</p>
           ) : count > 0 && (
             <div className="card pad">
-              {projectId.startsWith('alltag:') && <p className="muted small">Fristo schlägt „Mein Alltag“ vor – das scheint ein alltäglicher Brief zu sein.</p>}
+              {projectId.startsWith('alltag:') && <p className="muted small">Livoja schlägt „Mein Alltag“ vor – das scheint ein alltäglicher Brief zu sein.</p>}
               <label className="field">Wohin gehört das?
                 <select id="doc-project" value={projectId} onChange={(e) => setProjectId(e.target.value)}>
                   <optgroup label="Lebensprojekte">

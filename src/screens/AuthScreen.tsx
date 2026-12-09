@@ -61,7 +61,7 @@ export default function AuthScreen({ startMode = 'signup' }: { startMode?: 'sign
       <div className="ob-head"><LogoMark size={48} nurWeg /></div>
 
       <form className="ob-body" onSubmit={(e) => { e.preventDefault(); submit() }}>
-        <h1>{hasLocalData && mode === 'signup' ? 'Sichere deine Daten' : mode === 'signup' ? 'Willkommen bei Fristo' : 'Willkommen zurück'}</h1>
+        <h1>{hasLocalData && mode === 'signup' ? 'Sichere deine Daten' : mode === 'signup' ? 'Willkommen bei Livoja' : 'Willkommen zurück'}</h1>
         <p className="ob-lead">
           {mode === 'login'
             ? 'Melde dich mit deiner E-Mail-Adresse und deinem Passwort an.'
@@ -92,7 +92,7 @@ export default function AuthScreen({ startMode = 'signup' }: { startMode?: 'sign
         {mode === 'signup' && (
           <label className="consent">
             <input id="auth-consent" type="checkbox" checked={consent} onChange={(e) => { setConsent(e.target.checked); setError('') }} />
-            <span>Ich habe die <button type="button" className="inline-link" onClick={() => setLegal('datenschutz')}>Datenschutzerklärung</button> gelesen und willige ein, dass Fristo meine Angaben verarbeitet, auch sensible wie eine Schwangerschaft.</span>
+            <span>Ich habe die <button type="button" className="inline-link" onClick={() => setLegal('datenschutz')}>Datenschutzerklärung</button> gelesen und willige ein, dass Livoja meine Angaben verarbeitet, auch sensible wie eine Schwangerschaft.</span>
           </label>
         )}
         {error && <p className="form-error">{error}</p>}
@@ -180,8 +180,8 @@ export function NewPasswordScreen() {
         <section className="ob-body">
           <h1>Passwort geändert</h1>
           <p className="ob-lead">Dein neues Passwort ist gespeichert. Ab jetzt meldest du dich damit an.</p>
-          {!standalone && <p className="hint-inline"><Lightbulb size={16} /> Hast du Fristo auf dem Home-Bildschirm? Dann öffne die App jetzt dort und melde dich mit dem neuen Passwort an.</p>}
-          <button className="btn block big" onClick={finishRecovery}>Weiter zu Fristo</button>
+          {!standalone && <p className="hint-inline"><Lightbulb size={16} /> Hast du Livoja auf dem Home-Bildschirm? Dann öffne die App jetzt dort und melde dich mit dem neuen Passwort an.</p>}
+          <button className="btn block big" onClick={finishRecovery}>Weiter zu Livoja</button>
         </section>
       ) : (
         <form className="ob-body" onSubmit={(e) => { e.preventDefault(); save() }}>

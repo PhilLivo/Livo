@@ -80,14 +80,14 @@ export function ReminderSettings() {
       </div>
 
       {support === 'install' && (
-        <p className="rem-note"><Share size={16} /> Erinnerungen gehen auf dem iPhone nur, wenn Fristo auf dem Home-Bildschirm liegt. Öffne Fristo in Safari → Teilen → „Zum Home-Bildschirm“ und starte die App dann über das Symbol.</p>
+        <p className="rem-note"><Share size={16} /> Erinnerungen gehen auf dem iPhone nur, wenn Livoja auf dem Home-Bildschirm liegt. Öffne Livoja in Safari → Teilen → „Zum Home-Bildschirm“ und starte die App dann über das Symbol.</p>
       )}
       {support === 'unsupported' && <p className="rem-note">Dieses Gerät oder dieser Browser unterstützt keine Mitteilungen. Auf dem iPhone ist mindestens iOS 16.4 nötig.</p>}
-      {support === 'denied' && <p className="rem-note">Mitteilungen sind blockiert. Erlaube sie in den iPhone-Einstellungen unter „Mitteilungen → Fristo“.</p>}
+      {support === 'denied' && <p className="rem-note">Mitteilungen sind blockiert. Erlaube sie in den iPhone-Einstellungen unter „Mitteilungen → Livoja“.</p>}
 
       {support === 'ok' && (
         <>
-          <p className="muted">Fristo meldet sich, wenn Aufgaben überfällig, heute oder morgen fällig sind. Die erste Erinnerung des Tages zeigt alles, spätere nur noch, was heute offen ist. Ohne Fristen bleibt es still.</p>
+          <p className="muted">Livoja meldet sich, wenn Aufgaben überfällig, heute oder morgen fällig sind. Die erste Erinnerung des Tages zeigt alles, spätere nur noch, was heute offen ist. Ohne Fristen bleibt es still.</p>
           <div className="freq">
             {FREQUENCIES.map((f) => (
               <button key={f.times} type="button" className={`freq-opt${settings.times === f.times ? ' on' : ''}`} disabled={busy}

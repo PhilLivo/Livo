@@ -1,14 +1,14 @@
 /**
- * Fristo Bezahlung (Stripe) für Fristo Plus.
+ * Livoja Bezahlung (Stripe) für Livoja Plus.
  *
  * - /api/billing/config    → ist die Bezahlung eingerichtet?
  * - /api/billing/checkout  → Bezahlseite von Stripe öffnen (angemeldet)
  * - /api/billing/portal    → Abo verwalten oder kündigen (angemeldet)
- * - /api/billing/webhook   → Stripe meldet Zahlungen; Fristo trägt das Abo im Konto ein
+ * - /api/billing/webhook   → Stripe meldet Zahlungen; Livoja trägt das Abo im Konto ein
  *
  * Geheime Werte stehen nur in Netlify (Environment variables), nie im Code:
  *   STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET, LIVO_BILLING_SECRET
- * Fristo nutzt keinen Supabase-Admin-Schlüssel: Das Abo wird über die Funktion
+ * Livoja nutzt keinen Supabase-Admin-Schlüssel: Das Abo wird über die Funktion
  * billing_apply eingetragen, die nur mit LIVO_BILLING_SECRET funktioniert (Update 7).
  */
 import { normalizeSupabaseUrl, verifyUser, type SupabaseEnv } from './auth'
@@ -87,7 +87,7 @@ export function tierFromSub(sub: StripeSub): { tier: 'free' | 'plus' | 'familie'
 async function applySub(env: BillingEnv, subId: string) {
   const sub = await stripe<StripeSub>(env, 'GET', `subscriptions/${encodeURIComponent(subId)}`)
   const userId = sub.metadata?.user_id
-  if (!userId) { console.warn('Fristo: Stripe-Abo ohne Fristo-Konto', sub.id); return }
+  if (!userId) { console.warn('Livoja: Stripe-Abo ohne Livoja-Konto', sub.id); return }
   if (sub.status === 'incomplete') return // Zahlung läuft noch
   const { tier, until } = tierFromSub(sub)
   try {
@@ -96,7 +96,7 @@ async function applySub(env: BillingEnv, subId: string) {
     })
   } catch (err) {
     // Konto wurde inzwischen gelöscht: nichts mehr einzutragen (sonst wiederholt Stripe die Meldung tagelang)
-    if (String(err).includes('unknown_user')) { console.warn('Fristo: Stripe-Abo für gelöschtes Konto', sub.id); return }
+    if (String(err).includes('unknown_user')) { console.warn('Livoja: Stripe-Abo für gelöschtes Konto', sub.id); return }
     throw err
   }
 }
@@ -130,7 +130,7 @@ export async function handleBilling(request: Request, env: BillingEnv): Promise<
     if (path === 'checkout') {
       const input = (await request.json().catch(() => ({}))) as { interval?: string }
       const interval = input.interval === 'month' ? 'month' : 'year'
-      if (mine?.stripe) return json(409, { error: 'Du hast Fristo Plus schon gebucht. Unter „Abo verwalten“ kannst du es ändern.' })
+      if (mine?.stripe) return json(409, { error: 'Du hast Livoja Plus schon gebucht. Unter „Abo verwalten“ kannst du es ändern.' })
       const back = (q: string) => `${origin}/?ziel=${encodeURIComponent(`/einstellungen/abo?${q}`)}`
       const params: Record<string, string> = {
         mode: 'subscription',
@@ -141,7 +141,7 @@ export async function handleBilling(request: Request, env: BillingEnv): Promise<
         'line_items[0][price_data][unit_amount]': String(PRICES_CENT[interval]),
         'line_items[0][price_data][tax_behavior]': 'inclusive',
         'line_items[0][price_data][recurring][interval]': interval,
-        'line_items[0][price_data][product_data][name]': 'Fristo Plus',
+        'line_items[0][price_data][product_data][name]': 'Livoja Plus',
         'metadata[user_id]': auth.userId,
         'metadata[tier]': 'plus',
         'subscription_data[metadata][user_id]': auth.userId,
@@ -165,7 +165,7 @@ export async function handleBilling(request: Request, env: BillingEnv): Promise<
     }
     return json(404, { error: 'Unbekannt.' })
   } catch (err) {
-    console.error('Fristo Bezahlung:', err)
+    console.error('Livoja Bezahlung:', err)
     return json(500, { error: 'Die Bezahlung ist gerade nicht erreichbar. Bitte versuche es später noch einmal.' })
   }
 }

@@ -34,7 +34,7 @@ self.addEventListener('fetch', (e) => {
 self.addEventListener('push', (e) => {
   let d = {}
   try { d = e.data ? e.data.json() : {} } catch { d = { body: e.data && e.data.text() } }
-  const jobs = [self.registration.showNotification(d.title || 'Fristo', {
+  const jobs = [self.registration.showNotification(d.title || 'Livoja', {
     body: d.body || '',
     icon: 'icon-192.png',
     badge: 'icon-192.png',

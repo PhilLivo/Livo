@@ -106,7 +106,7 @@ function TaskSheet({ task, defaults, onClose }: { task?: Task; defaults?: Partia
       {!task && (
         <label className="from-letter">
           <span className="from-letter-icon"><Camera size={20} /></span>
-          <span className="grow"><strong>Aus einem Brief erstellen</strong><small>Foto machen – Fristo erkennt Fristen und legt die Aufgaben an</small></span>
+          <span className="grow"><strong>Aus einem Brief erstellen</strong><small>Foto machen – Livoja erkennt Fristen und legt die Aufgaben an</small></span>
           <input type="file" accept="image/*,application/pdf" multiple hidden
             onChange={(e) => { const f = [...(e.target.files ?? [])]; if (!f.length) return; setPendingDocs(f); onClose(); navigate('/dokumente') }} />
         </label>

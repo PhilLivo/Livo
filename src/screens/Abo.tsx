@@ -19,7 +19,7 @@ const FEATURES: { text: string; free: boolean | string; plus: boolean | string; 
   { text: 'Familie & Teilen (bis 5 Personen)', free: false, plus: false, familie: true },
 ]
 
-const TIER_NAME: Record<Tier, string> = { free: 'Fristo Free', plus: 'Fristo Plus', familie: 'Fristo Familie' }
+const TIER_NAME: Record<Tier, string> = { free: 'Livoja Free', plus: 'Livoja Plus', familie: 'Livoja Familie' }
 
 function Cell({ v }: { v: boolean | string }) {
   if (v === true) return <Check size={18} strokeWidth={2.6} className="abo-yes" />
@@ -67,7 +67,7 @@ export function AboScreen() {
   const perMonth = (t: 'plus' | 'familie') => PRICES[t].year / 12
 
   return (
-    <Page title="Fristo Abo">
+    <Page title="Livoja Abo">
       {reason && FEATURE_TEXT[reason] && !(FEATURE_TEXT[reason].tier === 'familie' ? plan.isFamily : plan.isPlus) && (
         <div className="card pad abo-reason">
           <span className="abo-reason-ic">{FEATURE_TEXT[reason].tier === 'familie' ? <Users size={20} /> : <Sparkles size={20} />}</span>
@@ -78,7 +78,7 @@ export function AboScreen() {
       {paid && (
         <div className="card pad abo-reason abo-thanks">
           <span className="abo-reason-ic"><Crown size={20} /></span>
-          <div><strong>{plan.isPlus ? 'Danke! Fristo Plus ist aktiv.' : 'Danke! Deine Zahlung wird bestätigt …'}</strong>
+          <div><strong>{plan.isPlus ? 'Danke! Livoja Plus ist aktiv.' : 'Danke! Deine Zahlung wird bestätigt …'}</strong>
             <p>{plan.isPlus ? 'Alle Plus-Funktionen sind ab sofort freigeschaltet – auf all deinen Geräten.' : 'Das dauert meist nur ein paar Sekunden.'}</p></div>
         </div>
       )}
@@ -123,8 +123,8 @@ export function AboScreen() {
 
       {pending && (
         <div className="card pad abo-pending">
-          <p>{pending === 'familie' && plan.billing ? <><strong>Fristo Familie</strong> kommt bald – das gemeinsame Planen bauen wir gerade fertig. Bis dahin kannst du Fristo Plus buchen.</>
-            : plan.billing && !plan.inAccount ? <>Zum Buchen brauchst du ein <strong>Fristo-Konto</strong>, damit dein Abo auf allen Geräten gilt. Melde dich unter Einstellungen → Konto an.</>
+          <p>{pending === 'familie' && plan.billing ? <><strong>Livoja Familie</strong> kommt bald – das gemeinsame Planen bauen wir gerade fertig. Bis dahin kannst du Livoja Plus buchen.</>
+            : plan.billing && !plan.inAccount ? <>Zum Buchen brauchst du ein <strong>Livoja-Konto</strong>, damit dein Abo auf allen Geräten gilt. Melde dich unter Einstellungen → Konto an.</>
               : <><strong>{TIER_NAME[pending]}</strong> kannst du bald direkt hier buchen.</>}</p>
           {!plan.trialUsed && !plan.isPlus
             ? <button className="btn block" onClick={trial} disabled={busy}><Gift size={18} /> Stattdessen 7 Tage Plus gratis testen</button>
@@ -164,7 +164,7 @@ export function AboScreen() {
       </form>
 
       {plan.isPlus && !plan.isAdmin && !stripe && (
-        <button className="btn-danger-link abo-reset" onClick={async () => { await plan.reset(); setMsg({ ok: true, text: 'Du nutzt wieder Fristo Free.' }) }}>Zurück zu Fristo Free</button>
+        <button className="btn-danger-link abo-reset" onClick={async () => { await plan.reset(); setMsg({ ok: true, text: 'Du nutzt wieder Livoja Free.' }) }}>Zurück zu Livoja Free</button>
       )}
       {stripe && <button className="link-btn center abo-kuendigen" onClick={manage} disabled={busy}>Verträge hier kündigen</button>}
       <p className="privacy">Preise inkl. MwSt. Abos verlängern sich automatisch und sind jederzeit zum Ende des bezahlten Zeitraums kündbar. {plan.billing ? 'Bezahlt wird sicher über Stripe (Karte, Apple Pay, Google Pay u. a.).' : 'Die Buchung ist in dieser Testversion noch nicht möglich.'} {plan.inAccount ? 'Dein Abo gilt für dein Konto auf allen Geräten.' : 'Die Freischaltung gilt nur auf diesem Gerät.'}</p>

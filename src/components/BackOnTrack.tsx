@@ -44,7 +44,7 @@ export function BackOnTrack({ projectId }: { projectId?: string }) {
       <span className="back-icon"><CalendarRange size={20} /></span>
       <div className="back-text">
         <strong>Wieder auf Kurs kommen</strong>
-        <p>{overdue.length === 1 ? 'Eine Aufgabe ist liegen geblieben.' : `${overdue.length} Aufgaben sind liegen geblieben.`} Das ist normal – Fristo verteilt {overdue.length === 1 ? 'sie' : 'sie in Ruhe'} auf {days === 1 ? 'heute' : `die nächsten ${days} Tage`}, höchstens zwei pro Tag.</p>
+        <p>{overdue.length === 1 ? 'Eine Aufgabe ist liegen geblieben.' : `${overdue.length} Aufgaben sind liegen geblieben.`} Das ist normal – Livoja verteilt {overdue.length === 1 ? 'sie' : 'sie in Ruhe'} auf {days === 1 ? 'heute' : `die nächsten ${days} Tage`}, höchstens zwei pro Tag.</p>
         <button className="btn" onClick={apply}>Neu planen</button>
       </div>
     </div>

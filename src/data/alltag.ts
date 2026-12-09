@@ -81,7 +81,7 @@ export const BELEG_ARTEN: Record<BelegArt, { label: string; hint: string }> = {
   arbeit: { label: 'Arbeit', hint: 'Arbeitsmittel, Fortbildung, Fahrten: Werbungskosten – lohnt sich über der Pauschale von 1.230 € im Jahr.' },
   gesundheit: { label: 'Gesundheit', hint: 'Brille, Zahnarzt, Zuzahlungen: außergewöhnliche Belastungen, ab einer Grenze, die vom Einkommen abhängt.' },
   spende: { label: 'Spende', hint: 'Spenden und Mitgliedsbeiträge an gemeinnützige Vereine: Sonderausgaben. Bis 300 € reicht der Kontoauszug.' },
-  sonstiges: { label: 'Sonstiges', hint: 'Fristo sammelt den Beleg – ob er absetzbar ist, prüft dein Steuerprogramm oder Steuerberater.' },
+  sonstiges: { label: 'Sonstiges', hint: 'Livoja sammelt den Beleg – ob er absetzbar ist, prüft dein Steuerprogramm oder Steuerberater.' },
 }
 
 /* ---------- Mein Alltag: Aufgaben, die immer wiederkommen ---------- */
@@ -106,7 +106,7 @@ export const BEREICHE: Record<Bereich, { label: string; leer: string }> = {
   haustier: { label: 'Haustier', leer: 'Impfung, Hundesteuer, Versicherung' },
   arbeit: { label: 'Arbeit', leer: 'Urlaub, Gehaltsabrechnung, Weiterbildung' },
 }
-/** Bereiche, nach denen Fristo beim ersten Mal fragt (die anderen passen für fast alle) */
+/** Bereiche, nach denen Livoja beim ersten Mal fragt (die anderen passen für fast alle) */
 export const FRAG_BEREICHE: Bereich[] = ['auto', 'kinder', 'haustier', 'arbeit']
 export const isBereich = (x: unknown): x is Bereich => typeof x === 'string' && x in BEREICHE
 
@@ -127,7 +127,7 @@ function naechster(month: number, day: number) {
 }
 const inMonaten = (n: number) => plusMonths(todayISO(), n)
 
-export interface Vorlage { id: string; title: string; alle?: number; note: string; frage?: string; datum: () => string; kosten?: number /* Cent pro Mal, grob */; saison?: number[] /* Monate, in denen Fristo es vorschlägt */; worte?: string /* für die Satz-Eingabe */ }
+export interface Vorlage { id: string; title: string; alle?: number; note: string; frage?: string; datum: () => string; kosten?: number /* Cent pro Mal, grob */; saison?: number[] /* Monate, in denen Livoja es vorschlägt */; worte?: string /* für die Satz-Eingabe */ }
 
 export const VORLAGEN: Record<Bereich, Vorlage[]> = {
   auto: [
@@ -151,16 +151,16 @@ export const VORLAGEN: Record<Bereich, Vorlage[]> = {
     { id: 'heizung', title: 'Heizung entlüften', alle: 12, saison: [9, 10], worte: 'heizung entlueften heizkoerper', datum: () => naechster(10, 1), note: 'Wenn es gluckert oder der Heizkörper oben kalt bleibt: Lappen unterhalten, mit dem Entlüftungsschlüssel das Ventil kurz öffnen, bis Wasser kommt. Danach den Druck an der Heizung prüfen.' },
   ],
   geld: [
-    { id: 'steuer', title: 'Steuererklärung abgeben', alle: 12, saison: [2, 3, 6, 7], worte: 'steuererklaerung steuer elster finanzamt', datum: () => naechster(7, 31), note: 'Pflicht-Abgabe ohne Steuerberater bis 31. Juli des Folgejahres. Freiwillig geht es bis zu 4 Jahre rückwirkend – im Schnitt gibt es über 1.000 € zurück. Kostenlos geht es mit ELSTER. Tipp: Belege das ganze Jahr in Fristo unter „Steuer-Belege“ sammeln.' },
+    { id: 'steuer', title: 'Steuererklärung abgeben', alle: 12, saison: [2, 3, 6, 7], worte: 'steuererklaerung steuer elster finanzamt', datum: () => naechster(7, 31), note: 'Pflicht-Abgabe ohne Steuerberater bis 31. Juli des Folgejahres. Freiwillig geht es bis zu 4 Jahre rückwirkend – im Schnitt gibt es über 1.000 € zurück. Kostenlos geht es mit ELSTER. Tipp: Belege das ganze Jahr in Livoja unter „Steuer-Belege“ sammeln.' },
     { id: 'freistellung', title: 'Freistellungsauftrag prüfen', alle: 12, saison: [12, 1], worte: 'freistellungsauftrag freistellung', datum: () => naechster(1, 15), note: 'Bis 1.000 € Zinsen und Dividenden im Jahr sind steuerfrei (2.000 € für Ehepaare) – aber nur mit Freistellungsauftrag bei der Bank. Bei mehreren Banken passend aufteilen. Geht meist im Online-Banking.' },
-    { id: 'vertraege', title: 'Verträge durchsehen', alle: 12, saison: [10, 11], worte: 'vertraege durchsehen wechseln', datum: () => naechster(11, 1), note: 'Strom, Gas, Internet, Handy, Versicherungen: Gibt es Günstigeres? Unter „Verträge“ siehst du in Fristo alle Kosten und Kündigungsfristen.' },
+    { id: 'vertraege', title: 'Verträge durchsehen', alle: 12, saison: [10, 11], worte: 'vertraege durchsehen wechseln', datum: () => naechster(11, 1), note: 'Strom, Gas, Internet, Handy, Versicherungen: Gibt es Günstigeres? Unter „Verträge“ siehst du in Livoja alle Kosten und Kündigungsfristen.' },
     { id: 'rente', title: 'Renteninformation prüfen', alle: 12, worte: 'rente renteninformation rentenversicherung', datum: () => inMonaten(4), note: 'Die Deutsche Rentenversicherung schickt ab 27 jedes Jahr eine Renteninformation. Prüfe, ob alle Zeiten drin sind (Ausbildung, Kinder, Jobs). Lücken früh klären – später ist es schwerer.' },
   ],
   kinder: [
     { id: 'u-untersuchung', title: 'Nächste U-Untersuchung', datum: () => inMonaten(1), frage: 'Wann ist die nächste U-Untersuchung? Der Zeitraum steht im gelben Kinder-Untersuchungsheft.', worte: 'u-untersuchung u untersuchung kinderarzt gelbes heft', note: 'Die U-Untersuchungen sind kostenlos und finden in festen Zeiträumen statt (U1 bis U9, dann J1 mit 12–14 Jahren). Gelbes Heft und Versichertenkarte mitnehmen. Termine beim Kinderarzt früh ausmachen – oft Wochen Wartezeit.' },
     { id: 'kinder-impfung', title: 'Impfungen der Kinder prüfen', alle: 12, datum: () => inMonaten(2), worte: 'kinder impfung impfungen masern', note: 'Impfpass zur nächsten U-Untersuchung mitnehmen. Für Kita und Schule ist der Nachweis der Masern-Impfung Pflicht.' },
     { id: 'kindergeld', title: 'Kindergeld & Kinderzuschlag prüfen', alle: 12, datum: () => inMonaten(1), worte: 'kindergeld kinderzuschlag familienkasse', note: 'Kindergeld gibt es bis 18, in Ausbildung oder Studium bis 25. Ab 18 musst du der Familienkasse Nachweise schicken (z. B. Schul- oder Studienbescheinigung). Mit wenig Einkommen kann es zusätzlich Kinderzuschlag geben – unter „Geld, das dir zusteht“ prüfen.' },
-    { id: 'kita-gebuehren', title: 'Kita-Gebühren & Betreuungskosten', alle: 12, datum: () => naechster(1, 31), saison: [1], worte: 'kita gebuehren betreuungskosten', note: 'Kita-Gebühren kannst du als Sonderausgaben absetzen: 80 % der Kosten, bis 4.800 € pro Kind und Jahr. Die Jahresbescheinigung der Kita aufheben – am besten gleich als Steuer-Beleg in Fristo fotografieren.' },
+    { id: 'kita-gebuehren', title: 'Kita-Gebühren & Betreuungskosten', alle: 12, datum: () => naechster(1, 31), saison: [1], worte: 'kita gebuehren betreuungskosten', note: 'Kita-Gebühren kannst du als Sonderausgaben absetzen: 80 % der Kosten, bis 4.800 € pro Kind und Jahr. Die Jahresbescheinigung der Kita aufheben – am besten gleich als Steuer-Beleg in Livoja fotografieren.' },
     { id: 'schuljahr', title: 'Schulsachen fürs neue Schuljahr', alle: 12, datum: () => naechster(8, 1), saison: [7, 8], worte: 'schulsachen schuljahr schulbeginn', note: 'Viele Schulen schicken vor den Ferien eine Materialliste. Mit wenig Einkommen gibt es über Bildung und Teilhabe 195 € im Jahr für Schulbedarf.' },
   ],
   haustier: [
@@ -187,7 +187,7 @@ export function aufgabeErledigen(a: AlltagAufgabe): AlltagAufgabe {
 
 /* ---------- Speichern ---------- */
 export const AUFGABE_KEY = 'livo-alltag-aufgaben'
-/** Bereiche, die nicht passen (z. B. kein Auto). Fehlt der Eintrag, fragt Fristo beim ersten Öffnen. */
+/** Bereiche, die nicht passen (z. B. kein Auto). Fehlt der Eintrag, fragt Livoja beim ersten Öffnen. */
 export const AUS_KEY = 'livo-alltag-aus'
 export const AUSWEIS_KEY = 'livo-ausweise'
 export const VERTRAG_KEY = 'livo-vertraege'

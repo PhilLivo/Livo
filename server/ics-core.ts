@@ -18,11 +18,11 @@ export function handleIcs(request: Request): Response {
     return new Response('Ungültiger Kalender-Link.', { status: 400 })
   }
   if (!text.startsWith('BEGIN:VCALENDAR') || !text.trimEnd().endsWith('END:VCALENDAR')) return new Response('Ungültiger Kalender-Link.', { status: 400 })
-  const name = (url.searchParams.get('n') ?? 'Fristo-Fristen').replace(/[^\p{L}\p{N} _-]/gu, '').slice(0, 60) || 'Fristo-Fristen'
+  const name = (url.searchParams.get('n') ?? 'Livoja-Fristen').replace(/[^\p{L}\p{N} _-]/gu, '').slice(0, 60) || 'Livoja-Fristen'
   return new Response(text, {
     headers: {
       'content-type': 'text/calendar; charset=utf-8',
-      'content-disposition': `inline; filename="fristo-fristen.ics"; filename*=UTF-8''${encodeURIComponent(name)}.ics`,
+      'content-disposition': `inline; filename="livoja-fristen.ics"; filename*=UTF-8''${encodeURIComponent(name)}.ics`,
       'cache-control': 'no-store',
       'x-content-type-options': 'nosniff',
     },

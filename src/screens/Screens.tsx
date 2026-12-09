@@ -110,7 +110,7 @@ export function PlanScreen() {
   return (
     <Page tab title="Plan" action={<button className="icon-btn head-action" onClick={() => navigate('/suche')} aria-label="Suchen"><Search size={20} /></button>}>
       <PullRefresh />
-      <Tip id="plan">Mit der <strong>Lupe</strong> oben rechts findest du alles. Ziehst du ganz oben <strong>nach unten</strong>, lädt Fristo die neuesten Daten.</Tip>
+      <Tip id="plan">Mit der <strong>Lupe</strong> oben rechts findest du alles. Ziehst du ganz oben <strong>nach unten</strong>, lädt Livoja die neuesten Daten.</Tip>
       <div {...wischen}>
       {projects.length > 0 && <AnsichtSeg v={ansicht} set={setAnsicht} />}
       {!istAlltag && <AlltagHinweis />}
@@ -261,7 +261,7 @@ export function AccountCard() {
       ) : (
         <div className="confirm">
           {paidAbo && (
-            <p className="form-error"><AlertTriangle size={16} /> Du hast ein bezahltes <strong>Fristo Plus</strong>. Kündige es bitte zuerst, sonst wird es weiter abgebucht.{' '}
+            <p className="form-error"><AlertTriangle size={16} /> Du hast ein bezahltes <strong>Livoja Plus</strong>. Kündige es bitte zuerst, sonst wird es weiter abgebucht.{' '}
               <button className="link-btn" onClick={() => plan.portal()}>Abo kündigen</button></p>
           )}
           <p><AlertTriangle size={16} /> Dein Konto und <strong>alle</strong> Daten (Profil, Projekte, Aufgaben, Dokumente) werden endgültig gelöscht. Das kann nicht rückgängig gemacht werden.</p>
@@ -429,7 +429,7 @@ function SanftProject({ p }: { p: import('../data/store').Project }) {
       <h2 className="section-title small proj-tools-title">Werkzeuge</h2>
       <button className="card ai-cta" onClick={() => navigate(`/ki-plan/${p.id}`)}>
         <Sparkles size={26} />
-        <div><strong>Mit KI personalisieren</strong><span>Beschreibe deine Situation, Fristo ergänzt passende Aufgaben.</span></div>
+        <div><strong>Mit KI personalisieren</strong><span>Beschreibe deine Situation, Livoja ergänzt passende Aufgaben.</span></div>
         <ChevronRight size={20} />
       </button>
       <SituationCard project={p} />
@@ -481,7 +481,7 @@ function ProjectChecklist({ tasks }: { tasks: Task[] }) {
   )
 }
 
-/** Briefe und Dokumente, die Fristo diesem Lebensbereich zugeordnet hat */
+/** Briefe und Dokumente, die Livoja diesem Lebensbereich zugeordnet hat */
 function ProjectDocuments({ p }: { p: import('../data/store').Project }) {
   const { documents } = useStore()
   const navigate = useNavigate()
@@ -489,7 +489,7 @@ function ProjectDocuments({ p }: { p: import('../data/store').Project }) {
   return (
     <>
       {list.length === 0
-        ? <EmptyState art="brief" title="Noch keine Briefe" text={`Fotografiere einen Brief – Fristo erklärt ihn dir, findet Fristen und legt ihn automatisch zu „${p.title}“.`} action="Brief fotografieren" onAction={() => navigate('/dokumente')} />
+        ? <EmptyState art="brief" title="Noch keine Briefe" text={`Fotografiere einen Brief – Livoja erklärt ihn dir, findet Fristen und legt ihn automatisch zu „${p.title}“.`} action="Brief fotografieren" onAction={() => navigate('/dokumente')} />
         : (<>
           <button className="sf-addrow" onClick={() => navigate('/dokumente')}><Plus size={18} /> Brief fotografieren oder hochladen</button>
           <div className="card set-group" style={{ marginTop: 14 }}>

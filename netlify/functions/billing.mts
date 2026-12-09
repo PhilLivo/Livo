@@ -1,4 +1,4 @@
-// Netlify Function: /api/billing/* (Fristo Plus bezahlen über Stripe)
+// Netlify Function: /api/billing/* (Livoja Plus bezahlen über Stripe)
 import { handleBilling } from '../../server/billing-core'
 
 export default (request: Request) =>

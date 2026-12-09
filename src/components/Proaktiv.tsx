@@ -28,7 +28,7 @@ export function VorausTimeline({ p }: { p: Project }) {
   const shown = all ? items : items.slice(0, 4)
   return (
     <>
-      <h2 className="section-title small">Fristo denkt voraus</h2>
+      <h2 className="section-title small">Livoja denkt voraus</h2>
       <section className="sf-card voraus">
         <p className="voraus-intro"><Telescope size={16} /> Was nach {p.type === 'geburt' ? 'der Geburt' : p.type === 'todesfall' ? 'dem Abschied' : 'dem Stichtag'} noch kommt – damit du keine Frist verpasst.</p>
         <ol className="voraus-list">
@@ -58,7 +58,7 @@ export function PapierkramCard({ art }: { art: 'adresse' | 'name' }) {
   return (
     <Link to={`/mitteilen/${art}`} className="card row calc-cta">
       <span className="set-icon tone-green"><Mail size={18} /></span>
-      <div className="task-body"><h4>{art === 'adresse' ? 'Neue Adresse überall mitteilen' : 'Neuen Namen überall mitteilen'}</h4><p>Einmal eintippen – Fristo schreibt die Briefe für Bank, Versicherungen und mehr.</p></div>
+      <div className="task-body"><h4>{art === 'adresse' ? 'Neue Adresse überall mitteilen' : 'Neuen Namen überall mitteilen'}</h4><p>Einmal eintippen – Livoja schreibt die Briefe für Bank, Versicherungen und mehr.</p></div>
       <ChevronRight size={18} />
     </Link>
   )

@@ -18,10 +18,10 @@ export function CalendarExport({ project }: { project: Project }) {
     try {
       const ics = buildIcs(project, due)
       if (mobile()) {
-        const url = await icsLink(ics, `Fristo – ${project.title}`)
+        const url = await icsLink(ics, `Livoja – ${project.title}`)
         // Eigenes Fenster: auf dem iPhone öffnet Safari den Dialog „Alle hinzufügen“
         if (!window.open(url, '_blank')) location.href = url
-      } else downloadIcs(ics, `Fristo – ${project.title}`)
+      } else downloadIcs(ics, `Livoja – ${project.title}`)
       setDone(true)
     } finally { setBusy(false) }
   }

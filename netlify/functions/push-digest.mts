@@ -4,7 +4,7 @@ import { netlifyKV, pushSubject } from '../../server/netlify-kv'
 
 export default async () => {
   const stats = await runDigest(netlifyKV(), (v) => webPushSender(v, pushSubject()))
-  console.log('Fristo Erinnerungen:', JSON.stringify(stats))
+  console.log('Livoja Erinnerungen:', JSON.stringify(stats))
 }
 
 export const config = { schedule: '@hourly' }

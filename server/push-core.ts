@@ -1,5 +1,5 @@
 /**
- * Fristo Erinnerungen (Web Push).
+ * Livoja Erinnerungen (Web Push).
  *
  * - Die App meldet ihr Gerät an und schickt bei jeder Änderung die anstehenden Fristen.
  * - Ein stündlicher Job (netlify/functions/push-digest.mts) prüft je Gerät, ob dort gerade
@@ -118,7 +118,7 @@ export function terminSatz(r: Reminder, today: string): { title: string; body: s
   const name = r.name || r.title
   if (r.art === 'ausweis') {
     const title = t < 0 ? `${gross(name)} ist abgelaufen` : t === 0 ? `Heute läuft ${name} ab` : t === 1 ? `Morgen läuft ${name} ab` : `${gross(name)} läuft in ${t} Tagen ab`
-    return { title, body: t <= 30 ? 'Tippe hier – Fristo zeigt dir, was du für die Verlängerung brauchst.' : 'Noch genug Zeit, aber jetzt ist ein guter Moment für einen Termin. Tippe für die Checkliste.' }
+    return { title, body: t <= 30 ? 'Tippe hier – Livoja zeigt dir, was du für die Verlängerung brauchst.' : 'Noch genug Zeit, aber jetzt ist ein guter Moment für einen Termin. Tippe für die Checkliste.' }
   }
   if (t < 0) return null
   const title = t === 0 ? `Heute letzter Tag: ${name} kündigen` : t === 1 ? `Morgen letzter Tag, um ${name} zu kündigen` : `Noch ${t} Tage, um ${name} zu kündigen`
@@ -254,8 +254,8 @@ export async function handlePush(request: Request, kv: KV, makeSender: (v: Vapid
       if (device.userId && device.userId !== auth.userId) return json(403, { error: 'Dieses Gerät gehört zu einem anderen Konto.' })
       const send = makeSender(await getVapid(kv))
       const result = await send(device.subscription, {
-        title: 'Fristo-Erinnerungen sind aktiv ✅',
-        body: `So sieht es aus, wenn Fristo dich an Fristen erinnert. Du wirst ${slotsOf(device).length}× am Tag erinnert, wenn etwas fällig ist (${slotsOf(device).join(', ')} Uhr).`,
+        title: 'Livoja-Erinnerungen sind aktiv ✅',
+        body: `So sieht es aus, wenn Livoja dich an Fristen erinnert. Du wirst ${slotsOf(device).length}× am Tag erinnert, wenn etwas fällig ist (${slotsOf(device).join(', ')} Uhr).`,
         badge: 0, tag: 'test',
       })
       if (result === 'gone') { await kv.delete(key); return json(410, { error: 'Benachrichtigungen sind auf diesem Gerät abgeschaltet.' }) }
@@ -265,7 +265,7 @@ export async function handlePush(request: Request, kv: KV, makeSender: (v: Vapid
     return json(404, { error: 'Unbekannte Aktion.' })
   } catch (err) {
     if (err instanceof BadRequest || err instanceof SyntaxError) return json(400, { error: err.message })
-    console.error('Fristo Push-Fehler:', err)
+    console.error('Livoja Push-Fehler:', err)
     return json(500, { error: 'Interner Fehler beim Erinnerungsdienst.' })
   }
 }
@@ -294,7 +294,7 @@ export async function runDigest(kv: KV, makeSender: (v: Vapid) => Sender, now = 
       await kv.set(key, { ...device, lastSlot: slot, ...(payload ? { lastDigest: date } : {}) })
     } catch (err) {
       stats.failed++
-      console.error('Fristo: Zusammenfassung fehlgeschlagen', err)
+      console.error('Livoja: Zusammenfassung fehlgeschlagen', err)
     }
   }
   return stats

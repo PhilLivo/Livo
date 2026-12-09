@@ -14,7 +14,7 @@ export const WIDGETS: { id: WidgetId; label: string; desc: string }[] = [
   { id: 'geld', label: 'Geld-Radar', desc: 'Geld, das dir wahrscheinlich zusteht' },
   { id: 'naechstes', label: 'Als Nächstes', desc: 'Die nächsten 3 Aufgaben zum Abhaken' },
   { id: 'geschafft', label: 'Geschafft', desc: 'Wie viele Aufgaben erledigt sind' },
-  { id: 'frist', label: 'Nächste Frist', desc: 'Was Fristo vorausdenkt' },
+  { id: 'frist', label: 'Nächste Frist', desc: 'Was Livoja vorausdenkt' },
   { id: 'projekte', label: 'Projekte & Werkzeuge', desc: 'Deine Lebensprojekte und Scannen, Briefe, Finanzen' },
   { id: 'werkzeuge', label: 'Werkzeuge', desc: 'Steckt jetzt in „Projekte & Werkzeuge“' }, // bleibt für alte gespeicherte Listen gültig
   { id: 'dokumente', label: 'Dokumente', desc: 'Wie viele Dokumente gespeichert sind' },

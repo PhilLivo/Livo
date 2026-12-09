@@ -33,7 +33,7 @@ export function Logo() {
     <div className="logo">
       <LogoMark />
       <div>
-        <div className="logo-name">Fristo</div>
+        <div className="logo-name">Livoja</div>
         <div className="logo-tag">Dein Leben. Unser Plan.</div>
       </div>
     </div>

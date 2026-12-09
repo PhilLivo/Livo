@@ -50,7 +50,7 @@ export const LEISTUNGEN: Leistung[] = [
     id: 'elterngeld', jahr: 3600, title: 'Elterngeld', sicher: true, events: ['geburt'],
     value: '65–100 % des wegfallenden Einkommens, mindestens 300 € im Monat.',
     how: 'Bei der Elterngeldstelle beantragen. Rückwirkend nur für 3 Lebensmonate – früh stellen.',
-    link: { label: 'Elterngeld-Rechner in Fristo', url: '#/rechner/elterngeld' },
+    link: { label: 'Elterngeld-Rechner in Livoja', url: '#/rechner/elterngeld' },
     task: 'Elterngeld beantragen', when: (a) => yes(a.baby),
   },
   {

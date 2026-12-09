@@ -1,5 +1,5 @@
 /**
- * Fristo-Abos: Free, Plus, Familie.
+ * Livoja-Abos: Free, Plus, Familie.
  *
  * Plus lässt sich 7 Tage testen, per Code freischalten oder über Stripe bezahlen
  * (server/billing-core.ts, sobald die Schlüssel in Netlify stehen).
@@ -28,12 +28,12 @@ export const FREE = { projects: 2, kiPerMonth: 5, documents: 1 }
 export const FEATURE_TEXT: Record<Feature, { title: string; text: string; tier: Tier }> = {
   projekte: { title: 'Mehr als 2 Lebensprojekte', text: 'In der kostenlosen Version sind 2 Lebensprojekte gleichzeitig enthalten. Mit Plus planst du beliebig viele.', tier: 'plus' },
   ki: { title: 'KI-Assistent ohne Limit', text: `Kostenlos sind ${FREE.kiPerMonth} Fragen im Monat enthalten. Mit Plus fragst du so oft du willst.`, tier: 'plus' },
-  'ki-plan': { title: 'Persönliche KI-Aufgabenlisten', text: 'Fristo erstellt dir aus deiner Situation einen passenden Plan – mit Plus.', tier: 'plus' },
-  brief: { title: 'Briefe erklären lassen', text: `Kostenlos erklärt dir Fristo ${FREE.documents} Brief pro Monat. Mit Plus erklärt dir Fristo jedes Schreiben und findet alle Fristen.`, tier: 'plus' },
+  'ki-plan': { title: 'Persönliche KI-Aufgabenlisten', text: 'Livoja erstellt dir aus deiner Situation einen passenden Plan – mit Plus.', tier: 'plus' },
+  brief: { title: 'Briefe erklären lassen', text: `Kostenlos erklärt dir Livoja ${FREE.documents} Brief pro Monat. Mit Plus erklärt dir Livoja jedes Schreiben und findet alle Fristen.`, tier: 'plus' },
   aemter: { title: 'Ämtersuche vor Ort', text: 'Zuständige Stellen mit Adresse, Öffnungszeiten und Terminbuchung – mit Plus.', tier: 'plus' },
-  kosten: { title: 'Kosten mit KI schätzen', text: 'Fristo schätzt typische Kosten für deine Situation – mit Plus.', tier: 'plus' },
-  familie: { title: 'Gemeinsam planen', text: 'Lade bis zu 5 Personen ein und teilt Projekte, Aufgaben und Finanzen – mit Fristo Familie.', tier: 'familie' },
-  erinnerungen: { title: 'Häufigere Erinnerungen', text: 'Kostenlos erinnert dich Fristo 2× am Tag. Mit Plus wählst du 5× oder 7×.', tier: 'plus' },
+  kosten: { title: 'Kosten mit KI schätzen', text: 'Livoja schätzt typische Kosten für deine Situation – mit Plus.', tier: 'plus' },
+  familie: { title: 'Gemeinsam planen', text: 'Lade bis zu 5 Personen ein und teilt Projekte, Aufgaben und Finanzen – mit Livoja Familie.', tier: 'familie' },
+  erinnerungen: { title: 'Häufigere Erinnerungen', text: 'Kostenlos erinnert dich Livoja 2× am Tag. Mit Plus wählst du 5× oder 7×.', tier: 'plus' },
   design: { title: 'Alle Farben & Hintergründe', text: 'Mit Plus wählst du zusätzlich Blau oder Pink und jeden Hintergrund für deine App.', tier: 'plus' },
 }
 
@@ -63,7 +63,7 @@ interface Plan extends PlanState {
   daysLeft?: number
   /** true: Abo liegt im Konto (alle Geräte) */
   inAccount: boolean
-  /** Fristo-Admin (Statistik, Codes verwalten) */
+  /** Livoja-Admin (Statistik, Codes verwalten) */
   isAdmin: boolean
   startTrial: () => Promise<string | null> // Fehlertext oder null
   redeem: (code: string) => Promise<string | null>
@@ -183,7 +183,7 @@ export function PlanProvider({ children }: { children: ReactNode }) {
     },
     redeem: async (raw) => {
       if (!raw.trim()) return 'Bitte gib einen Code ein.'
-      if (!inAccount) return supabase ? 'Codes funktionieren nach dem Datenbank-Update 5.' : 'Codes funktionieren nur mit Fristo-Konto.'
+      if (!inAccount) return supabase ? 'Codes funktionieren nach dem Datenbank-Update 5.' : 'Codes funktionieren nur mit Livoja-Konto.'
       try { await rpc('redeem_code', { p_code: raw }); return null } catch (e) { return errorText(e) }
     },
     reset: async () => {

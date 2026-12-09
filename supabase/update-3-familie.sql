@@ -1,5 +1,5 @@
 -- =====================================================================
--- Fristo – Update 3: Familie (Projekte teilen, Aufgaben zuweisen)
+-- Livoja – Update 3: Familie (Projekte teilen, Aufgaben zuweisen)
 -- Supabase → SQL Editor → New query → einfügen → Run.
 -- Kann gefahrlos mehrmals ausgeführt werden.
 -- =====================================================================
