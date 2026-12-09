@@ -11,7 +11,6 @@ import { Avatar } from './components/ui'
 import { PushProvider } from './components/Reminders'
 import { CloudProvider, cloudEnabled, useCloud } from './data/cloud'
 import { useSettingsSync } from './data/settings'
-import { LogoMark } from './components/Logo'
 import { HomeSkeleton, PageSkeleton } from './components/Skeleton'
 import { ToastHost } from './components/Toast'
 import { disablePush, loadPushSettings } from './push'
@@ -173,7 +172,7 @@ async function turnOffPush() {
 function Splash({ text }: { text?: string }) {
   return (
     <div className="app splash">
-      <LogoMark size={72} />
+      {/* Kein Logo beim Start – nur das Profilbild (siehe index.html / hallo.ts) */}
       {text && <p className="muted">{text}</p>}
     </div>
   )
