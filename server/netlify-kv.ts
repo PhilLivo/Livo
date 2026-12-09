@@ -13,4 +13,4 @@ export function netlifyKV(): KV {
 }
 
 // Absender-Adresse für den Push-Dienst (Pflichtangabe); Netlify setzt URL automatisch.
-export const pushSubject = () => process.env.URL ?? 'https://livo.netlify.app'
+export const pushSubject = () => process.env.URL ?? 'https://remarkable-llama-0e4920.netlify.app'

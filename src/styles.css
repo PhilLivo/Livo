@@ -874,7 +874,7 @@ h1, h2, h3, .fin-big, .ob-body h1 { font-family: 'Inter', system-ui, sans-serif 
 .page-head h1 { transform-origin: left bottom; transform: scale(calc(1 - var(--p, 0) * .14)); opacity: clamp(0, calc(1 - var(--p, 0) * 1.5), 1); }
 
 /* =====================================================================
-   LIVO ABO
+   LIVOJA ABO
    ===================================================================== */
 .abo-reason { flex-direction: row !important; align-items: flex-start; gap: 12px; margin-bottom: 12px; border-color: color-mix(in srgb, var(--mint) 45%, transparent) !important; }
 .abo-reason-ic { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; flex-shrink: 0; background: color-mix(in srgb, var(--mint) 14%, transparent); color: var(--mint); }
