@@ -15,6 +15,7 @@ import { LogoMark } from './components/Logo'
 import { HomeSkeleton, PageSkeleton } from './components/Skeleton'
 import { ToastHost } from './components/Toast'
 import { disablePush, loadPushSettings } from './push'
+import { halloAus, merkeStartbild } from './hallo'
 
 // Größere Bereiche erst laden, wenn sie gebraucht werden (schnellerer Start)
 const load = {
@@ -184,6 +185,15 @@ function Gate() {
   useSettingsSync(cloud.session?.user.id)
   usePreload()
   const [intro, setIntro] = useState<'show' | 'signup' | 'login'>(() => (introSeen() || cloud.linkError ? 'signup' : 'show'))
+
+  // Persönlicher Start: Profilbild merken und Startbild ausblenden, sobald die App bereit ist
+  const abgemeldet = cloudEnabled && cloud.ready && !cloud.session
+  useEffect(() => {
+    if (profile && !abgemeldet) merkeStartbild(profile)
+    else if (abgemeldet || !cloudEnabled) merkeStartbild(null)
+  }, [profile, abgemeldet])
+  const bereit = !cloudEnabled || (cloud.ready && (!cloud.session || cloud.firstSyncDone))
+  useEffect(() => { if (bereit) halloAus() }, [bereit])
 
   if (cloudEnabled) {
     if (!cloud.ready) return <Splash />

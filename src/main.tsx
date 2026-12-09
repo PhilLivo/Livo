@@ -12,6 +12,7 @@ import './styles.css'
 import './sanft.css'
 import { startAutoUpdate } from './updater'
 import { initTheme } from './theme'
+import { halloAus } from './hallo'
 
 initTheme()
 
@@ -39,3 +40,6 @@ if ('serviceWorker' in navigator && import.meta.env.PROD) {
 }
 
 startAutoUpdate()
+
+// Sicherheitsnetz: Startbild nie länger als 4 Sekunden zeigen
+setTimeout(halloAus, 4000)
