@@ -47,8 +47,9 @@ export function DatenschutzContent() {
       </S>
 
       <S title="6. Künstliche Intelligenz">
-        <p>Wenn du eine KI-Funktion nutzt, z. B. den Assistenten, den KI-Plan, die Kostenschätzung, die Suche nach Anlaufstellen oder das Erklären eines Briefes, werden die dafür nötigen Inhalte an <strong>Anthropic</strong> (Anthropic, PBC, USA) übermittelt. Das sind deine Frage bzw. der Brief sowie zum Verständnis dein Name, Wohnort, deine Projekte und Aufgaben.</p>
+        <p>Wenn du eine KI-Funktion nutzt, z. B. den Assistenten, den KI-Plan, die Kostenschätzung, die Suche nach Anlaufstellen, das Erklären eines Briefes oder das Auslesen eines Ausweis- bzw. Vertragsfotos, werden die dafür nötigen Inhalte an <strong>Anthropic</strong> (Anthropic, PBC, USA) übermittelt. Das sind deine Frage bzw. der Brief sowie zum Verständnis dein Name, Wohnort, deine Projekte und Aufgaben.</p>
         <p>Anthropic verwendet diese Daten nicht zum Training seiner Modelle und speichert sie nur für eine begrenzte Zeit, z. B. zur Missbrauchserkennung. Die KI wird nur aktiv, wenn du sie selbst startest.</p>
+        <p><strong>Ausweis- und Vertragsfotos:</strong> Wenn du „Foto“ bzw. „fotografieren“ wählst, wird das Foto nur an Anthropic geschickt, um das Ablaufdatum bzw. Kosten, Laufzeit und Kündigungsfrist herauszulesen. Livoja speichert das Foto nicht; übernommen werden nur die erkannten Angaben, die du vor dem Speichern prüfen kannst. Namen und Ausweisnummern werden nicht übernommen.</p>
         <p><strong>Tipp:</strong> Schwärze in Briefen Angaben, die für die Erklärung nicht nötig sind, z. B. Kontonummern.</p>
       </S>
 

@@ -11,6 +11,7 @@ import { AufgabeZeile, PasstZuDir, useErledigen } from '../components/AlltagPart
 import { useStore } from '../data/store'
 import { formatDate, todayISO } from '../data/templates'
 import { showToast } from '../components/Toast'
+import { FotoScan } from '../components/FotoScan'
 import {
   demnaechst, kurzName, alleText, AUFGABE_KEY, AUS_KEY, BEREICHE, FRAG_BEREICHE, isBereich, jahresKosten, saisonVorschlaege, verstehe, VORLAGEN, WIEDERHOLEN,
   type AlltagAufgabe, type Bereich, type Vorlage,
@@ -82,6 +83,7 @@ function AusweisForm({ start, onSave, onCancel, onDelete }: { start: Ausweis; on
   return (
     <form className="sf-card al-form" onSubmit={(e) => { e.preventDefault(); if (!a.ablauf) { setErr('Bitte das Ablaufdatum eintragen – es steht vorne oder hinten auf dem Ausweis.'); return } onSave(a) }}>
       <h3>{onDelete ? 'Ausweis bearbeiten' : 'Ausweis hinzufügen'}</h3>
+      {!onDelete && <FotoScan what="ausweis" onResult={(r) => { setA((x) => ({ ...x, art: r.art, titel: r.art === 'sonstiges' ? r.titel || x.titel : x.titel, ablauf: r.ablauf ?? x.ablauf })); if (r.ablauf) setErr('') }} />}
       <Chips label="Art des Ausweises" options={AUSWEIS_LABELS} value={a.art} onChange={(art) => setA({ ...a, art })} />
       {a.art === 'sonstiges' && <label className="field">Bezeichnung<input value={a.titel ?? ''} onChange={(e) => setA({ ...a, titel: e.target.value })} placeholder="z. B. Schwerbehindertenausweis" /></label>}
       <label className="field">Gültig bis<input id="al-ablauf" type="date" value={a.ablauf} onChange={(e) => { setA({ ...a, ablauf: e.target.value }); setErr('') }} /></label>
@@ -160,6 +162,14 @@ function VertragForm({ start, onSave, onCancel, onDelete }: { start: Vertrag; on
       onSave({ ...v, name: v.name.trim() || VERTRAG_ARTEN[v.art], kosten: k })
     }}>
       <h3>{onDelete ? 'Vertrag bearbeiten' : 'Vertrag hinzufügen'}</h3>
+      {!onDelete && <FotoScan what="vertrag" onResult={(r) => {
+        setV((x) => ({
+          ...x, art: r.art, name: r.name.trim() || VERTRAG_ARTEN[r.art], anbieter: r.anbieter.trim() || x.anbieter, turnus: r.turnus,
+          ende: r.ende ?? x.ende, frist: r.frist_monate && r.frist_monate > 0 ? Math.min(24, Math.round(r.frist_monate)) : x.frist, nummer: r.nummer.trim() || x.nummer,
+        }))
+        if (r.kosten_eur != null && r.kosten_eur > 0) setKosten(r.kosten_eur.toFixed(2).replace('.', ','))
+        setErr('')
+      }} />}
       <Chips label="Art des Vertrags" options={VERTRAG_ARTEN} value={v.art} onChange={(art) => setV({ ...v, art, name: !v.name || v.name === VERTRAG_ARTEN[v.art] ? VERTRAG_ARTEN[art] : v.name })} />
       <div className="al-2">
         <label className="field">Name<input id="al-name" value={v.name} onChange={(e) => setV({ ...v, name: e.target.value })} placeholder="z. B. Handyvertrag" /></label>
@@ -174,7 +184,7 @@ function VertragForm({ start, onSave, onCancel, onDelete }: { start: Vertrag; on
       <div className="al-2">
         <label className="field"><span>Läuft bis <span className="opt">(optional)</span></span><input id="al-ende" type="date" value={v.ende ?? ''} onChange={(e) => setV({ ...v, ende: e.target.value || undefined })} /></label>
         <label className="field">Kündigungsfrist
-          <select value={v.frist} onChange={(e) => setV({ ...v, frist: Number(e.target.value) })}>{FRISTEN.map((f) => <option key={f} value={f}>{f} {f === 1 ? 'Monat' : 'Monate'}</option>)}</select>
+          <select value={v.frist} onChange={(e) => setV({ ...v, frist: Number(e.target.value) })}>{[...new Set([...FRISTEN, v.frist])].sort((x, y) => x - y).map((f) => <option key={f} value={f}>{f} {f === 1 ? 'Monat' : 'Monate'}</option>)}</select>
         </label>
       </div>
       <label className="field"><span>Kunden- oder Vertragsnummer <span className="opt">(optional, für den Kündigungsbrief)</span></span><input value={v.nummer ?? ''} onChange={(e) => setV({ ...v, nummer: e.target.value })} /></label>

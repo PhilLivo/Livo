@@ -20,7 +20,7 @@ const DAILY_AI_LIMIT = 40
 /** Welche Abo-Funktion eine KI-Aktion braucht (für die Abo-Seite in der App) */
 const PLAN_FEATURE: Record<string, string> = { chat: 'ki', document: 'brief', plan: 'ki-plan', costs: 'kosten', places: 'aemter' }
 const LIMIT_TEXT: Record<string, string> = {
-  chat: 'Deine 5 kostenlosen KI-Fragen für diesen Monat sind aufgebraucht.',
+  chat: 'Deine 5 kostenlosen KI-Anfragen für diesen Monat sind aufgebraucht.',
   document: 'Dein kostenloser Brief für diesen Monat ist aufgebraucht.',
 }
 
@@ -39,6 +39,7 @@ type AiRequest =
   | { action: 'document'; context: AppContext; files: { mediaType: string; data: string }[]; hint?: string }
   | { action: 'costs'; context: AppContext; projectId: string; situation: string; existing?: string[] }
   | { action: 'places'; context: AppContext; city: string; office: string }
+  | { action: 'scan'; context: AppContext; what: 'ausweis' | 'vertrag'; files: { mediaType: string; data: string }[] }
 
 // ---------- Prompts ----------
 
@@ -105,6 +106,58 @@ Deine Aufgabe jetzt: Finde mit der Websuche die zuständige Stelle für einen Wo
 {"orte":[{"name":"","adresse":"","telefon":"","email":"","oeffnungszeiten":"","termin_url":"","webseite":"","quelle":""}],"hinweis":""}
 - orte: 1 bis 3 Einträge, der wahrscheinlich zuständigste zuerst. oeffnungszeiten kurz („Mo–Fr 8–12 Uhr, Do 14–18 Uhr“). termin_url nur, wenn es eine Online-Terminbuchung gibt. quelle: die URL, auf der du die Angaben gefunden hast.
 - hinweis: ein Satz, z. B. was man mitbringen sollte oder dass ein Termin nötig ist.`
+
+const SCAN_AUSWEIS = `${BASE}
+
+Deine Aufgabe jetzt: Die Person hat einen Ausweis fotografiert (Vorder- oder Rückseite), damit Livoja sie vor dem Ablauf erinnert. Lies nur heraus, was dafür nötig ist.
+- art: personalausweis, reisepass, fuehrerschein (Kartenführerschein: Feld 4b), gesundheitskarte (Krankenversichertenkarte), aufenthalt (Aufenthaltstitel) oder sonstiges.
+- titel: nur bei sonstiges eine kurze Bezeichnung („Schwerbehindertenausweis“), sonst leer.
+- ablauf: das Ablaufdatum („Gültig bis“, „Date of expiry“) im Format JJJJ-MM-TT. Steht nur Monat und Jahr da (z. B. „12/28“), nimm den letzten Tag des Monats. Nicht erkennbar: null.
+- hinweis: ein kurzer Satz an die Person, nur wenn etwas unklar ist (z. B. „Das Ablaufdatum steht auf der Rückseite – bitte die Rückseite fotografieren.“). Sonst leer.
+- Gib KEINE Namen, Ausweisnummern, Adressen oder anderen persönlichen Daten wieder.`
+
+const SCAN_VERTRAG = `${BASE}
+
+Deine Aufgabe jetzt: Die Person hat einen Vertrag, eine Vertragsbestätigung oder eine Rechnung fotografiert, damit Livoja die Kündigungsfrist im Blick behält. Lies die Eckdaten heraus.
+- art: strom, gas, internet, handy, versicherung, fitness, streaming oder sonstiges.
+- name: kurzer Name des Vertrags („Handyvertrag“, „Hausratversicherung“).
+- anbieter: Firma („Telekom“). Leer, wenn nicht erkennbar.
+- kosten_eur: regelmäßiger Betrag in Euro (Dezimalzahl). null, wenn nicht erkennbar.
+- turnus: monat oder jahr – wie oft dieser Betrag fällig ist.
+- ende: Ende der aktuellen (Mindest-)Vertragslaufzeit im Format JJJJ-MM-TT. Steht nur Beginn und Laufzeit da, rechne das Ende aus. Ist die Mindestlaufzeit schon vorbei und der Vertrag monatlich kündbar, oder nicht erkennbar: null.
+- frist_monate: Kündigungsfrist in ganzen Monaten (4 Wochen = 1, 3 Monate = 3). Nicht erkennbar: null.
+- nummer: Kunden- oder Vertragsnummer (für den Kündigungsbrief). Leer, wenn keine.
+- hinweis: ein kurzer Satz, nur wenn etwas unklar ist oder Wichtiges auffällt (z. B. Sonderkündigungsrecht). Sonst leer.
+- Erfinde nichts: Was nicht auf dem Bild steht, bleibt leer bzw. null.`
+
+const SCAN_AUSWEIS_SCHEMA = {
+  type: 'object',
+  additionalProperties: false,
+  required: ['art', 'titel', 'ablauf', 'hinweis'],
+  properties: {
+    art: { type: 'string', enum: ['personalausweis', 'reisepass', 'fuehrerschein', 'gesundheitskarte', 'aufenthalt', 'sonstiges'] },
+    titel: { type: 'string' },
+    ablauf: { anyOf: [{ type: 'string', format: 'date' }, { type: 'null' }] },
+    hinweis: { type: 'string' },
+  },
+}
+
+const SCAN_VERTRAG_SCHEMA = {
+  type: 'object',
+  additionalProperties: false,
+  required: ['art', 'name', 'anbieter', 'kosten_eur', 'turnus', 'ende', 'frist_monate', 'nummer', 'hinweis'],
+  properties: {
+    art: { type: 'string', enum: ['strom', 'gas', 'internet', 'handy', 'versicherung', 'fitness', 'streaming', 'sonstiges'] },
+    name: { type: 'string' },
+    anbieter: { type: 'string' },
+    kosten_eur: { anyOf: [{ type: 'number' }, { type: 'null' }] },
+    turnus: { type: 'string', enum: ['monat', 'jahr'] },
+    ende: { anyOf: [{ type: 'string', format: 'date' }, { type: 'null' }] },
+    frist_monate: { anyOf: [{ type: 'integer' }, { type: 'null' }] },
+    nummer: { type: 'string' },
+    hinweis: { type: 'string' },
+  },
+}
 
 const COSTS_SCHEMA = {
   type: 'object',
@@ -274,6 +327,23 @@ ${existing || '(noch nichts)'}`
     }
   }
 
+  if (req.action === 'scan') {
+    const files = (req.files ?? []).slice(0, 2)
+    if (!files.length) throw new UserError('Bitte mach ein Foto.')
+    const ausweis = req.what === 'ausweis'
+    const content: Anthropic.Beta.BetaContentBlockParam[] = files.map((f) => {
+      if (f.mediaType === 'application/pdf') return { type: 'document', source: { type: 'base64', media_type: 'application/pdf', data: f.data } }
+      if (!(SUPPORTED_IMAGES as readonly string[]).includes(f.mediaType)) throw new UserError('Bitte nutze ein Foto (JPG/PNG) oder eine PDF.')
+      return { type: 'image', source: { type: 'base64', media_type: f.mediaType as (typeof SUPPORTED_IMAGES)[number], data: f.data } }
+    })
+    content.push({ type: 'text', text: ausweis ? 'Bitte lies diesen Ausweis aus.' : 'Bitte lies diesen Vertrag aus.' })
+    return {
+      system: system(ausweis ? SCAN_AUSWEIS : SCAN_VERTRAG, `Heutiges Datum: ${req.context.today}`),
+      messages: [{ role: 'user', content }] as Anthropic.Beta.BetaMessageParam[],
+      output_config: { effort: 'low' as const, format: { type: 'json_schema' as const, schema: ausweis ? SCAN_AUSWEIS_SCHEMA : SCAN_VERTRAG_SCHEMA } },
+    }
+  }
+
   if (req.action === 'document') {
     const files = (req.files ?? []).slice(0, 5)
     if (!files.length) throw new UserError('Bitte wähle ein Foto oder eine PDF-Datei aus.')
@@ -332,7 +402,7 @@ export async function handleAi(request: Request, env: { apiKey?: string; baseURL
 
   // Grenzen je nach Abo (auf dem Server, damit sie sich nicht umgehen lassen)
   if (auth.token && env.supabase) {
-    const kind = body.action === 'chat' ? 'chat' : body.action
+    const kind = body.action === 'scan' ? 'chat' : body.action
     const use = await aiUse(env.supabase, auth.token, kind)
     if (use && !use.allowed) {
       if (use.reason === 'daily') return json(429, { error: `Du hast heute schon ${DAILY_AI_LIMIT} KI-Anfragen gestellt. Morgen geht es weiter.` })
@@ -374,7 +444,7 @@ export async function handleAi(request: Request, env: { apiKey?: string; baseURL
         }
         const s = client.beta.messages.stream({
           model: MODEL,
-          max_tokens: body.action === 'chat' ? 16000 : 32000,
+          max_tokens: body.action === 'chat' || body.action === 'scan' ? 16000 : 32000,
           // Bei einer Sicherheits-Ablehnung springt automatisch ein passendes Ersatzmodell ein.
           betas: ['server-side-fallback-2026-07-01'],
           fallbacks: 'default',

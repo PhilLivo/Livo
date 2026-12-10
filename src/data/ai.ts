@@ -135,3 +135,20 @@ export interface CostsResult {
   hinweis: string
   items: { title: string; category: import('./store').ExpenseCategory; amount_eur: number; note: string }[]
 }
+
+// ---------- Ausweis oder Vertrag per Foto auslesen ----------
+
+export interface AusweisScan { art: import('./alltag').AusweisArt; titel: string; ablauf: string | null; hinweis: string }
+export interface VertragScan {
+  art: import('./alltag').VertragArt; name: string; anbieter: string; kosten_eur: number | null
+  turnus: 'monat' | 'jahr'; ende: string | null; frist_monate: number | null; nummer: string; hinweis: string
+}
+
+/** Schickt ein Foto an die KI und liefert die erkannten Felder. Das Foto selbst wird nicht gespeichert. */
+export async function scanFoto(what: 'ausweis', file: File): Promise<AusweisScan>
+export async function scanFoto(what: 'vertrag', file: File): Promise<VertragScan>
+export async function scanFoto(what: 'ausweis' | 'vertrag', file: File): Promise<AusweisScan | VertragScan> {
+  const f = await prepareFile(file)
+  const text = await askAi({ action: 'scan', what, context: { today: todayISO() }, files: [{ mediaType: f.mediaType, data: f.data }] })
+  try { return JSON.parse(text) } catch { throw new AiError('Das Foto konnte nicht ausgelesen werden. Bitte versuch es noch einmal.') }
+}

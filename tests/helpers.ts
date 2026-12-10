@@ -18,6 +18,9 @@ export async function onboard(page: Page, name = 'Test Person') {
   await page.click('button[type=submit]')
   await page.waitForTimeout(300)
   await page.click('button[type=submit]')
+  // Schritt „Ausweise“ ohne Eintrag weiter
+  await expect(page.getByText('Wann laufen deine Ausweise ab?')).toBeVisible()
+  await page.click('button[type=submit]')
   // Hinweise ausblenden, damit sie die Tests nicht stören
   await page.evaluate(() => { for (const k of ['wischen', 'plan', 'projekt']) localStorage.setItem('livo-tip-' + k, '1') })
   await expect(page.locator('.lg-bar')).toBeVisible()

@@ -338,7 +338,11 @@ test('Leer starten und danach erstes Projekt anlegen stürzt nicht ab', async ({
   await page.fill('#profile-name', 'Leer')
   await page.getByText('Weiter').click()
   await page.getByText('Überspringen, ich starte leer').click()
+  // Neuer Schritt: Ausweise – Reisepass eintragen
+  await page.fill('#ob-aw-reisepass', '2031-05-20')
+  await page.getByText('Fertig – 1 Ausweis merken').click()
   await expect(page.locator('.lg-bar')).toBeVisible()
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('livo-ausweise') ?? '[]')[0]?.ablauf)).toBe('2031-05-20')
   // Ohne Projekt: gleich der Alltag, ohne Umschalter
   await expect(page.locator('.hs-alltag')).toBeVisible()
   await expect(page.locator('.home-seg')).toHaveCount(0)
@@ -391,5 +395,39 @@ test('Tipp auf eine Erinnerung öffnet direkt die passende Seite', async ({ page
   // fremde Ziele werden ignoriert
   await page.goto('/?ziel=https%3A%2F%2Fevil.example')
   await expect(page.locator('.wg-hello')).toBeVisible()
+  expect(errors).toEqual([])
+})
+
+test('Ausweis und Vertrag per Foto ausfüllen', async ({ page }) => {
+  const errors = watchErrors(page)
+  // KI-Antwort simulieren (NDJSON wie der echte Server)
+  await page.route('**/api/ai', async (route) => {
+    const body = route.request().postDataJSON() as { action: string; what: string }
+    const antwort = body.what === 'ausweis'
+      ? { art: 'reisepass', titel: '', ablauf: '2030-08-31', hinweis: '' }
+      : { art: 'handy', name: 'Handyvertrag', anbieter: 'Telekom', kosten_eur: 39.95, turnus: 'monat', ende: '2027-09-30', frist_monate: 3, nummer: 'K-123', hinweis: '' }
+    await route.fulfill({ status: 200, contentType: 'application/x-ndjson', body: JSON.stringify({ t: 'delta', text: JSON.stringify(antwort) }) + '\n' + JSON.stringify({ t: 'done' }) + '\n' })
+  })
+  await onboard(page)
+  const bild = { name: 'foto.png', mimeType: 'image/png', buffer: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64') }
+
+  await goHome(page)
+  await page.getByRole('tab', { name: /Alltag/ }).click()
+  await page.locator('.hs-grid .al-tile', { hasText: 'Ausweise' }).click()
+  await page.getByRole('button', { name: 'Personalausweis' }).click()
+  await page.locator('.fs-btn input[type=file]').setInputFiles(bild)
+  await expect(page.locator('#al-ablauf')).toHaveValue('2030-08-31')
+  await page.locator('.al-form button[type=submit]').click()
+  await expect(page.locator('.al-list')).toContainText('Reisepass')
+
+  await goHome(page)
+  await page.getByRole('tab', { name: /Alltag/ }).click()
+  await page.locator('.hs-grid .al-tile', { hasText: 'Verträge' }).click()
+  await page.getByRole('button', { name: 'Strom' }).click()
+  await page.locator('.fs-btn input[type=file]').setInputFiles(bild)
+  await expect(page.locator('#al-kosten')).toHaveValue('39,95')
+  await expect(page.locator('#al-ende')).toHaveValue('2027-09-30')
+  await page.locator('.al-form button[type=submit]').click()
+  await expect(page.locator('.al-list')).toContainText('Telekom')
   expect(errors).toEqual([])
 })

@@ -1553,3 +1553,32 @@ a[href^="mailto:"] { overflow-wrap: anywhere; }
 
 /* Logo nur als Weg (Anmeldung, Einführung, Rechtstexte) – ohne blaues Quadrat */
 .logo-weg { color: var(--sf-ink, var(--text)); box-shadow: none !important; border-radius: 0 !important; background: none !important; }
+
+/* ---------- Mit Foto ausfüllen (Ausweise, Verträge) ---------- */
+.fs-wrap { margin: 2px 0 6px; }
+.fs-btn { display: flex; align-items: center; gap: 12px; padding: 13px 15px; border-radius: 14px; background: var(--sf-acc-soft, var(--green-soft)); color: var(--mint); font-weight: 650; font-size: 15.5px; cursor: pointer; line-height: 1.25; }
+.fs-btn > span { display: flex; flex-direction: column; gap: 2px; }
+.fs-btn small { display: inline-flex; align-items: center; gap: 4px; font-weight: 500; font-size: 12.5px; opacity: .85; }
+.fs-btn.busy { opacity: .8; cursor: progress; }
+.fs-wrap.klein .fs-btn { padding: 8px 12px; border-radius: 99px; font-size: 14px; gap: 6px; }
+.fs-msg { font-size: 13.5px; margin: 7px 2px 0; color: var(--sf-mut, #6b6f76); line-height: 1.4; }
+.fs-msg.fehler { color: #b4541f; }
+.fs-oder { text-align: center; font-size: 13px; color: var(--sf-mut, #6b6f76); margin: 6px 0 0; }
+
+/* ---------- Einrichten: Ausweise ---------- */
+.ob-ausweise { display: flex; flex-direction: column; gap: 10px; margin: 4px 0 8px; }
+.ob-aw { background: var(--sf-card, #fff); border-radius: 16px; padding: 12px 14px; box-shadow: 0 1px 2px rgba(0,0,0,.05); }
+.ob-aw-top { display: flex; align-items: center; gap: 10px; }
+.ob-aw-top b { flex: 1; font-size: 16px; }
+.ob-aw-top .fs-wrap { margin: 0; }
+.ob-aw label { display: flex; align-items: center; gap: 10px; margin-top: 8px; font-size: 14px; color: var(--sf-mut, #6b6f76); }
+.ob-aw label input { flex: 1; min-width: 0; min-height: 42px; }
+.ob-aw .fs-msg { margin-top: 6px; }
+[data-look="sanft"] .onboarding .ob-aw { background: var(--sf-card); box-shadow: var(--sf-shadow); }
+[data-look="sanft"] .onboarding .ob-aw label input { background: var(--sf-fill, rgba(127,127,127,.09)) !important; box-shadow: none !important; min-height: 44px; padding: 10px 12px !important; border-radius: 12px !important; }
+[data-look="sanft"] .onboarding .ob-aw label { padding-left: 0; }
+[data-look="sanft"] .onboarding .ob-aw-top { flex-wrap: wrap; }
+[data-look="sanft"] .onboarding .ob-aw-top .fs-wrap { display: contents; }
+[data-look="sanft"] .onboarding .ob-aw .fs-btn { flex-direction: row; align-items: center; gap: 6px; padding: 8px 14px; margin: 0; font-size: 14px; font-weight: 650; color: var(--mint) !important; text-align: left; }
+[data-look="sanft"] .onboarding .ob-aw .fs-msg { flex-basis: 100%; order: 3; margin: 2px 0 0; text-align: left; }
+[data-look="sanft"] .onboarding .ob-aw label.ob-aw-datum { flex-direction: row; align-items: center; text-align: left; font-size: 14px; color: var(--sf-mut); margin-top: 10px; gap: 12px; white-space: nowrap; }

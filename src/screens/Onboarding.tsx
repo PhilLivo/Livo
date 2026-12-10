@@ -7,6 +7,32 @@ import { Avatar } from '../components/ui'
 import { LIFE_EVENTS, useStore, type LifeEventType, type Profile } from '../data/store'
 import { QUESTIONS, templateFor, type Answers } from '../data/templates'
 import { saveAnswers, SituationQuestions } from '../components/Situation'
+import { FotoScan } from '../components/FotoScan'
+import { AUSWEIS_ARTEN, AUSWEIS_KEY, loadList, saveList, type Ausweis, type AusweisArt } from '../data/alltag'
+
+/** Schritt beim Einrichten: Wann laufen die wichtigsten Ausweise ab? */
+function AusweiseFragen({ value, onChange }: { value: Partial<Record<AusweisArt, string>>; onChange: (v: Partial<Record<AusweisArt, string>>) => void }) {
+  const [arten, setArten] = useState<AusweisArt[]>(['personalausweis', 'reisepass', 'fuehrerschein'])
+  return (
+    <div className="ob-ausweise">
+      {arten.map((art) => (
+        <div key={art} className="ob-aw">
+          <div className="ob-aw-top">
+            <b>{AUSWEIS_ARTEN[art].label}</b>
+            <FotoScan what="ausweis" klein onResult={(r) => {
+              if (!r.ablauf) return
+              // Erkannt wurde evtl. ein anderer Ausweis (z. B. Reisepass statt Personalausweis)
+              const ziel = r.art === 'sonstiges' ? art : r.art
+              if (!arten.includes(ziel)) setArten([...arten, ziel])
+              onChange({ ...value, [ziel]: r.ablauf })
+            }} />
+          </div>
+          <label className="ob-aw-datum">Gültig bis<input id={`ob-aw-${art}`} type="date" value={value[art] ?? ''} onChange={(e) => onChange({ ...value, [art]: e.target.value })} /></label>
+        </div>
+      ))}
+    </div>
+  )
+}
 
 /** Verkleinert ein Foto auf 256 px, damit es in den lokalen Speicher passt. */
 function resizePhoto(file: File): Promise<string> {
@@ -67,9 +93,15 @@ export default function Onboarding({ skipWelcome = false }: { skipWelcome?: bool
   const [type, setType] = useState<LifeEventType>('umzug')
   const [date, setDate] = useState('')
   const [answers, setAnswers] = useState<Answers>({})
+  const [withProject, setWithProject] = useState(true)
+  const [ausweise, setAusweise] = useState<Partial<Record<AusweisArt, string>>>({})
+  const anzahlAusweise = Object.values(ausweise).filter(Boolean).length
   const count = templateFor(type, answers).length
 
   const finish = (withProject: boolean) => {
+    const neu: Ausweis[] = (Object.entries(ausweise) as [AusweisArt, string][]).filter(([, d]) => d)
+      .map(([art, ablauf]) => ({ id: Math.random().toString(36).slice(2, 10) + Date.now().toString(36) + art.slice(0, 2), art, ablauf }))
+    if (neu.length) saveList(AUSWEIS_KEY, [...loadList<Ausweis>(AUSWEIS_KEY), ...neu])
     saveProfile({ ...profile, name: profile.name.trim(), city: profile.city?.trim() || undefined })
     if (withProject) {
       const p = addProject({ type, title: LIFE_EVENTS[type].defaultTitle, date: date || undefined }, true, answers)
@@ -83,8 +115,8 @@ export default function Onboarding({ skipWelcome = false }: { skipWelcome?: bool
       <div className="ob-head">
         {step === 0 || (step === 1 && skipWelcome)
           ? <LogoMark size={38} nurWeg />
-          : <button type="button" className="ob-backbtn" onClick={() => setStep(step - 1)} aria-label="Zurück"><ArrowLeft size={20} /></button>}
-        <div className="ob-steps" aria-label={`Schritt ${step + 1} von 4`}>{[0, 1, 2, 3].map((i) => <span key={i} className={i <= step ? 'on' : ''} />)}</div>
+          : <button type="button" className="ob-backbtn" onClick={() => setStep(step === 4 && !(withProject && QUESTIONS[type].length) ? 2 : step - 1)} aria-label="Zurück"><ArrowLeft size={20} /></button>}
+        <div className="ob-steps" aria-label={`Schritt ${step + 1} von 5`}>{[0, 1, 2, 3, 4].map((i) => <span key={i} className={i <= step ? 'on' : ''} />)}</div>
       </div>
 
       {step === 0 && (
@@ -127,7 +159,7 @@ export default function Onboarding({ skipWelcome = false }: { skipWelcome?: bool
       )}
 
       {step === 2 && (
-        <form className="ob-body" onSubmit={(e) => { e.preventDefault(); if (QUESTIONS[type].length) setStep(3); else finish(true) }}>
+        <form className="ob-body" onSubmit={(e) => { e.preventDefault(); setWithProject(true); setStep(QUESTIONS[type].length ? 3 : 4) }}>
           <h1>Was steht bei dir an, {profile.name.trim()}?</h1>
           <p className="ob-lead">Wähle dein erstes Lebensprojekt. Livoja schlägt dir passende Aufgaben vor, die du jederzeit ändern kannst.</p>
           <EventPicker value={type} onChange={(t) => { setType(t); setAnswers({}) }} />
@@ -135,19 +167,32 @@ export default function Onboarding({ skipWelcome = false }: { skipWelcome?: bool
             <input id="ob-date" type="date" value={date} onChange={(e) => setDate(e.target.value)} />
           </label>
           <button className="btn block big" type="submit">
-            {QUESTIONS[type].length ? 'Weiter' : 'Projekt anlegen'} <ArrowRight size={20} />
+            Weiter <ArrowRight size={20} />
           </button>
-          <button type="button" className="link-btn center" onClick={() => finish(false)}>Überspringen, ich starte leer</button>
+          <button type="button" className="link-btn center" onClick={() => { setWithProject(false); setStep(4) }}>Überspringen, ich starte leer</button>
         </form>
       )}
 
       {step === 3 && (
-        <form className="ob-body" onSubmit={(e) => { e.preventDefault(); finish(true) }}>
+        <form className="ob-body" onSubmit={(e) => { e.preventDefault(); setStep(4) }}>
           <h1>Kurz zu deiner Situation</h1>
           <p className="ob-lead">{LIFE_EVENTS[type].label}: Ein paar Fragen, damit Livoja nur Aufgaben vorschlägt, die wirklich zu dir passen.</p>
           <SituationQuestions type={type} value={answers} onChange={setAnswers} bare />
-          <button className="btn block big" type="submit">Los geht’s mit {count} Aufgaben <ArrowRight size={20} /></button>
-          <button type="button" className="link-btn center" onClick={() => { setAnswers({}); finish(true) }}>Fragen überspringen</button>
+          <button className="btn block big" type="submit">Weiter mit {count} Aufgaben <ArrowRight size={20} /></button>
+          <button type="button" className="link-btn center" onClick={() => { setAnswers({}); setStep(4) }}>Fragen überspringen</button>
+        </form>
+      )}
+
+      {step === 4 && (
+        <form className="ob-body" onSubmit={(e) => { e.preventDefault(); finish(withProject) }}>
+          <h1>Wann laufen deine Ausweise ab?</h1>
+          <p className="ob-lead">Livoja erinnert dich rechtzeitig – beim Reisepass schon 4 Monate vorher. Datum eintragen oder einfach fotografieren.</p>
+          <AusweiseFragen value={ausweise} onChange={setAusweise} />
+          <button className="btn block big" type="submit">
+            {anzahlAusweise ? `Fertig – ${anzahlAusweise} ${anzahlAusweise === 1 ? 'Ausweis' : 'Ausweise'} merken` : 'Los geht’s'} <ArrowRight size={20} />
+          </button>
+          {anzahlAusweise === 0 && <p className="ob-small">Kein Problem – du kannst sie auch später eintragen.</p>}
+          <p className="ob-small"><Lock size={13} /> Livoja speichert nur Art und Ablaufdatum. Fotos werden nur zum Auslesen genutzt, nicht gespeichert.</p>
         </form>
       )}
     </div>
