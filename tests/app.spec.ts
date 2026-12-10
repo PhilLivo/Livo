@@ -431,3 +431,16 @@ test('Ausweis und Vertrag per Foto ausfüllen', async ({ page }) => {
   await expect(page.locator('.al-list')).toContainText('Telekom')
   expect(errors).toEqual([])
 })
+
+test('Suche zeigt Vorschläge und merkt sich die letzte Suche', async ({ page }) => {
+  const errors = watchErrors(page)
+  await onboard(page)
+  await page.locator('.lg-tab', { hasText: 'Plan' }).click()
+  await page.getByLabel('Suchen').click()
+  await expect(page.getByText('Oft gesucht')).toBeVisible()
+  await page.locator('.search-chips button', { hasText: 'Kündigung' }).click()
+  await expect(page.locator('#search')).toHaveValue('Kündigung')
+  await page.locator('.search-hit').first().click()
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('livo-suche-zuletzt') ?? '[]'))).toEqual(['Kündigung'])
+  expect(errors).toEqual([])
+})

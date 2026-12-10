@@ -28,6 +28,8 @@ export interface Device {
   reminders: Reminder[]
   lastDigest?: string // lokales Datum (yyyy-mm-dd) der letzten Zusammenfassung
   lastSlot?: string // „yyyy-mm-dd@hh“ der zuletzt verschickten Erinnerung
+  weekly?: boolean // Wochenüberblick am Sonntag (Standard: an)
+  lastWeekly?: string // lokales Datum des letzten Wochenüberblicks
   userId?: string | null // Konto, zu dem das Gerät gehört
   updatedAt: string
 }
@@ -90,8 +92,12 @@ export function localNow(tz: string, now: Date) {
     new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', hourCycle: 'h23' })
       .formatToParts(now).map((p) => [p.type, p.value]),
   )
-  return { date: `${parts.year}-${parts.month}-${parts.day}`, hour: Number(parts.hour) }
+  const date = `${parts.year}-${parts.month}-${parts.day}`
+  return { date, hour: Number(parts.hour), weekday: new Date(`${date}T12:00:00Z`).getUTCDay() /* 0 = Sonntag */ }
 }
+
+/** Wochenüberblick: sonntags um diese Uhrzeit (lokal) */
+export const WEEKLY_HOUR = 18
 
 function addDays(iso: string, days: number) {
   const d = new Date(`${iso}T12:00:00Z`)
@@ -171,6 +177,38 @@ export function buildDigest(reminders: Reminder[], today: string, first = true):
   return { title, body: lines.join('\n'), badge, tag, url }
 }
 
+const TAG = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa']
+const wochentag = (iso: string) => TAG[new Date(`${iso}T12:00:00Z`).getUTCDay()]
+
+/** Wochenüberblick am Sonntag: was in den nächsten 7 Tagen ansteht. */
+export function buildWeekly(reminders: Reminder[], today: string): Payload {
+  const end = addDays(today, 7)
+  const tag = `woche-${today}`
+  const plain = reminders.filter((r) => !(r.art && r.am))
+  const offen = plain.filter((r) => r.due <= today)
+  const woche = [
+    ...plain.filter((r) => r.due > today && r.due <= end).map((r) => ({ datum: r.due, text: r.title, url: r.url })),
+    ...reminders.filter((r) => r.art && r.am && r.am >= today && r.am <= end)
+      .map((r) => ({ datum: r.am!, text: r.art === 'ausweis' ? `${gross(r.name || r.title)} läuft ab` : `${gross(r.name || r.title)} kündigen (letzter Tag)`, url: r.url })),
+  ].sort((a, b) => a.datum.localeCompare(b.datum))
+  const n = woche.length + offen.length
+
+  if (!n) return { title: 'Ruhige Woche 🌿', body: 'In den nächsten 7 Tagen steht nichts Dringendes an. Schönen Sonntag!', badge: 0, tag, url: '/' }
+
+  const lines: string[] = []
+  if (offen.length) lines.push(`Noch offen: ${list(offen)}`)
+  const tage = new Map<string, string[]>()
+  for (const w of woche) tage.set(w.datum, [...(tage.get(w.datum) ?? []), w.text])
+  const tagZeilen = [...tage.entries()].map(([d, t]) => `${wochentag(d)}: ${t.slice(0, 2).join(', ')}${t.length > 2 ? ` +${t.length - 2}` : ''}`)
+  const platz = offen.length ? 3 : 4
+  lines.push(...tagZeilen.slice(0, platz))
+  if (tagZeilen.length > platz) lines.push(`… und an ${tagZeilen.length - platz} weiteren Tagen`)
+
+  const title = `Deine Woche: ${n === 1 ? '1 Sache steht' : `${n} Dinge stehen`} an`
+  const urls = new Set([...offen, ...woche].map((r) => r.url || '/'))
+  return { title, body: lines.join('\n'), badge: offen.length, tag, url: urls.size === 1 ? [...urls][0] : '/plan' }
+}
+
 // ---------- Eingaben prüfen ----------
 
 const ID_RE = /^[a-z0-9]{16,64}$/
@@ -194,7 +232,7 @@ function cleanSettings(body: Record<string, unknown>) {
   const tz = typeof body.tz === 'string' ? body.tz : 'Europe/Berlin'
   try { new Intl.DateTimeFormat('de-DE', { timeZone: tz }) } catch { throw new BadRequest('Unbekannte Zeitzone.') }
   if (!(times in SCHEDULE)) throw new BadRequest('Ungültige Häufigkeit.')
-  return { times: times as Frequency, tz, hour: undefined }
+  return { times: times as Frequency, tz, hour: undefined, weekly: body.weekly !== false }
 }
 
 function deviceKey(body: Record<string, unknown>) {
@@ -280,8 +318,21 @@ export async function runDigest(kv: KV, makeSender: (v: Vapid) => Sender, now = 
     stats.devices++
     const device = await kv.get<Device>(key)
     if (!device) continue
-    const { date, hour } = localNow(device.tz, now)
+    const { date, hour, weekday } = localNow(device.tz, now)
     const slot = `${date}@${hour}`
+    // Sonntags um 18 Uhr: Wochenüberblick statt der normalen Erinnerung
+    if (device.weekly !== false && weekday === 0 && hour === WEEKLY_HOUR && device.lastWeekly !== date) {
+      try {
+        const result = await send(device.subscription, buildWeekly(device.reminders, date))
+        if (result === 'gone') { await kv.delete(key); stats.removed++; continue }
+        stats.sent++
+        await kv.set(key, { ...device, lastWeekly: date, lastSlot: slot })
+      } catch (err) {
+        stats.failed++
+        console.error('Livoja: Wochenüberblick fehlgeschlagen', err)
+      }
+      continue
+    }
     // Nur zu den geplanten Uhrzeiten senden, jede höchstens einmal.
     if (!slotsOf(device).includes(hour) || device.lastSlot === slot) { stats.skipped++; continue }
     const payload = buildDigest(device.reminders, date, device.lastDigest !== date)

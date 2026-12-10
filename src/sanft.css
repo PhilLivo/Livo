@@ -12,7 +12,7 @@
 
   --bg: var(--sf-bg) !important; --page: var(--sf-bg) !important; --app-bg: var(--sf-bg) !important;
   --card: var(--sf-card) !important; --text: var(--sf-ink) !important; --text-2: #3a3a3c !important;
-  --muted: var(--sf-mut) !important; --muted-2: #a1a1a6 !important; --border: var(--sf-line) !important; --track: var(--sf-line) !important;
+  --muted: var(--sf-mut) !important; --muted-2: #86868a !important; --border: var(--sf-line) !important; --track: var(--sf-line) !important;
   --input-border: transparent !important; --ghost: var(--sf-fill) !important; --check: var(--sf-check) !important; --seg: var(--sf-seg) !important;
   --shadow: var(--sf-shadow) !important;
   --glass: var(--sf-card) !important; --glass-strong: var(--sf-card) !important; --glass-soft: var(--sf-fill) !important;
@@ -27,14 +27,14 @@
   --sf-bg: #000000; --sf-card: #1c1c1e; --sf-ink: #f2f2f7; --sf-mut: #8e8e93; --sf-line: #2c2c2e; --sf-fill: #2c2c2e;
   --sf-seg: #1c1c1e; --sf-check: #48484a; --sf-bar: rgba(22, 22, 24, .92); --sf-bar-line: rgba(255, 255, 255, .1);
   --sf-red: #ff6369; --sf-orange: #f5a524; --sf-shadow: none;
-  --text-2: #d1d1d6 !important; --muted-2: #6e6e73 !important;
+  --text-2: #d1d1d6 !important; --muted-2: #8a8a8f !important;
 }
 @media (prefers-color-scheme: dark) {
   [data-look="sanft"]:not([data-theme="light"]) {
     --sf-bg: #000000; --sf-card: #1c1c1e; --sf-ink: #f2f2f7; --sf-mut: #8e8e93; --sf-line: #2c2c2e; --sf-fill: #2c2c2e;
     --sf-seg: #1c1c1e; --sf-check: #48484a; --sf-bar: rgba(22, 22, 24, .92); --sf-bar-line: rgba(255, 255, 255, .1);
     --sf-red: #ff6369; --sf-orange: #f5a524; --sf-shadow: none;
-    --text-2: #d1d1d6 !important; --muted-2: #6e6e73 !important;
+    --text-2: #d1d1d6 !important; --muted-2: #8a8a8f !important;
   }
 }
 /* Livoja-Nachtblau (Standardfarbe, wie das Logo): klar und ruhig, ohne Verlauf */
@@ -1190,18 +1190,18 @@ a[href^="mailto:"] { overflow-wrap: anywhere; }
    Schwarz für Hauptknöpfe, flache Leiste unten, runde Häkchen.
    ===================================================================== */
 [data-look="sanft"] {
-  --sf-bg: #f7f6f3; --sf-card: #ffffff; --sf-ink: #16171a; --sf-mut: #8b8b86; --sf-line: #ebe9e4; --sf-fill: #f1efea;
+  --sf-bg: #f7f6f3; --sf-card: #ffffff; --sf-ink: #16171a; --sf-mut: #6d6d68; --sf-line: #ebe9e4; --sf-fill: #f1efea;
   --sf-seg: #ebe9e4; --sf-check: #c9c7c1; --sf-shadow: none; --sf-orange: #b5651d;
   --sf-warn: #b5651d; --sf-warn-soft: #f8ecdf;
   --text-2: #3b3b38 !important;
 }
 [data-look="sanft"][data-theme="dark"] {
-  --sf-bg: #0c0d0e; --sf-card: #151617; --sf-ink: #f3f2ef; --sf-mut: #8d8c88; --sf-line: #232426; --sf-fill: #1c1d1f;
+  --sf-bg: #0c0d0e; --sf-card: #151617; --sf-ink: #f3f2ef; --sf-mut: #a19f9a; --sf-line: #232426; --sf-fill: #1c1d1f;
   --sf-seg: #1c1d1f; --sf-check: #3a3b3e; --sf-orange: #e7a15f; --sf-warn: #e7a15f; --sf-warn-soft: #2e2116;
 }
 @media (prefers-color-scheme: dark) {
   [data-look="sanft"]:not([data-theme="light"]) {
-    --sf-bg: #0c0d0e; --sf-card: #151617; --sf-ink: #f3f2ef; --sf-mut: #8d8c88; --sf-line: #232426; --sf-fill: #1c1d1f;
+    --sf-bg: #0c0d0e; --sf-card: #151617; --sf-ink: #f3f2ef; --sf-mut: #a19f9a; --sf-line: #232426; --sf-fill: #1c1d1f;
     --sf-seg: #1c1d1f; --sf-check: #3a3b3e; --sf-orange: #e7a15f; --sf-warn: #e7a15f; --sf-warn-soft: #2e2116;
   }
 }
@@ -1582,3 +1582,31 @@ a[href^="mailto:"] { overflow-wrap: anywhere; }
 [data-look="sanft"] .onboarding .ob-aw .fs-btn { flex-direction: row; align-items: center; gap: 6px; padding: 8px 14px; margin: 0; font-size: 14px; font-weight: 650; color: var(--mint) !important; text-align: left; }
 [data-look="sanft"] .onboarding .ob-aw .fs-msg { flex-basis: 100%; order: 3; margin: 2px 0 0; text-align: left; }
 [data-look="sanft"] .onboarding .ob-aw label.ob-aw-datum { flex-direction: row; align-items: center; text-align: left; font-size: 14px; color: var(--sf-mut); margin-top: 10px; gap: 12px; white-space: nowrap; }
+
+/* ---------- Suche: Vorschläge bei leerem Feld ---------- */
+.search-start section { margin-top: 14px; }
+.search-head { display: flex; align-items: baseline; justify-content: space-between; }
+.search-head .link-btn { font-size: 13.5px; }
+.search-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 2px; }
+.search-chips button { display: inline-flex; align-items: center; gap: 6px; padding: 9px 14px; border-radius: 99px; background: var(--sf-card); border: 1px solid var(--sf-line); color: var(--sf-ink); font-size: 14.5px; font-weight: 550; }
+.search-chips button svg { color: var(--sf-mut); }
+
+/* ---------- Rechner: KI-Hinweis ---------- */
+.rechner-ki { display: flex !important; flex-direction: row !important; align-items: center !important; gap: 12px; margin-top: 12px; color: var(--sf-ink); text-decoration: none; }
+.rechner-ki > span:nth-child(2) { flex: 1; display: flex; flex-direction: column; gap: 3px; }
+.rechner-ki b { font-size: 15.5px; }
+.rechner-ki small { font-size: 13.5px; color: var(--sf-mut); line-height: 1.4; }
+
+/* ---------- Familie: So geht's ---------- */
+.fam-how { margin-bottom: 14px; }
+.fam-how h3 { font-size: 16.5px; margin-bottom: 10px; }
+.fam-how ol { list-style: none; counter-reset: s; display: flex; flex-direction: column; gap: 12px; padding: 0; margin: 0; }
+.fam-how li { counter-increment: s; display: grid; grid-template-columns: 28px 1fr; column-gap: 10px; }
+.fam-how li::before { content: counter(s); grid-row: span 2; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: var(--sf-fill); color: var(--sf-ink); font-weight: 700; font-size: 13.5px; }
+.fam-how li b { font-size: 15px; }
+.fam-how li span { font-size: 13.5px; color: var(--sf-mut); line-height: 1.4; }
+.fam-privat { display: flex; gap: 6px; align-items: flex-start; margin-top: 14px; font-size: 13px; color: var(--sf-mut); line-height: 1.4; }
+.fam-privat svg { flex: none; margin-top: 2px; }
+.rem-weekly { margin: 12px 2px 4px; }
+.rem-weekly small { color: var(--sf-mut); margin-top: 2px; }
+[data-look="sanft"] .rechner-ki > .set-icon, [data-look="sanft"] .rechner-ki > svg { flex: none; }

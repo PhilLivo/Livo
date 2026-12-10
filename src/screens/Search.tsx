@@ -1,6 +1,6 @@
 import { useMemo, useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { BookUser, Calculator, ChevronRight, Coins, FileSignature, FileText, FolderOpen, ListChecks, Search, Settings, Sparkles, X } from 'lucide-react'
+import { BookUser, Calculator, ChevronRight, Clock, Coins, FileSignature, FileText, FolderOpen, IdCard, ListChecks, Receipt, Search, Settings, Sparkles, X } from 'lucide-react'
 import { Page } from './Screens'
 import { useSheets } from '../components/Sheets'
 import { useStore, LIFE_EVENTS, type LifeEventType } from '../data/store'
@@ -71,6 +71,23 @@ const PLACES = [
   { label: 'Feedback & Problem melden', to: '/einstellungen/feedback', words: 'feedback problem fehler hilfe' },
 ]
 
+/** Was viele suchen – als Vorschläge, solange das Suchfeld leer ist */
+const BELIEBT = ['Kündigung', 'Ummeldung', 'Elterngeld', 'Kindergeld', 'Reisepass', 'Steuererklärung', 'Wohngeld', 'Kita']
+const SCHNELL = [
+  { label: 'Ausweise', sub: 'Ablaufdaten im Blick', to: '/ausweise', icon: <IdCard size={18} /> },
+  { label: 'Verträge', sub: 'Kosten und Kündigungsfristen', to: '/vertraege', icon: <FileSignature size={18} /> },
+  { label: 'Musterbriefe', sub: 'Kündigung, Widerspruch, Antrag', to: '/briefe', icon: <FileText size={18} /> },
+  { label: 'Rechner', sub: 'Elterngeld und mehr', to: '/rechner', icon: <Calculator size={18} /> },
+  { label: 'Steuer-Belege', sub: 'Rechnungen sammeln', to: '/steuer', icon: <Receipt size={18} /> },
+]
+const ZULETZT_KEY = 'livo-suche-zuletzt'
+function ladeZuletzt(): string[] {
+  try { const v = JSON.parse(localStorage.getItem(ZULETZT_KEY) ?? '[]'); return Array.isArray(v) ? v.filter((x) => typeof x === 'string').slice(0, 5) : [] } catch { return [] }
+}
+function merkeSuche(q: string) {
+  try { localStorage.setItem(ZULETZT_KEY, JSON.stringify([q, ...ladeZuletzt().filter((x) => x.toLowerCase() !== q.toLowerCase())].slice(0, 5))) } catch { /* egal */ }
+}
+
 interface Hit { key: string; title: string; sub?: string; icon: ReactNode; go: () => void }
 
 /** Markiert den Suchbegriff im Text */
@@ -86,6 +103,7 @@ export function SearchScreen() {
   const navigate = useNavigate()
   const [q, setQ] = useState('')
   const query = q.trim()
+  const [zuletzt, setZuletzt] = useState(ladeZuletzt)
 
   const groups = useMemo(() => {
     if (query.length < 2) return []
@@ -135,13 +153,39 @@ export function SearchScreen() {
           <button className="btn" onClick={() => navigate(`/assistent?q=${encodeURIComponent(query)}`)}><Sparkles size={18} /> Frag die KI</button>
         </div>
       )}
-      {query.length < 2 && <p className="muted search-none">Tippe mindestens zwei Buchstaben, z. B. „Kita“, „Kündigung“ oder „Elterngeld“.</p>}
+      {query.length < 2 && (
+        <div className="search-start">
+          {zuletzt.length > 0 && (
+            <section>
+              <div className="search-head"><h2 className="section-title small">Zuletzt gesucht</h2>
+                <button className="link-btn" onClick={() => { try { localStorage.removeItem(ZULETZT_KEY) } catch { /* egal */ } setZuletzt([]) }}>Löschen</button></div>
+              <div className="search-chips">{zuletzt.map((z) => <button key={z} onClick={() => setQ(z)}><Clock size={14} /> {z}</button>)}</div>
+            </section>
+          )}
+          <section>
+            <h2 className="section-title small">Oft gesucht</h2>
+            <div className="search-chips">{BELIEBT.map((b) => <button key={b} onClick={() => setQ(b)}>{b}</button>)}</div>
+          </section>
+          <section>
+            <h2 className="section-title small">Schnell zu</h2>
+            <div className="card set-group">
+              {SCHNELL.map((p) => (
+                <button key={p.to} className="set-row search-hit" onClick={() => navigate(p.to)}>
+                  <span className="set-icon tone-green">{p.icon}</span>
+                  <span className="set-label">{p.label}<small className="set-sub">{p.sub}</small></span>
+                  <ChevronRight size={18} className="set-chev" />
+                </button>
+              ))}
+            </div>
+          </section>
+        </div>
+      )}
       {groups.map((g) => (
         <section key={g.title}>
           <h2 className="section-title small">{g.title} ({g.hits.length})</h2>
           <div className="card set-group">
             {g.hits.map((h) => (
-              <button key={h.key} className="set-row search-hit" onClick={h.go}>
+              <button key={h.key} className="set-row search-hit" onClick={() => { merkeSuche(query); h.go() }}>
                 <span className="set-icon tone-green">{h.icon}</span>
                 <span className="set-label"><Mark text={h.title} q={query} />{h.sub && <small className="set-sub">{h.sub}</small>}</span>
                 <ChevronRight size={18} className="set-chev" />

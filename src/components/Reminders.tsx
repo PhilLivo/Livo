@@ -29,7 +29,7 @@ export function PushProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (!settings.enabled) return
     const reminders = remindersFrom(tasks, projects, myId)
-    const sig = JSON.stringify([reminders, settings.times])
+    const sig = JSON.stringify([reminders, settings.times, settings.weekly])
     if (sig === last.current) return
     const t = setTimeout(async () => {
       try {
@@ -87,7 +87,7 @@ export function ReminderSettings() {
 
       {support === 'ok' && (
         <>
-          <p className="muted">Livoja meldet sich, wenn Aufgaben überfällig, heute oder morgen fällig sind. Die erste Erinnerung des Tages zeigt alles, spätere nur noch, was heute offen ist. Ohne Fristen bleibt es still.</p>
+          <p className="muted">Livoja meldet sich, wenn Aufgaben überfällig, heute oder morgen fällig sind. Die erste Erinnerung des Tages zeigt alles, spätere nur noch, was heute offen ist. Ohne Fristen bleibt es still – nur sonntags kommt auf Wunsch ein kurzer Wochenüberblick.</p>
           <div className="freq">
             {FREQUENCIES.map((f) => (
               <button key={f.times} type="button" className={`freq-opt${settings.times === f.times ? ' on' : ''}`} disabled={busy}
@@ -96,6 +96,10 @@ export function ReminderSettings() {
               </button>
             ))}
           </div>
+          <label className="calc-toggle rem-weekly">
+            <input type="checkbox" checked={settings.weekly !== false} disabled={busy} onChange={(e) => setSettings({ ...settings, weekly: e.target.checked })} />
+            <span><b>Wochenüberblick</b><small>Sonntags um 18 Uhr: Was steht nächste Woche an?</small></span>
+          </label>
           {settings.enabled ? (
             <div className="rem-actions">
               <button className="btn ghost" onClick={test} disabled={busy}>Test senden</button>

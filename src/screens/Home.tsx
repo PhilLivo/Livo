@@ -270,9 +270,12 @@ function SanftHome() {
             : <><b>{cpOpen}<span>offen</span></b><em>{cpOpen === 1 ? 'Aufgabe' : 'Aufgaben'}</em></>}
         </Link>
         <Link to="/plan">
-          <small>Geschafft</small>
-          <b>{done}<span>/{tasks.length}</span></b>
-          <span className="wg-bar"><i style={{ width: `${tasks.length ? (done / tasks.length) * 100 : 0}%` }} /></span>
+          {done === 0
+            ? <><small>Dein Plan</small><b>{tasks.length}<span>{tasks.length === 1 ? 'Schritt' : 'Schritte'}</span></b><em>Du schaffst das</em></>
+            : done === tasks.length
+              ? <><small>Geschafft</small><b>{done}<span>/{tasks.length}</span></b><em>Alles erledigt 🎉</em></>
+              : <><small>Geschafft</small><b>{done}<span>/{tasks.length}</span></b>
+                <span className="wg-bar"><i style={{ width: `${(done / tasks.length) * 100}%` }} /></span></>}
         </Link>
         <Link to="/leistungen">
           <small>Geld-Radar</small>
@@ -308,7 +311,7 @@ function SanftHome() {
       <Link to="/plan" className="wg">
         <small className="wg-label"><Check size={14} /> Geschafft</small>
         {done === 0
-          ? <><b className="wg-txt">Los geht’s!</b><span className="wg-sub">{tasks.length} {tasks.length === 1 ? 'Schritt' : 'Schritte'} im Plan</span></>
+          ? <><b className="wg-txt">Los geht’s!</b><span className="wg-sub">{tasks.length} {tasks.length === 1 ? 'Schritt' : 'Schritte'} – du schaffst das</span></>
           : <><b className="wg-num">{done}<span className="wg-of">/{tasks.length}</span></b>
             <span className="wg-bar"><i style={{ width: `${tasks.length ? (done / tasks.length) * 100 : 0}%` }} /></span></>}
       </Link>

@@ -5,7 +5,7 @@ import { Page } from './Screens'
 import { CountUp } from '../components/motion'
 import { berechneElterngeld, ELTERNGELD, type ElterngeldInput } from '../data/elterngeld'
 import { useStore } from '../data/store'
-import { Lightbulb } from 'lucide-react'
+import { Lightbulb, Sparkles } from 'lucide-react'
 
 const eur = (n: number, digits = 0) => new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR', maximumFractionDigits: digits, minimumFractionDigits: digits }).format(n)
 
@@ -18,24 +18,40 @@ const RECHNER = [
 ]
 
 export function RechnerScreen() {
+  const bald = RECHNER.filter((r) => !r.ready)
   return (
     <Page title="Rechner">
       <p className="muted fam-intro">Schnelle Antworten auf die häufigsten Fragen rund um deine Lebensereignisse.</p>
       <div className="card set-group">
-        {RECHNER.filter((r) => r.ready).map(({ to, label, sub, icon: Icon, ready }) => ready ? (
+        {RECHNER.filter((r) => r.ready).map(({ to, label, sub, icon: Icon }) => (
           <Link key={label} to={to} className="set-row">
             <span className="set-icon tone-green"><Icon size={18} /></span>
             <span className="set-label">{label}<small className="set-sub">{sub}</small></span>
             <ChevronRight size={18} className="set-chev" />
           </Link>
-        ) : (
-          <div key={label} className="set-row soon">
-            <span className="set-icon tone-green"><Icon size={18} /></span>
-            <span className="set-label">{label}<small className="set-sub">{sub}</small></span>
-            <span className="soon-pill">Bald</span>
-          </div>
         ))}
       </div>
+
+      <Link to="/assistent" className="card pad rechner-ki">
+        <span className="set-icon tone-green"><Sparkles size={18} /></span>
+        <span><b>Deine Frage ist nicht dabei?</b><small>Frag die KI, z. B. „Wie viel Kindergeld bekomme ich?“ oder „Was kostet mein Umzug?“</small></span>
+        <ChevronRight size={18} className="set-chev" />
+      </Link>
+
+      {bald.length > 0 && (
+        <>
+          <h2 className="section-title small">Bald in Livoja</h2>
+          <div className="card set-group">
+            {bald.map(({ label, sub, icon: Icon }) => (
+              <div key={label} className="set-row soon">
+                <span className="set-icon tone-green"><Icon size={18} /></span>
+                <span className="set-label">{label}<small className="set-sub">{sub}</small></span>
+                <span className="soon-pill">Bald</span>
+              </div>
+            ))}
+          </div>
+        </>
+      )}
     </Page>
   )
 }

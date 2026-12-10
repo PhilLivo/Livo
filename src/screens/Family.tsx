@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Check, Copy, Loader2, LogOut, Share2, UserMinus, UserPlus, Users } from 'lucide-react'
+import { Check, Copy, Loader2, Lock, LogOut, Share2, UserMinus, UserPlus, Users } from 'lucide-react'
 import { Page } from './Screens'
 import { ProjectArt } from './Home'
 import { cloudEnabled, familyErrorText, useCloud } from '../data/cloud'
@@ -31,10 +31,12 @@ export function FamilyScreen() {
         <p className="error-detail"><strong>Datenbank-Update nötig:</strong> Bitte in Supabase die Datei <code>supabase/update-3-familie.sql</code> ausführen, dann funktioniert das Teilen.</p>
       )}
 
+      {shared.length === 0 && <SoGehts />}
+
       <JoinCard />
 
       <h2 className="section-title small">Deine Projekte teilen</h2>
-      {own.length === 0 && <p className="muted">Du hast noch kein eigenes Lebensprojekt.</p>}
+      {own.length === 0 && <p className="muted">Du hast noch kein eigenes Lebensprojekt. Leg zuerst eins an – über das ＋ unten in der Mitte.</p>}
       <div className="task-list">{own.map((p) => <OwnProject key={p.id} project={p} />)}</div>
 
       {shared.length > 0 && (
@@ -44,6 +46,21 @@ export function FamilyScreen() {
         </>
       )}
     </Page>
+  )
+}
+
+/** Kurze Erklärung, solange noch nichts geteilt ist */
+function SoGehts() {
+  return (
+    <section className="card pad fam-how">
+      <h3>So einfach geht’s</h3>
+      <ol>
+        <li><b>Projekt wählen</b><span>Unten bei deinem Projekt auf „Einladen“ tippen.</span></li>
+        <li><b>Code schicken</b><span>Den Code per WhatsApp oder SMS an Partner:in oder Familie senden.</span></li>
+        <li><b>Gemeinsam abhaken</b><span>Ihr seht dieselben Aufgaben – wer etwas erledigt, hakt es für alle ab.</span></li>
+      </ol>
+      <p className="fam-privat"><Lock size={14} /> Geteilt werden nur Aufgaben und Finanzen dieses Projekts. Ausweise, Verträge und Briefe bleiben privat.</p>
+    </section>
   )
 }
 
