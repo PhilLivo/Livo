@@ -1,11 +1,12 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { NavLink, Route, Routes, useLocation, useNavigate, useNavigationType } from 'react-router-dom'
-import { getAnsicht } from './data/ansicht'
-import { CalendarDays, Home as HomeIcon, Plus, Sparkles, User } from 'lucide-react'
+import { Camera, FolderOpen, Home as HomeIcon, Sparkles, User } from 'lucide-react'
+import { setPendingDocs } from './data/pendingDocs'
+import { UnterlagenScreen } from './screens/Unterlagen'
 import Home, { ProjectsScreen } from './screens/Home'
 import { CalendarScreen, PlanScreen, ProjectScreen } from './screens/Screens'
 import { PlanProvider } from './data/plan'
-import { SheetProvider, useSheets } from './components/Sheets'
+import { SheetProvider } from './components/Sheets'
 import { useStore } from './data/store'
 import { Avatar } from './components/ui'
 import { PushProvider } from './components/Reminders'
@@ -55,6 +56,7 @@ const AlltagScreen = lazy(() => import('./screens/Alltag').then((m) => ({ defaul
 const BereichScreen = lazy(() => import('./screens/Alltag').then((m) => ({ default: m.BereichScreen })))
 const MitteilenScreen = lazy(() => import('./screens/Mitteilen').then((m) => ({ default: m.MitteilenScreen })))
 const StartseiteScreen = lazy(() => import('./screens/Startseite').then((m) => ({ default: m.StartseiteScreen })))
+const ScanScreen = lazy(() => import('./screens/Scannen').then((m) => ({ default: m.ScanScreen })))
 const SearchScreen = lazy(() => import('./screens/Search').then((m) => ({ default: m.SearchScreen })))
 const LetterScreen = lazy(() => load.letters().then((m) => ({ default: m.LetterScreen })))
 
@@ -70,7 +72,7 @@ function usePreload() {
 
 const TABS = [
   { to: '/', label: 'Heute', icon: HomeIcon, fill: true },
-  { to: '/plan', label: 'Plan', icon: CalendarDays },
+  { to: '/unterlagen', label: 'Unterlagen', icon: FolderOpen },
   null,
   { to: '/assistent', label: 'KI', icon: Sparkles, fill: true },
   { to: '/profil', label: 'Profil', icon: User, fill: true },
@@ -84,7 +86,7 @@ function ScrollToTop() {
 }
 
 /** Sanfter Übergang zwischen Seiten: vorwärts von rechts, zurück von links, Reiter-Wechsel weich eingeblendet */
-const TAB_PATHS = ['/', '/plan', '/assistent', '/profil']
+const TAB_PATHS = ['/', '/unterlagen', '/assistent', '/profil']
 function PageTransition({ children }: { children: React.ReactNode }) {
   const { pathname } = useLocation()
   const type = useNavigationType()
@@ -97,21 +99,20 @@ function PageTransition({ children }: { children: React.ReactNode }) {
 
 /** Welcher Tab gehört zur aktuellen Seite? (Unterseiten zählen zu ihrem Bereich) */
 function activeTab(path: string) {
-  if (path.startsWith('/plan') || path.startsWith('/kalender') || path.startsWith('/suche')) return 1
+  if (['/unterlagen', '/plan', '/kalender', '/suche', '/dokumente', '/vertraege', '/ausweise', '/steuer'].some((p) => path.startsWith(p))) return 1
   if (path.startsWith('/assistent')) return 2
   if (path.startsWith('/profil') || path.startsWith('/einstellungen')) return 3
   return 0
 }
 
-/** Untere Leiste im Liquid-Glass-Stil: Glaskapsel mit gleitender Linse, „+“ in der Mitte */
+/** Untere Leiste im Liquid-Glass-Stil: Glaskapsel mit gleitender Linse, Kamera in der Mitte */
 function TabBar() {
-  const { openTask } = useSheets()
   const { pathname } = useLocation()
   const tabs = TABS.filter((t): t is NonNullable<typeof t> => !!t)
   const current = activeTab(pathname)
-  const { profile, projects } = useStore()
+  const { profile } = useStore()
 
-  const column = current < 2 ? current : current + 1 // Spalte 2 gehört dem „+“
+  const column = current < 2 ? current : current + 1 // Spalte 2 gehört der Kamera
   const tab = (i: number) => {
     const t = tabs[i]
     return (
@@ -139,18 +140,20 @@ function TabBar() {
     navigator.serviceWorker.addEventListener('message', onMsg)
     return () => navigator.serviceWorker.removeEventListener('message', onMsg)
   }, [navigate])
-  // Im Alltag trägt „+“ etwas in den Alltag ein, sonst eine Projekt-Aufgabe
-  const plus = () => {
-    const b = pathname.match(/^\/alltag\/([^/?]+)/)?.[1]
-    if (pathname.startsWith('/alltag') || ((pathname === '/' || pathname === '/plan') && (getAnsicht() === 'alltag' || !projects.length))) {
-      if (pathname === '/alltag') { document.getElementById('al-satz')?.focus(); return }
-      navigate(b ? `/alltag?neu=1&b=${b}` : '/alltag?neu=1')
-      return
-    }
-    const m = pathname.match(/^\/projekt\/([^/?]+)/)
-    openTask(undefined, m ? { projectId: m[1] } : undefined)
-  }
-  const fab = <button className="lg-fab" onClick={plus} aria-label="Aufgabe hinzufügen"><Plus size={28} strokeWidth={2.4} /></button>
+  // Kamera: Foto machen oder auswählen – die Seite „Fotografieren“ wertet es sofort aus
+  const fab = (
+    <label className="lg-fab" aria-label="Fotografieren">
+      <Camera size={27} strokeWidth={2.2} />
+      <input type="file" accept="image/*,application/pdf" hidden onChange={(e) => {
+        const f = e.target.files?.[0]
+        e.target.value = ''
+        if (!f) return
+        setPendingDocs([f])
+        if (pathname === '/scannen') window.dispatchEvent(new Event('livo-scan-neu'))
+        else navigate('/scannen')
+      }} />
+    </label>
+  )
   return (
     <div className="lg-dock">
       <nav className="lg-bar" aria-label="Hauptnavigation">
@@ -216,6 +219,8 @@ function Gate() {
             <Route path="/" element={<Home />} />
             <Route path="/projekt/:id" element={<ProjectScreen />} />
             <Route path="/plan" element={<PlanScreen />} />
+            <Route path="/unterlagen" element={<UnterlagenScreen />} />
+            <Route path="/scannen" element={<ScanScreen />} />
             <Route path="/projekte" element={<ProjectsScreen />} />
             <Route path="/kalender" element={<CalendarScreen />} />
             <Route path="/assistent" element={<AssistantScreen />} />

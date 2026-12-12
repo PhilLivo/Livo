@@ -18,6 +18,8 @@ import { PullRefresh } from '../components/PullRefresh'
 import { addDays, daysUntil, dueText, formatDate, todayISO } from '../data/templates'
 import { Camera, Hourglass, LayoutGrid, Receipt, ScrollText, Search } from 'lucide-react'
 import { BELEG_KEY, demnaechst, eur, loadList, monatlich, useAlltagVersion, VERTRAG_KEY, type Beleg, type Vertrag } from '../data/alltag'
+import { setPendingDocs } from '../data/pendingDocs'
+import { IdCard, PiggyBank } from 'lucide-react'
 import { useWidgets, type WidgetId } from '../data/widgets'
 import { WidgetGrid } from '../components/WidgetGrid'
 import { AlltagHinweis, AlltagStart, AnsichtSeg } from '../components/AlltagParts'
@@ -158,6 +160,62 @@ function kurz(iso: string) {
   return { n: String(Math.round(n / 30.4)), u: 'Monate' }
 }
 
+/** Großer Knopf „Fotografieren“: öffnet direkt Kamera bzw. Fotos, die Seite „Fotografieren“ wertet aus */
+function ScanKarte() {
+  const navigate = useNavigate()
+  return (
+    <label className="scan-karte" aria-label="Fotografieren">
+      <span className="scan-cam"><Camera size={30} /></span>
+      <span className="scan-txt"><b>Fotografieren</b><small>Brief, Vertrag oder Ausweis – Livoja erkennt selbst, was es ist.</small></span>
+      <input type="file" accept="image/*,application/pdf" hidden onChange={(e) => {
+        const f = e.target.files?.[0]
+        e.target.value = ''
+        if (f) { setPendingDocs([f]); navigate('/scannen') }
+      }} />
+    </label>
+  )
+}
+
+/** Wann? „heute“, „morgen“, „Mi“, „18. Dez.“ */
+function wann(iso: string) {
+  const t = daysUntil(iso)
+  if (t < 0) return 'überfällig'
+  if (t === 0) return 'heute'
+  if (t === 1) return 'morgen'
+  if (t < 7) return formatDate(iso, { weekday: 'short' }).replace('.', '')
+  return formatDate(iso, t > 300 ? { month: 'short', year: 'numeric' } : { day: 'numeric', month: 'short' })
+}
+
+/** Kachel „Bald fällig“: alle Fristen an einem Ort – Aufgaben, Alltag, Verträge, Ausweise */
+function BaldFaellig({ tasks }: { tasks: Task[] }) {
+  const navigate = useNavigate()
+  const offen = tasks.filter((t) => t.status !== 'erledigt' && t.due)
+  type Eintrag = { key: string; date: string; task?: Task; title?: string; to?: string; icon?: ReactNode }
+  const liste: Eintrag[] = [
+    ...offen.map((t) => ({ key: t.id, date: t.due!, task: t })),
+    ...demnaechst().map((d) => ({
+      key: d.key, date: d.date, title: d.title, to: d.to,
+      icon: d.to === '/ausweise' ? <IdCard size={15} /> : d.to === '/vertraege' ? <ScrollText size={15} /> : <Hourglass size={15} />,
+    })),
+  ].sort((a, b) => a.date.localeCompare(b.date))
+  const zeigen = liste.slice(0, 4)
+  return (
+    <div className="wg wg-wide wg-list wg-fristen">
+      <small className="wg-label">Bald fällig{liste.length > 0 && <Link to="/plan">Alle {liste.length}</Link>}</small>
+      {zeigen.length === 0 && <p className="wg-leer">Keine Fristen in Sicht. Fotografier einen Brief oder Vertrag – Livoja findet die Fristen für dich.</p>}
+      {zeigen.map((e) => e.task
+        ? <WidgetTask key={e.key} t={e.task} />
+        : (
+          <div key={e.key} className="wg-row">
+            <span className="wg-row-ico">{e.icon}</span>
+            <button className="wg-row-txt" onClick={() => navigate(e.to!)}>{e.title}</button>
+            <small className={daysUntil(e.date) < 0 ? 'late' : daysUntil(e.date) <= 7 ? 'bald' : ''}>{wann(e.date)}</small>
+          </div>
+        ))}
+    </div>
+  )
+}
+
 /** Kopf der Startseite: Datum, Begrüßung, Profilbild */
 function Kopf({ name }: { name: string }) {
   return (
@@ -208,6 +266,7 @@ function SanftHome() {
       <PullRefresh />
       <Kopf name={firstName} />
       <p className="wg-sum"><AlltagSatz /></p>
+      <ScanKarte />
       {projects.length > 0 && <AnsichtSeg v={ansicht} set={setAnsicht} />}
       <AlltagStart />
       {!projects.length && (
@@ -232,7 +291,9 @@ function SanftHome() {
 
   const countdown = projects.filter((p) => (projectDays(p) ?? -1) >= 0).sort((x, y) => x.date!.localeCompare(y.date!))[0]
   const cp = countdown ?? focusProject(projects, tasks) ?? projects[0]
-  const cpOpen = tasks.filter((t) => t.projectId === cp.id && t.status !== 'erledigt').length
+  const cpTasks = tasks.filter((t) => t.projectId === cp.id)
+  const cpDone = cpTasks.filter((t) => t.status === 'erledigt').length
+  const cpOpen = cpTasks.length - cpDone
   const faellig = open.filter((t) => t.due && t.due <= today).length
   const tage = countdown ? projectDays(countdown) : undefined
   const projektSatz = <>
@@ -249,11 +310,15 @@ function SanftHome() {
   const spent = expenses.reduce((n, e) => n + e.amount, 0)
   const budget = projects.reduce((n, p) => n + (p.budget ?? 0), 0)
   const paper = papierkram()
-  const vertraege = loadList<Vertrag>(VERTRAG_KEY).filter((v) => !v.gekuendigt)
+  const alleVertraege = loadList<Vertrag>(VERTRAG_KEY)
+  const vertraege = alleVertraege.filter((v) => !v.gekuendigt)
+  // Gespart: was gekündigte Verträge im Jahr gekostet hätten
+  const gespart = Math.round(alleVertraege.filter((v) => v.gekuendigt).reduce((n, v) => n + monatlich(v) * 12, 0))
   const jahr = String(new Date().getFullYear())
   const belege = loadList<Beleg>(BELEG_KEY).filter((b) => b.datum.startsWith(jahr))
 
   const tiles: Record<WidgetId, ReactNode> = {
+    fristen: <BaldFaellig tasks={tasks} />,
     aufgabe: focus ? <WidgetFocus key={focus.id} t={focus} /> : (
       <div className="wg wg-wide wg-focus">
         <small className="wg-label">Alles erledigt</small>
@@ -269,13 +334,12 @@ function SanftHome() {
             ? <><b>{projectDays(countdown)}<span>{projectDays(countdown) === 1 ? 'Tag' : 'Tage'}</span></b><em>{formatDate(countdown.date!, { day: 'numeric', month: 'long' })}</em></>
             : <><b>{cpOpen}<span>offen</span></b><em>{cpOpen === 1 ? 'Aufgabe' : 'Aufgaben'}</em></>}
         </Link>
-        <Link to="/plan">
-          {done === 0
-            ? <><small>Dein Plan</small><b>{tasks.length}<span>{tasks.length === 1 ? 'Schritt' : 'Schritte'}</span></b><em>Du schaffst das</em></>
-            : done === tasks.length
-              ? <><small>Geschafft</small><b>{done}<span>/{tasks.length}</span></b><em>Alles erledigt 🎉</em></>
-              : <><small>Geschafft</small><b>{done}<span>/{tasks.length}</span></b>
-                <span className="wg-bar"><i style={{ width: `${(done / tasks.length) * 100}%` }} /></span></>}
+        <Link to="/vertraege">
+          {gespart > 0
+            ? <><small><PiggyBank size={13} /> Gespart</small><b>{euro(Math.round(gespart / 100)).replace(/\s?€/, '')}<span>€</span></b><em>pro Jahr</em></>
+            : vertraege.length
+              ? <><small>Verträge</small><b>{euro(Math.round(vertraege.reduce((n, v) => n + monatlich(v), 0) / 100)).replace(/\s?€/, '')}<span>€</span></b><em>im Monat</em></>
+              : <><small>Verträge</small><b className="kz-go">Eintragen<ChevronRight size={18} strokeWidth={2.4} /></b><em>und sparen</em></>}
         </Link>
         <Link to="/leistungen">
           <small>Geld-Radar</small>
@@ -391,6 +455,7 @@ function SanftHome() {
       {!bearbeiten && <PullRefresh />}
       <Kopf name={firstName} />
       <p className="wg-sum">{projektSatz}</p>
+      <ScanKarte />
       <AnsichtSeg v={ansicht} set={(v) => { setBearbeiten(false); setAnsicht(v) }} />
       <AlltagHinweis />
       <BackOnTrack />

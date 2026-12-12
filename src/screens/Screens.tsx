@@ -108,7 +108,10 @@ export function PlanScreen() {
   const doneCount = istAlltag ? alltagFertig : done.length
 
   return (
-    <Page tab title="Plan" action={<button className="icon-btn head-action" onClick={() => navigate('/suche')} aria-label="Suchen"><Search size={20} /></button>}>
+    <Page tab title="Plan" action={<span className="head-actions">
+      <button className="icon-btn head-action" onClick={() => navigate('/suche')} aria-label="Suchen"><Search size={20} /></button>
+      <button className="icon-btn head-action" onClick={() => openTask()} aria-label="Aufgabe hinzufügen"><Plus size={21} /></button>
+    </span>}>
       <PullRefresh />
       <Tip id="plan">Mit der <strong>Lupe</strong> oben rechts findest du alles. Ziehst du ganz oben <strong>nach unten</strong>, lädt Livoja die neuesten Daten.</Tip>
       <div {...wischen}>
@@ -407,7 +410,10 @@ function SanftProject({ p }: { p: import('../data/store').Project }) {
   const [tab, setTab] = useState<'aufgaben' | 'checkliste' | 'dokumente'>('aufgaben')
   return (
     <Page title={p.title} subtitle={sub} icon={<EventIcon type={p.type} size={26} />} action={
-      <button className="icon-btn head-action" onClick={() => openProject(p)} aria-label="Projekt bearbeiten"><Pencil size={20} /></button>
+      <span className="head-actions">
+        <button className="icon-btn head-action" onClick={() => openProject(p)} aria-label="Projekt bearbeiten"><Pencil size={20} /></button>
+        <button className="icon-btn head-action" onClick={() => openTask(undefined, { projectId: p.id })} aria-label="Aufgabe hinzufügen"><Plus size={21} /></button>
+      </span>
     }>
       <div className="card sf-stats">
         <div><b>{first.n}</b><small>{first.l}</small></div>

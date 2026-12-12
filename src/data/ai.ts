@@ -144,11 +144,17 @@ export interface VertragScan {
   turnus: 'monat' | 'jahr'; ende: string | null; frist_monate: number | null; nummer: string; hinweis: string
 }
 
+export interface AutoScan { art: 'ausweis' | 'vertrag' | 'brief'; ausweis: AusweisScan | null; vertrag: VertragScan | null; brief: DocumentResult | null }
+
 /** Schickt ein Foto an die KI und liefert die erkannten Felder. Das Foto selbst wird nicht gespeichert. */
 export async function scanFoto(what: 'ausweis', file: File): Promise<AusweisScan>
 export async function scanFoto(what: 'vertrag', file: File): Promise<VertragScan>
-export async function scanFoto(what: 'ausweis' | 'vertrag', file: File): Promise<AusweisScan | VertragScan> {
+export async function scanFoto(what: 'auto', file: File, context?: ReturnType<typeof buildContext>): Promise<AutoScan & { thumb?: string; name: string }>
+export async function scanFoto(what: 'ausweis' | 'vertrag' | 'auto', file: File, context?: ReturnType<typeof buildContext>): Promise<AusweisScan | VertragScan | (AutoScan & { thumb?: string; name: string })> {
   const f = await prepareFile(file)
-  const text = await askAi({ action: 'scan', what, context: { today: todayISO() }, files: [{ mediaType: f.mediaType, data: f.data }] })
+  const text = await askAi({ action: 'scan', what, context: context ?? { today: todayISO() }, files: [{ mediaType: f.mediaType, data: f.data }] })
+  if (what === 'auto') {
+    try { return { ...(JSON.parse(text) as AutoScan), thumb: f.thumb, name: f.name } } catch { throw new AiError('Das Foto konnte nicht ausgelesen werden. Bitte versuch es noch einmal.') }
+  }
   try { return JSON.parse(text) } catch { throw new AiError('Das Foto konnte nicht ausgelesen werden. Bitte versuch es noch einmal.') }
 }

@@ -39,7 +39,7 @@ type AiRequest =
   | { action: 'document'; context: AppContext; files: { mediaType: string; data: string }[]; hint?: string }
   | { action: 'costs'; context: AppContext; projectId: string; situation: string; existing?: string[] }
   | { action: 'places'; context: AppContext; city: string; office: string }
-  | { action: 'scan'; context: AppContext; what: 'ausweis' | 'vertrag'; files: { mediaType: string; data: string }[] }
+  | { action: 'scan'; context: AppContext; what: 'ausweis' | 'vertrag' | 'auto'; files: { mediaType: string; data: string }[] }
 
 // ---------- Prompts ----------
 
@@ -130,6 +130,20 @@ Deine Aufgabe jetzt: Die Person hat einen Vertrag, eine Vertragsbestätigung ode
 - hinweis: ein kurzer Satz, nur wenn etwas unklar ist oder Wichtiges auffällt (z. B. Sonderkündigungsrecht). Sonst leer.
 - Erfinde nichts: Was nicht auf dem Bild steht, bleibt leer bzw. null.`
 
+const SCAN_AUTO = `${BASE}
+
+Deine Aufgabe jetzt: Die Person hat etwas fotografiert oder hochgeladen. Erkenne zuerst, was es ist, und fülle dann NUR den passenden Teil aus (die anderen beiden sind null).
+- art: ausweis (Personalausweis, Reisepass, Führerschein, Gesundheitskarte, Aufenthaltstitel o. Ä.), vertrag (Vertrag, Vertragsbestätigung, Tarifübersicht oder regelmäßige Rechnung eines Anbieters wie Strom, Handy, Versicherung, Fitnessstudio) oder brief (alles andere: Behördenbrief, Bescheid, Mahnung, einmalige Rechnung, Termin, Information).
+
+Bei art = ausweis, Teil „ausweis“:
+${SCAN_AUSWEIS.slice(SCAN_AUSWEIS.indexOf('- art:'))}
+
+Bei art = vertrag, Teil „vertrag“:
+${SCAN_VERTRAG.slice(SCAN_VERTRAG.indexOf('- art:'))}
+
+Bei art = brief, Teil „brief“:
+${DOCUMENT.slice(DOCUMENT.indexOf('- titel:'))}`
+
 const SCAN_AUSWEIS_SCHEMA = {
   type: 'object',
   additionalProperties: false,
@@ -158,6 +172,18 @@ const SCAN_VERTRAG_SCHEMA = {
     hinweis: { type: 'string' },
   },
 }
+
+const SCAN_AUTO_SCHEMA = () => ({
+  type: 'object',
+  additionalProperties: false,
+  required: ['art', 'ausweis', 'vertrag', 'brief'],
+  properties: {
+    art: { type: 'string', enum: ['ausweis', 'vertrag', 'brief'] },
+    ausweis: { anyOf: [SCAN_AUSWEIS_SCHEMA, { type: 'null' }] },
+    vertrag: { anyOf: [SCAN_VERTRAG_SCHEMA, { type: 'null' }] },
+    brief: { anyOf: [DOCUMENT_SCHEMA, { type: 'null' }] },
+  },
+})
 
 const COSTS_SCHEMA = {
   type: 'object',
@@ -331,11 +357,20 @@ ${existing || '(noch nichts)'}`
     const files = (req.files ?? []).slice(0, 2)
     if (!files.length) throw new UserError('Bitte mach ein Foto.')
     const ausweis = req.what === 'ausweis'
+    const auto = req.what === 'auto'
     const content: Anthropic.Beta.BetaContentBlockParam[] = files.map((f) => {
       if (f.mediaType === 'application/pdf') return { type: 'document', source: { type: 'base64', media_type: 'application/pdf', data: f.data } }
       if (!(SUPPORTED_IMAGES as readonly string[]).includes(f.mediaType)) throw new UserError('Bitte nutze ein Foto (JPG/PNG) oder eine PDF.')
       return { type: 'image', source: { type: 'base64', media_type: f.mediaType as (typeof SUPPORTED_IMAGES)[number], data: f.data } }
     })
+    if (auto) {
+      content.push({ type: 'text', text: 'Was ist das? Bitte erkennen und auslesen.' })
+      return {
+        system: system(SCAN_AUTO, contextText(req.context, false)),
+        messages: [{ role: 'user', content }] as Anthropic.Beta.BetaMessageParam[],
+        output_config: { effort: 'medium' as const, format: { type: 'json_schema' as const, schema: SCAN_AUTO_SCHEMA() } },
+      }
+    }
     content.push({ type: 'text', text: ausweis ? 'Bitte lies diesen Ausweis aus.' : 'Bitte lies diesen Vertrag aus.' })
     return {
       system: system(ausweis ? SCAN_AUSWEIS : SCAN_VERTRAG, `Heutiges Datum: ${req.context.today}`),
@@ -444,7 +479,7 @@ export async function handleAi(request: Request, env: { apiKey?: string; baseURL
         }
         const s = client.beta.messages.stream({
           model: MODEL,
-          max_tokens: body.action === 'chat' || body.action === 'scan' ? 16000 : 32000,
+          max_tokens: body.action === 'chat' || (body.action === 'scan' && body.what !== 'auto') ? 16000 : 32000,
           // Bei einer Sicherheits-Ablehnung springt automatisch ein passendes Ersatzmodell ein.
           betas: ['server-side-fallback-2026-07-01'],
           fallbacks: 'default',

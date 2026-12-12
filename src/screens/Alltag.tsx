@@ -77,13 +77,13 @@ function useRemove<T extends { id: string }>(list: T[], save: (l: T[]) => boolea
 /* ======================= Ausweise ======================= */
 const AUSWEIS_LABELS = Object.fromEntries(Object.entries(AUSWEIS_ARTEN).map(([k, v]) => [k, v.label])) as Record<AusweisArt, string>
 
-function AusweisForm({ start, onSave, onCancel, onDelete }: { start: Ausweis; onSave: (a: Ausweis) => void; onCancel: () => void; onDelete?: () => void }) {
+export function AusweisForm({ start, onSave, onCancel, onDelete, titel, ohneFoto }: { start: Ausweis; onSave: (a: Ausweis) => void; onCancel: () => void; onDelete?: () => void; titel?: string; ohneFoto?: boolean }) {
   const [a, setA] = useState(start)
   const [err, setErr] = useState('')
   return (
     <form className="sf-card al-form" onSubmit={(e) => { e.preventDefault(); if (!a.ablauf) { setErr('Bitte das Ablaufdatum eintragen – es steht vorne oder hinten auf dem Ausweis.'); return } onSave(a) }}>
-      <h3>{onDelete ? 'Ausweis bearbeiten' : 'Ausweis hinzufügen'}</h3>
-      {!onDelete && <FotoScan what="ausweis" onResult={(r) => { setA((x) => ({ ...x, art: r.art, titel: r.art === 'sonstiges' ? r.titel || x.titel : x.titel, ablauf: r.ablauf ?? x.ablauf })); if (r.ablauf) setErr('') }} />}
+      <h3>{titel ?? (onDelete ? 'Ausweis bearbeiten' : 'Ausweis hinzufügen')}</h3>
+      {!onDelete && !ohneFoto && <FotoScan what="ausweis" onResult={(r) => { setA((x) => ({ ...x, art: r.art, titel: r.art === 'sonstiges' ? r.titel || x.titel : x.titel, ablauf: r.ablauf ?? x.ablauf })); if (r.ablauf) setErr('') }} />}
       <Chips label="Art des Ausweises" options={AUSWEIS_LABELS} value={a.art} onChange={(art) => setA({ ...a, art })} />
       {a.art === 'sonstiges' && <label className="field">Bezeichnung<input value={a.titel ?? ''} onChange={(e) => setA({ ...a, titel: e.target.value })} placeholder="z. B. Schwerbehindertenausweis" /></label>}
       <label className="field">Gültig bis<input id="al-ablauf" type="date" value={a.ablauf} onChange={(e) => { setA({ ...a, ablauf: e.target.value }); setErr('') }} /></label>
@@ -150,7 +150,7 @@ export function AusweiseScreen() {
 const VERTRAG_ICON: Record<VertragArt, LucideIcon> = { strom: Zap, gas: Flame, internet: Wifi, handy: Smartphone, versicherung: Shield, fitness: Dumbbell, streaming: Tv, sonstiges: FileSignature }
 const FRISTEN = [1, 2, 3, 6]
 
-function VertragForm({ start, onSave, onCancel, onDelete }: { start: Vertrag; onSave: (v: Vertrag) => void; onCancel: () => void; onDelete?: () => void }) {
+export function VertragForm({ start, onSave, onCancel, onDelete, titel, ohneFoto }: { start: Vertrag; onSave: (v: Vertrag) => void; onCancel: () => void; onDelete?: () => void; titel?: string; ohneFoto?: boolean }) {
   const [v, setV] = useState(start)
   const [kosten, setKosten] = useState(centToInput(start.kosten))
   const [err, setErr] = useState('')
@@ -161,8 +161,8 @@ function VertragForm({ start, onSave, onCancel, onDelete }: { start: Vertrag; on
       if (kosten.trim() && k === undefined) { setErr('Bitte die Kosten als Zahl eingeben, z. B. 39,90'); return }
       onSave({ ...v, name: v.name.trim() || VERTRAG_ARTEN[v.art], kosten: k })
     }}>
-      <h3>{onDelete ? 'Vertrag bearbeiten' : 'Vertrag hinzufügen'}</h3>
-      {!onDelete && <FotoScan what="vertrag" onResult={(r) => {
+      <h3>{titel ?? (onDelete ? 'Vertrag bearbeiten' : 'Vertrag hinzufügen')}</h3>
+      {!onDelete && !ohneFoto && <FotoScan what="vertrag" onResult={(r) => {
         setV((x) => ({
           ...x, art: r.art, name: r.name.trim() || VERTRAG_ARTEN[r.art], anbieter: r.anbieter.trim() || x.anbieter, turnus: r.turnus,
           ende: r.ende ?? x.ende, frist: r.frist_monate && r.frist_monate > 0 ? Math.min(24, Math.round(r.frist_monate)) : x.frist, nummer: r.nummer.trim() || x.nummer,

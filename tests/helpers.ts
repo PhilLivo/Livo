@@ -31,3 +31,24 @@ export async function goHome(page: Page) {
   await page.locator('.lg-tab', { hasText: 'Heute' }).click()
   await expect(page.locator('.wg-hello')).toBeVisible()
 }
+
+/** Zum Plan (steckt jetzt im Reiter „Unterlagen“ → „Fristen & Aufgaben“) */
+export async function goPlan(page: Page) {
+  await page.locator('.lg-tab', { hasText: 'Unterlagen' }).click()
+  await page.getByText('Fristen & Aufgaben').click()
+  await expect(page.locator('h1', { hasText: 'Plan' })).toBeVisible()
+}
+
+/** Startseite mit den früheren Kacheln (große Aufgabe oben, „Als Nächstes“) – für Tests dieser Kacheln */
+export async function alteStartseite(page: Page) {
+  await page.evaluate(() => localStorage.setItem('livo-widgets', JSON.stringify(['aufgabe', 'naechstes', 'kennzahlen', 'projekte'])))
+  await page.reload()
+}
+
+/** Direkt zu einer Seite springen (nutzt den Entwickler-Schalter der App) */
+export async function gehe(page: Page, pfad: string) {
+  await page.evaluate(() => localStorage.setItem('livo-dev', '1'))
+  await page.reload()
+  await expect(page.locator('.lg-bar')).toBeVisible()
+  await page.evaluate((p) => (window as unknown as { __go: (p: string) => void }).__go(p), pfad)
+}

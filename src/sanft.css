@@ -1610,3 +1610,38 @@ a[href^="mailto:"] { overflow-wrap: anywhere; }
 .rem-weekly { margin: 12px 2px 4px; }
 .rem-weekly small { color: var(--sf-mut); margin-top: 2px; }
 [data-look="sanft"] .rechner-ki > .set-icon, [data-look="sanft"] .rechner-ki > svg { flex: none; }
+.head-actions { display: inline-flex; gap: 8px; align-items: center; }
+
+/* ---------- Fotografieren: großer Knopf (Startseite, Unterlagen, Scannen) ---------- */
+.lg-fab { cursor: pointer; }
+.scan-karte { display: flex; align-items: center; gap: 15px; width: 100%; text-align: left; background: var(--sf-ink); color: var(--sf-bg); border-radius: 22px; padding: 18px; text-decoration: none; border: 0; margin: 4px 0 14px; }
+.scan-karte .scan-cam { width: 58px; height: 58px; border-radius: 18px; background: color-mix(in srgb, var(--sf-bg) 14%, transparent); display: grid; place-items: center; flex: none; }
+.scan-karte .scan-txt { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.scan-karte b { font-size: 18px; font-weight: 700; letter-spacing: -.2px; }
+.scan-karte small { font-size: 13.5px; opacity: .75; line-height: 1.35; }
+.scan-karte.klein { padding: 13px 15px; border-radius: 18px; }
+.scan-karte.klein .scan-cam { width: 42px; height: 42px; border-radius: 13px; }
+.scan-karte.klein b { font-size: 16px; }
+.scan-karte.gross { flex-direction: column; text-align: center; padding: 30px 18px; gap: 14px; }
+.scan-karte.gross .scan-cam { width: 76px; height: 76px; border-radius: 24px; }
+.scan-karte.gross .scan-txt { align-items: center; }
+.scan-busy { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 40px 20px; text-align: center; }
+.scan-busy b { font-size: 18px; }
+.scan-busy span { color: var(--sf-mut); font-size: 14px; }
+.scan-was { display: flex; flex-direction: column; gap: 14px; padding: 16px; margin-bottom: 10px; }
+.scan-was > div { display: flex; gap: 12px; align-items: flex-start; }
+.scan-was > div > span:last-child { display: flex; flex-direction: column; gap: 2px; }
+.scan-was b { font-size: 15px; }
+.scan-was small { font-size: 13.5px; color: var(--sf-mut); line-height: 1.35; }
+.scan-hinweis { background: var(--sf-warn-soft); color: var(--sf-warn); padding: 10px 12px; border-radius: 12px; margin: 0 0 10px; }
+
+/* ---------- Unterlagen ---------- */
+.ul-pill { font-size: 12.5px; font-weight: 650; min-width: 24px; text-align: center; padding: 3px 8px; border-radius: 99px; background: var(--sf-fill); color: var(--sf-ink); margin-right: 4px; }
+.ul-pill.warn { background: var(--sf-warn-soft); color: var(--sf-warn); }
+
+/* ---------- Startseite: Bald fällig ---------- */
+[data-look="sanft"] .wg-row-ico { width: 22px; height: 22px; display: grid; place-items: center; flex: none; color: var(--sf-mut); }
+[data-look="sanft"] .wg-row small.bald { color: var(--sf-warn); font-weight: 600; }
+[data-look="sanft"] .wg-leer { font-size: 14px; color: var(--sf-mut); line-height: 1.45; margin: 6px 0 2px; }
+[data-look="sanft"] .wg-kz small svg { vertical-align: -2px; }
+[data-look="sanft"] .wg-home .scan-karte { margin: 12px 0 16px; }

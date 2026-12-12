@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { goHome, onboard, watchErrors } from './helpers'
+import { alteStartseite, gehe, goHome, goPlan, onboard, watchErrors } from './helpers'
 
 test('Neuer Nutzer: Profil und Umzug anlegen, Plan wird erstellt', async ({ page }) => {
   const errors = watchErrors(page)
@@ -7,8 +7,9 @@ test('Neuer Nutzer: Profil und Umzug anlegen, Plan wird erstellt', async ({ page
   await goHome(page)
   await expect(page.locator('.wg-hello')).toContainText('Test')
   await expect(page.locator('.wg-chip', { hasText: 'Mein Umzug' })).toBeVisible()
-  await expect(page.locator('.wg-focus')).toBeVisible()
-  await expect(page.locator('.wg', { hasText: 'Umzug' }).first()).toContainText('Tage')
+  await expect(page.locator('.scan-karte')).toBeVisible()
+  await expect(page.locator('.wg-fristen .wg-row').first()).toBeVisible()
+  await expect(page.locator('.wg-kz')).toContainText('Tage')
   await expect(page.locator('.sf-steps')).toBeVisible() // Erste Schritte
   expect(errors).toEqual([])
 })
@@ -23,12 +24,13 @@ test('Daten bleiben nach dem Neuladen erhalten', async ({ page }) => {
 test('Aufgabe abhaken: zählt in „Erste Schritte“ und erscheint unter Erledigt', async ({ page }) => {
   const errors = watchErrors(page)
   await onboard(page)
+  await alteStartseite(page)
   await goHome(page)
   const title = (await page.locator('.wg-focus .wg-title').textContent())!
   await page.locator('.wg-focus .wg-check').click()
   await expect(page.locator('.sf-steps-n')).toHaveText('2 von 4')
   await expect(page.locator('.sf-step')).toHaveCount(2)
-  await page.locator('.lg-tab', { hasText: 'Plan' }).click()
+  await goPlan(page)
   await page.locator('.plan-tabs button', { hasText: 'Erledigt' }).click()
   await expect(page.getByText(title).first()).toBeVisible()
   expect(errors).toEqual([])
@@ -36,6 +38,7 @@ test('Aufgabe abhaken: zählt in „Erste Schritte“ und erscheint unter Erledi
 
 test('„Später“ schiebt die heutige Aufgabe auf morgen', async ({ page }) => {
   await onboard(page)
+  await alteStartseite(page)
   await goHome(page)
   const focus = page.locator('.wg-focus')
   const title = await focus.locator('.wg-title').textContent()
@@ -45,18 +48,24 @@ test('„Später“ schiebt die heutige Aufgabe auf morgen', async ({ page }) =>
   await expect(focus.locator('.wg-label')).toContainText('Morgen')
 })
 
-test('Startseite: „Als Nächstes“ zeigt höchstens 3 Aufgaben', async ({ page }) => {
+test('Startseite: „Bald fällig“ zeigt höchstens 4 Fristen – auch Ausweise und Verträge', async ({ page }) => {
   await onboard(page)
+  await page.evaluate(() => {
+    const morgen = new Date(Date.now() + 864e5).toISOString().slice(0, 10)
+    localStorage.setItem('livo-ausweise', JSON.stringify([{ id: 'a1', art: 'reisepass', ablauf: morgen }]))
+  })
+  await page.reload()
   await goHome(page)
-  await expect(page.locator('.wg-row').first()).toBeVisible()
-  expect(await page.locator('.wg-row').count()).toBeLessThanOrEqual(3)
+  await expect(page.locator('.wg-fristen .wg-row').first()).toBeVisible()
+  expect(await page.locator('.wg-fristen .wg-row').count()).toBeLessThanOrEqual(4)
+  await expect(page.locator('.wg-fristen')).toContainText('Reisepass')
 })
 
-test('Plus im Projekt legt die Aufgabe in diesem Projekt an', async ({ page }) => {
+test('Plus oben im Projekt legt die Aufgabe in diesem Projekt an', async ({ page }) => {
   await onboard(page)
   await goHome(page)
   await page.locator('.wg-chip', { hasText: 'Mein Umzug' }).click()
-  await page.locator('.lg-fab').click()
+  await page.getByRole('button', { name: 'Aufgabe hinzufügen' }).click()
   await expect(page.locator('#task-project option:checked')).toHaveText('Mein Umzug')
 })
 
@@ -88,7 +97,7 @@ test('Darstellung: dunkler Modus und Hintergrund lassen sich ändern', async ({ 
 test('Alle Hauptseiten öffnen ohne Fehler und ohne seitliches Scrollen', async ({ page }) => {
   const errors = watchErrors(page)
   await onboard(page)
-  for (const tab of ['Heute', 'Plan', 'KI', 'Profil']) {
+  for (const tab of ['Heute', 'Unterlagen', 'KI', 'Profil']) {
     await page.locator('.lg-tab', { hasText: tab }).click()
     await page.waitForTimeout(400)
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
@@ -165,7 +174,7 @@ test('Startseite anpassen: lange drücken, Kacheln entfernen, hinzufügen und ve
   await goHome(page)
   // Lange auf eine Kachel drücken öffnet den Bearbeiten-Modus (und nicht die Kachel)
   const kz = page.locator('.wg-slot[data-id=kennzahlen]')
-  await kz.scrollIntoViewIfNeeded()
+  await kz.evaluate((el) => el.scrollIntoView({ block: 'center' }))
   const box = (await kz.boundingBox())!
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
   await page.mouse.down(); await page.waitForTimeout(700); await page.mouse.up()
@@ -173,7 +182,7 @@ test('Startseite anpassen: lange drücken, Kacheln entfernen, hinzufügen und ve
   await expect(page.locator('.wg-hello')).toBeVisible()
   // Die Kennzahlen-Leiste hat jeder: sie lässt sich nicht entfernen
   await expect(page.getByRole('button', { name: /Kennzahlen.* entfernen/ })).toHaveCount(0)
-  await page.getByRole('button', { name: 'Als Nächstes entfernen' }).click()
+  await page.getByRole('button', { name: 'Bald fällig entfernen' }).click()
   await page.getByRole('button', { name: 'Ausgaben hinzufügen' }).click()
   // Ausgaben nach vorne ziehen: steht dann weit oben
   await page.locator('.wg-slot[data-id=ausgaben]').scrollIntoViewIfNeeded()
@@ -185,7 +194,7 @@ test('Startseite anpassen: lange drücken, Kacheln entfernen, hinzufügen und ve
   await page.mouse.up()
   await page.getByRole('button', { name: 'Fertig' }).click()
   await expect(page.locator('.wg-grid.editing')).toHaveCount(0)
-  await expect(page.locator('.wg-slot[data-id=naechstes]')).toHaveCount(0)
+  await expect(page.locator('.wg-slot[data-id=fristen]')).toHaveCount(0)
   const order = await page.locator('.wg-slot').evaluateAll((els) => els.map((e) => (e as HTMLElement).dataset.id))
   // Ausgaben stand ganz am Ende und liegt jetzt weit vorne
   expect(order.indexOf('ausgaben')).toBeLessThan(order.length - 1)
@@ -233,8 +242,8 @@ test('Mein Alltag: Vorschlag anlegen, abhaken und es kommt wieder', async ({ pag
   await page.getByRole('button', { name: 'Fertig' }).click()
   await expect(page.locator('.hs-grid .al-tile', { hasText: 'Haustier' })).toHaveCount(0)
   await expect(page.locator('.hs-grid .al-tile.leer', { hasText: 'Auto' })).toHaveCount(1)
-  // „+“ unten trägt in der Alltag-Ansicht in den Alltag ein
-  await page.getByRole('button', { name: 'Aufgabe hinzufügen' }).click()
+  // Schnelleintrag im Alltag (früher über das „+“ unten)
+  await gehe(page, '/alltag?neu=1')
   await expect(page.locator('h1', { hasText: 'Mein Alltag' })).toBeVisible()
   await expect(page.locator('#al-satz')).toBeFocused()
   await page.fill('#al-satz', 'TÜV läuft im März ab')
@@ -273,7 +282,7 @@ test('Mein Alltag: heute Fälliges erscheint oben auf der Startseite und im Plan
     const st = JSON.parse(localStorage.getItem('livo-state-v2') ?? 'null')
     if (st) { st.tasks = st.tasks.map((t: { due?: string }) => ({ ...t, due: t.due && t.due <= iso ? undefined : t.due })); localStorage.setItem('livo-state-v2', JSON.stringify(st)) }
   })
-  await page.reload()
+  await alteStartseite(page)
   await goHome(page)
   // Lebensprojekte zeigen keinen Alltag – nur einen kleinen Hinweis und einen Punkt am Umschalter
   await expect(page.locator('.wg-focus')).not.toContainText('Rauchmelder testen')
@@ -287,7 +296,7 @@ test('Mein Alltag: heute Fälliges erscheint oben auf der Startseite und im Plan
   await expect(page.locator('.wg-focus')).toHaveCount(0)
   await expect(page.locator('.hs-fokus')).toContainText('in 36')
   // Plan merkt sich die Ansicht: dort steht jetzt nur der Alltag
-  await page.getByRole('link', { name: 'Plan' }).click()
+  await goPlan(page)
   await expect(page.getByRole('tab', { name: /Alltag/ })).toHaveAttribute('aria-selected', 'true')
   await expect(page.locator('.al-planliste')).toContainText('Rauchmelder testen')
   await page.getByRole('tab', { name: /Lebensprojekte/ }).click()
@@ -357,7 +366,7 @@ test('Leer starten und danach erstes Projekt anlegen stürzt nicht ab', async ({
 
 test('Suche findet die Seiten Ausweise, Verträge und Steuer-Belege', async ({ page }) => {
   await onboard(page)
-  await page.locator('.lg-tab', { hasText: 'Plan' }).click()
+  await goPlan(page)
   await page.getByLabel('Suchen').click()
   await page.fill('#search', 'Reisepass')
   await page.getByText('Ausweise', { exact: true }).click()
@@ -435,12 +444,45 @@ test('Ausweis und Vertrag per Foto ausfüllen', async ({ page }) => {
 test('Suche zeigt Vorschläge und merkt sich die letzte Suche', async ({ page }) => {
   const errors = watchErrors(page)
   await onboard(page)
-  await page.locator('.lg-tab', { hasText: 'Plan' }).click()
+  await goPlan(page)
   await page.getByLabel('Suchen').click()
   await expect(page.getByText('Oft gesucht')).toBeVisible()
   await page.locator('.search-chips button', { hasText: 'Kündigung' }).click()
   await expect(page.locator('#search')).toHaveValue('Kündigung')
   await page.locator('.search-hit').first().click()
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem('livo-suche-zuletzt') ?? '[]'))).toEqual(['Kündigung'])
+  expect(errors).toEqual([])
+})
+
+test('Kamera unten: Brief und Vertrag werden automatisch erkannt und abgelegt', async ({ page }) => {
+  const errors = watchErrors(page)
+  const in10 = new Date(Date.now() + 10 * 864e5).toISOString().slice(0, 10)
+  let antwort: unknown = null
+  await page.route('**/api/ai', async (route) => {
+    await route.fulfill({ status: 200, contentType: 'application/x-ndjson', body: JSON.stringify({ t: 'delta', text: JSON.stringify(antwort) }) + '\n' + JSON.stringify({ t: 'done' }) + '\n' })
+  })
+  await onboard(page)
+  const bild = { name: 'foto.png', mimeType: 'image/png', buffer: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64') }
+
+  // 1) Brief: wird erklärt, Frist landet automatisch bei den Fristen
+  antwort = { art: 'brief', ausweis: null, vertrag: null, brief: {
+    titel: 'Bescheid über Kindergeld', absender: 'Familienkasse', zusammenfassung: 'Du bekommst Kindergeld.', wichtigePunkte: [],
+    fristen: [{ titel: 'Widerspruch Kindergeld einlegen', datum: in10, beschreibung: 'Ein Monat ab Erhalt' }], naechsteSchritte: [],
+    dringlichkeit: 'mittel', art: 'bescheid', aktenzeichen: '', briefdatum: null, widerspruch: true, amt: 'keins', lebensbereich: 'keiner' } }
+  await page.locator('.lg-fab input[type=file]').setInputFiles(bild)
+  await expect(page.locator('h1', { hasText: 'Bescheid über Kindergeld' })).toBeVisible()
+  await expect(page.getByText('schon in deinen Aufgaben')).toBeVisible()
+  await goHome(page)
+  await expect(page.locator('.wg-fristen')).toContainText('Widerspruch Kindergeld einlegen')
+
+  // 2) Vertrag: Formular zum Prüfen, dann bei den Verträgen
+  antwort = { art: 'vertrag', ausweis: null, brief: null, vertrag: {
+    art: 'handy', name: 'Handyvertrag', anbieter: 'Telekom', kosten_eur: 39.95, turnus: 'monat', ende: '2027-09-30', frist_monate: 3, nummer: '', hinweis: '' } }
+  await page.locator('.scan-karte input[type=file]').setInputFiles(bild)
+  await expect(page.locator('h1', { hasText: 'Vertrag erkannt' })).toBeVisible()
+  await expect(page.locator('#al-kosten')).toHaveValue('39,95')
+  await page.locator('.al-form button[type=submit]').click()
+  await expect(page.locator('h1', { hasText: 'Verträge' })).toBeVisible()
+  await expect(page.locator('.al-list')).toContainText('Telekom')
   expect(errors).toEqual([])
 })

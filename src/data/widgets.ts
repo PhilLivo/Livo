@@ -5,11 +5,12 @@
 import { useEffect, useState } from 'react'
 import { markSettingsChanged } from './settingsEvents'
 
-export type WidgetId = 'aufgabe' | 'countdown' | 'geld' | 'naechstes' | 'geschafft' | 'frist' | 'projekte' | 'werkzeuge' | 'dokumente' | 'ausgaben' | 'papierkram' | 'alltag' | 'vertraege' | 'steuer' | 'kennzahlen'
+export type WidgetId = 'fristen' | 'aufgabe' | 'countdown' | 'geld' | 'naechstes' | 'geschafft' | 'frist' | 'projekte' | 'werkzeuge' | 'dokumente' | 'ausgaben' | 'papierkram' | 'alltag' | 'vertraege' | 'steuer' | 'kennzahlen'
 
 export const WIDGETS: { id: WidgetId; label: string; desc: string }[] = [
+  { id: 'fristen', label: 'Bald fällig', desc: 'Alle Fristen: Aufgaben, Verträge, Ausweise, Alltag' },
   { id: 'aufgabe', label: 'Wichtigste Aufgabe', desc: 'Große Kachel mit dem, was jetzt dran ist' },
-  { id: 'kennzahlen', label: 'Kennzahlen', desc: 'Countdown, Geschafft und Geld-Radar in einer Leiste' },
+  { id: 'kennzahlen', label: 'Kennzahlen', desc: 'Countdown, Gespart und Geld-Radar in einer Leiste' },
   { id: 'countdown', label: 'Countdown', desc: 'Tage bis zum nächsten großen Tag' },
   { id: 'geld', label: 'Geld-Radar', desc: 'Geld, das dir wahrscheinlich zusteht' },
   { id: 'naechstes', label: 'Als Nächstes', desc: 'Die nächsten 3 Aufgaben zum Abhaken' },
@@ -25,11 +26,12 @@ export const WIDGETS: { id: WidgetId; label: string; desc: string }[] = [
   { id: 'steuer', label: 'Steuer-Belege', desc: 'Was du dieses Jahr gesammelt hast' },
 ]
 
-export const DEFAULT_WIDGETS: WidgetId[] = ['aufgabe', 'kennzahlen', 'naechstes', 'projekte']
+export const DEFAULT_WIDGETS: WidgetId[] = ['fristen', 'kennzahlen', 'projekte']
 /** Frühere Standard-Auswahl: wer sie nie geändert hat, bekommt die neue */
 const ALTE_STANDARDS = [
   ['aufgabe', 'countdown', 'geld', 'naechstes', 'geschafft', 'frist', 'projekte', 'werkzeuge'],
   ['aufgabe', 'countdown', 'geld', 'naechstes', 'geschafft', 'frist', 'alltag', 'projekte', 'werkzeuge'],
+  ['aufgabe', 'kennzahlen', 'naechstes', 'projekte'],
 ].map((l) => l.join())
 
 export const WIDGET_KEY = 'livo-widgets'
