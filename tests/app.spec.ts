@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { alteStartseite, gehe, goHome, goPlan, onboard, watchErrors } from './helpers'
+import { alteStartseite, gehe, goAlltag, goHome, goPlan, onboard, watchErrors } from './helpers'
 
 test('Neuer Nutzer: Profil und Umzug anlegen, Plan wird erstellt', async ({ page }) => {
   const errors = watchErrors(page)
@@ -9,7 +9,7 @@ test('Neuer Nutzer: Profil und Umzug anlegen, Plan wird erstellt', async ({ page
   await expect(page.locator('.wg-chip', { hasText: 'Mein Umzug' })).toBeVisible()
   await expect(page.locator('.scan-karte')).toBeVisible()
   await expect(page.locator('.wg-fristen .wg-row').first()).toBeVisible()
-  await expect(page.locator('.wg-kz')).toContainText('Tage')
+  await expect(page.locator('.wg-kz')).toContainText('erledigt')
   await expect(page.locator('.sf-steps')).toBeVisible() // Erste Schritte
   expect(errors).toEqual([])
 })
@@ -72,8 +72,8 @@ test('Plus oben im Projekt legt die Aufgabe in diesem Projekt an', async ({ page
 test('Finanzen: Budget festlegen zeigt danach den Ring', async ({ page }) => {
   const errors = watchErrors(page)
   await onboard(page)
-  await goHome(page)
-  await page.locator('.wg-tools a', { hasText: 'Finanzen' }).click()
+  await page.locator('.lg-tab', { hasText: 'Unterlagen' }).click()
+  await page.locator('.ul-row[href="/finanzen"]').click()
   await expect(page.locator('.fin-start')).toBeVisible()
   await page.locator('.fin-start .btn').click()
   await page.locator('.fin-start .btn', { hasText: 'Budget festlegen' }).click()
@@ -103,12 +103,13 @@ test('Alle Hauptseiten öffnen ohne Fehler und ohne seitliches Scrollen', async 
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
     expect(overflow, `seitliches Scrollen auf „${tab}“`).toBeLessThanOrEqual(1)
   }
-  for (const tool of ['Scannen', 'Briefe', 'Finanzen', 'Rechner', 'Kontakte', 'Familie', 'Verträge', 'Suche']) {
-    await goHome(page)
-    // Werkzeuge zeigen erst 3 – „Mehr“ klappt den Rest auf
-    if (await page.locator('.wg-tools button', { hasText: 'Mehr' }).count()) await page.locator('.wg-tools button', { hasText: 'Mehr' }).click()
-    await page.locator('.wg-tools a', { hasText: tool }).click()
+  // Alle Ordner und Werkzeuge stecken im Reiter „Unterlagen“
+  for (const to of ['/plan', '/dokumente', '/vertraege', '/ausweise', '/projekte', '/alltag', '/steuer', '/briefe', '/finanzen', '/familie', '/rechner', '/kontakte']) {
+    await page.locator('.lg-tab', { hasText: 'Unterlagen' }).click()
+    await page.locator(`.ul-row[href="${to}"]`).click()
     await expect(page.locator('h1').first()).toBeVisible()
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
+    expect(overflow, `seitliches Scrollen auf ${to}`).toBeLessThanOrEqual(1)
   }
   expect(errors).toEqual([])
 })
@@ -213,8 +214,7 @@ test('Startseite anpassen: lange drücken, Kacheln entfernen, hinzufügen und ve
 test('Ausweise: Ablaufdatum eintragen, Warnung und Kachel „Mein Alltag“', async ({ page }) => {
   const errors = watchErrors(page)
   await onboard(page)
-  await goHome(page)
-  await page.getByRole('tab', { name: /Alltag/ }).click()
+  await goAlltag(page)
   await page.locator('.hs-grid .al-tile', { hasText: 'Ausweise' }).click()
   await page.getByRole('button', { name: 'Reisepass' }).click()
   const in40 = new Date(Date.now() + 40 * 864e5).toISOString().slice(0, 10)
@@ -222,22 +222,19 @@ test('Ausweise: Ablaufdatum eintragen, Warnung und Kachel „Mein Alltag“', as
   await page.getByRole('button', { name: 'Speichern' }).click()
   await expect(page.locator('.al-alert')).toContainText('Reisepass')
   await expect(page.locator('.al-row.bald')).toContainText('Läuft in 40 Tagen ab')
+  // Startseite: steht in „Bald fällig“ – einen Umschalter gibt es nicht mehr
   await goHome(page)
-  // Die Startseite merkt sich die Ansicht „Alltag“
-  await expect(page.locator('.hs-termine')).toContainText('Reisepass läuft ab')
+  await expect(page.locator('.home-seg')).toHaveCount(0)
+  await goAlltag(page)
   await expect(page.locator('.hs-grid .al-tile', { hasText: 'Ausweise' }).locator('.al-badge')).toHaveText('!')
-  await page.getByRole('tab', { name: /Lebensprojekte/ }).click()
-  await expect(page.locator('.hs-alltag')).toHaveCount(0)
-  await expect(page.locator('.wg-grid')).toBeVisible()
   expect(errors).toEqual([])
 })
 
 test('Mein Alltag: Vorschlag anlegen, abhaken und es kommt wieder', async ({ page }) => {
   const errors = watchErrors(page)
   await onboard(page)
-  await goHome(page)
-  await page.getByRole('tab', { name: /Alltag/ }).click()
-  // Erste Frage direkt auf der Startseite: was passt? Nur Auto – Kinder, Haustier, Arbeit werden ausgeblendet
+  await goAlltag(page)
+  // Erste Frage auf „Mein Alltag“: was passt? Nur Auto – Kinder, Haustier, Arbeit werden ausgeblendet
   await page.getByRole('checkbox', { name: /Auto/ }).click()
   await page.getByRole('button', { name: 'Fertig' }).click()
   await expect(page.locator('.hs-grid .al-tile', { hasText: 'Haustier' })).toHaveCount(0)
@@ -251,7 +248,6 @@ test('Mein Alltag: Vorschlag anlegen, abhaken und es kommt wieder', async ({ pag
   await expect(page.locator('.al-quickadd-preview')).toContainText('alle 2 Jahre')
   await page.getByRole('button', { name: 'Eintragen', exact: true }).click()
   await expect(page.locator('.al-termine')).toContainText('TÜV')
-  await goHome(page)
   await expect(page.locator('.hs-grid .al-tile', { hasText: 'Auto' }).locator('.al-badge')).toHaveText('1')
   await page.locator('.hs-grid .al-tile', { hasText: 'Gesundheit' }).click()
   await page.locator('.al-sugg', { hasText: 'Zahnarzt-Kontrolle' }).click()
@@ -266,38 +262,29 @@ test('Mein Alltag: Vorschlag anlegen, abhaken und es kommt wieder', async ({ pag
   const expected = new Date(in5); expected.setMonth(expected.getMonth() + 6)
   expect(due.due.slice(0, 7)).toBe(expected.toISOString().slice(0, 7))
   expect(due.done).toBeUndefined()
-  await goHome(page)
-  await expect(page.locator('.hs-alltag')).toContainText('Zahnarzt-Kontrolle')
+  await goAlltag(page)
   await expect(page.locator('.hs-grid .al-tile', { hasText: 'Gesundheit' }).locator('.al-badge')).toHaveText('1')
   expect(errors).toEqual([])
 })
 
-test('Mein Alltag: heute Fälliges erscheint oben auf der Startseite und im Plan', async ({ page }) => {
+test('Mein Alltag: heute Fälliges steht einmal auf der Startseite und im Plan', async ({ page }) => {
   const errors = watchErrors(page)
   await onboard(page)
   await page.evaluate(() => {
     const d = new Date(); const iso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
     localStorage.setItem('livo-alltag-aufgaben', JSON.stringify([{ id: 'x1', bereich: 'wohnung', title: 'Rauchmelder testen', due: iso, alle: 12, vorlage: 'rauchmelder' }]))
-    // Projekt-Aufgaben ohne Datum heute, damit die Alltags-Aufgabe die dringendste ist
-    const st = JSON.parse(localStorage.getItem('livo-state-v2') ?? 'null')
-    if (st) { st.tasks = st.tasks.map((t: { due?: string }) => ({ ...t, due: t.due && t.due <= iso ? undefined : t.due })); localStorage.setItem('livo-state-v2', JSON.stringify(st)) }
   })
-  await alteStartseite(page)
+  await page.reload()
   await goHome(page)
-  // Lebensprojekte zeigen keinen Alltag – nur einen kleinen Hinweis und einen Punkt am Umschalter
-  await expect(page.locator('.wg-focus')).not.toContainText('Rauchmelder testen')
-  await expect(page.locator('.home-seg-dot')).toBeVisible()
-  await expect(page.locator('.al-hinweis')).toContainText('Rauchmelder testen')
-  await page.locator('.al-hinweis').click()
-  await expect(page.getByRole('tab', { name: /Alltag/ })).toHaveAttribute('aria-selected', 'true')
-  await expect(page.locator('.wg-focus')).toContainText('Rauchmelder testen')
-  await page.locator('.wg-focus .wg-btn', { hasText: 'Erledigt' }).click()
-  await expect(page.locator('.toast')).toContainText('nächster Termin')
-  await expect(page.locator('.wg-focus')).toHaveCount(0)
-  await expect(page.locator('.hs-fokus')).toContainText('in 36')
-  // Plan merkt sich die Ansicht: dort steht jetzt nur der Alltag
+  // Nur noch an einer Stelle: in „Bald fällig“ – kein extra Hinweis, kein Umschalter
+  await expect(page.locator('.wg-fristen')).toContainText('Rauchmelder testen')
+  await expect(page.getByText('Rauchmelder testen')).toHaveCount(1)
+  await expect(page.locator('.al-hinweis')).toHaveCount(0)
+  await expect(page.locator('.home-seg')).toHaveCount(0)
+  await expect(page.locator('.wg-sum')).toContainText('heute dran')
+  // Plan, Ansicht Alltag
   await goPlan(page)
-  await expect(page.getByRole('tab', { name: /Alltag/ })).toHaveAttribute('aria-selected', 'true')
+  await page.getByRole('tab', { name: /Alltag/ }).click()
   await expect(page.locator('.al-planliste')).toContainText('Rauchmelder testen')
   await page.getByRole('tab', { name: /Lebensprojekte/ }).click()
   await expect(page.locator('.al-planliste')).toHaveCount(0)
@@ -307,8 +294,7 @@ test('Mein Alltag: heute Fälliges erscheint oben auf der Startseite und im Plan
 test('Verträge: Kosten pro Monat und Kündigungsbrief vorausgefüllt', async ({ page }) => {
   const errors = watchErrors(page)
   await onboard(page)
-  await goHome(page)
-  await page.getByRole('tab', { name: /Alltag/ }).click()
+  await goAlltag(page)
   await page.locator('.hs-grid .al-tile', { hasText: 'Verträge' }).click()
   await page.getByRole('button', { name: 'Handy' }).click()
   await page.fill('#al-name', 'Handyvertrag')
@@ -326,8 +312,7 @@ test('Verträge: Kosten pro Monat und Kündigungsbrief vorausgefüllt', async ({
 test('Steuer-Belege: Beleg sammeln und Summe sehen', async ({ page }) => {
   const errors = watchErrors(page)
   await onboard(page)
-  await goHome(page)
-  await page.getByRole('tab', { name: /Alltag/ }).click()
+  await goAlltag(page)
   await page.getByRole('button', { name: 'Fertig' }).click()
   await page.locator('.hs-grid .al-tile', { hasText: 'Geld' }).click()
   await page.locator('.al-row', { hasText: 'Steuer-Belege' }).click()
@@ -352,15 +337,16 @@ test('Leer starten und danach erstes Projekt anlegen stürzt nicht ab', async ({
   await page.getByText('Fertig – 1 Ausweis merken').click()
   await expect(page.locator('.lg-bar')).toBeVisible()
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem('livo-ausweise') ?? '[]')[0]?.ablauf)).toBe('2031-05-20')
-  // Ohne Projekt: gleich der Alltag, ohne Umschalter
-  await expect(page.locator('.hs-alltag')).toBeVisible()
+  // Ohne Projekt: dieselbe Startseite, nur mit „Steht etwas Großes an?“
+  await expect(page.locator('.wg-fristen')).toBeVisible()
+  await expect(page.locator('.hs-gross')).toBeVisible()
   await expect(page.locator('.home-seg')).toHaveCount(0)
-  await page.locator('.sf-chips button').first().click()
+  await page.locator('.hs-gross .sf-chips button').first().click()
   await page.locator('.sheet button[type=submit]').click()
   await page.waitForTimeout(400)
   await page.locator('.lg-tab', { hasText: 'Heute' }).click()
   await expect(page.locator('.wg-hello')).toBeVisible()
-  await expect(page.locator('.home-seg')).toBeVisible()
+  await expect(page.locator('.wg-projects .wg-chip').first()).toBeVisible()
   expect(errors).toEqual([])
 })
 
@@ -420,8 +406,7 @@ test('Ausweis und Vertrag per Foto ausfüllen', async ({ page }) => {
   await onboard(page)
   const bild = { name: 'foto.png', mimeType: 'image/png', buffer: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64') }
 
-  await goHome(page)
-  await page.getByRole('tab', { name: /Alltag/ }).click()
+  await goAlltag(page)
   await page.locator('.hs-grid .al-tile', { hasText: 'Ausweise' }).click()
   await page.getByRole('button', { name: 'Personalausweis' }).click()
   await page.locator('.fs-btn input[type=file]').setInputFiles(bild)
@@ -429,8 +414,7 @@ test('Ausweis und Vertrag per Foto ausfüllen', async ({ page }) => {
   await page.locator('.al-form button[type=submit]').click()
   await expect(page.locator('.al-list')).toContainText('Reisepass')
 
-  await goHome(page)
-  await page.getByRole('tab', { name: /Alltag/ }).click()
+  await goAlltag(page)
   await page.locator('.hs-grid .al-tile', { hasText: 'Verträge' }).click()
   await page.getByRole('button', { name: 'Strom' }).click()
   await page.locator('.fs-btn input[type=file]').setInputFiles(bild)

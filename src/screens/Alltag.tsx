@@ -7,7 +7,7 @@ import {
 } from 'lucide-react'
 import { Page } from './Screens'
 import { KARTEN_ICON } from '../components/AlltagIcons'
-import { AufgabeZeile, PasstZuDir, useErledigen } from '../components/AlltagParts'
+import { AufgabeZeile, BereicheGrid, PasstZuDir, useErledigen } from '../components/AlltagParts'
 import { useStore } from '../data/store'
 import { formatDate, todayISO } from '../data/templates'
 import { showToast } from '../components/Toast'
@@ -431,6 +431,9 @@ export function AlltagScreen() {
       {(!gefragt || anpassen) && <PasstZuDir aus={gefragt ? aus : FRAG_BEREICHE} onDone={(l) => { saveAus(l); setGefragt(true); setAnpassen(false) }} />}
 
       <SchnellEintrag key={params.toString()} onAdd={add} fokus={params.has('neu')} start={neuIn && isBereich(neuIn) ? neuIn : null} />
+
+      <p className="sf-sec">Bereiche</p>
+      <BereicheGrid />
 
       {saison.length > 0 && !tipps && (
         <button className="al-tipp" onClick={() => setTipps(true)}>

@@ -99,7 +99,8 @@ function PageTransition({ children }: { children: React.ReactNode }) {
 
 /** Welcher Tab gehört zur aktuellen Seite? (Unterseiten zählen zu ihrem Bereich) */
 function activeTab(path: string) {
-  if (['/unterlagen', '/plan', '/kalender', '/suche', '/dokumente', '/vertraege', '/ausweise', '/steuer'].some((p) => path.startsWith(p))) return 1
+  if (path.startsWith('/scannen')) return -1 // gehört zur Kamera in der Mitte
+  if (['/unterlagen', '/plan', '/kalender', '/suche', '/dokumente', '/vertraege', '/ausweise', '/steuer', '/alltag', '/projekte', '/briefe', '/finanzen', '/familie', '/rechner', '/kontakte'].some((p) => path.startsWith(p))) return 1
   if (path.startsWith('/assistent')) return 2
   if (path.startsWith('/profil') || path.startsWith('/einstellungen')) return 3
   return 0
@@ -112,7 +113,7 @@ function TabBar() {
   const current = activeTab(pathname)
   const { profile } = useStore()
 
-  const column = current < 2 ? current : current + 1 // Spalte 2 gehört der Kamera
+  const column = current < 0 ? 2 : current < 2 ? current : current + 1 // Spalte 2 gehört der Kamera
   const tab = (i: number) => {
     const t = tabs[i]
     return (
@@ -142,7 +143,7 @@ function TabBar() {
   }, [navigate])
   // Kamera: Foto machen oder auswählen – die Seite „Fotografieren“ wertet es sofort aus
   const fab = (
-    <label className="lg-fab" aria-label="Fotografieren">
+    <label className={`lg-fab${current < 0 ? ' active' : ''}`} aria-label="Fotografieren">
       <Camera size={27} strokeWidth={2.2} />
       <input type="file" accept="image/*,application/pdf" hidden onChange={(e) => {
         const f = e.target.files?.[0]
@@ -157,7 +158,7 @@ function TabBar() {
   return (
     <div className="lg-dock">
       <nav className="lg-bar" aria-label="Hauptnavigation">
-        <span className="lg-lens" style={{ transform: `translateX(${column * 100}%)` }} aria-hidden="true" />
+        <span className="lg-lens" style={{ transform: `translateX(${column * 100}%)`, opacity: current < 0 ? 0 : undefined }} aria-hidden="true" />
         {tab(0)}{tab(1)}
         {fab}
         {tab(2)}{tab(3)}

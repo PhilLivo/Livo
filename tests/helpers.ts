@@ -52,3 +52,10 @@ export async function gehe(page: Page, pfad: string) {
   await expect(page.locator('.lg-bar')).toBeVisible()
   await page.evaluate((p) => (window as unknown as { __go: (p: string) => void }).__go(p), pfad)
 }
+
+/** Zu „Mein Alltag“ (Reiter „Unterlagen“ → „Mein Alltag“) */
+export async function goAlltag(page: Page) {
+  await page.locator('.lg-tab', { hasText: 'Unterlagen' }).click()
+  await page.locator('a[href="/alltag"]').click()
+  await expect(page.locator('h1', { hasText: 'Mein Alltag' })).toBeVisible()
+}

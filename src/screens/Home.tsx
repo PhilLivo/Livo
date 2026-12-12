@@ -3,7 +3,7 @@ import { euro, geldRadar, readAntworten } from '../data/leistungen'
 import { vorausFor } from '../data/voraus'
 import { useState, type ReactNode } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
-import { Coins, Baby, Briefcase, ChevronRight, CalendarDays, FileText, Gem, Handshake, Home, FolderOpen, Users, FileSignature, Landmark, Plus, Sparkle, Wallet, Check, BookUser as Contact, Calculator, KeyRound, GraduationCap, Sunset, HeartHandshake, Flower2 } from 'lucide-react'
+import { Coins, Baby, Briefcase, ChevronRight, CalendarDays, FileText, Gem, Handshake, Home, FolderOpen, Users, FileSignature, Landmark, Plus, Sparkle, Wallet, Check, KeyRound, GraduationCap, Sunset, HeartHandshake, Flower2 } from 'lucide-react'
 import { ReminderPrompt, usePushEnabled } from '../components/Reminders'
 import { AssigneeChip } from '../components/People'
 import { useCloud } from '../data/cloud'
@@ -16,14 +16,12 @@ import { Page } from './Screens'
 import { BackOnTrack } from '../components/BackOnTrack'
 import { PullRefresh } from '../components/PullRefresh'
 import { addDays, daysUntil, dueText, formatDate, todayISO } from '../data/templates'
-import { Camera, Hourglass, LayoutGrid, Receipt, ScrollText, Search } from 'lucide-react'
+import { Camera, Hourglass, Receipt, ScrollText } from 'lucide-react'
 import { BELEG_KEY, demnaechst, eur, loadList, monatlich, useAlltagVersion, VERTRAG_KEY, type Beleg, type Vertrag } from '../data/alltag'
 import { setPendingDocs } from '../data/pendingDocs'
 import { IdCard, PiggyBank } from 'lucide-react'
 import { useWidgets, type WidgetId } from '../data/widgets'
 import { WidgetGrid } from '../components/WidgetGrid'
-import { AlltagHinweis, AlltagStart, AnsichtSeg } from '../components/AlltagParts'
-import { useAnsicht, useWischen } from '../data/ansicht'
 import { showToast } from '../components/Toast'
 import { letterForTask } from '../data/letters'
 import { EventIcon } from '../components/Icons'
@@ -129,16 +127,6 @@ export function ProjectsScreen() {
 /* =====================================================================
    DESIGN „SANFT“: Startseite „Heute“
    ===================================================================== */
-const TOOLS = [
-  { to: '/dokumente', label: 'Scannen', icon: Camera },
-  { to: '/briefe', label: 'Briefe', icon: FileSignature },
-  { to: '/finanzen', label: 'Finanzen', icon: Wallet },
-  { to: '/rechner', label: 'Rechner', icon: Calculator },
-  { to: '/kontakte', label: 'Kontakte', icon: Contact },
-  { to: '/familie', label: 'Familie', icon: Users },
-  { to: '/vertraege', label: 'Verträge', icon: ScrollText },
-  { to: '/suche', label: 'Suche', icon: Search },
-]
 
 /** Fortschritt im Papierkram-Assistenten (Adresse oder Name) */
 function papierkram(): { art: 'adresse' | 'name'; done: number; total: number } {
@@ -229,19 +217,6 @@ function Kopf({ name }: { name: string }) {
   )
 }
 
-/** Ein Satz, wie es im Alltag steht */
-function AlltagSatz() {
-  const heute = todayISO()
-  const termine = demnaechst()
-  const spaet = termine.filter((t) => t.date < heute || (t.aufgabe && t.aufgabe.due < heute)).length
-  const naechst = termine.find((t) => t.date >= heute && !(t.aufgabe && t.aufgabe.due < heute))
-  const tage = naechst ? daysUntil(naechst.date) : 0
-  return <>
-    {spaet ? <><b>{spaet} {spaet === 1 ? 'Sache ist' : 'Sachen sind'} überfällig</b>.</> : <>Im Alltag ist <b>nichts überfällig</b>.</>}
-    {naechst && <> Als Nächstes: {naechst.title} {tage === 0 ? 'heute' : tage === 1 ? 'morgen' : `in ${tage} Tagen`}.</>}
-  </>
-}
-
 /** Startseite „Widgets“: Kachel-Raster mit großen Zahlen, die wichtigste Aufgabe oben */
 function SanftHome() {
   const { profile, projects, tasks, documents, expenses } = useStore()
@@ -249,39 +224,12 @@ function SanftHome() {
   const navigate = useNavigate()
   const [widgets, saveWidgets] = useWidgets()
   const [bearbeiten, setBearbeiten] = useState(false)
-  const [alleTools, setAlleTools] = useState(false)
   const [tippGesehen, setTippGesehen] = useState(() => { try { return !!localStorage.getItem('livo-kachel-tipp') } catch { return true } })
   const startBearbeiten = (b: boolean) => { setBearbeiten(b); if (b && !tippGesehen) { setTippGesehen(true); try { localStorage.setItem('livo-kachel-tipp', '1') } catch { /* egal */ } } }
   useAlltagVersion() // vor jedem frühen return, sonst stürzt die Seite beim ersten Projekt ab
   const free = AREAS.filter(({ type }) => type !== 'sonstiges' && !projects.some((p) => p.type === type)).slice(0, 3)
   const firstName = profile?.name.split(' ')[0] ?? ''
   const firstOpen = useFirstSteps().open
-  const [gewaehlt, setAnsicht] = useAnsicht()
-  // Ohne Lebensprojekt gibt es nur den Alltag – kein Umschalter nötig
-  const ansicht = projects.length ? gewaehlt : 'alltag'
-  const wischen = useWischen()
-
-  if (ansicht === 'alltag') return (
-    <div className="screen sf-home wg-home" {...wischen}>
-      <PullRefresh />
-      <Kopf name={firstName} />
-      <p className="wg-sum"><AlltagSatz /></p>
-      <ScanKarte />
-      {projects.length > 0 && <AnsichtSeg v={ansicht} set={setAnsicht} />}
-      <AlltagStart />
-      {!projects.length && (
-        <section className="sf-card hs-gross">
-          <b>Steht etwas Großes an?</b>
-          <span>Umzug, Hochzeit, Baby … Livoja macht dir einen Plan mit allen Schritten.</span>
-          <div className="sf-chips">
-            {free.map(({ type }) => <button key={type} onClick={() => openProject(undefined, type)}><Plus size={14} /> {LIFE_EVENTS[type].label}</button>)}
-            <button onClick={() => openProject(undefined)}><Plus size={14} /> Weitere</button>
-          </div>
-        </section>
-      )}
-      {!projects.length && <FirstSteps />}
-    </div>
-  )
 
   const today = todayISO()
   const open = tasks.filter((t) => t.status !== 'erledigt').sort(byUrgency)
@@ -290,14 +238,16 @@ function SanftHome() {
   const done = tasks.filter((t) => t.status === 'erledigt').length
 
   const countdown = projects.filter((p) => (projectDays(p) ?? -1) >= 0).sort((x, y) => x.date!.localeCompare(y.date!))[0]
-  const cp = countdown ?? focusProject(projects, tasks) ?? projects[0]
-  const cpTasks = tasks.filter((t) => t.projectId === cp.id)
+  const cp: Project | undefined = countdown ?? focusProject(projects, tasks) ?? projects[0]
+  const cpTasks = cp ? tasks.filter((t) => t.projectId === cp.id) : []
   const cpDone = cpTasks.filter((t) => t.status === 'erledigt').length
   const cpOpen = cpTasks.length - cpDone
-  const faellig = open.filter((t) => t.due && t.due <= today).length
+  // Ein Satz für alles: Aufgaben und Alltag (Verträge, Ausweise, Wiederkehrendes) zusammen
+  const alltagFaellig = demnaechst().filter((d) => d.date <= today).length
+  const faellig = open.filter((t) => t.due && t.due <= today).length + alltagFaellig
   const tage = countdown ? projectDays(countdown) : undefined
-  const projektSatz = <>
-    {faellig ? <><b>{faellig} {faellig === 1 ? 'Aufgabe ist' : 'Aufgaben sind'}</b> heute fällig.</> : <>Heute ist <b>nichts fällig</b>.</>}
+  const satz = <>
+    {faellig ? <><b>{faellig} {faellig === 1 ? 'Sache ist' : 'Sachen sind'}</b> heute dran.</> : <>Heute ist <b>nichts fällig</b>.</>}
     {countdown && tage !== undefined && tage > 0 && <> Noch <b>{tage} {tage === 1 ? 'Tag' : 'Tage'}</b> bis „{countdown.title}“.</>}
   </>
 
@@ -328,12 +278,17 @@ function SanftHome() {
     ),
     kennzahlen: (
       <div className="wg wg-wide wg-kz">
-        <Link to={`/projekt/${cp.id}`}>
-          <small>{LIFE_EVENTS[cp.type].label}</small>
-          {countdown && (projectDays(countdown) ?? 0) > 0
-            ? <><b>{projectDays(countdown)}<span>{projectDays(countdown) === 1 ? 'Tag' : 'Tage'}</span></b><em>{formatDate(countdown.date!, { day: 'numeric', month: 'long' })}</em></>
-            : <><b>{cpOpen}<span>offen</span></b><em>{cpOpen === 1 ? 'Aufgabe' : 'Aufgaben'}</em></>}
-        </Link>
+        {cp
+          ? <Link to={`/projekt/${cp.id}`}>
+            <small>{LIFE_EVENTS[cp.type].label}</small>
+            {cpTasks.length
+              ? <><b>{cpDone}<span>/{cpTasks.length}</span></b><em>erledigt</em></>
+              : <><b className="kz-go">Planen<ChevronRight size={18} strokeWidth={2.4} /></b><em>Schritte anlegen</em></>}
+          </Link>
+          : <Link to="/projekte">
+            <small>Großes Vorhaben?</small>
+            <b className="kz-go">Planen<ChevronRight size={18} strokeWidth={2.4} /></b><em>Umzug, Baby …</em>
+          </Link>}
         <Link to="/vertraege">
           {gespart > 0
             ? <><small><PiggyBank size={13} /> Gespart</small><b>{euro(Math.round(gespart / 100)).replace(/\s?€/, '')}<span>€</span></b><em>pro Jahr</em></>
@@ -349,7 +304,7 @@ function SanftHome() {
         </Link>
       </div>
     ),
-    countdown: (
+    countdown: cp && (
       <Link to={`/projekt/${cp.id}`} className="wg">
         <small className="wg-label"><EventIcon type={cp.type} size={14} /> {LIFE_EVENTS[cp.type].label}</small>
         {countdown
@@ -387,26 +342,27 @@ function SanftHome() {
         <span className="wg-sub clamp">{frist.v.title}</span>
       </Link>
     ),
-    projekte: (
+    projekte: projects.length ? (
       <div className="wg wg-wide wg-projects">
+        <small className="wg-label">Lebensprojekte</small>
         <div className="wg-chips">
-          {projects.map((p) => {
-            const d = projectDays(p)
-            return (
-              <Link key={p.id} to={`/projekt/${p.id}`} className="wg-chip">
-                <EventIcon type={p.type} size={15} /><span>{p.title}</span>{d !== undefined && d > 0 && <small>{d} T.</small>}
-              </Link>
-            )
-          })}
+          {projects.map((p) => (
+            <Link key={p.id} to={`/projekt/${p.id}`} className="wg-chip">
+              <EventIcon type={p.type} size={15} /><span>{p.title}</span>
+            </Link>
+          ))}
           <button className="wg-chip add" onClick={() => openProject()} aria-label="Neues Lebensprojekt"><Plus size={15} /><span>Neu</span></button>
         </div>
-        <div className="wg-tools">
-          {(alleTools ? TOOLS : TOOLS.slice(0, 3)).map(({ to, label, icon: Icon }) => (
-            <Link key={to} to={to}><span className="sf-ico sm"><Icon size={16} /></span>{label}</Link>
-          ))}
-          {!alleTools && <button onClick={() => setAlleTools(true)}><span className="sf-ico sm"><LayoutGrid size={16} /></span>Mehr</button>}
-        </div>
       </div>
+    ) : (
+      <section className="wg wg-wide sf-card hs-gross">
+        <b>Steht etwas Großes an?</b>
+        <span>Umzug, Hochzeit, Baby … Livoja macht dir einen Plan mit allen Schritten.</span>
+        <div className="sf-chips">
+          {free.map(({ type }) => <button key={type} onClick={() => openProject(undefined, type)}><Plus size={14} /> {LIFE_EVENTS[type].label}</button>)}
+          <button onClick={() => openProject(undefined)}><Plus size={14} /> Weitere</button>
+        </div>
+      </section>
     ),
     werkzeuge: null, // steckt jetzt in der Projekte-Karte
     dokumente: (
@@ -451,13 +407,11 @@ function SanftHome() {
   }
 
   return (
-    <div className="screen sf-home wg-home" {...(bearbeiten ? {} : wischen)}>
+    <div className="screen sf-home wg-home">
       {!bearbeiten && <PullRefresh />}
       <Kopf name={firstName} />
-      <p className="wg-sum">{projektSatz}</p>
+      <p className="wg-sum">{satz}</p>
       <ScanKarte />
-      <AnsichtSeg v={ansicht} set={(v) => { setBearbeiten(false); setAnsicht(v) }} />
-      <AlltagHinweis />
       <BackOnTrack />
 
       <WidgetGrid ids={widgets} tiles={tiles} save={saveWidgets} edit={bearbeiten} setEdit={startBearbeiten} />
@@ -536,7 +490,7 @@ function useFirstSteps() {
   const steps = [
     { done: projects.length > 0, title: 'Lebensprojekt anlegen', sub: 'Livoja erstellt dir den passenden Plan.', go: () => openProject() },
     { done: tasks.some((t) => t.status === 'erledigt'), title: 'Erste Aufgabe abhaken', sub: 'Tippe auf das Kästchen oder wische nach rechts.', go: () => navigate('/plan') },
-    { done: documents.length > 0, title: 'Einen Brief erklären lassen', sub: 'Foto machen – Livoja erklärt ihn und findet Fristen.', go: () => navigate('/dokumente') },
+    { done: documents.length > 0, title: 'Einen Brief erklären lassen', sub: 'Foto machen – Livoja erklärt ihn und findet Fristen.', go: () => navigate('/scannen') },
     { done: push, title: 'Erinnerungen einschalten', sub: 'Damit du keine Frist verpasst.', go: () => navigate('/einstellungen/erinnerungen') },
   ]
   const n = steps.filter((x) => x.done).length
