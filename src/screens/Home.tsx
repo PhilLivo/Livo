@@ -230,6 +230,8 @@ function SanftHome() {
   const free = AREAS.filter(({ type }) => type !== 'sonstiges' && !projects.some((p) => p.type === type)).slice(0, 3)
   const firstName = profile?.name.split(' ')[0] ?? ''
   const firstOpen = useFirstSteps().open
+  // Große Foto-Karte nur, bis zum ersten Mal fotografiert wurde – danach reicht die Kamera unten
+  const zeigeFotoKarte = !documents.length && (() => { try { return !localStorage.getItem('livo-foto-genutzt') } catch { return true } })()
 
   const today = todayISO()
   const open = tasks.filter((t) => t.status !== 'erledigt').sort(byUrgency)
@@ -411,7 +413,7 @@ function SanftHome() {
       {!bearbeiten && <PullRefresh />}
       <Kopf name={firstName} />
       <p className="wg-sum">{satz}</p>
-      <ScanKarte />
+      {zeigeFotoKarte && <ScanKarte />}
       <BackOnTrack />
 
       <WidgetGrid ids={widgets} tiles={tiles} save={saveWidgets} edit={bearbeiten} setEdit={startBearbeiten} />
@@ -468,12 +470,12 @@ function WidgetTask({ t }: { t: Task }) {
   const { openTask } = useSheets()
   const on = leaving === t.id
   const late = !!t.due && t.due < todayISO()
-  const when = !t.due ? '' : late ? 'überfällig' : daysUntil(t.due) < 7 ? formatDate(t.due, { weekday: 'short' }).replace('.', '') : formatDate(t.due, { day: 'numeric', month: 'short' })
+  const when = t.due ? wann(t.due) : ''
   return (
     <div className={`wg-row${on ? ' leaving' : ''}`}>
       <button className={`g-check${on ? ' on' : ''}`} onClick={() => complete(t)} aria-label="Als erledigt markieren">{on && <Check size={13} strokeWidth={3} />}</button>
       <button className="wg-row-txt" onClick={() => openTask(t)}>{t.title}</button>
-      {when && <small className={late ? 'late' : ''}>{when}</small>}
+      {when && <small className={late ? 'late' : t.due && daysUntil(t.due) <= 1 ? 'bald' : ''}>{when}</small>}
     </div>
   )
 }

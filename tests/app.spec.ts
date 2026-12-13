@@ -462,7 +462,9 @@ test('Kamera unten: Brief und Vertrag werden automatisch erkannt und abgelegt', 
   // 2) Vertrag: Formular zum Prüfen, dann bei den Verträgen
   antwort = { art: 'vertrag', ausweis: null, brief: null, vertrag: {
     art: 'handy', name: 'Handyvertrag', anbieter: 'Telekom', kosten_eur: 39.95, turnus: 'monat', ende: '2027-09-30', frist_monate: 3, nummer: '', hinweis: '' } }
-  await page.locator('.scan-karte input[type=file]').setInputFiles(bild)
+  // Nach dem ersten Foto ist die große Karte weg – die Kamera unten reicht
+  await expect(page.locator('.scan-karte')).toHaveCount(0)
+  await page.locator('.lg-fab input[type=file]').setInputFiles(bild)
   await expect(page.locator('h1', { hasText: 'Vertrag erkannt' })).toBeVisible()
   await expect(page.locator('#al-kosten')).toHaveValue('39,95')
   await page.locator('.al-form button[type=submit]').click()

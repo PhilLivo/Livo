@@ -52,6 +52,7 @@ export function ScanScreen() {
     setBusy(true); setFehler(''); setErgebnis(null)
     try {
       const r = await scanFoto('auto', file, buildContext(profile, projects, tasks))
+      try { localStorage.setItem('livo-foto-genutzt', '1') } catch { /* egal */ } // große Foto-Karte auf der Startseite nicht mehr nötig
       if (r.art === 'brief' && r.brief) {
         const doc = addDocument({ ...r.brief, fileName: r.name, thumb: r.thumb })
         const n = fristenAnlegen(r.brief)
