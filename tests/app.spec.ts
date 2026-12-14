@@ -103,8 +103,12 @@ test('Darstellung: dunkler Modus und Hintergrund lassen sich ändern', async ({ 
   await expect(page.locator('html')).toHaveAttribute('data-accent', 'koralle')
   await expect(page.locator('html')).toHaveAttribute('data-bg', 'himmel')
   await expect(page.locator('html')).toHaveAttribute('data-tageszeit', /morgen|mittag|abend|nacht/)
-  await page.getByRole('radio', { name: /Pur/ }).click()
-  await expect(page.locator('html')).toHaveAttribute('data-bg', 'pur')
+  // Es gibt nur noch den Himmel – keine Auswahl mehr
+  await expect(page.getByRole('radio', { name: /Pur/ })).toHaveCount(0)
+  // Andere Farbe: auch das frühere Orange (z. B. Alltag) färbt sich mit
+  await page.getByRole('radio', { name: /Nachtblau/ }).click()
+  const farben = await page.evaluate(() => { const c = getComputedStyle(document.documentElement); return [c.getPropertyValue('--sf-acc').trim(), c.getPropertyValue('--sf-gold').trim()] })
+  expect(farben[1]).toBe(farben[0])
 })
 
 test('Alle Hauptseiten öffnen ohne Fehler und ohne seitliches Scrollen', async ({ page }) => {
@@ -523,10 +527,10 @@ test('Neuer Start: erster Brief gleich beim Einrichten fotografieren – auch mi
   expect(errors).toEqual([])
 })
 
-test('Alte Standardfarben (Nachtblau, Pur) werden einmalig auf Koralle und Himmel umgestellt', async ({ page }) => {
+test('Alte Standardfarbe Nachtblau wird einmalig auf Koralle umgestellt, Hintergrund ist immer Himmel', async ({ page }) => {
   await onboard(page)
   await page.evaluate(() => {
-    localStorage.setItem('livo-accent', 'nachtblau'); localStorage.setItem('livo-hintergrund', 'pur'); localStorage.removeItem('livo-farben-v2')
+    localStorage.setItem('livo-accent', 'nachtblau'); localStorage.setItem('livo-hintergrund', 'meer'); localStorage.removeItem('livo-farben-v2')
   })
   await page.reload()
   await expect(page.locator('html')).toHaveAttribute('data-accent', 'koralle')

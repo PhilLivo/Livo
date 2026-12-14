@@ -39,23 +39,12 @@ export function initTheme() {
 
 // ---------- Hintergrund ----------
 // Eigener Speicher-Schlüssel, damit alte Einstellungen aus dem früheren Design nicht ungewollt greifen
-export type Background = 'himmel' | 'pur' | 'aurora' | 'duene' | 'abend' | 'meer'
-export const BACKGROUNDS: { id: Background; label: string }[] = [
-  { id: 'himmel', label: 'Himmel' },
-  { id: 'pur', label: 'Pur' },
-  { id: 'aurora', label: 'Aurora' },
-  { id: 'duene', label: 'Düne' },
-  { id: 'abend', label: 'Abend' },
-  { id: 'meer', label: 'Meer' },
-]
-const BG_KEY = 'livo-hintergrund'
-/** Diese Hintergründe gibt es ohne Abo */
-export const FREIE_HINTERGRUENDE: Background[] = ['himmel', 'pur']
-export const isBackground = (v: unknown): v is Background => v === 'himmel' || v === 'pur' || v === 'aurora' || v === 'duene' || v === 'abend' || v === 'meer'
+// Es gibt nur noch den Himmel. Alte Werte (pur, meer, …) werden noch erkannt, damit Einstellungen aus dem Konto nicht stören.
+export type Background = 'himmel'
+export const isBackground = (v: unknown): v is Background => typeof v === 'string'
 
 export function loadBackground(): Background {
-  try { const v = localStorage.getItem(BG_KEY); if (isBackground(v)) return v } catch { /* egal */ }
-  return 'himmel' // Standard: Himmel, der mit der Tageszeit geht
+  return 'himmel'
 }
 
 /** Tageszeit für den Himmel: morgens, mittags, abends, nachts */
@@ -69,13 +58,8 @@ export function tageszeit(h = new Date().getHours()): Tageszeit {
 export function applyTageszeit() {
   document.documentElement.setAttribute('data-tageszeit', tageszeit())
 }
-export function applyBackground(bg: Background) {
-  document.documentElement.setAttribute('data-bg', bg)
-}
-export function saveBackground(bg: Background) {
-  try { localStorage.setItem(BG_KEY, bg) } catch { /* egal */ }
-  applyBackground(bg)
-  markSettingsChanged()
+export function applyBackground(_bg?: unknown) {
+  document.documentElement.setAttribute('data-bg', 'himmel')
 }
 
 // ---------- Akzentfarbe ----------
@@ -122,7 +106,7 @@ function farbenUmstellen() {
     if (localStorage.getItem('livo-farben-v2')) return
     let geaendert = false
     if (localStorage.getItem(ACCENT_KEY) === 'nachtblau') { localStorage.removeItem(ACCENT_KEY); geaendert = true }
-    if (localStorage.getItem(BG_KEY) === 'pur') { localStorage.removeItem(BG_KEY); geaendert = true }
+    if (localStorage.getItem('livo-hintergrund') === 'pur') { localStorage.removeItem('livo-hintergrund'); geaendert = true }
     localStorage.setItem('livo-farben-v2', '1')
     // Nur wenn wirklich etwas umgestellt wurde – ein neues Gerät soll das Konto nicht überschreiben
     if (geaendert) setTimeout(markSettingsChanged, 0)

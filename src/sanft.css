@@ -1864,3 +1864,11 @@ html[data-look="sanft"][data-bg="himmel"] body { background: transparent !import
 /* Auf dem Himmel: Wochentage leicht durchscheinend, Kopfzeile beim Scrollen weich */
 html[data-look="sanft"][data-bg="himmel"] .zs-woche > div:not(.on) { background: color-mix(in srgb, var(--sf-card) 68%, transparent); border-color: transparent !important; }
 html[data-look="sanft"][data-bg="himmel"] .ul-suche { background: color-mix(in srgb, var(--sf-card) 75%, transparent); border-color: transparent !important; }
+
+/* Alles, was vorher orange/gold war, folgt jetzt der gewählten Farbe (Koralle, Lila, Pink, …) */
+html:root[data-look="sanft"] {
+  --sf-warn: var(--mint); --sf-warn-soft: color-mix(in srgb, var(--sf-acc) 13%, var(--sf-card));
+  --sf-gold: var(--sf-acc); --sf-gold-ink: var(--mint); --sf-gold-soft: color-mix(in srgb, var(--sf-acc) 13%, var(--sf-card));
+  --sf-orange: var(--mint);
+  --art-alltag: var(--mint); --art-alltag-soft: color-mix(in srgb, var(--sf-acc) 14%, var(--sf-card));
+}

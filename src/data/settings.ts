@@ -4,7 +4,7 @@
  */
 import { useEffect } from 'react'
 import { supabase } from './cloud'
-import { applyAccent, applyBackground, isBackground, loadAccent, loadBackground, type Accent, type Background } from '../theme'
+import { applyAccent, applyBackground, loadAccent, loadBackground, type Accent, type Background } from '../theme'
 import { SETTINGS_EVENT, SETTINGS_TIME_KEY } from './settingsEvents'
 import type { Answers } from './templates'
 import { AUFGABE_KEY, AUS_KEY, AUSWEIS_KEY, BELEG_KEY, VERTRAG_KEY, loadList, saveList } from './alltag'
@@ -38,7 +38,7 @@ function apply(d: SettingsData, time: string) {
     // Ältere Stände kannten Koralle und Himmel noch nicht: dort waren Nachtblau/Pur nur der Standard, keine Wahl
     const alt = d.farben !== 2
     if (d.accent && !(alt && d.accent === 'nachtblau')) { localStorage.setItem('livo-accent', d.accent); applyAccent(loadAccent()) }
-    if (isBackground(d.hintergrund) && !(alt && d.hintergrund === 'pur')) { localStorage.setItem('livo-hintergrund', d.hintergrund); applyBackground(d.hintergrund) }
+    applyBackground() // Es gibt nur noch den Himmel
     if (isWidgetList(d.widgets)) saveWidgets(d.widgets, false)
     if (Array.isArray(d.ausweise)) saveList(AUSWEIS_KEY, d.ausweise, false)
     if (Array.isArray(d.vertraege)) saveList(VERTRAG_KEY, d.vertraege, false)

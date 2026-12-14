@@ -10,7 +10,7 @@ import { useSheets } from '../components/Sheets'
 import { LIFE_EVENTS, useStore, type Task } from '../data/store'
 import { daysUntil, formatDate } from '../data/templates'
 import { byUrgency } from './Home'
-import { ACCENTS, BACKGROUNDS, FREIE_FARBEN, FREIE_HINTERGRUENDE, loadAccent, saveAccent, type Accent, loadBackground, loadTheme, saveBackground, saveTheme, type Background, type ThemeMode } from '../theme'
+import { ACCENTS, FREIE_FARBEN, loadAccent, saveAccent, type Accent, loadTheme, saveTheme, type ThemeMode } from '../theme'
 import { ProjectFinanceCard } from '../components/ProjectFinanceCard'
 import { useComplete, useScrollProgress } from '../components/motion'
 import { SituationCard } from '../components/Situation'
@@ -368,21 +368,10 @@ function AccentPicker() {
 }
 
 function BackgroundPicker() {
-  const plan = usePlan()
-  const [bg, setBg] = useState<Background>(loadBackground)
   return (
     <>
       <h3 className="bg-title">Hintergrund</h3>
-      <div className="bg-tiles" role="radiogroup" aria-label="Hintergrund">
-        {BACKGROUNDS.map((b) => (
-          <button key={b.id} role="radio" aria-checked={bg === b.id} className={`bg-pick${bg === b.id ? ' on' : ''}`}
-            onClick={() => { if (!FREIE_HINTERGRUENDE.includes(b.id) && !plan.require('design')) return; setBg(b.id); saveBackground(b.id) }}>
-            <span className="bg-tile" data-bg={b.id}><span className="bg-tile-card" /><span className="bg-tile-card short" /></span>
-            <span className="bg-name">{bg === b.id && <Check size={14} strokeWidth={3} />} {b.label}</span>
-          </button>
-        ))}
-      </div>
-      {bg === 'himmel' && <p className="muted small">Der Himmel ändert sich mit der Tageszeit – morgens, mittags, abends und nachts.</p>}
+      <p className="muted small">Oben auf jeder Seite ist ein Himmel, der sich mit der Tageszeit ändert – morgens, mittags, abends und nachts. Er passt sich hell und dunkel an.</p>
     </>
   )
 }
