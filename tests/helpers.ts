@@ -43,7 +43,10 @@ export async function goPlan(page: Page) {
 
 /** Startseite mit den früheren Kacheln (große Aufgabe oben, „Als Nächstes“) – für Tests dieser Kacheln */
 export async function alteStartseite(page: Page) {
-  await page.evaluate(() => localStorage.setItem('livo-widgets', JSON.stringify(['aufgabe', 'naechstes', 'kennzahlen', 'projekte'])))
+  await page.evaluate(() => {
+    localStorage.setItem('livo-widgets', JSON.stringify(['aufgabe', 'naechstes', 'kennzahlen', 'projekte']))
+    localStorage.setItem('livo-widgets-zeitstrahl', '1') // Umstellung auf den Zeitstrahl schon erledigt
+  })
   await page.reload()
 }
 

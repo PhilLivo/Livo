@@ -189,7 +189,8 @@ test('Startseite anpassen: lange drücken, Kacheln entfernen, hinzufügen und ve
   await expect(page.locator('.wg-hello')).toBeVisible()
   // Die Kennzahlen-Leiste hat jeder: sie lässt sich nicht entfernen
   await expect(page.getByRole('button', { name: /Kennzahlen.* entfernen/ })).toHaveCount(0)
-  await page.getByRole('button', { name: 'Bald fällig entfernen' }).click()
+  // Der Zeitstrahl ist das Herz der Startseite: auch er bleibt immer
+  await expect(page.getByRole('button', { name: /Zeitstrahl.* entfernen/ })).toHaveCount(0)
   await page.getByRole('button', { name: 'Ausgaben hinzufügen' }).click()
   // Ausgaben nach vorne ziehen: steht dann weit oben
   await page.locator('.wg-slot[data-id=ausgaben]').scrollIntoViewIfNeeded()
@@ -201,7 +202,7 @@ test('Startseite anpassen: lange drücken, Kacheln entfernen, hinzufügen und ve
   await page.mouse.up()
   await page.getByRole('button', { name: 'Fertig' }).click()
   await expect(page.locator('.wg-grid.editing')).toHaveCount(0)
-  await expect(page.locator('.wg-slot[data-id=fristen]')).toHaveCount(0)
+  await expect(page.locator('.wg-slot[data-id=fristen]')).toHaveCount(1)
   const order = await page.locator('.wg-slot').evaluateAll((els) => els.map((e) => (e as HTMLElement).dataset.id))
   // Ausgaben stand ganz am Ende und liegt jetzt weit vorne
   expect(order.indexOf('ausgaben')).toBeLessThan(order.length - 1)
@@ -366,21 +367,22 @@ test('Suche findet die Seiten Ausweise, Verträge und Steuer-Belege', async ({ p
   await expect(page.locator('h1')).toHaveText('Ausweise')
 })
 
-test('Alte Einzel-Kacheln werden zur Kennzahlen-Leiste zusammengefasst', async ({ page }) => {
+test('Alte Kacheln: Kennzahlen-Leiste und Zeitstrahl kommen bei allen an', async ({ page }) => {
   const errors = watchErrors(page)
   await onboard(page)
   await page.evaluate(() => localStorage.setItem('livo-widgets', JSON.stringify(['aufgabe', 'countdown', 'geld', 'naechstes', 'geschafft'])))
   await page.reload()
   await goHome(page)
   const order = await page.locator('.wg-slot').evaluateAll((els) => els.map((e) => (e as HTMLElement).dataset.id))
-  expect(order).toEqual(['aufgabe', 'kennzahlen', 'naechstes'])
+  // Beim ersten Start nach dem Update: Zeitstrahl oben, doppelte Kacheln fallen weg
+  expect(order).toEqual(['fristen', 'kennzahlen'])
   await expect(page.locator('.wg-kz')).toBeVisible()
-  // Auch wer alle drei früher entfernt hatte, bekommt die Leiste (unter der wichtigsten Aufgabe)
+  // Später selbst gewählte Kacheln bleiben – Zeitstrahl immer oben, Kennzahlen unter der wichtigsten Aufgabe
   await page.evaluate(() => localStorage.setItem('livo-widgets', JSON.stringify(['aufgabe', 'naechstes', 'projekte'])))
   await page.reload()
   await goHome(page)
   const order2 = await page.locator('.wg-slot').evaluateAll((els) => els.map((e) => (e as HTMLElement).dataset.id))
-  expect(order2).toEqual(['aufgabe', 'kennzahlen', 'naechstes', 'projekte'])
+  expect(order2).toEqual(['fristen', 'aufgabe', 'kennzahlen', 'naechstes', 'projekte'])
   expect(errors).toEqual([])
 })
 

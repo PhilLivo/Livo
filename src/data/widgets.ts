@@ -8,7 +8,7 @@ import { markSettingsChanged } from './settingsEvents'
 export type WidgetId = 'fristen' | 'aufgabe' | 'countdown' | 'geld' | 'naechstes' | 'geschafft' | 'frist' | 'projekte' | 'werkzeuge' | 'dokumente' | 'ausgaben' | 'papierkram' | 'alltag' | 'vertraege' | 'steuer' | 'kennzahlen'
 
 export const WIDGETS: { id: WidgetId; label: string; desc: string }[] = [
-  { id: 'fristen', label: 'Bald fällig', desc: 'Alle Fristen: Aufgaben, Verträge, Ausweise, Alltag' },
+  { id: 'fristen', label: 'Zeitstrahl', desc: 'Heute, diese Woche, später – alle Fristen an einem Ort' },
   { id: 'aufgabe', label: 'Wichtigste Aufgabe', desc: 'Große Kachel mit dem, was jetzt dran ist' },
   { id: 'kennzahlen', label: 'Kennzahlen', desc: 'Countdown, Gespart und Geld-Radar in einer Leiste' },
   { id: 'countdown', label: 'Countdown', desc: 'Tage bis zum nächsten großen Tag' },
@@ -16,7 +16,7 @@ export const WIDGETS: { id: WidgetId; label: string; desc: string }[] = [
   { id: 'naechstes', label: 'Als Nächstes', desc: 'Die nächsten 3 Aufgaben zum Abhaken' },
   { id: 'geschafft', label: 'Geschafft', desc: 'Wie viele Aufgaben erledigt sind' },
   { id: 'frist', label: 'Nächste Frist', desc: 'Was Livoja vorausdenkt' },
-  { id: 'projekte', label: 'Projekte & Werkzeuge', desc: 'Deine Lebensprojekte und Scannen, Briefe, Finanzen' },
+  { id: 'projekte', label: 'Lebensprojekte', desc: 'Umzug, Hochzeit, Baby … mit fertigem Plan' },
   { id: 'werkzeuge', label: 'Werkzeuge', desc: 'Steckt jetzt in „Projekte & Werkzeuge“' }, // bleibt für alte gespeicherte Listen gültig
   { id: 'dokumente', label: 'Dokumente', desc: 'Wie viele Dokumente gespeichert sind' },
   { id: 'ausgaben', label: 'Ausgaben', desc: 'Was deine Projekte bisher gekostet haben' },
@@ -41,6 +41,9 @@ const valid = new Set<string>(WIDGETS.map((w) => w.id))
 const IN_KENNZAHLEN: WidgetId[] = ['countdown', 'geld', 'geschafft']
 /** Diese Kachel hat jeder (mit goldenem Ziel-Punkt und Fortschritt) – sie lässt sich verschieben, aber nicht entfernen */
 export const FEST: WidgetId = 'kennzahlen'
+/** Diese Kacheln lassen sich nicht entfernen */
+export const FESTE = new Set<WidgetId>(['kennzahlen', 'fristen'])
+const ZEITSTRAHL_KEY = 'livo-widgets-zeitstrahl'
 export const NICHT_WAEHLBAR = new Set<WidgetId>(['alltag', 'werkzeuge', ...IN_KENNZAHLEN])
 
 export function isWidgetList(v: unknown): v is WidgetId[] {
@@ -64,7 +67,19 @@ export function loadWidgets(): WidgetId[] {
       }
       // Kennzahlen hat jeder: fehlt sie, kommt sie direkt unter die wichtigste Aufgabe (sonst ganz nach oben)
       if (!out.includes(FEST)) out.splice(out[0] === 'aufgabe' ? 1 : 0, 0, FEST)
-      return out
+      // Neues Design (Dez. 2026): Der Zeitstrahl ist das Herz der Startseite. Einmalig nach oben holen und
+      // die Kacheln entfernen, die dasselbe doppelt zeigen würden. Danach bleibt er immer dabei.
+      let neu = out
+      try {
+        if (!localStorage.getItem(ZEITSTRAHL_KEY)) {
+          localStorage.setItem(ZEITSTRAHL_KEY, '1')
+          neu = ['fristen', ...out.filter((x) => x !== 'fristen' && x !== 'aufgabe' && x !== 'naechstes' && x !== 'frist')]
+          localStorage.setItem(WIDGET_KEY, JSON.stringify(neu))
+          setTimeout(markSettingsChanged, 0) // auch im Konto speichern, damit alle Geräte gleich aussehen
+        }
+      } catch { /* egal */ }
+      if (!neu.includes('fristen')) neu = ['fristen', ...neu]
+      return neu
     }
   } catch { /* egal */ }
   return DEFAULT_WIDGETS
