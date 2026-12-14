@@ -7,7 +7,7 @@ test('Neuer Nutzer: Profil und Umzug anlegen, Plan wird erstellt', async ({ page
   await goHome(page)
   await expect(page.locator('.wg-hello')).toContainText('Test')
   await expect(page.locator('.wg-chip', { hasText: 'Mein Umzug' })).toBeVisible()
-  await expect(page.locator('.scan-karte')).toBeVisible()
+  await expect(page.locator('.scan-karte')).toHaveCount(0) // keine große Foto-Karte – die Kamera ist unten
   await expect(page.locator('.wg-fristen .zs-item').first()).toBeVisible()
   await expect(page.locator('.wg-kz')).toContainText('erledigt')
   await expect(page.locator('.sf-steps')).toBeVisible() // Erste Schritte
@@ -489,8 +489,6 @@ test('Kamera unten: Brief und Vertrag werden automatisch erkannt und abgelegt', 
   // 2) Vertrag: Formular zum Prüfen, dann bei den Verträgen
   antwort = { art: 'vertrag', ausweis: null, brief: null, vertrag: {
     art: 'handy', name: 'Handyvertrag', anbieter: 'Telekom', kosten_eur: 39.95, turnus: 'monat', ende: '2027-09-30', frist_monate: 3, nummer: '', hinweis: '' } }
-  // Nach dem ersten Foto ist die große Karte weg – die Kamera unten reicht
-  await expect(page.locator('.scan-karte')).toHaveCount(0)
   await page.locator('.lg-fab input[type=file]').setInputFiles(bild)
   await expect(page.locator('h1', { hasText: 'Vertrag erkannt' })).toBeVisible()
   await expect(page.locator('#al-kosten')).toHaveValue('39,95')

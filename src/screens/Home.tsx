@@ -16,9 +16,8 @@ import { Page } from './Screens'
 import { BackOnTrack } from '../components/BackOnTrack'
 import { PullRefresh } from '../components/PullRefresh'
 import { addDays, daysUntil, dueText, formatDate, todayISO } from '../data/templates'
-import { Camera, Hourglass, Receipt, ScrollText, Mail, IdCard, ListChecks } from 'lucide-react'
+import { Hourglass, Receipt, ScrollText, Mail, IdCard, ListChecks } from 'lucide-react'
 import { BELEG_KEY, demnaechst, eur, loadList, monatlich, useAlltagVersion, VERTRAG_KEY, type Beleg, type Vertrag } from '../data/alltag'
-import { setPendingDocs } from '../data/pendingDocs'
 import { PiggyBank } from 'lucide-react'
 import { useWidgets, type WidgetId } from '../data/widgets'
 import { WidgetGrid } from '../components/WidgetGrid'
@@ -146,23 +145,6 @@ function kurz(iso: string) {
   if (n < 14) return { n: String(n), u: n === 1 ? 'Tag' : 'Tage' }
   if (n < 60) return { n: String(Math.round(n / 7)), u: 'Wochen' }
   return { n: String(Math.round(n / 30.4)), u: 'Monate' }
-}
-
-/** Großer Knopf „Fotografieren“: öffnet direkt Kamera bzw. Fotos, die Seite „Fotografieren“ wertet aus */
-function ScanKarte() {
-  const navigate = useNavigate()
-  return (
-    <label className="scan-karte" aria-label="Fotografieren">
-      <span className="scan-cam"><Camera size={30} /></span>
-      <span className="scan-txt"><b>Fotografieren</b><small>Brief, Vertrag oder Ausweis – Livoja erkennt selbst, was es ist.</small></span>
-      <input type="file" accept="image/*,application/pdf" multiple hidden onChange={(e) => {
-        const alle = [...(e.target.files ?? [])].slice(0, 4)
-        const f = alle[0]
-        e.target.value = ''
-        if (f) { setPendingDocs(alle); navigate('/scannen') }
-      }} />
-    </label>
-  )
 }
 
 /** Wann? „heute“, „morgen“, „Mi“, „18. Dez.“ */
@@ -319,8 +301,6 @@ function SanftHome() {
   const free = AREAS.filter(({ type }) => type !== 'sonstiges' && !projects.some((p) => p.type === type)).slice(0, 3)
   const firstName = profile?.name.split(' ')[0] ?? ''
   const firstOpen = useFirstSteps().open
-  // Große Foto-Karte nur, bis zum ersten Mal fotografiert wurde – danach reicht die Kamera unten
-  const zeigeFotoKarte = !documents.length && (() => { try { return !localStorage.getItem('livo-foto-genutzt') } catch { return true } })()
 
   const today = todayISO()
   const open = tasks.filter((t) => t.status !== 'erledigt').sort(byUrgency)
@@ -502,7 +482,6 @@ function SanftHome() {
       {!bearbeiten && <PullRefresh />}
       <Kopf name={firstName} />
       <p className="wg-sum">{satz}</p>
-      {zeigeFotoKarte && <ScanKarte />}
       <BackOnTrack />
 
       <WidgetGrid ids={widgets} tiles={tiles} save={saveWidgets} edit={bearbeiten} setEdit={startBearbeiten} />
