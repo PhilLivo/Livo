@@ -9,7 +9,7 @@ import { AssigneeChip } from '../components/People'
 import { useCloud } from '../data/cloud'
 import { useSheets } from '../components/Sheets'
 import { Bar, StatusPill } from '../components/ui'
-import { LIFE_EVENTS, useStore, type LifeEventType, type Project, type Task, type TaskKind } from '../data/store'
+import { LIFE_EVENTS, useStore, type LifeEventType, type Project, type SavedDocument, type Task, type TaskKind } from '../data/store'
 import { EventArt } from '../components/ProjectArt'
 import { useComplete } from '../components/motion'
 import { Page } from './Screens'
@@ -19,7 +19,7 @@ import { addDays, daysUntil, dueText, formatDate, todayISO } from '../data/templ
 import { Camera, Hourglass, Receipt, ScrollText } from 'lucide-react'
 import { BELEG_KEY, demnaechst, eur, loadList, monatlich, useAlltagVersion, VERTRAG_KEY, type Beleg, type Vertrag } from '../data/alltag'
 import { setPendingDocs } from '../data/pendingDocs'
-import { IdCard, PiggyBank } from 'lucide-react'
+import { PiggyBank } from 'lucide-react'
 import { useWidgets, type WidgetId } from '../data/widgets'
 import { WidgetGrid } from '../components/WidgetGrid'
 import { showToast } from '../components/Toast'
@@ -155,10 +155,11 @@ function ScanKarte() {
     <label className="scan-karte" aria-label="Fotografieren">
       <span className="scan-cam"><Camera size={30} /></span>
       <span className="scan-txt"><b>Fotografieren</b><small>Brief, Vertrag oder Ausweis – Livoja erkennt selbst, was es ist.</small></span>
-      <input type="file" accept="image/*,application/pdf" hidden onChange={(e) => {
-        const f = e.target.files?.[0]
+      <input type="file" accept="image/*,application/pdf" multiple hidden onChange={(e) => {
+        const alle = [...(e.target.files ?? [])].slice(0, 4)
+        const f = alle[0]
         e.target.value = ''
-        if (f) { setPendingDocs([f]); navigate('/scannen') }
+        if (f) { setPendingDocs(alle); navigate('/scannen') }
       }} />
     </label>
   )
@@ -174,32 +175,100 @@ function wann(iso: string) {
   return formatDate(iso, t > 300 ? { month: 'short', year: 'numeric' } : { day: 'numeric', month: 'short' })
 }
 
-/** Kachel „Bald fällig“: alle Fristen an einem Ort – Aufgaben, Alltag, Verträge, Ausweise */
-function BaldFaellig({ tasks }: { tasks: Task[] }) {
-  const navigate = useNavigate()
-  const offen = tasks.filter((t) => t.status !== 'erledigt' && t.due)
-  type Eintrag = { key: string; date: string; task?: Task; title?: string; to?: string; icon?: ReactNode }
-  const liste: Eintrag[] = [
-    ...offen.map((t) => ({ key: t.id, date: t.due!, task: t })),
-    ...demnaechst().map((d) => ({
-      key: d.key, date: d.date, title: d.title, to: d.to,
-      icon: d.to === '/ausweise' ? <IdCard size={15} /> : d.to === '/vertraege' ? <ScrollText size={15} /> : <Hourglass size={15} />,
-    })),
-  ].sort((a, b) => a.date.localeCompare(b.date))
-  const zeigen = liste.slice(0, 4)
+/** Aus welchem Brief kommt eine Frist? (steht als „Aus: …“ in der Notiz) */
+function briefZu(note: string | undefined, docs: SavedDocument[]) {
+  const titel = note?.match(/Aus(?: dem Brief)?: (.+)$/)?.[1]?.trim()
+  return titel ? docs.find((d) => d.titel === titel) : undefined
+}
+
+/** „aus dem Brief von Familienkasse · 3. Dez.“ */
+const herkunft = (b: SavedDocument) =>
+  `aus dem Brief${b.absender ? ` von ${b.absender}` : ''} · ${formatDate((b.briefdatum || b.createdAt).slice(0, 10), { day: 'numeric', month: 'short' })}`
+
+/** Kleines Papierblatt – oder das echte Vorschaubild des Briefs */
+function Papier({ thumb, art }: { thumb?: string; art?: string }) {
+  if (thumb) return <span className="zs-paper foto"><img src={thumb} alt="" /></span>
   return (
-    <div className="wg wg-wide wg-list wg-fristen">
-      <small className="wg-label">Bald fällig{liste.length > 0 && <Link to="/plan">Alle {liste.length}</Link>}</small>
-      {zeigen.length === 0 && <p className="wg-leer">Keine Fristen in Sicht. Fotografier einen Brief oder Vertrag – Livoja findet die Fristen für dich.</p>}
-      {zeigen.map((e) => e.task
-        ? <WidgetTask key={e.key} t={e.task} />
-        : (
-          <div key={e.key} className="wg-row">
-            <span className="wg-row-ico">{e.icon}</span>
-            <button className="wg-row-txt" onClick={() => navigate(e.to!)}>{e.title}</button>
-            <small className={daysUntil(e.date) < 0 ? 'late' : daysUntil(e.date) <= 7 ? 'bald' : ''}>{wann(e.date)}</small>
+    <span className={`zs-paper${art ? ` ${art}` : ''}`} aria-hidden="true">
+      <i /><i /><i className={art === 'vertrag' ? '' : 'hl'} /><i className={art === 'vertrag' ? 'hl' : ''} />
+    </span>
+  )
+}
+
+/** Wochenleiste: die nächsten 7 Tage, Punkt = da ist etwas dran */
+function Woche({ tage }: { tage: Set<string> }) {
+  const heute = todayISO()
+  return (
+    <div className="zs-woche" aria-label="Die nächsten 7 Tage">
+      {Array.from({ length: 7 }, (_, n) => {
+        const iso = addDays(heute, n)
+        const d = new Date(`${iso}T12:00:00`)
+        return (
+          <div key={iso} className={n === 0 ? 'on' : ''}>
+            <small>{d.toLocaleDateString('de-DE', { weekday: 'short' }).replace('.', '')}</small>
+            <b>{d.getDate()}</b>
+            <i className={tage.has(iso) ? 'dot' : ''} />
           </div>
-        ))}
+        )
+      })}
+    </div>
+  )
+}
+
+/** Startseite als Zeitstrahl: Heute · Diese Woche · Später – jede Frist mit ihrer Herkunft */
+function Zeitstrahl({ tasks }: { tasks: Task[] }) {
+  const { projects, documents } = useStore()
+  const { openTask } = useSheets()
+  const navigate = useNavigate()
+  const heute = todayISO()
+  const wocheBis = addDays(heute, 6)
+  type Eintrag = { key: string; date: string; title: string; sub: string; thumb?: string; art?: string; go: () => void }
+  const liste: Eintrag[] = [
+    ...tasks.filter((t) => t.status !== 'erledigt' && t.due).map((t) => {
+      const brief = briefZu(t.note, documents)
+      const p = projects.find((x) => x.id === t.projectId)
+      return {
+        key: t.id, date: t.due! < heute ? heute : t.due!, title: t.title, thumb: brief?.thumb, art: brief ? 'brief' : undefined,
+        sub: brief ? herkunft(brief) : (t.due! < heute ? 'überfällig' : p?.title ?? 'Aufgabe'),
+        go: () => openTask(t),
+      }
+    }),
+    ...demnaechst().map((d) => {
+      const titel = d.aufgabe?.note?.match(/Aus dem Brief: (.+)$/)?.[1]
+      const brief = titel ? documents.find((x) => x.titel === titel) : undefined
+      return { key: d.key, date: d.date < heute ? heute : d.date, title: d.title, sub: brief ? herkunft(brief) : d.sub ?? '', thumb: brief?.thumb, art: d.art === 'aufgabe' ? undefined : d.art, go: () => navigate(d.to) }
+    }),
+  ].sort((a, b) => a.date.localeCompare(b.date))
+
+  const gruppen = [
+    { name: 'Heute', list: liste.filter((e) => e.date <= heute) },
+    { name: 'Diese Woche', list: liste.filter((e) => e.date > heute && e.date <= wocheBis) },
+    { name: 'Später', list: liste.filter((e) => e.date > wocheBis).slice(0, 3) },
+  ]
+  const spaeter = liste.filter((e) => e.date > wocheBis).length
+
+  return (
+    <div className="wg wg-wide wg-fristen zs">
+      <Woche tage={new Set(liste.map((e) => e.date))} />
+      {liste.length === 0 && <p className="wg-leer">Keine Fristen in Sicht. Fotografier einen Brief oder Vertrag – Livoja findet die Fristen für dich.</p>}
+      {liste.length > 0 && gruppen.map((g) => (
+        <section key={g.name} className="zs-gruppe">
+          <p className="zs-titel">{g.name}{g.name === 'Später' && spaeter > 3 && <Link to="/plan">Alle {spaeter}</Link>}</p>
+          {g.list.length === 0
+            ? <p className="zs-ruhig">{g.name === 'Heute' ? 'Heute ist nichts dran. 🌿' : 'Nichts geplant.'}</p>
+            : (
+              <div className="zs-linie">
+                {g.list.map((e) => (
+                  <button key={e.key} className={`zs-item${g.name === 'Heute' ? ' jetzt' : ''}`} onClick={e.go}>
+                    <Papier thumb={e.thumb} art={e.art} />
+                    <span className="zs-txt"><b>{e.title}</b>{e.sub && <small>{e.sub}</small>}</span>
+                    <span className="zs-wann">{wann(e.date)}</span>
+                  </button>
+                ))}
+              </div>
+            )}
+        </section>
+      ))}
     </div>
   )
 }
@@ -249,7 +318,7 @@ function SanftHome() {
   const faellig = open.filter((t) => t.due && t.due <= today).length + alltagFaellig
   const tage = countdown ? projectDays(countdown) : undefined
   const satz = <>
-    {faellig ? <><b>{faellig} {faellig === 1 ? 'Sache ist' : 'Sachen sind'}</b> heute dran.</> : <>Heute ist <b>nichts fällig</b>.</>}
+    {faellig ? <>Heute {faellig === 1 ? 'ist' : 'sind'} <b>{faellig} {faellig === 1 ? 'Sache' : 'Sachen'}</b> dran.</> : <>Heute ist <b>nichts fällig</b>.</>}
     {countdown && tage !== undefined && tage > 0 && <> Noch <b>{tage} {tage === 1 ? 'Tag' : 'Tage'}</b> bis „{countdown.title}“.</>}
   </>
 
@@ -270,7 +339,7 @@ function SanftHome() {
   const belege = loadList<Beleg>(BELEG_KEY).filter((b) => b.datum.startsWith(jahr))
 
   const tiles: Record<WidgetId, ReactNode> = {
-    fristen: <BaldFaellig tasks={tasks} />,
+    fristen: <Zeitstrahl tasks={tasks} />,
     aufgabe: focus ? <WidgetFocus key={focus.id} t={focus} /> : (
       <div className="wg wg-wide wg-focus">
         <small className="wg-label">Alles erledigt</small>

@@ -354,7 +354,7 @@ ${existing || '(noch nichts)'}`
   }
 
   if (req.action === 'scan') {
-    const files = (req.files ?? []).slice(0, 2)
+    const files = (req.files ?? []).slice(0, req.what === 'auto' ? 4 : 2) // Briefe dürfen bis zu 4 Seiten haben
     if (!files.length) throw new UserError('Bitte mach ein Foto.')
     const ausweis = req.what === 'ausweis'
     const auto = req.what === 'auto'
@@ -364,7 +364,7 @@ ${existing || '(noch nichts)'}`
       return { type: 'image', source: { type: 'base64', media_type: f.mediaType as (typeof SUPPORTED_IMAGES)[number], data: f.data } }
     })
     if (auto) {
-      content.push({ type: 'text', text: 'Was ist das? Bitte erkennen und auslesen.' })
+      content.push({ type: 'text', text: files.length > 1 ? `Das sind ${files.length} Seiten desselben Schriftstücks. Was ist das? Bitte erkennen und auslesen.` : 'Was ist das? Bitte erkennen und auslesen.' })
       return {
         system: system(SCAN_AUTO, contextText(req.context, false)),
         messages: [{ role: 'user', content }] as Anthropic.Beta.BetaMessageParam[],

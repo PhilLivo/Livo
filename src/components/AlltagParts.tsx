@@ -1,9 +1,8 @@
 /** Bausteine für „Mein Alltag“, die auch Startseite und Plan nutzen */
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Check, ChevronRight, Repeat } from 'lucide-react'
-import { alltagKarten, anzahl, aufgabeErledigen, alleText, AUFGABE_KEY, BEREICHE, demnaechst, FRAG_BEREICHE, useList, VORLAGEN, wannText, type AlltagAufgabe, type Bereich, type Karte } from '../data/alltag'
-import { setAnsicht, type Ansicht } from '../data/ansicht'
+import { Check, Repeat } from 'lucide-react'
+import { alltagKarten, anzahl, aufgabeErledigen, alleText, AUFGABE_KEY, BEREICHE, FRAG_BEREICHE, useList, VORLAGEN, wannText, type AlltagAufgabe, type Bereich, type Karte } from '../data/alltag'
 import { daysUntil, formatDate, todayISO } from '../data/templates'
 import { showToast } from './Toast'
 import { KARTEN_ICON } from './AlltagIcons'
@@ -64,21 +63,7 @@ export function AlltagFocus({ a }: { a: AlltagAufgabe }) {
   )
 }
 
-/** Ist im Alltag bald etwas dran? (Punkt am Umschalter auf der Startseite) */
-export function alltagBaldDran() {
-  return demnaechst().some((t) => t.bald && daysUntil(t.date) <= 14)
-}
 
-/** Umschalter oben auf „Heute“ und im „Plan“: Lebensprojekte oder Alltag – immer nur eins zu sehen */
-export function AnsichtSeg({ v, set }: { v: Ansicht; set: (n: Ansicht) => void }) {
-  const dot = v !== 'alltag' && alltagBaldDran()
-  return (
-    <div className="seg home-seg" role="tablist" aria-label="Ansicht">
-      <button role="tab" aria-selected={v === 'projekte'} className={v === 'projekte' ? 'on' : ''} onClick={() => set('projekte')}>Lebensprojekte</button>
-      <button role="tab" aria-selected={v === 'alltag'} className={v === 'alltag' ? 'on' : ''} onClick={() => set('alltag')}>Alltag{dot && <i className="home-seg-dot" aria-label="bald etwas dran" />}</button>
-    </div>
-  )
-}
 
 /** Welche Bereiche passen? (beim ersten Mal und über „Anpassen“) */
 export function PasstZuDir({ aus, onDone }: { aus: Bereich[]; onDone: (aus: Bereich[]) => void }) {
@@ -134,22 +119,6 @@ export function AlltagPlanListe({ erledigt }: { erledigt?: boolean }) {
   )
 }
 
-/** In der Projekt-Ansicht: kleiner Hinweis, wenn im Alltag heute etwas fällig oder überfällig ist */
-export function AlltagHinweis() {
-  const heute = todayISO()
-  const faellig = demnaechst().filter((t) => t.date <= heute)
-  if (!faellig.length) return null
-  const t = faellig[0]
-  const spaet = faellig.some((x) => x.date < heute || (x.aufgabe ? x.aufgabe.due < heute : false))
-  return (
-    <button className={`al-hinweis${spaet ? ' late' : ''}`} onClick={() => { setAnsicht('alltag'); window.scrollTo({ top: 0 }) }}>
-      <i />
-      <span><b>Im Alltag:</b> {t.title}{faellig.length > 1 ? ` +${faellig.length - 1}` : ''}</span>
-      <small>{spaet ? 'überfällig' : 'heute'}</small>
-      <ChevronRight size={16} />
-    </button>
-  )
-}
 
 /** Kacheln aller Bereiche (Ausweise, Verträge, Auto, Gesundheit …) – auf „Mein Alltag“ */
 export function BereicheGrid() {

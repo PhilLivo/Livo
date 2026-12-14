@@ -1645,3 +1645,101 @@ a[href^="mailto:"] { overflow-wrap: anywhere; }
 [data-look="sanft"] .wg-leer { font-size: 14px; color: var(--sf-mut); line-height: 1.45; margin: 6px 0 2px; }
 [data-look="sanft"] .wg-kz small svg { vertical-align: -2px; }
 [data-look="sanft"] .wg-home .scan-karte { margin: 12px 0 16px; }
+
+/* ===== Startseite: Zeitstrahl (Heute · Diese Woche · Später) ===== */
+[data-look="sanft"] .wg-home .wg.zs { background: none; box-shadow: none; border: 0; padding: 0; border-radius: 0; min-height: 0; overflow: visible; }
+.zs-woche { display: flex; gap: 6px; margin: 2px 0 6px; }
+.zs-woche > div { flex: 1; min-width: 0; background: var(--sf-card); box-shadow: var(--sf-shadow); border-radius: 14px; text-align: center; padding: 7px 0 8px; }
+.zs-woche small { display: block; font-size: 11.5px; color: var(--sf-mut); }
+.zs-woche b { display: block; font-size: 17px; font-weight: 700; margin: 1px 0 4px; color: var(--sf-ink); }
+.zs-woche i { display: block; width: 6px; height: 6px; border-radius: 50%; margin: 0 auto; }
+.zs-woche i.dot { background: var(--sf-warn, #b5651d); }
+.zs-woche > div.on { background: var(--sf-ink); }
+.zs-woche > div.on small { color: var(--sf-bg); opacity: .75; }
+.zs-woche > div.on b { color: var(--sf-bg); }
+.zs-woche > div.on i.dot { background: var(--sf-gold, #f2a93b); }
+.zs-titel { display: flex; justify-content: space-between; align-items: baseline; margin: 18px 4px 8px; font-size: 12.5px; font-weight: 700; letter-spacing: .6px; text-transform: uppercase; color: var(--sf-mut); }
+.zs-titel a { text-transform: none; letter-spacing: 0; font-weight: 500; font-size: 14px; color: var(--sf-mut); }
+.zs-ruhig { margin: 0 4px; font-size: 14.5px; color: var(--sf-mut); }
+.zs-linie { position: relative; padding-left: 22px; display: flex; flex-direction: column; gap: 8px; }
+.zs-linie::before { content: ''; position: absolute; left: 6px; top: 14px; bottom: 14px; width: 2px; border-radius: 2px; background: var(--sf-line); }
+.zs-item { position: relative; display: flex; align-items: center; gap: 12px; width: 100%; padding: 11px 14px; border: 0; border-radius: 18px; background: var(--sf-card); box-shadow: var(--sf-shadow); color: var(--sf-ink); text-align: left; font: inherit; cursor: pointer; }
+.zs-item::before { content: ''; position: absolute; left: -21px; top: 50%; margin-top: -6px; width: 12px; height: 12px; border-radius: 50%; box-sizing: border-box; background: var(--sf-bg); border: 2px solid var(--sf-mut); opacity: .7; }
+.zs-item.jetzt::before { background: var(--sf-warn, #b5651d); border-color: var(--sf-warn, #b5651d); opacity: 1; }
+.zs-txt { flex: 1; min-width: 0; }
+.zs-txt b { display: block; font-size: 15px; font-weight: 600; line-height: 1.3; }
+.zs-txt small { display: block; margin-top: 2px; font-size: 12.5px; color: var(--sf-mut); line-height: 1.3; }
+.zs-wann { flex: none; font-size: 12.5px; font-weight: 600; color: var(--sf-mut); }
+.zs-item.jetzt .zs-wann { color: var(--sf-warn, #b5651d); }
+.zs-paper { flex: none; width: 34px; height: 44px; box-sizing: border-box; padding: 6px 5px; border-radius: 5px; background: #fff; border: 1px solid rgba(0,0,0,.09); box-shadow: 0 2px 4px rgba(0,0,0,.06); display: flex; flex-direction: column; gap: 3px; overflow: hidden; }
+.zs-paper i { display: block; height: 3px; border-radius: 2px; background: #e4e1da; }
+.zs-paper i:first-child { width: 60%; background: #c9c5bc; }
+.zs-paper i.hl { background: #f2c98a; }
+.zs-paper.ausweis { width: 44px; height: 32px; border-radius: 6px; }
+.zs-paper.foto { padding: 0; }
+.zs-paper.foto img { width: 100%; height: 100%; object-fit: cover; object-position: top; }
+
+/* ===== Unterlagen: Ordner mit Papierstapeln ===== */
+.ul-suche { display: flex; align-items: center; gap: 10px; padding: 13px 14px; margin: 4px 0 12px; border-radius: 16px; background: var(--sf-card); box-shadow: var(--sf-shadow); color: var(--sf-mut); font-size: 15px; text-decoration: none; }
+.ul-fristen { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 18px; background: var(--sf-card); box-shadow: var(--sf-shadow); color: var(--sf-ink); text-decoration: none; }
+.ul-fristen-txt { flex: 1; min-width: 0; }
+.ul-fristen-txt b { display: block; font-size: 15.5px; font-weight: 650; }
+.ul-fristen-txt small { display: block; font-size: 13px; color: var(--sf-mut); margin-top: 1px; }
+.ul-ordner-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
+.ul-ordner { position: relative; display: flex; flex-direction: column; min-height: 156px; padding: 14px; border-radius: 22px; background: var(--sf-card); box-shadow: var(--sf-shadow); color: var(--sf-ink); text-decoration: none; }
+.ul-ordner b { margin-top: auto; font-size: 16.5px; font-weight: 700; }
+.ul-ordner small { font-size: 12.5px; color: var(--sf-mut); margin-top: 1px; }
+.ul-ordner .ul-pill { position: absolute; top: 12px; right: 12px; margin: 0; max-width: calc(100% - 90px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ul-pill.ok { background: #e6f2ea; color: #2f7d4f; }
+.ul-stapel { position: relative; display: block; width: 84px; height: 64px; margin-bottom: 10px; }
+.ul-blatt { position: absolute; top: 0; width: 46px; height: 58px; box-sizing: border-box; padding: 7px 6px; border-radius: 6px; background: #fff; border: 1px solid rgba(0,0,0,.1); box-shadow: 0 2px 5px rgba(0,0,0,.07); display: flex; flex-direction: column; gap: 4px; overflow: hidden; }
+.ul-blatt:nth-child(1) { left: 0; transform: rotate(-7deg); }
+.ul-blatt:nth-child(2) { left: 16px; transform: rotate(3deg); }
+.ul-blatt:nth-child(3) { left: 32px; transform: rotate(-2deg); }
+.ul-blatt i { display: block; height: 3px; border-radius: 2px; background: #e4e1da; }
+.ul-blatt i:first-child { width: 60%; background: #c9c5bc; }
+.ul-blatt i.hl { background: #f2c98a; }
+.ul-blatt img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top; }
+.ul-stapel.karte .ul-blatt { width: 52px; height: 36px; top: 14px; border-radius: 7px; }
+.ul-mehr { display: flex; flex-wrap: wrap; gap: 8px; }
+.ul-chip { padding: 9px 14px; border-radius: 99px; background: var(--sf-card); box-shadow: var(--sf-shadow); color: var(--sf-ink); font-size: 14px; font-weight: 550; text-decoration: none; }
+
+/* ===== Foto-Ergebnis: Was? Was tun? Bis wann? ===== */
+.sc-foto { height: 150px; border-radius: 20px; overflow: hidden; background: var(--sf-card); box-shadow: var(--sf-shadow); margin: 4px 0 12px; }
+.sc-foto img { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; }
+.sc-qa { display: flex; flex-direction: column; gap: 8px; }
+.sc-q { display: flex; gap: 12px; padding: 14px 16px; border-radius: 18px; background: var(--sf-card); box-shadow: var(--sf-shadow); }
+.sc-q small { display: block; font-size: 12px; font-weight: 700; letter-spacing: .4px; text-transform: uppercase; color: var(--sf-mut); }
+.sc-q p { margin: 2px 0 0; font-size: 15px; line-height: 1.45; color: var(--sf-ink); }
+.sc-n { flex: none; width: 28px; height: 28px; border-radius: 9px; background: var(--sf-fill); display: grid; place-items: center; font-weight: 750; font-size: 13px; color: var(--sf-ink); }
+.sc-q.warn { background: var(--sf-warn-soft); box-shadow: none; }
+.sc-q.warn small { color: var(--sf-warn); }
+.sc-q.warn .sc-n { background: var(--sf-card); color: var(--sf-warn); }
+.sc-btns { display: flex; gap: 10px; margin-top: 14px; }
+.sc-btns .btn { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+.sc-mehr { display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; margin-top: 10px; padding: 12px; border: 0; background: none; color: var(--sf-mut); font: inherit; font-size: 14.5px; font-weight: 550; cursor: pointer; }
+.sc-mehr:disabled { opacity: .4; }
+.ul-sicher { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 22px 0 4px; font-size: 13px; color: var(--sf-mut); text-decoration: none; }
+.ul-sicher.warn { color: var(--sf-warn); font-weight: 600; }
+
+/* iPhone: Livoja auf den Home-Bildschirm */
+.rem-ios { margin: 12px 0 4px; padding: 14px; border-radius: 16px; background: var(--sf-fill); }
+.rem-ios-lead { margin: 0 0 10px; font-size: 14.5px; line-height: 1.45; }
+.rem-ios ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; counter-reset: s; }
+.rem-ios li { display: flex; align-items: center; gap: 12px; font-size: 15px; line-height: 1.3; }
+.rem-ios li small { display: block; font-size: 12.5px; color: var(--sf-mut); margin-top: 1px; }
+.rem-ios-ico { position: relative; flex: none; width: 40px; height: 40px; border-radius: 12px; background: var(--sf-card); display: grid; place-items: center; color: #2d6cdf; counter-increment: s; }
+.rem-ios-ico::after { content: counter(s); position: absolute; top: -5px; left: -5px; width: 18px; height: 18px; border-radius: 50%; background: var(--sf-ink); color: var(--sf-bg); font-size: 11px; font-weight: 700; display: grid; place-items: center; }
+.ul-stapel.karte .ul-blatt { padding: 6px; gap: 3px; }
+.ul-stapel.karte .ul-blatt:nth-child(1) { left: 0; top: 22px; }
+.ul-stapel.karte .ul-blatt:nth-child(2) { left: 14px; top: 16px; }
+.ul-stapel.karte .ul-blatt:nth-child(3) { left: 28px; top: 10px; }
+/* Onboarding: Foto-Karte „Ersten Brief fotografieren“ – nicht wie ein Formular-Label aussehen lassen */
+[data-look="sanft"] .onboarding .ob-body label.ob-brief-cam { color: var(--sf-bg); font-size: inherit; padding: 26px 20px; margin: 6px 0 14px; }
+.ob-brief-cam .scan-txt b { color: var(--sf-bg); }
+.ob-brief-cam .scan-txt small { color: var(--sf-bg); opacity: .72; }
+.ob-brief-cam .scan-cam { color: var(--sf-bg); }
+/* Zeitstrahl selbst ohne Rahmen; die neuen Karten wie der Rest der App: feiner Rand statt Schatten */
+[data-look="sanft"] .wg-home .wg.zs { border: 0 !important; }
+[data-look="sanft"] :is(.zs-item, .zs-woche > div, .ul-suche, .ul-fristen, .ul-ordner, .ul-chip, .sc-q:not(.warn), .sc-foto) { box-shadow: none; border: 1px solid var(--sf-line); }
+[data-look="sanft"] .zs-woche > div.on { border-color: var(--sf-ink); }

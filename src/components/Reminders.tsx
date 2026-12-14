@@ -1,6 +1,6 @@
 import { useAlltagVersion } from '../data/alltag'
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
-import { Bell, BellOff, Check, Loader2, Share, X } from 'lucide-react'
+import { Bell, BellOff, Check, Loader2, Share, SquarePlus, Smartphone, X } from 'lucide-react'
 import { useStore } from '../data/store'
 import { useCloud } from '../data/cloud'
 import { usePlan } from '../data/plan'
@@ -80,7 +80,7 @@ export function ReminderSettings() {
       </div>
 
       {support === 'install' && (
-        <p className="rem-note"><Share size={16} /> Erinnerungen gehen auf dem iPhone nur, wenn Livoja auf dem Home-Bildschirm liegt. Öffne Livoja in Safari → Teilen → „Zum Home-Bildschirm“ und starte die App dann über das Symbol.</p>
+        <IphoneAnleitung />
       )}
       {support === 'unsupported' && <p className="rem-note">Dieses Gerät oder dieser Browser unterstützt keine Mitteilungen. Auf dem iPhone ist mindestens iOS 16.4 nötig.</p>}
       {support === 'denied' && <p className="rem-note">Mitteilungen sind blockiert. Erlaube sie in den iPhone-Einstellungen unter „Mitteilungen → Livoja“.</p>}
@@ -119,6 +119,20 @@ export function ReminderSettings() {
 }
 
 /** Hinweis auf der Startseite, solange Erinnerungen aus sind (einmal wegklickbar). */
+/** Schritt für Schritt: Livoja auf den Home-Bildschirm legen – nur dann erlaubt das iPhone Mitteilungen */
+export function IphoneAnleitung() {
+  return (
+    <div className="rem-ios">
+      <p className="rem-ios-lead">Auf dem iPhone kommen Erinnerungen nur, wenn Livoja auf deinem <b>Home-Bildschirm</b> liegt. So geht’s – dauert 20 Sekunden:</p>
+      <ol>
+        <li><span className="rem-ios-ico"><Share size={20} /></span><span>Unten in Safari auf <b>Teilen</b> tippen<small>das Viereck mit dem Pfeil nach oben</small></span></li>
+        <li><span className="rem-ios-ico"><SquarePlus size={20} /></span><span><b>„Zum Home-Bildschirm“</b> wählen<small>evtl. etwas nach unten scrollen – dann „Hinzufügen“</small></span></li>
+        <li><span className="rem-ios-ico"><Smartphone size={20} /></span><span>Livoja über das <b>neue Symbol</b> öffnen<small>und hier die Erinnerungen einschalten</small></span></li>
+      </ol>
+    </div>
+  )
+}
+
 export function ReminderPrompt({ onOpen }: { onOpen: () => void }) {
   const { settings } = usePush()
   const { tasks } = useStore()
@@ -130,7 +144,7 @@ export function ReminderPrompt({ onOpen }: { onOpen: () => void }) {
     <div className="card rem-prompt">
       <button className="rem-prompt-main" onClick={onOpen}>
         <span className="task-icon tone-orange"><Bell size={22} /></span>
-        <div className="task-body"><h4>Keine Frist mehr verpassen</h4><p>Erinnerungen einschalten</p></div>
+        <div className="task-body"><h4>Keine Frist mehr verpassen</h4><p>{support === 'install' ? 'iPhone: so bekommst du Erinnerungen' : 'Erinnerungen einschalten'}</p></div>
       </button>
       <button className="icon-btn" onClick={hide} aria-label="Ausblenden"><X size={18} /></button>
     </div>

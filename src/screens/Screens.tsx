@@ -1,5 +1,4 @@
-import { AlltagHinweis, AlltagPlanListe, AnsichtSeg, AufgabeZeile, useAlltagBald, useErledigen } from '../components/AlltagParts'
-import { useAnsicht, useWischen } from '../data/ansicht'
+import { AlltagPlanListe, AufgabeZeile, useAlltagBald, useErledigen } from '../components/AlltagParts'
 import { BEREICHE, type AlltagAufgabe } from '../data/alltag'
 import { PapierkramCard, VorausTimeline } from '../components/Proaktiv'
 import { useEffect, useState, type ReactNode } from 'react'
@@ -91,45 +90,44 @@ export function ProjectScreen() {
 }
 
 export function PlanScreen() {
-  const { tasks, projects } = useStore()
+  const { tasks } = useStore()
   const navigate = useNavigate()
   const { openTask } = useSheets()
   const [params, setParams] = useSearchParams()
   const tab = (params.get('ansicht') as 'offen' | 'kalender' | 'erledigt' | null) ?? 'offen'
   const setTab = (t: 'offen' | 'kalender' | 'erledigt') => setParams(t === 'offen' ? {} : { ansicht: t }, { replace: true })
   const done = tasks.filter((t) => t.status === 'erledigt')
-  const [gewaehlt, setAnsicht] = useAnsicht()
-  const ansicht = projects.length ? gewaehlt : 'alltag'
-  const wischen = useWischen()
+  // Ein Blick für alles: Aufgaben aus Projekten und Briefen, darunter der Alltag – kein Umschalter mehr
   const alltag = useAlltagBald('9999-12-31')
   const alltagFertig = alltag.list.filter((a) => a.done).length
-  const istAlltag = ansicht === 'alltag'
-  const openCount = istAlltag ? alltag.bald.length : tasks.length - done.length
-  const doneCount = istAlltag ? alltagFertig : done.length
+  const openCount = alltag.bald.length + tasks.length - done.length
+  const doneCount = alltagFertig + done.length
 
   return (
-    <Page tab title="Plan" action={<span className="head-actions">
+    <Page tab title="Fristen" action={<span className="head-actions">
       <button className="icon-btn head-action" onClick={() => navigate('/suche')} aria-label="Suchen"><Search size={20} /></button>
       <button className="icon-btn head-action" onClick={() => openTask()} aria-label="Aufgabe hinzufügen"><Plus size={21} /></button>
     </span>}>
       <PullRefresh />
       <Tip id="plan">Mit der <strong>Lupe</strong> oben rechts findest du alles. Ziehst du ganz oben <strong>nach unten</strong>, lädt Livoja die neuesten Daten.</Tip>
-      <div {...wischen}>
-      {projects.length > 0 && <AnsichtSeg v={ansicht} set={setAnsicht} />}
-      {!istAlltag && <AlltagHinweis />}
+      <div>
       <div className="plan-tabs" role="tablist" aria-label="Was zeigen?">
         <button role="tab" aria-selected={tab === 'offen'} className={tab === 'offen' ? 'on' : ''} onClick={() => setTab('offen')}>Offen ({openCount})</button>
         <button role="tab" aria-selected={tab === 'kalender'} className={tab === 'kalender' ? 'on' : ''} onClick={() => setTab('kalender')}>Kalender</button>
         <button role="tab" aria-selected={tab === 'erledigt'} className={tab === 'erledigt' ? 'on' : ''} onClick={() => setTab('erledigt')}>Erledigt ({doneCount})</button>
       </div>
-      {tab === 'kalender' ? <CalendarList nur={ansicht} /> : istAlltag ? <AlltagPlanListe erledigt={tab === 'erledigt'} /> : tab === 'offen' ? (
+      {tab === 'kalender' ? <CalendarList nur="alle" /> : tab === 'offen' ? (
         <>
-          {openCount === 0 && <EmptyHint title={tasks.length ? 'Alles erledigt – stark!' : 'Noch keine Aufgaben'} text={tasks.length ? 'Gönn dir eine Pause. Neue Aufgaben kannst du jederzeit anlegen.' : 'Leg ein Lebensprojekt an oder erstelle deine erste Aufgabe.'} onAdd={() => openTask()} />}
+          {openCount === 0 && <EmptyHint title={tasks.length ? 'Alles erledigt – stark!' : 'Noch keine Fristen'} text={tasks.length ? 'Gönn dir eine Pause. Neue Aufgaben kannst du jederzeit anlegen.' : 'Fotografier einen Brief – Livoja findet die Fristen. Oder leg selbst eine Aufgabe an.'} onAdd={() => openTask()} />}
           <BackOnTrack />
-          <WeekStrip tasks={tasks} /><SanftTaskGroups tasks={tasks} showProject byDay />
+          {tasks.length - done.length > 0 && <><WeekStrip tasks={tasks} /><SanftTaskGroups tasks={tasks} showProject byDay /></>}
+          {alltag.bald.length > 0 && <><h2 className="section-title small plan-alltag-titel">Mein Alltag</h2><AlltagPlanListe /></>}
         </>
       ) : (
-        done.length ? <div className="task-list">{done.map((t) => <TaskRow key={t.id} t={t} showProject />)}</div>
+        doneCount ? <>
+          {done.length > 0 && <div className="task-list">{done.map((t) => <TaskRow key={t.id} t={t} showProject />)}</div>}
+          {alltagFertig > 0 && <><h2 className="section-title small plan-alltag-titel">Mein Alltag</h2><AlltagPlanListe erledigt /></>}
+        </>
           : <EmptyState art="aufgaben" title="Noch nichts erledigt" text="Hake Aufgaben ab, dann sammeln sie sich hier – gut, um zu sehen, was du schon geschafft hast." />
       )}
       </div>
@@ -141,7 +139,7 @@ const WEEKDAYS = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So']
 const isoOf = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 
 /** Monatskalender mit Punkten an Tagen mit Fristen; darunter die Aufgaben des gewählten Tages */
-function CalendarList({ nur }: { nur: 'projekte' | 'alltag' }) {
+function CalendarList({ nur }: { nur: 'projekte' | 'alltag' | 'alle' }) {
   const store = useStore()
   const tasks = nur === 'alltag' ? [] : store.tasks
   const projects = nur === 'alltag' ? [] : store.projects
@@ -168,7 +166,7 @@ function CalendarList({ nur }: { nur: 'projekte' | 'alltag' }) {
   const list = byDay.get(selected) ?? []
   const ms = milestones.get(selected)
   const alltagAm = new Map<string, AlltagAufgabe[]>()
-  if (nur === 'alltag') alltag.list.filter((a) => !a.done && a.due).forEach((a) => alltagAm.set(a.due, [...(alltagAm.get(a.due) ?? []), a]))
+  if (nur !== 'projekte') alltag.list.filter((a) => !a.done && a.due).forEach((a) => alltagAm.set(a.due, [...(alltagAm.get(a.due) ?? []), a]))
   const alltagHeute = alltagAm.get(selected) ?? []
   const overdue = open.filter((t) => t.due! < today)
 

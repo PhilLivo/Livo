@@ -145,11 +145,12 @@ function TabBar() {
   const fab = (
     <label className={`lg-fab${current < 0 ? ' active' : ''}`} aria-label="Fotografieren">
       <Camera size={27} strokeWidth={2.2} />
-      <input type="file" accept="image/*,application/pdf" hidden onChange={(e) => {
-        const f = e.target.files?.[0]
+      <input type="file" accept="image/*,application/pdf" multiple hidden onChange={(e) => {
+        const alle = [...(e.target.files ?? [])].slice(0, 4)
+        const f = alle[0]
         e.target.value = ''
         if (!f) return
-        setPendingDocs([f])
+        setPendingDocs(alle)
         if (pathname === '/scannen') window.dispatchEvent(new Event('livo-scan-neu'))
         else navigate('/scannen')
       }} />

@@ -13,6 +13,8 @@ export async function onboard(page: Page, name = 'Test Person') {
   await page.getByText('Profil erstellen').click()
   await page.fill('#profile-name', name)
   await page.getByText('Weiter').click()
+  // Schritt „Erster Brief“ überspringen
+  await page.getByText('Gerade keinen Brief zur Hand – weiter').click()
   const in50 = new Date(Date.now() + 50 * 864e5).toISOString().slice(0, 10)
   await page.fill('#ob-date', in50)
   await page.click('button[type=submit]')
@@ -36,7 +38,7 @@ export async function goHome(page: Page) {
 export async function goPlan(page: Page) {
   await page.locator('.lg-tab', { hasText: 'Unterlagen' }).click()
   await page.getByText('Fristen & Aufgaben').click()
-  await expect(page.locator('h1', { hasText: 'Plan' })).toBeVisible()
+  await expect(page.locator('h1', { hasText: 'Fristen' })).toBeVisible()
 }
 
 /** Startseite mit den früheren Kacheln (große Aufgabe oben, „Als Nächstes“) – für Tests dieser Kacheln */

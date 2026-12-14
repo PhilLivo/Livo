@@ -149,10 +149,12 @@ export interface AutoScan { art: 'ausweis' | 'vertrag' | 'brief'; ausweis: Auswe
 /** Schickt ein Foto an die KI und liefert die erkannten Felder. Das Foto selbst wird nicht gespeichert. */
 export async function scanFoto(what: 'ausweis', file: File): Promise<AusweisScan>
 export async function scanFoto(what: 'vertrag', file: File): Promise<VertragScan>
-export async function scanFoto(what: 'auto', file: File, context?: ReturnType<typeof buildContext>): Promise<AutoScan & { thumb?: string; name: string }>
-export async function scanFoto(what: 'ausweis' | 'vertrag' | 'auto', file: File, context?: ReturnType<typeof buildContext>): Promise<AusweisScan | VertragScan | (AutoScan & { thumb?: string; name: string })> {
-  const f = await prepareFile(file)
-  const text = await askAi({ action: 'scan', what, context: context ?? { today: todayISO() }, files: [{ mediaType: f.mediaType, data: f.data }] })
+export async function scanFoto(what: 'auto', file: File | File[], context?: ReturnType<typeof buildContext>): Promise<AutoScan & { thumb?: string; name: string }>
+export async function scanFoto(what: 'ausweis' | 'vertrag' | 'auto', file: File | File[], context?: ReturnType<typeof buildContext>): Promise<AusweisScan | VertragScan | (AutoScan & { thumb?: string; name: string })> {
+  // Mehrere Seiten (z. B. ein Brief mit 3 Blättern) gehen zusammen an die KI – das Vorschaubild kommt von Seite 1
+  const seiten = await Promise.all((Array.isArray(file) ? file : [file]).slice(0, 4).map(prepareFile))
+  const f = seiten[0]
+  const text = await askAi({ action: 'scan', what, context: context ?? { today: todayISO() }, files: seiten.map((x) => ({ mediaType: x.mediaType, data: x.data })) })
   if (what === 'auto') {
     try { return { ...(JSON.parse(text) as AutoScan), thumb: f.thumb, name: f.name } } catch { throw new AiError('Das Foto konnte nicht ausgelesen werden. Bitte versuch es noch einmal.') }
   }

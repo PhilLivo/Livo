@@ -8,6 +8,7 @@ import { LIFE_EVENTS, useStore, type LifeEventType, type Profile } from '../data
 import { QUESTIONS, templateFor, type Answers } from '../data/templates'
 import { saveAnswers, SituationQuestions } from '../components/Situation'
 import { FotoScan } from '../components/FotoScan'
+import { setPendingDocs } from '../data/pendingDocs'
 import { AUSWEIS_ARTEN, AUSWEIS_KEY, loadList, saveList, type Ausweis, type AusweisArt } from '../data/alltag'
 
 /** Schritt beim Einrichten: Wann laufen die wichtigsten Ausweise ab? */
@@ -98,7 +99,7 @@ export default function Onboarding({ skipWelcome = false }: { skipWelcome?: bool
   const anzahlAusweise = Object.values(ausweise).filter(Boolean).length
   const count = templateFor(type, answers).length
 
-  const finish = (withProject: boolean) => {
+  const finish = (withProject: boolean, ziel = '/') => {
     const neu: Ausweis[] = (Object.entries(ausweise) as [AusweisArt, string][]).filter(([, d]) => d)
       .map(([art, ablauf]) => ({ id: Math.random().toString(36).slice(2, 10) + Date.now().toString(36) + art.slice(0, 2), art, ablauf }))
     if (neu.length) saveList(AUSWEIS_KEY, [...loadList<Ausweis>(AUSWEIS_KEY), ...neu])
@@ -107,7 +108,7 @@ export default function Onboarding({ skipWelcome = false }: { skipWelcome?: bool
       const p = addProject({ type, title: LIFE_EVENTS[type].defaultTitle, date: date || undefined }, true, answers)
       saveAnswers(p.id, answers)
       navigate('/', { state: { neu: p.id } })
-    } else navigate('/')
+    } else navigate(ziel)
   }
 
   return (
@@ -115,29 +116,29 @@ export default function Onboarding({ skipWelcome = false }: { skipWelcome?: bool
       <div className="ob-head">
         {step === 0 || (step === 1 && skipWelcome)
           ? <LogoMark size={38} nurWeg />
-          : <button type="button" className="ob-backbtn" onClick={() => setStep(step === 4 && !(withProject && QUESTIONS[type].length) ? 2 : step - 1)} aria-label="Zurück"><ArrowLeft size={20} /></button>}
-        <div className="ob-steps" aria-label={`Schritt ${step + 1} von 5`}>{[0, 1, 2, 3, 4].map((i) => <span key={i} className={i <= step ? 'on' : ''} />)}</div>
+          : <button type="button" className="ob-backbtn" onClick={() => setStep(step === 5 && !(withProject && QUESTIONS[type].length) ? 3 : step - 1)} aria-label="Zurück"><ArrowLeft size={20} /></button>}
+        <div className="ob-steps" aria-label={`Schritt ${step + 1} von 6`}>{[0, 1, 2, 3, 4, 5].map((i) => <span key={i} className={i <= step ? 'on' : ''} />)}</div>
       </div>
 
       {step === 0 && (
         <section className="ob-body ob-welcome">
           <div className="ob-preview" aria-hidden="true">
             <div className="obp-focus">
-              <small>Heute fällig</small>
-              <b>Alte Wohnung kündigen</b>
-              <span className="obp-btn">Brief schreiben</span>
+              <small>Erkannt: Brief · Familienkasse</small>
+              <b>Widerspruch bis 3. Januar</b>
+              <span className="obp-btn">Frist merken</span>
             </div>
             <div className="obp-row">
-              <div className="obp-tile"><small>Umzug</small><b>50</b><span>Tage</span></div>
-              <div className="obp-tile"><small>Geld-Radar</small><b>4.800 €</b><span>im Jahr für dich</span></div>
+              <div className="obp-tile"><small>Briefe</small><b>12</b><span>erklärt</span></div>
+              <div className="obp-tile"><small>Gespart</small><b>479 €</b><span>im Jahr</span></div>
             </div>
           </div>
           <h1>Willkommen bei Livoja</h1>
-          <p className="ob-lead">Dein Begleiter für die großen Momente im Leben – vom Umzug über die Geburt bis zur Rente.</p>
+          <p className="ob-lead">Fotografier deinen Papierkram – Livoja versteht ihn, merkt sich die Fristen und erinnert dich rechtzeitig.</p>
           <ul className="ob-points">
-            <li><span className="sf-ico sm"><ListChecks size={17} /></span><span><b>Fertiger Plan</b><small>Alle Aufgaben mit Fristen, Schritt für Schritt</small></span></li>
-            <li><span className="sf-ico sm"><Coins size={17} /></span><span><b>Geld, das dir zusteht</b><small>Livoja findet Zuschüsse, die du sonst verpasst</small></span></li>
-            <li><span className="sf-ico sm"><FileText size={17} /></span><span><b>Papierkram fast von selbst</b><small>Briefe, Kündigungen und Ummeldungen</small></span></li>
+            <li><span className="sf-ico sm"><Camera size={17} /></span><span><b>Foto machen, fertig</b><small>Briefe, Verträge und Ausweise – Livoja erkennt selbst, was es ist</small></span></li>
+            <li><span className="sf-ico sm"><FileText size={17} /></span><span><b>Endlich verständlich</b><small>Was steht drin, was musst du tun, bis wann</small></span></li>
+            <li><span className="sf-ico sm"><Coins size={17} /></span><span><b>Keine Frist mehr verpassen</b><small>Und Verträge rechtzeitig kündigen</small></span></li>
           </ul>
           <button className="btn block big" onClick={() => setStep(1)}>Profil erstellen <ArrowRight size={20} /></button>
           <p className="ob-small"><Lock size={13} /> Deine Daten bleiben vorerst nur auf diesem Gerät.</p>
@@ -159,7 +160,31 @@ export default function Onboarding({ skipWelcome = false }: { skipWelcome?: bool
       )}
 
       {step === 2 && (
-        <form className="ob-body" onSubmit={(e) => { e.preventDefault(); setWithProject(true); setStep(QUESTIONS[type].length ? 3 : 4) }}>
+        <section className="ob-body ob-brief">
+          <h1>Fotografier deinen ersten Brief</h1>
+          <p className="ob-lead">Nimm irgendeinen Brief vom Stapel – vom Amt, der Versicherung oder dem Vermieter. Livoja erklärt ihn in einfachen Worten und merkt sich die Fristen.</p>
+          <label className="scan-karte gross ob-brief-cam">
+            <span className="scan-cam"><Camera size={34} /></span>
+            <span className="scan-txt"><b>Brief fotografieren</b><small>Mehrere Seiten? Einfach mehrere Fotos wählen.</small></span>
+            <input type="file" accept="image/*,application/pdf" multiple hidden onChange={(e) => {
+              const alle = [...(e.target.files ?? [])].slice(0, 4)
+              e.target.value = ''
+              if (!alle.length) return
+              setPendingDocs(alle)
+              finish(false, '/scannen')
+            }} />
+          </label>
+          <ul className="ob-points">
+            <li><span className="sf-ico sm"><FileText size={17} /></span><span><b>Was steht drin?</b><small>In 2–3 Sätzen, ohne Amtsdeutsch</small></span></li>
+            <li><span className="sf-ico sm"><ListChecks size={17} /></span><span><b>Was musst du tun?</b><small>Mit fertigem Antwortbrief, wenn nötig</small></span></li>
+            <li><span className="sf-ico sm"><Lock size={17} /></span><span><b>Bis wann?</b><small>Livoja erinnert dich rechtzeitig</small></span></li>
+          </ul>
+          <button type="button" className="link-btn center" onClick={() => setStep(3)}>Gerade keinen Brief zur Hand – weiter</button>
+        </section>
+      )}
+
+      {step === 3 && (
+        <form className="ob-body" onSubmit={(e) => { e.preventDefault(); setWithProject(true); setStep(QUESTIONS[type].length ? 4 : 5) }}>
           <h1>Was steht bei dir an, {profile.name.trim()}?</h1>
           <p className="ob-lead">Wähle dein erstes Lebensprojekt. Livoja schlägt dir passende Aufgaben vor, die du jederzeit ändern kannst.</p>
           <EventPicker value={type} onChange={(t) => { setType(t); setAnswers({}) }} />
@@ -169,21 +194,21 @@ export default function Onboarding({ skipWelcome = false }: { skipWelcome?: bool
           <button className="btn block big" type="submit">
             Weiter <ArrowRight size={20} />
           </button>
-          <button type="button" className="link-btn center" onClick={() => { setWithProject(false); setStep(4) }}>Überspringen, ich starte leer</button>
-        </form>
-      )}
-
-      {step === 3 && (
-        <form className="ob-body" onSubmit={(e) => { e.preventDefault(); setStep(4) }}>
-          <h1>Kurz zu deiner Situation</h1>
-          <p className="ob-lead">{LIFE_EVENTS[type].label}: Ein paar Fragen, damit Livoja nur Aufgaben vorschlägt, die wirklich zu dir passen.</p>
-          <SituationQuestions type={type} value={answers} onChange={setAnswers} bare />
-          <button className="btn block big" type="submit">Weiter mit {count} Aufgaben <ArrowRight size={20} /></button>
-          <button type="button" className="link-btn center" onClick={() => { setAnswers({}); setStep(4) }}>Fragen überspringen</button>
+          <button type="button" className="link-btn center" onClick={() => { setWithProject(false); setStep(5) }}>Überspringen, ich starte leer</button>
         </form>
       )}
 
       {step === 4 && (
+        <form className="ob-body" onSubmit={(e) => { e.preventDefault(); setStep(5) }}>
+          <h1>Kurz zu deiner Situation</h1>
+          <p className="ob-lead">{LIFE_EVENTS[type].label}: Ein paar Fragen, damit Livoja nur Aufgaben vorschlägt, die wirklich zu dir passen.</p>
+          <SituationQuestions type={type} value={answers} onChange={setAnswers} bare />
+          <button className="btn block big" type="submit">Weiter mit {count} Aufgaben <ArrowRight size={20} /></button>
+          <button type="button" className="link-btn center" onClick={() => { setAnswers({}); setStep(5) }}>Fragen überspringen</button>
+        </form>
+      )}
+
+      {step === 5 && (
         <form className="ob-body" onSubmit={(e) => { e.preventDefault(); finish(withProject) }}>
           <h1>Wann laufen deine Ausweise ab?</h1>
           <p className="ob-lead">Livoja erinnert dich rechtzeitig – beim Reisepass schon 4 Monate vorher. Datum eintragen oder einfach fotografieren.</p>

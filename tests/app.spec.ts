@@ -8,7 +8,7 @@ test('Neuer Nutzer: Profil und Umzug anlegen, Plan wird erstellt', async ({ page
   await expect(page.locator('.wg-hello')).toContainText('Test')
   await expect(page.locator('.wg-chip', { hasText: 'Mein Umzug' })).toBeVisible()
   await expect(page.locator('.scan-karte')).toBeVisible()
-  await expect(page.locator('.wg-fristen .wg-row').first()).toBeVisible()
+  await expect(page.locator('.wg-fristen .zs-item').first()).toBeVisible()
   await expect(page.locator('.wg-kz')).toContainText('erledigt')
   await expect(page.locator('.sf-steps')).toBeVisible() // Erste Schritte
   expect(errors).toEqual([])
@@ -48,7 +48,7 @@ test('„Später“ schiebt die heutige Aufgabe auf morgen', async ({ page }) =>
   await expect(focus.locator('.wg-label')).toContainText('Morgen')
 })
 
-test('Startseite: „Bald fällig“ zeigt höchstens 4 Fristen – auch Ausweise und Verträge', async ({ page }) => {
+test('Startseite: Zeitstrahl mit Heute, Diese Woche, Später – auch Ausweise', async ({ page }) => {
   await onboard(page)
   await page.evaluate(() => {
     const morgen = new Date(Date.now() + 864e5).toISOString().slice(0, 10)
@@ -56,9 +56,15 @@ test('Startseite: „Bald fällig“ zeigt höchstens 4 Fristen – auch Ausweis
   })
   await page.reload()
   await goHome(page)
-  await expect(page.locator('.wg-fristen .wg-row').first()).toBeVisible()
-  expect(await page.locator('.wg-fristen .wg-row').count()).toBeLessThanOrEqual(4)
-  await expect(page.locator('.wg-fristen')).toContainText('Reisepass')
+  await expect(page.locator('.zs-woche > div')).toHaveCount(7)
+  await expect(page.locator('.zs-titel', { hasText: 'Heute' })).toBeVisible()
+  await expect(page.locator('.zs-titel', { hasText: 'Diese Woche' })).toBeVisible()
+  // Später zeigt höchstens 3
+  const spaeter = page.locator('.zs-gruppe').nth(2).locator('.zs-item')
+  expect(await spaeter.count()).toBeLessThanOrEqual(3)
+  // Reisepass läuft morgen ab → diese Woche, mit Hinweis was zu tun ist
+  await expect(page.locator('.zs-gruppe').nth(1)).toContainText('Reisepass')
+  await expect(page.locator('.zs-gruppe').nth(1)).toContainText('Bürgeramt')
 })
 
 test('Plus oben im Projekt legt die Aufgabe in diesem Projekt an', async ({ page }) => {
@@ -281,13 +287,12 @@ test('Mein Alltag: heute Fälliges steht einmal auf der Startseite und im Plan',
   await expect(page.getByText('Rauchmelder testen')).toHaveCount(1)
   await expect(page.locator('.al-hinweis')).toHaveCount(0)
   await expect(page.locator('.home-seg')).toHaveCount(0)
-  await expect(page.locator('.wg-sum')).toContainText('heute dran')
-  // Plan, Ansicht Alltag
+  await expect(page.locator('.wg-sum')).toContainText('dran')
+  // Fristen & Aufgaben: alles auf einer Seite, ohne Umschalter
   await goPlan(page)
-  await page.getByRole('tab', { name: /Alltag/ }).click()
+  await expect(page.locator('.home-seg')).toHaveCount(0)
   await expect(page.locator('.al-planliste')).toContainText('Rauchmelder testen')
-  await page.getByRole('tab', { name: /Lebensprojekte/ }).click()
-  await expect(page.locator('.al-planliste')).toHaveCount(0)
+  await expect(page.getByText('Umzugsfirma', { exact: false }).first()).toBeVisible()
   expect(errors).toEqual([])
 })
 
@@ -331,6 +336,8 @@ test('Leer starten und danach erstes Projekt anlegen stürzt nicht ab', async ({
   await page.getByText('Profil erstellen').click()
   await page.fill('#profile-name', 'Leer')
   await page.getByText('Weiter').click()
+  await expect(page.getByRole('heading', { name: 'Fotografier deinen ersten Brief' })).toBeVisible()
+  await page.getByText('Gerade keinen Brief zur Hand – weiter').click()
   await page.getByText('Überspringen, ich starte leer').click()
   // Neuer Schritt: Ausweise – Reisepass eintragen
   await page.fill('#ob-aw-reisepass', '2031-05-20')
@@ -454,10 +461,17 @@ test('Kamera unten: Brief und Vertrag werden automatisch erkannt und abgelegt', 
     fristen: [{ titel: 'Widerspruch Kindergeld einlegen', datum: in10, beschreibung: 'Ein Monat ab Erhalt' }], naechsteSchritte: [],
     dringlichkeit: 'mittel', art: 'bescheid', aktenzeichen: '', briefdatum: null, widerspruch: true, amt: 'keins', lebensbereich: 'keiner' } }
   await page.locator('.lg-fab input[type=file]').setInputFiles(bild)
+  // Erst zeigen, was Livoja verstanden hat: Was ist das? Was tun? Bis wann?
   await expect(page.locator('h1', { hasText: 'Bescheid über Kindergeld' })).toBeVisible()
+  await expect(page.locator('.sc-q')).toHaveCount(3)
+  await expect(page.locator('.sc-q.warn')).toContainText('Widerspruch Kindergeld einlegen')
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('livo-state-v2') ?? '{}').documents?.length ?? 0)).toBe(0)
+  await page.getByRole('button', { name: 'Frist merken' }).click()
   await expect(page.getByText('schon in deinen Aufgaben')).toBeVisible()
   await goHome(page)
-  await expect(page.locator('.wg-fristen')).toContainText('Widerspruch Kindergeld einlegen')
+  // Zeitstrahl zeigt, aus welchem Brief die Frist kommt
+  const zeile = page.locator('.zs-item', { hasText: 'Widerspruch Kindergeld einlegen' })
+  await expect(zeile).toContainText('aus dem Brief von Familienkasse')
 
   // 2) Vertrag: Formular zum Prüfen, dann bei den Verträgen
   antwort = { art: 'vertrag', ausweis: null, brief: null, vertrag: {
@@ -470,5 +484,32 @@ test('Kamera unten: Brief und Vertrag werden automatisch erkannt und abgelegt', 
   await page.locator('.al-form button[type=submit]').click()
   await expect(page.locator('h1', { hasText: 'Verträge' })).toBeVisible()
   await expect(page.locator('.al-list')).toContainText('Telekom')
+  expect(errors).toEqual([])
+})
+
+test('Neuer Start: erster Brief gleich beim Einrichten fotografieren – auch mit 2 Seiten', async ({ page }) => {
+  const errors = watchErrors(page)
+  let seiten = 0
+  await page.route('**/api/ai', async (route) => {
+    seiten = (route.request().postDataJSON() as { files: unknown[] }).files.length
+    const antwort = { art: 'brief', ausweis: null, vertrag: null, brief: {
+      titel: 'Nebenkostenabrechnung', absender: 'Hausverwaltung', zusammenfassung: 'Du bekommst 84 € zurück.', wichtigePunkte: [],
+      fristen: [], naechsteSchritte: [], dringlichkeit: 'niedrig', art: 'rechnung', aktenzeichen: '', briefdatum: null, widerspruch: false, amt: 'keins', lebensbereich: 'keiner' } }
+    await route.fulfill({ status: 200, contentType: 'application/x-ndjson', body: JSON.stringify({ t: 'delta', text: JSON.stringify(antwort) }) + '\n' + JSON.stringify({ t: 'done' }) + '\n' })
+  })
+  await page.goto('/')
+  await page.getByText('Profil erstellen').click()
+  await page.fill('#profile-name', 'Neu')
+  await page.getByText('Weiter').click()
+  await expect(page.getByRole('heading', { name: 'Fotografier deinen ersten Brief' })).toBeVisible()
+  const bild = { mimeType: 'image/png', buffer: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64') }
+  await page.locator('.ob-brief-cam input[type=file]').setInputFiles([{ ...bild, name: 's1.png' }, { ...bild, name: 's2.png' }])
+  await expect(page.locator('h1', { hasText: 'Nebenkostenabrechnung' })).toBeVisible()
+  expect(seiten).toBe(2)
+  await expect(page.getByText('2 Seiten')).toBeVisible()
+  await expect(page.locator('.sc-q').nth(2)).toContainText('Keine Frist gefunden')
+  await page.getByRole('button', { name: 'Ablegen' }).click()
+  await expect(page.locator('h1', { hasText: 'Nebenkostenabrechnung' })).toBeVisible()
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('livo-state-v2') ?? '{}').documents?.length)).toBe(1)
   expect(errors).toEqual([])
 })

@@ -469,23 +469,26 @@ const KURZ: Record<string, string> = {
 export const kurzName = (v: Vorlage) => KURZ[v.id] ?? v.title.replace(/ (aufziehen|vergleichen|prüfen|abgeben|ablesen|testen|entlüften|planen|durchsehen)$/, '')
 
 /** Alles, was in den nächsten 12 Monaten ansteht – für die Liste „Demnächst“ */
-export interface Termin { key: string; title: string; date: string; to: string; bald: boolean; aufgabe?: AlltagAufgabe }
+export interface Termin { key: string; title: string; date: string; to: string; bald: boolean; aufgabe?: AlltagAufgabe; art?: 'aufgabe' | 'ausweis' | 'vertrag'; sub?: string }
 export function demnaechst(): Termin[] {
   const bis = plusMonths(todayISO(), 12)
   const out: Termin[] = []
   for (const a of loadList<AlltagAufgabe>(AUFGABE_KEY)) {
     if (a.done || !a.due || a.due > bis) continue
-    out.push({ key: a.id, title: a.title, date: a.due, to: `/alltag/${a.bereich}?a=${a.id}`, bald: daysUntil(a.due) <= 14, aufgabe: a })
+    const aus = a.note?.match(/Aus dem Brief: (.+)$/)?.[1]
+    const sub = aus ? `aus dem Brief „${aus}“` : a.alle ? (a.alle === 12 ? 'kommt jedes Jahr wieder' : a.alle % 12 === 0 ? `alle ${a.alle / 12} Jahre` : `alle ${a.alle} Monate`) : BEREICHE[a.bereich].label
+    out.push({ key: a.id, title: a.title, date: a.due, to: `/alltag/${a.bereich}?a=${a.id}`, bald: daysUntil(a.due) <= 14, aufgabe: a, art: 'aufgabe', sub })
   }
   for (const a of loadList<Ausweis>(AUSWEIS_KEY)) {
     const s = ausweisStatus(a)
     if (a.ablauf > bis && s.ampel === 'ok') continue
-    out.push({ key: a.id, title: `${ausweisName(a)}${a.wer?.trim() ? ` (${a.wer.trim()})` : ''} ${s.ampel === 'weg' ? 'abgelaufen' : 'läuft ab'}`, date: a.ablauf < todayISO() ? todayISO() : a.ablauf, to: '/ausweise', bald: s.ampel !== 'ok' })
+    out.push({ key: a.id, title: `${ausweisName(a)}${a.wer?.trim() ? ` (${a.wer.trim()})` : ''} ${s.ampel === 'weg' ? 'abgelaufen' : 'läuft ab'}`, date: a.ablauf < todayISO() ? todayISO() : a.ablauf, to: '/ausweise', bald: s.ampel !== 'ok', art: 'ausweis', sub: 'Neuen Ausweis beim Bürgeramt beantragen' })
   }
   for (const v of loadList<Vertrag>(VERTRAG_KEY)) {
     const k = kuendigenBis(v)
     if (v.gekuendigt || !k || k < todayISO() || k > bis) continue
-    out.push({ key: v.id, title: `${v.name} kündigen bis`, date: k, to: '/vertraege', bald: daysUntil(k) <= 60 })
+    const jahr = Math.round(monatlich(v) * 12)
+    out.push({ key: v.id, title: `${v.name} kündigen bis`, date: k, to: '/vertraege', bald: daysUntil(k) <= 60, art: 'vertrag', sub: [v.anbieter, jahr > 0 ? `kostet ${eur(jahr)} im Jahr` : ''].filter(Boolean).join(' · ') || VERTRAG_ARTEN[v.art] })
   }
   return out.sort((a, b) => a.date.localeCompare(b.date))
 }

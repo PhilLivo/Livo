@@ -5,13 +5,16 @@
  */
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Camera, FileText, IdCard, Loader2, ScrollText, Sparkles } from 'lucide-react'
+import { Camera, Check, FileText, IdCard, Loader2, Plus, ScrollText, Sparkles } from 'lucide-react'
 import { Page } from './Screens'
 import { AusweisForm, VertragForm } from './Alltag'
 import { showToast } from '../components/Toast'
 import { takePendingDocs } from '../data/pendingDocs'
 import { useStore } from '../data/store'
+import { daysUntil, formatDate } from '../data/templates'
 import { AiError, buildContext, scanFoto, type AutoScan } from '../data/ai'
+
+type Ergebnis = AutoScan & { thumb?: string; name: string }
 import {
   AUFGABE_KEY, AUSWEIS_KEY, bereichFuer, loadList, saveList, VERTRAG_ARTEN, VERTRAG_KEY,
   type AlltagAufgabe, type Ausweis, type Vertrag,
@@ -23,9 +26,11 @@ export function ScanScreen() {
   const { profile, projects, tasks, addDocument, addTasks } = useStore()
   const navigate = useNavigate()
   const input = useRef<HTMLInputElement>(null)
+  const mehr = useRef<HTMLInputElement>(null)
   const [busy, setBusy] = useState(false)
   const [fehler, setFehler] = useState('')
-  const [ergebnis, setErgebnis] = useState<AutoScan | null>(null)
+  const [ergebnis, setErgebnis] = useState<Ergebnis | null>(null)
+  const [seiten, setSeiten] = useState<File[]>([])
 
   /** Fristen aus einem Brief gleich als Erinnerung anlegen – im passenden Projekt, im Alltag oder allgemein */
   const fristenAnlegen = (doc: NonNullable<AutoScan['brief']>) => {
@@ -48,19 +53,14 @@ export function ScanScreen() {
     return fristen.length
   }
 
-  const los = async (file: File) => {
-    setBusy(true); setFehler(''); setErgebnis(null)
+  const los = async (files: File[]) => {
+    if (!files.length) return
+    setBusy(true); setFehler(''); setErgebnis(null); setSeiten(files)
     try {
-      const r = await scanFoto('auto', file, buildContext(profile, projects, tasks))
+      const r = await scanFoto('auto', files, buildContext(profile, projects, tasks))
       try { localStorage.setItem('livo-foto-genutzt', '1') } catch { /* egal */ } // große Foto-Karte auf der Startseite nicht mehr nötig
-      if (r.art === 'brief' && r.brief) {
-        const doc = addDocument({ ...r.brief, fileName: r.name, thumb: r.thumb })
-        const n = fristenAnlegen(r.brief)
-        showToast(n ? `Erkannt: Brief · ${n === 1 ? '1 Frist' : `${n} Fristen`} gespeichert` : 'Erkannt: Brief – gespeichert')
-        navigate(`/dokumente/${doc.id}`, { replace: true })
-        return
-      }
-      if ((r.art === 'ausweis' && r.ausweis) || (r.art === 'vertrag' && r.vertrag)) { setErgebnis(r); return }
+      // Erst zeigen, was Livoja verstanden hat – gespeichert wird erst nach „Frist merken“ oder „Ablegen“
+      if ((r.art === 'brief' && r.brief) || (r.art === 'ausweis' && r.ausweis) || (r.art === 'vertrag' && r.vertrag)) { setErgebnis(r); return }
       setFehler('Livoja konnte nicht erkennen, was auf dem Foto ist. Versuch es mit einem schärferen Foto bei gutem Licht.')
     } catch (e) {
       setFehler(e instanceof AiError
@@ -71,7 +71,7 @@ export function ScanScreen() {
 
   // Über den Kamera-Knopf unten gekommen: Foto sofort auswerten
   useEffect(() => {
-    const nimm = () => { const f = takePendingDocs()[0]; if (f) void los(f) }
+    const nimm = () => { const f = takePendingDocs(); if (f.length) void los(f) }
     nimm()
     window.addEventListener('livo-scan-neu', nimm)
     return () => window.removeEventListener('livo-scan-neu', nimm)
@@ -79,6 +79,43 @@ export function ScanScreen() {
   }, [])
 
   const fertig = (wohin: string, text: string) => { showToast(text); navigate(wohin, { replace: true }) }
+  // „+ Seite hinzufügen“: alle Seiten zusammen noch einmal auswerten
+  const seiteDazu = <input ref={mehr} type="file" accept="image/*,application/pdf" multiple hidden onChange={(e) => { const f = [...(e.target.files ?? [])]; e.target.value = ''; if (f.length) void los([...seiten, ...f].slice(0, 4)) }} />
+
+  if (ergebnis?.art === 'brief' && ergebnis.brief && !busy) {
+    const b = ergebnis.brief
+    const mitDatum = b.fristen.filter((f) => f.datum).sort((x, y) => x.datum!.localeCompare(y.datum!))
+    const erste = mitDatum[0]
+    const tage = erste ? daysUntil(erste.datum!) : 0
+    const speichern = (mitFristen: boolean) => {
+      const doc = addDocument({ ...b, fileName: ergebnis.name, thumb: ergebnis.thumb })
+      const n = mitFristen ? fristenAnlegen(b) : 0
+      showToast(n ? `Gespeichert · ${n === 1 ? '1 Frist' : `${n} Fristen`} gemerkt` : 'Brief abgelegt')
+      navigate(`/dokumente/${doc.id}`, { replace: true })
+    }
+    return (
+      <Page title={b.titel || 'Brief'} subtitle={`Erkannt: Brief${b.absender ? ` · ${b.absender}` : ''}${seiten.length > 1 ? ` · ${seiten.length} Seiten` : ''}`}>
+        {seiteDazu}
+        {ergebnis.thumb && <div className="sc-foto"><img src={ergebnis.thumb} alt="Foto des Briefs" /></div>}
+        <div className="sc-qa">
+          <div className="sc-q"><span className="sc-n">1</span><div><small>Was ist das?</small><p>{b.zusammenfassung}</p></div></div>
+          <div className="sc-q"><span className="sc-n">2</span><div><small>Was musst du tun?</small>
+            <p>{b.naechsteSchritte.length ? b.naechsteSchritte.slice(0, 2).join(' ') : 'Nichts – du kannst den Brief einfach ablegen.'}</p></div></div>
+          <div className={`sc-q${erste ? ' warn' : ''}`}><span className="sc-n">3</span><div><small>Bis wann?</small>
+            <p>{erste
+              ? <><b>{erste.titel}: bis {formatDate(erste.datum!)}</b> – {tage < 0 ? 'schon vorbei!' : tage === 0 ? 'heute!' : `noch ${tage} ${tage === 1 ? 'Tag' : 'Tage'}`}. Livoja erinnert dich rechtzeitig.{mitDatum.length > 1 && ` (+${mitDatum.length - 1} weitere)`}</>
+              : 'Keine Frist gefunden.'}</p></div></div>
+        </div>
+        <div className="sc-btns">
+          {mitDatum.length > 0
+            ? <><button className="btn ghost" onClick={() => speichern(false)}>Nur ablegen</button><button className="btn" onClick={() => speichern(true)}><Check size={18} /> Frist merken</button></>
+            : <button className="btn" onClick={() => speichern(false)}><Check size={18} /> Ablegen</button>}
+        </div>
+        <button className="sc-mehr" onClick={() => mehr.current?.click()} disabled={seiten.length >= 4}><Plus size={16} /> Seite fehlt? Weitere Seite hinzufügen</button>
+        <p className="privacy">Stimmt etwas nicht? Du kannst alles danach noch ändern. Livoja ersetzt keine Rechtsberatung.</p>
+      </Page>
+    )
+  }
 
   if (ergebnis?.art === 'ausweis' && ergebnis.ausweis) {
     const a = ergebnis.ausweis
@@ -111,18 +148,18 @@ export function ScanScreen() {
 
   return (
     <Page title="Fotografieren" subtitle="Brief, Vertrag oder Ausweis – Livoja erkennt selbst, was es ist.">
-      <input ref={input} type="file" accept="image/*,application/pdf" hidden onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) void los(f) }} />
+      <input ref={input} type="file" accept="image/*,application/pdf" multiple hidden onChange={(e) => { const f = [...(e.target.files ?? [])].slice(0, 4); e.target.value = ''; void los(f) }} />
       {busy ? (
         <section className="sf-card scan-busy" role="status">
           <Loader2 size={34} className="spin" />
-          <b>Livoja liest …</b>
+          <b>Livoja liest{seiten.length > 1 ? ` ${seiten.length} Seiten` : ''} …</b>
           <span>Das dauert meist nur ein paar Sekunden.</span>
         </section>
       ) : (
         <>
           <button className="scan-karte gross" onClick={() => input.current?.click()}>
             <span className="scan-cam"><Camera size={34} /></span>
-            <span className="scan-txt"><b>Foto machen oder auswählen</b><small>auch PDFs funktionieren</small></span>
+            <span className="scan-txt"><b>Foto machen oder auswählen</b><small>Mehrere Seiten? Einfach mehrere Fotos auswählen.</small></span>
           </button>
           {fehler && <p className="form-error">{fehler}</p>}
           <div className="sf-card scan-was">
