@@ -57,14 +57,17 @@ test('Startseite: Zeitstrahl mit Heute, Diese Woche, Später – auch Ausweise',
   await page.reload()
   await goHome(page)
   await expect(page.locator('.zs-woche > div')).toHaveCount(7)
-  await expect(page.locator('.zs-titel', { hasText: 'Heute' })).toBeVisible()
-  await expect(page.locator('.zs-titel', { hasText: 'Diese Woche' })).toBeVisible()
+  // Heute: entweder die Karte „Heute dran“ oder „Heute ist nichts dran“
+  await expect(page.locator('.zs-held, .zs-titel:text-is("Heute")').first()).toBeVisible()
+  const woche = page.locator('.zs-gruppe', { has: page.locator('.zs-titel', { hasText: 'Diese Woche' }) })
+  await expect(woche).toBeVisible()
   // Später zeigt höchstens 3
-  const spaeter = page.locator('.zs-gruppe').nth(2).locator('.zs-item')
+  const spaeter = page.locator('.zs-gruppe', { has: page.locator('.zs-titel', { hasText: 'Später' }) }).locator('.zs-item')
   expect(await spaeter.count()).toBeLessThanOrEqual(3)
-  // Reisepass läuft morgen ab → diese Woche, mit Hinweis was zu tun ist
-  await expect(page.locator('.zs-gruppe').nth(1)).toContainText('Reisepass')
-  await expect(page.locator('.zs-gruppe').nth(1)).toContainText('Bürgeramt')
+  // Reisepass läuft morgen ab → diese Woche, mit Hinweis was zu tun ist – lila wie alle Ausweise
+  await expect(woche).toContainText('Reisepass')
+  await expect(woche).toContainText('Bürgeramt')
+  await expect(woche.locator('.zs-item', { hasText: 'Reisepass' }).locator('.zs-ico.art-ausweis')).toBeVisible()
 })
 
 test('Plus oben im Projekt legt die Aufgabe in diesem Projekt an', async ({ page }) => {
@@ -96,6 +99,10 @@ test('Darstellung: dunkler Modus und Hintergrund lassen sich ändern', async ({ 
   await page.getByText('Darstellung').click()
   await page.getByRole('button', { name: 'Dunkel' }).click()
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
+  // Neu: Koralle und Himmel sind der Start
+  await expect(page.locator('html')).toHaveAttribute('data-accent', 'koralle')
+  await expect(page.locator('html')).toHaveAttribute('data-bg', 'himmel')
+  await expect(page.locator('html')).toHaveAttribute('data-tageszeit', /morgen|mittag|abend|nacht/)
   await page.getByRole('radio', { name: /Pur/ }).click()
   await expect(page.locator('html')).toHaveAttribute('data-bg', 'pur')
 })
@@ -514,4 +521,18 @@ test('Neuer Start: erster Brief gleich beim Einrichten fotografieren – auch mi
   await expect(page.locator('h1', { hasText: 'Nebenkostenabrechnung' })).toBeVisible()
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem('livo-state-v2') ?? '{}').documents?.length)).toBe(1)
   expect(errors).toEqual([])
+})
+
+test('Alte Standardfarben (Nachtblau, Pur) werden einmalig auf Koralle und Himmel umgestellt', async ({ page }) => {
+  await onboard(page)
+  await page.evaluate(() => {
+    localStorage.setItem('livo-accent', 'nachtblau'); localStorage.setItem('livo-hintergrund', 'pur'); localStorage.removeItem('livo-farben-v2')
+  })
+  await page.reload()
+  await expect(page.locator('html')).toHaveAttribute('data-accent', 'koralle')
+  await expect(page.locator('html')).toHaveAttribute('data-bg', 'himmel')
+  // Wer danach bewusst Nachtblau wählt, behält es
+  await page.evaluate(() => localStorage.setItem('livo-accent', 'nachtblau'))
+  await page.reload()
+  await expect(page.locator('html')).not.toHaveAttribute('data-accent', /./)
 })

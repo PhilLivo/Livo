@@ -1743,3 +1743,120 @@ a[href^="mailto:"] { overflow-wrap: anywhere; }
 [data-look="sanft"] .wg-home .wg.zs { border: 0 !important; }
 [data-look="sanft"] :is(.zs-item, .zs-woche > div, .ul-suche, .ul-fristen, .ul-ordner, .ul-chip, .sc-q:not(.warn), .sc-foto) { box-shadow: none; border: 1px solid var(--sf-line); }
 [data-look="sanft"] .zs-woche > div.on { border-color: var(--sf-ink); }
+
+/* =====================================================================
+   FARBEN 2: Koralle als Hauptfarbe, Farben je Art, Himmel nach Tageszeit
+   ===================================================================== */
+/* Koralle: „heute wichtig“ */
+[data-look="sanft"][data-accent="koralle"] {
+  --green: #e0643c !important; --mint: #c9532c !important; --green-dark: #c9532c !important; --green-soft: #fbe9e1 !important; --blue: #c9532c !important; --blue-soft: #fbe9e1 !important;
+  --grad1: #e0643c !important; --grad2: #e0643c !important; --grad3: #e0643c !important; --on-accent: #fff !important;
+}
+[data-look="sanft"][data-theme="dark"][data-accent="koralle"] {
+  --green: #e2704b !important; --mint: #f3a183 !important; --green-dark: #f3a183 !important; --green-soft: rgba(240, 130, 95, .16) !important; --blue: #f3a183 !important; --blue-soft: rgba(240, 130, 95, .16) !important;
+  --grad1: #e2704b !important; --grad2: #e2704b !important; --grad3: #e2704b !important;
+}
+@media (prefers-color-scheme: dark) { [data-look="sanft"]:not([data-theme="light"])[data-accent="koralle"] {
+  --green: #e2704b !important; --mint: #f3a183 !important; --green-dark: #f3a183 !important; --green-soft: rgba(240, 130, 95, .16) !important; --blue: #f3a183 !important; --blue-soft: rgba(240, 130, 95, .16) !important;
+  --grad1: #e2704b !important; --grad2: #e2704b !important; --grad3: #e2704b !important;
+} }
+
+/* Farben je Art – überall gleich */
+[data-look="sanft"] {
+  --art-brief: #3a63c4; --art-brief-soft: #ebf1fc;
+  --art-vertrag: #2f7d52; --art-vertrag-soft: #e7f3ec;
+  --art-ausweis: #7354b3; --art-ausweis-soft: #f1ebfa;
+  --art-alltag: #b8701f; --art-alltag-soft: #fbefe1;
+  --art-steuer: #8d7414; --art-steuer-soft: #f8f1d6;
+  --art-projekt: var(--sf-ink); --art-projekt-soft: var(--sf-fill);
+}
+[data-look="sanft"][data-theme="dark"] {
+  --art-brief: #a3bbf5; --art-brief-soft: rgba(110, 150, 255, .15);
+  --art-vertrag: #8fd1ab; --art-vertrag-soft: rgba(80, 190, 130, .14);
+  --art-ausweis: #c0abf2; --art-ausweis-soft: rgba(160, 120, 255, .15);
+  --art-alltag: #f0bf86; --art-alltag-soft: rgba(255, 170, 80, .14);
+  --art-steuer: #e6cd6e; --art-steuer-soft: rgba(240, 200, 60, .13);
+}
+@media (prefers-color-scheme: dark) { [data-look="sanft"]:not([data-theme="light"]) {
+  --art-brief: #a3bbf5; --art-brief-soft: rgba(110, 150, 255, .15);
+  --art-vertrag: #8fd1ab; --art-vertrag-soft: rgba(80, 190, 130, .14);
+  --art-ausweis: #c0abf2; --art-ausweis-soft: rgba(160, 120, 255, .15);
+  --art-alltag: #f0bf86; --art-alltag-soft: rgba(255, 170, 80, .14);
+  --art-steuer: #e6cd6e; --art-steuer-soft: rgba(240, 200, 60, .13);
+} }
+[data-look="sanft"] .art-brief { --art: var(--art-brief); --art-soft: var(--art-brief-soft); }
+[data-look="sanft"] .art-vertrag { --art: var(--art-vertrag); --art-soft: var(--art-vertrag-soft); }
+[data-look="sanft"] .art-ausweis { --art: var(--art-ausweis); --art-soft: var(--art-ausweis-soft); }
+[data-look="sanft"] .art-alltag { --art: var(--art-alltag); --art-soft: var(--art-alltag-soft); }
+[data-look="sanft"] .art-steuer { --art: var(--art-steuer); --art-soft: var(--art-steuer-soft); }
+[data-look="sanft"] .art-projekt { --art: var(--art-projekt); --art-soft: var(--art-projekt-soft); }
+
+/* Zeitstrahl: Symbole, Wochenleiste, „Heute dran“-Karte */
+.zs-ico { flex: none; width: 36px; height: 36px; border-radius: 11px; display: grid; place-items: center; background: var(--art-soft); color: var(--art); }
+.zs-liste { display: flex; flex-direction: column; gap: 8px; }
+[data-look="sanft"] .zs-item::before { display: none; }
+[data-look="sanft"] .zs-wann { color: var(--art, var(--sf-mut)); }
+[data-look="sanft"] .zs-item.jetzt .zs-wann { color: var(--sf-acc); }
+[data-look="sanft"] .zs-woche i.dot { background: var(--art, var(--sf-acc)); }
+[data-look="sanft"] .zs-woche > div.on { background: var(--sf-acc); border-color: var(--sf-acc) !important; }
+[data-look="sanft"] .zs-woche > div.on :is(small, b) { color: var(--on-accent, #fff); opacity: 1; }
+[data-look="sanft"] .zs-woche > div.on i.dot { background: var(--on-accent, #fff); }
+.zs-held { position: relative; overflow: hidden; margin-top: 12px; padding: 14px 16px 16px; border-radius: 22px;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--sf-acc) 15%, var(--sf-card)), color-mix(in srgb, var(--sf-acc) 7%, var(--sf-card)));
+  border: 1px solid color-mix(in srgb, var(--sf-acc) 22%, transparent); transition: opacity .4s, transform .4s; }
+.zs-held::after { content: ''; position: absolute; right: -36px; top: -46px; width: 150px; height: 150px; border-radius: 50%; background: color-mix(in srgb, var(--sf-acc) 9%, transparent); pointer-events: none; }
+.zs-held.leaving { opacity: 0; transform: scale(.97); }
+.zs-held-label { display: block; font-size: 12px; font-weight: 700; letter-spacing: .6px; text-transform: uppercase; color: var(--sf-acc); }
+[data-look="sanft"] .zs-item.zs-held-main { padding: 6px 0 0; background: transparent; border: 0 !important; box-shadow: none; position: relative; z-index: 1; }
+.zs-held-main .zs-txt b { font-size: 18px; font-weight: 700; }
+.zs-held-main .zs-txt small { font-size: 13px; }
+.zs-held-btns { position: relative; z-index: 1; display: flex; gap: 8px; margin-top: 12px; }
+.zs-btn { display: inline-flex; align-items: center; gap: 5px; padding: 9px 14px; border: 0; border-radius: 12px; font: inherit; font-size: 14px; font-weight: 650; cursor: pointer; background: var(--sf-acc); color: var(--on-accent, #fff); }
+.zs-btn.soft { background: color-mix(in srgb, var(--sf-acc) 13%, transparent); color: var(--mint); }
+
+/* Kamera-Knopf in der Hauptfarbe */
+[data-look="sanft"] .lg-bar .lg-fab { background: var(--sf-acc) !important; color: var(--on-accent, #fff) !important; box-shadow: 0 6px 16px color-mix(in srgb, var(--sf-acc) 32%, transparent) !important; }
+
+/* Unterlagen: farbige Ordner */
+[data-look="sanft"] .ul-ordner { min-height: 128px; background: var(--art-soft) !important; border-color: transparent !important; overflow: hidden; }
+[data-look="sanft"] .ul-ordner::after { content: ''; position: absolute; right: -18px; top: -18px; width: 74px; height: 74px; border-radius: 50%; background: var(--art); opacity: .07; pointer-events: none; }
+[data-look="sanft"] .ul-ordner b, [data-look="sanft"] .ul-ordner small { color: var(--art); }
+[data-look="sanft"] .ul-ordner small { opacity: .85; }
+.ul-ordner-ico { width: 36px; height: 36px; border-radius: 11px; display: grid; place-items: center; background: color-mix(in srgb, var(--sf-card) 75%, transparent); color: var(--art); }
+[data-look="sanft"] .ul-ordner .ul-pill { background: color-mix(in srgb, var(--sf-card) 75%, transparent); color: var(--art); }
+[data-look="sanft"] .ul-ordner .ul-pill.warn { background: var(--sf-acc); color: var(--on-accent, #fff); }
+[data-look="sanft"] .ul-fristen .sf-ico { background: var(--sf-acc-soft); color: var(--sf-acc); }
+[data-look="sanft"] .ul-fristen .ul-pill.warn { background: var(--sf-acc); color: var(--on-accent, #fff); }
+.ul-chip-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 7px; background: var(--art); vertical-align: 1px; }
+
+/* ---------- Himmel nach Tageszeit (Hintergrund „Himmel“) ---------- */
+[data-look="sanft"] {
+  --sky-morgen: radial-gradient(60% 30% at 88% 4%, rgba(255, 214, 140, .45), transparent 70%), radial-gradient(55% 28% at 0% 18%, rgba(255, 160, 120, .22), transparent 70%), linear-gradient(180deg, #fcd5bb 0%, #fde2cd 18%, #fbebdd 34%, #f8f1e8 50%, var(--sf-bg) 68%);
+  --sky-mittag: radial-gradient(60% 30% at 88% 4%, rgba(255, 248, 210, .55), transparent 70%), radial-gradient(55% 28% at 0% 16%, rgba(140, 195, 255, .22), transparent 70%), linear-gradient(180deg, #c3dffb 0%, #d6e9fb 18%, #e6f0f8 34%, #f1f3f2 50%, var(--sf-bg) 68%);
+  --sky-abend: radial-gradient(60% 30% at 88% 4%, rgba(255, 180, 160, .35), transparent 70%), radial-gradient(55% 28% at 0% 18%, rgba(190, 160, 240, .24), transparent 70%), linear-gradient(180deg, #ecd0e0 0%, #f0dae4 18%, #f3e5e9 34%, #f6efed 50%, var(--sf-bg) 68%);
+  --sky-nacht: radial-gradient(55% 28% at 0% 18%, rgba(150, 140, 230, .22), transparent 70%), linear-gradient(180deg, #cdd3ec 0%, #dbdff0 18%, #e8eaf2 34%, #f2f2f2 50%, var(--sf-bg) 68%);
+}
+[data-look="sanft"][data-theme="dark"] {
+  --sky-morgen: radial-gradient(60% 30% at 88% 4%, rgba(255, 150, 100, .22), transparent 70%), linear-gradient(180deg, #3a2520 0%, #2a1d1b 20%, #191414 40%, var(--sf-bg) 64%);
+  --sky-mittag: radial-gradient(60% 30% at 88% 4%, rgba(120, 180, 255, .2), transparent 70%), linear-gradient(180deg, #172a40 0%, #132233 20%, #0f1720 40%, var(--sf-bg) 64%);
+  --sky-abend: radial-gradient(60% 30% at 88% 4%, rgba(240, 120, 130, .2), transparent 70%), radial-gradient(55% 28% at 0% 22%, rgba(140, 100, 230, .2), transparent 70%), linear-gradient(180deg, #33203d 0%, #251a31 20%, #17121e 40%, var(--sf-bg) 64%);
+  --sky-nacht: radial-gradient(1.2px 1.2px at 14% 5%, #fff, transparent), radial-gradient(1px 1px at 31% 11%, rgba(255,255,255,.8), transparent), radial-gradient(1.4px 1.4px at 52% 4%, #fff, transparent), radial-gradient(1px 1px at 67% 14%, rgba(255,255,255,.7), transparent), radial-gradient(1.2px 1.2px at 84% 8%, #fff, transparent), radial-gradient(1px 1px at 93% 19%, rgba(255,255,255,.6), transparent), radial-gradient(1px 1px at 6% 22%, rgba(255,255,255,.6), transparent), radial-gradient(1.2px 1.2px at 42% 24%, rgba(255,255,255,.7), transparent), radial-gradient(1px 1px at 76% 28%, rgba(255,255,255,.5), transparent),
+    radial-gradient(60% 30% at 0% 22%, rgba(120, 90, 230, .22), transparent 70%), linear-gradient(180deg, #181d38 0%, #222350 18%, #1d1c3d 34%, #121426 50%, var(--sf-bg) 68%);
+}
+@media (prefers-color-scheme: dark) { [data-look="sanft"]:not([data-theme="light"]) {
+  --sky-morgen: radial-gradient(60% 30% at 88% 4%, rgba(255, 150, 100, .22), transparent 70%), linear-gradient(180deg, #3a2520 0%, #2a1d1b 20%, #191414 40%, var(--sf-bg) 64%);
+  --sky-mittag: radial-gradient(60% 30% at 88% 4%, rgba(120, 180, 255, .2), transparent 70%), linear-gradient(180deg, #172a40 0%, #132233 20%, #0f1720 40%, var(--sf-bg) 64%);
+  --sky-abend: radial-gradient(60% 30% at 88% 4%, rgba(240, 120, 130, .2), transparent 70%), radial-gradient(55% 28% at 0% 22%, rgba(140, 100, 230, .2), transparent 70%), linear-gradient(180deg, #33203d 0%, #251a31 20%, #17121e 40%, var(--sf-bg) 64%);
+  --sky-nacht: radial-gradient(1.2px 1.2px at 14% 5%, #fff, transparent), radial-gradient(1px 1px at 31% 11%, rgba(255,255,255,.8), transparent), radial-gradient(1.4px 1.4px at 52% 4%, #fff, transparent), radial-gradient(1px 1px at 67% 14%, rgba(255,255,255,.7), transparent), radial-gradient(1.2px 1.2px at 84% 8%, #fff, transparent), radial-gradient(1px 1px at 93% 19%, rgba(255,255,255,.6), transparent), radial-gradient(1px 1px at 6% 22%, rgba(255,255,255,.6), transparent), radial-gradient(1.2px 1.2px at 42% 24%, rgba(255,255,255,.7), transparent), radial-gradient(1px 1px at 76% 28%, rgba(255,255,255,.5), transparent),
+    radial-gradient(60% 30% at 0% 22%, rgba(120, 90, 230, .22), transparent 70%), linear-gradient(180deg, #181d38 0%, #222350 18%, #1d1c3d 34%, #121426 50%, var(--sf-bg) 68%);
+} }
+[data-look="sanft"] { --sf-wall-himmel: var(--sky-mittag); }
+[data-look="sanft"][data-tageszeit="morgen"] { --sf-wall-himmel: var(--sky-morgen); }
+[data-look="sanft"][data-tageszeit="abend"] { --sf-wall-himmel: var(--sky-abend); }
+[data-look="sanft"][data-tageszeit="nacht"] { --sf-wall-himmel: var(--sky-nacht); }
+html[data-look="sanft"][data-bg="himmel"] .app::before, [data-look="sanft"] .bg-tile[data-bg="himmel"] { background: var(--sf-wall-himmel), var(--sf-bg) !important; }
+html[data-look="sanft"][data-bg="himmel"] body { background: transparent !important; }
+html[data-look="sanft"][data-bg="himmel"] body::before { background: var(--sf-wall-himmel), var(--sf-bg); background-size: 100vw 100vh; background-position: top left; }
+/* Auf dem Himmel: Wochentage leicht durchscheinend, Kopfzeile beim Scrollen weich */
+html[data-look="sanft"][data-bg="himmel"] .zs-woche > div:not(.on) { background: color-mix(in srgb, var(--sf-card) 68%, transparent); border-color: transparent !important; }
+html[data-look="sanft"][data-bg="himmel"] .ul-suche { background: color-mix(in srgb, var(--sf-card) 75%, transparent); border-color: transparent !important; }

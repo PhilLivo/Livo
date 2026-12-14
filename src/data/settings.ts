@@ -10,7 +10,7 @@ import type { Answers } from './templates'
 import { AUFGABE_KEY, AUS_KEY, AUSWEIS_KEY, BELEG_KEY, VERTRAG_KEY, loadList, saveList } from './alltag'
 import { isWidgetList, loadWidgets, saveWidgets, WIDGET_KEY, type WidgetId } from './widgets'
 
-interface SettingsData { accent?: Accent; hintergrund?: Background; answers?: Record<string, Answers>; checks?: Record<string, string[]>; widgets?: WidgetId[]; ausweise?: unknown[]; vertraege?: unknown[]; belege?: unknown[]; aufgaben?: unknown[]; alltagAus?: unknown[] }
+interface SettingsData { farben?: number; accent?: Accent; hintergrund?: Background; answers?: Record<string, Answers>; checks?: Record<string, string[]>; widgets?: WidgetId[]; ausweise?: unknown[]; vertraege?: unknown[]; belege?: unknown[]; aufgaben?: unknown[]; alltagAus?: unknown[] }
 
 const ANSWER_PREFIX = 'livo-situation-'
 const CHECK_PREFIX = 'livo-check-'
@@ -30,13 +30,15 @@ function collect(): SettingsData {
   let widgets: WidgetId[] | undefined
   try { if (localStorage.getItem(WIDGET_KEY)) widgets = loadWidgets() } catch { /* egal */ }
   const list = (k: string) => { try { return localStorage.getItem(k) ? loadList(k) : undefined } catch { return undefined } }
-  return { accent: loadAccent(), hintergrund: loadBackground(), answers, checks, widgets, ausweise: list(AUSWEIS_KEY), vertraege: list(VERTRAG_KEY), belege: list(BELEG_KEY), aufgaben: list(AUFGABE_KEY), alltagAus: list(AUS_KEY) }
+  return { farben: 2, accent: loadAccent(), hintergrund: loadBackground(), answers, checks, widgets, ausweise: list(AUSWEIS_KEY), vertraege: list(VERTRAG_KEY), belege: list(BELEG_KEY), aufgaben: list(AUFGABE_KEY), alltagAus: list(AUS_KEY) }
 }
 
 function apply(d: SettingsData, time: string) {
   try {
-    if (d.accent) { localStorage.setItem('livo-accent', d.accent); applyAccent(loadAccent()) } // unbekannte/alte Farbe (z. B. Grün) → Nachtblau
-    if (isBackground(d.hintergrund)) { localStorage.setItem('livo-hintergrund', d.hintergrund); applyBackground(d.hintergrund) }
+    // Ältere Stände kannten Koralle und Himmel noch nicht: dort waren Nachtblau/Pur nur der Standard, keine Wahl
+    const alt = d.farben !== 2
+    if (d.accent && !(alt && d.accent === 'nachtblau')) { localStorage.setItem('livo-accent', d.accent); applyAccent(loadAccent()) }
+    if (isBackground(d.hintergrund) && !(alt && d.hintergrund === 'pur')) { localStorage.setItem('livo-hintergrund', d.hintergrund); applyBackground(d.hintergrund) }
     if (isWidgetList(d.widgets)) saveWidgets(d.widgets, false)
     if (Array.isArray(d.ausweise)) saveList(AUSWEIS_KEY, d.ausweise, false)
     if (Array.isArray(d.vertraege)) saveList(VERTRAG_KEY, d.vertraege, false)

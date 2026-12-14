@@ -10,7 +10,7 @@ import { useSheets } from '../components/Sheets'
 import { LIFE_EVENTS, useStore, type Task } from '../data/store'
 import { daysUntil, formatDate } from '../data/templates'
 import { byUrgency } from './Home'
-import { ACCENTS, BACKGROUNDS, loadAccent, saveAccent, type Accent, loadBackground, loadTheme, saveBackground, saveTheme, type Background, type ThemeMode } from '../theme'
+import { ACCENTS, BACKGROUNDS, FREIE_FARBEN, FREIE_HINTERGRUENDE, loadAccent, saveAccent, type Accent, loadBackground, loadTheme, saveBackground, saveTheme, type Background, type ThemeMode } from '../theme'
 import { ProjectFinanceCard } from '../components/ProjectFinanceCard'
 import { useComplete, useScrollProgress } from '../components/motion'
 import { SituationCard } from '../components/Situation'
@@ -357,7 +357,7 @@ function AccentPicker() {
       <div className="accent-picks" role="radiogroup" aria-label="Farbe">
         {ACCENTS.map((a) => (
           <button key={a.id} role="radio" aria-checked={accent === a.id} className={`accent-pick${accent === a.id ? ' on' : ''}`}
-            onClick={() => { if (a.id !== 'nachtblau' && a.id !== 'schwarz' && !plan.require('design')) return; setAccent(a.id); saveAccent(a.id) }}>
+            onClick={() => { if (!FREIE_FARBEN.includes(a.id) && !plan.require('design')) return; setAccent(a.id); saveAccent(a.id) }}>
             <span className="accent-dot" style={{ background: a.color }}>{accent === a.id && <Check size={18} strokeWidth={3} />}</span>
             <span className="accent-name">{a.label}</span>
           </button>
@@ -376,12 +376,13 @@ function BackgroundPicker() {
       <div className="bg-tiles" role="radiogroup" aria-label="Hintergrund">
         {BACKGROUNDS.map((b) => (
           <button key={b.id} role="radio" aria-checked={bg === b.id} className={`bg-pick${bg === b.id ? ' on' : ''}`}
-            onClick={() => { if (b.id !== BACKGROUNDS[0].id && !plan.require('design')) return; setBg(b.id); saveBackground(b.id) }}>
+            onClick={() => { if (!FREIE_HINTERGRUENDE.includes(b.id) && !plan.require('design')) return; setBg(b.id); saveBackground(b.id) }}>
             <span className="bg-tile" data-bg={b.id}><span className="bg-tile-card" /><span className="bg-tile-card short" /></span>
             <span className="bg-name">{bg === b.id && <Check size={14} strokeWidth={3} />} {b.label}</span>
           </button>
         ))}
       </div>
+      {bg === 'himmel' && <p className="muted small">Der Himmel ändert sich mit der Tageszeit – morgens, mittags, abends und nachts.</p>}
     </>
   )
 }

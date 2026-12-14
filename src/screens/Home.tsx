@@ -16,7 +16,7 @@ import { Page } from './Screens'
 import { BackOnTrack } from '../components/BackOnTrack'
 import { PullRefresh } from '../components/PullRefresh'
 import { addDays, daysUntil, dueText, formatDate, todayISO } from '../data/templates'
-import { Camera, Hourglass, Receipt, ScrollText } from 'lucide-react'
+import { Camera, Hourglass, Receipt, ScrollText, Mail, IdCard, ListChecks } from 'lucide-react'
 import { BELEG_KEY, demnaechst, eur, loadList, monatlich, useAlltagVersion, VERTRAG_KEY, type Beleg, type Vertrag } from '../data/alltag'
 import { setPendingDocs } from '../data/pendingDocs'
 import { PiggyBank } from 'lucide-react'
@@ -185,29 +185,28 @@ function briefZu(note: string | undefined, docs: SavedDocument[]) {
 const herkunft = (b: SavedDocument) =>
   `aus dem Brief${b.absender ? ` von ${b.absender}` : ''} · ${formatDate((b.briefdatum || b.createdAt).slice(0, 10), { day: 'numeric', month: 'short' })}`
 
-/** Kleines Papierblatt – oder das echte Vorschaubild des Briefs */
-function Papier({ thumb, art }: { thumb?: string; art?: string }) {
-  if (thumb) return <span className="zs-paper foto"><img src={thumb} alt="" /></span>
-  return (
-    <span className={`zs-paper${art ? ` ${art}` : ''}`} aria-hidden="true">
-      <i /><i /><i className={art === 'vertrag' ? '' : 'hl'} /><i className={art === 'vertrag' ? 'hl' : ''} />
-    </span>
-  )
+/** Art eines Eintrags – jede Art hat überall ihre eigene Farbe (Brief blau, Vertrag grün, …) */
+type Art = 'brief' | 'vertrag' | 'ausweis' | 'alltag' | 'projekt'
+const ART_ICON: Record<Art, typeof FileText> = { brief: Mail, vertrag: FileSignature, ausweis: IdCard, alltag: Home, projekt: ListChecks }
+function ArtIcon({ art }: { art: Art }) {
+  const I = ART_ICON[art]
+  return <span className={`zs-ico art-${art}`} aria-hidden="true"><I size={17} /></span>
 }
 
-/** Wochenleiste: die nächsten 7 Tage, Punkt = da ist etwas dran */
-function Woche({ tage }: { tage: Set<string> }) {
+/** Wochenleiste: die nächsten 7 Tage, Punkt in der Farbe dessen, was an dem Tag dran ist */
+function Woche({ tage }: { tage: Map<string, Art> }) {
   const heute = todayISO()
   return (
     <div className="zs-woche" aria-label="Die nächsten 7 Tage">
       {Array.from({ length: 7 }, (_, n) => {
         const iso = addDays(heute, n)
         const d = new Date(`${iso}T12:00:00`)
+        const art = tage.get(iso)
         return (
           <div key={iso} className={n === 0 ? 'on' : ''}>
             <small>{d.toLocaleDateString('de-DE', { weekday: 'short' }).replace('.', '')}</small>
             <b>{d.getDate()}</b>
-            <i className={tage.has(iso) ? 'dot' : ''} />
+            <i className={art ? `dot art-${art}` : ''} />
           </div>
         )
       })}
@@ -219,50 +218,71 @@ function Woche({ tage }: { tage: Set<string> }) {
 function Zeitstrahl({ tasks }: { tasks: Task[] }) {
   const { projects, documents } = useStore()
   const { openTask } = useSheets()
+  const { complete, leaving } = useComplete()
   const navigate = useNavigate()
   const heute = todayISO()
   const wocheBis = addDays(heute, 6)
-  type Eintrag = { key: string; date: string; title: string; sub: string; thumb?: string; art?: string; go: () => void }
+  type Eintrag = { key: string; date: string; ueber: boolean; title: string; sub: string; art: Art; brief?: SavedDocument; task?: Task; go: () => void }
   const liste: Eintrag[] = [
-    ...tasks.filter((t) => t.status !== 'erledigt' && t.due).map((t) => {
+    ...tasks.filter((t) => t.status !== 'erledigt' && t.due).map((t): Eintrag => {
       const brief = briefZu(t.note, documents)
       const p = projects.find((x) => x.id === t.projectId)
       return {
-        key: t.id, date: t.due! < heute ? heute : t.due!, title: t.title, thumb: brief?.thumb, art: brief ? 'brief' : undefined,
+        key: t.id, date: t.due! < heute ? heute : t.due!, ueber: t.due! < heute, title: t.title, brief, task: t, art: brief ? 'brief' : 'projekt',
         sub: brief ? herkunft(brief) : (t.due! < heute ? 'überfällig' : p?.title ?? 'Aufgabe'),
         go: () => openTask(t),
       }
     }),
-    ...demnaechst().map((d) => {
+    ...demnaechst().map((d): Eintrag => {
       const titel = d.aufgabe?.note?.match(/Aus dem Brief: (.+)$/)?.[1]
       const brief = titel ? documents.find((x) => x.titel === titel) : undefined
-      return { key: d.key, date: d.date < heute ? heute : d.date, title: d.title, sub: brief ? herkunft(brief) : d.sub ?? '', thumb: brief?.thumb, art: d.art === 'aufgabe' ? undefined : d.art, go: () => navigate(d.to) }
+      const art: Art = brief ? 'brief' : d.art === 'ausweis' || d.art === 'vertrag' ? d.art : 'alltag'
+      return { key: d.key, date: d.date < heute ? heute : d.date, ueber: d.date < heute, title: d.title, sub: brief ? herkunft(brief) : d.sub ?? '', brief, art, go: () => navigate(d.to) }
     }),
   ].sort((a, b) => a.date.localeCompare(b.date))
 
+  const heuteListe = liste.filter((e) => e.date <= heute)
+  const held = heuteListe[0]
   const gruppen = [
-    { name: 'Heute', list: liste.filter((e) => e.date <= heute) },
+    { name: 'Heute', list: heuteListe.slice(1) },
     { name: 'Diese Woche', list: liste.filter((e) => e.date > heute && e.date <= wocheBis) },
     { name: 'Später', list: liste.filter((e) => e.date > wocheBis).slice(0, 3) },
   ]
   const spaeter = liste.filter((e) => e.date > wocheBis).length
+  const tage = new Map<string, Art>()
+  for (const e of liste) if (!tage.has(e.date)) tage.set(e.date, e.art)
 
   return (
     <div className="wg wg-wide wg-fristen zs">
-      <Woche tage={new Set(liste.map((e) => e.date))} />
+      <Woche tage={tage} />
       {liste.length === 0 && <p className="wg-leer">Keine Fristen in Sicht. Fotografier einen Brief oder Vertrag – Livoja findet die Fristen für dich.</p>}
-      {liste.length > 0 && gruppen.map((g) => (
+      {held && (
+        <div className={`zs-held${held.task && leaving === held.task.id ? ' leaving' : ''}`}>
+          <small className="zs-held-label">{held.ueber ? 'Überfällig' : 'Heute dran'}</small>
+          <button className="zs-item zs-held-main" onClick={held.go}>
+            <ArtIcon art={held.art} />
+            <span className="zs-txt"><b>{held.title}</b>{held.sub && <small>{held.sub}</small>}</span>
+          </button>
+          <div className="zs-held-btns">
+            {held.brief
+              ? <button className="zs-btn" onClick={() => navigate(`/dokumente/${held.brief!.id}`)}>Brief öffnen</button>
+              : <button className="zs-btn" onClick={held.go}>Ansehen</button>}
+            {held.task && <button className="zs-btn soft" onClick={() => complete(held.task!)}><Check size={15} strokeWidth={2.6} /> Erledigt</button>}
+          </div>
+        </div>
+      )}
+      {liste.length > 0 && gruppen.filter((g) => g.name !== 'Heute' || !held || g.list.length).map((g) => (
         <section key={g.name} className="zs-gruppe">
-          <p className="zs-titel">{g.name}{g.name === 'Später' && spaeter > 3 && <Link to="/plan">Alle {spaeter}</Link>}</p>
+          <p className="zs-titel">{g.name === 'Heute' && held ? 'Auch heute' : g.name}{g.name === 'Später' && spaeter > 3 && <Link to="/plan">Alle {spaeter}</Link>}</p>
           {g.list.length === 0
             ? <p className="zs-ruhig">{g.name === 'Heute' ? 'Heute ist nichts dran. 🌿' : 'Nichts geplant.'}</p>
             : (
-              <div className="zs-linie">
+              <div className="zs-liste">
                 {g.list.map((e) => (
                   <button key={e.key} className={`zs-item${g.name === 'Heute' ? ' jetzt' : ''}`} onClick={e.go}>
-                    <Papier thumb={e.thumb} art={e.art} />
+                    <ArtIcon art={e.art} />
                     <span className="zs-txt"><b>{e.title}</b>{e.sub && <small>{e.sub}</small>}</span>
-                    <span className="zs-wann">{wann(e.date)}</span>
+                    <span className={`zs-wann art-${e.art}`}>{wann(e.date)}</span>
                   </button>
                 ))}
               </div>

@@ -1,6 +1,6 @@
 /** Reiter „Unterlagen“: Ordner wie im echten Regal – sie füllen sich von selbst, wenn du etwas fotografierst. */
 import { Link } from 'react-router-dom'
-import { ChevronRight, ShieldCheck, HardDrive, Hourglass, Search } from 'lucide-react'
+import { ChevronRight, ShieldCheck, HardDrive, Hourglass, Search, Mail, FileSignature, IdCard, Receipt } from 'lucide-react'
 import { cloudEnabled, useCloud } from '../data/cloud'
 import { Page } from './Screens'
 import { useStore } from '../data/store'
@@ -10,23 +10,15 @@ import {
   type Ausweis, type Beleg, type Vertrag,
 } from '../data/alltag'
 
-/** Kleiner Papierstapel – bei Briefen mit den echten Vorschaubildern */
-function Stapel({ bilder = [], art }: { bilder?: string[]; art?: 'karte' }) {
-  return (
-    <span className={`ul-stapel${art ? ` ${art}` : ''}`} aria-hidden="true">
-      {[0, 1, 2].map((n) => (
-        <span key={n} className="ul-blatt">
-          {bilder[2 - n] ? <img src={bilder[2 - n]} alt="" /> : <><i /><i /><i className={n === 2 ? 'hl' : ''} /><i /></>}
-        </span>
-      ))}
-    </span>
-  )
-}
+type OrdnerArt = 'brief' | 'vertrag' | 'ausweis' | 'steuer'
+const ORDNER_ICON: Record<OrdnerArt, typeof Mail> = { brief: Mail, vertrag: FileSignature, ausweis: IdCard, steuer: Receipt }
 
-function Ordner({ to, titel, sub, pill, ton, children }: { to: string; titel: string; sub: string; pill?: string; ton?: 'warn' | 'ok'; children: React.ReactNode }) {
+/** Farbiger Ordner – dieselbe Farbe wie die kleinen Symbole auf der Startseite */
+function Ordner({ to, titel, sub, pill, ton, art }: { to: string; titel: string; sub: string; pill?: string; ton?: 'warn' | 'ok'; art: OrdnerArt }) {
+  const I = ORDNER_ICON[art]
   return (
-    <Link to={to} className="ul-row ul-ordner">
-      {children}
+    <Link to={to} className={`ul-row ul-ordner art-${art}`}>
+      <span className="ul-ordner-ico" aria-hidden="true"><I size={18} /></span>
       {pill && <span className={`ul-pill${ton ? ` ${ton}` : ''}`}>{pill}</span>}
       <b>{titel}</b>
       <small>{sub}</small>
@@ -34,9 +26,9 @@ function Ordner({ to, titel, sub, pill, ton, children }: { to: string; titel: st
   )
 }
 
-const MEHR: { to: string; label: string }[] = [
+const MEHR: { to: string; label: string; art?: string }[] = [
   { to: '/projekte', label: 'Lebensprojekte' },
-  { to: '/alltag', label: 'Mein Alltag' },
+  { to: '/alltag', label: 'Mein Alltag', art: 'alltag' },
   { to: '/briefe', label: 'Musterbriefe' },
   { to: '/finanzen', label: 'Finanzen' },
   { to: '/familie', label: 'Familie' },
@@ -73,26 +65,18 @@ export function UnterlagenScreen() {
 
       <div className="ul-ordner-grid">
         <Ordner to="/dokumente" titel="Briefe" sub={documents.length ? `${documents.length} ${documents.length === 1 ? 'Brief' : 'Briefe'}` : 'Foto machen'}
-          pill={briefFristen ? `${briefFristen} ${briefFristen === 1 ? 'Frist' : 'Fristen'}` : undefined} ton="warn">
-          <Stapel bilder={documents.slice(0, 3).map((d) => d.thumb).filter((x): x is string => !!x)} />
-        </Ordner>
+          pill={briefFristen ? `${briefFristen} ${briefFristen === 1 ? 'Frist' : 'Fristen'}` : undefined} ton="warn" art="brief" />
         <Ordner to="/vertraege" titel="Verträge" sub={vertraege.length ? `${vertraege.length} ${vertraege.length === 1 ? 'Vertrag' : 'Verträge'}` : 'Kosten im Blick'}
-          pill={vertraege.length ? `${Math.round(vertraege.reduce((n, v) => n + monatlich(v), 0) / 100)} €/Mon.` : undefined}>
-          <Stapel />
-        </Ordner>
+          pill={vertraege.length ? `${Math.round(vertraege.reduce((n, v) => n + monatlich(v), 0) / 100)} €/Mon.` : undefined} art="vertrag" />
         <Ordner to="/ausweise" titel="Ausweise" sub={ausweise.length ? `${ausweise.length} ${ausweise.length === 1 ? 'Ausweis' : 'Ausweise'}` : 'Ablauf merken'}
-          pill={ausweisBald.length ? formatDate(ausweisBald[0].ablauf, { month: 'long' }) : ausweise.length ? 'gültig' : undefined} ton={ausweisBald.length ? 'warn' : 'ok'}>
-          <Stapel art="karte" />
-        </Ordner>
+          pill={ausweisBald.length ? formatDate(ausweisBald[0].ablauf, { month: 'long' }) : ausweise.length ? 'gültig' : undefined} ton={ausweisBald.length ? 'warn' : 'ok'} art="ausweis" />
         <Ordner to="/steuer" titel="Steuer" sub={belege.length ? `${belege.length} ${belege.length === 1 ? 'Beleg' : 'Belege'} ${jahr}` : 'Belege sammeln'}
-          pill={belege.length ? eur(belege.reduce((n, b) => n + b.betrag, 0)) : undefined} ton="ok">
-          <Stapel />
-        </Ordner>
+          pill={belege.length ? eur(belege.reduce((n, b) => n + b.betrag, 0)) : undefined} ton="ok" art="steuer" />
       </div>
 
       <h2 className="section-title small">Mehr</h2>
       <div className="ul-mehr">
-        {MEHR.map((m) => <Link key={m.to} to={m.to} className="ul-row ul-chip">{m.label}</Link>)}
+        {MEHR.map((m) => <Link key={m.to} to={m.to} className={`ul-row ul-chip${m.art ? ` art-${m.art}` : ''}`}>{m.art && <i className="ul-chip-dot" />}{m.label}</Link>)}
       </div>
 
       {/* Sind meine Unterlagen sicher? */}

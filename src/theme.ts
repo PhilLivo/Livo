@@ -26,17 +26,22 @@ export function saveTheme(mode: ThemeMode) {
 
 /** Beim Start anwenden und auf Wechsel des Geräts (z. B. abends automatisch dunkel) reagieren. */
 export function initTheme() {
+  farbenUmstellen()
   applyTheme(loadTheme())
   applyBackground(loadBackground())
   applyAccent(loadAccent())
   applyLook()
+  applyTageszeit()
+  setInterval(applyTageszeit, 5 * 60 * 1000)
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) applyTageszeit() })
   dark().addEventListener?.('change', () => { if (loadTheme() === 'auto') applyTheme('auto') })
 }
 
 // ---------- Hintergrund ----------
 // Eigener Speicher-Schlüssel, damit alte Einstellungen aus dem früheren Design nicht ungewollt greifen
-export type Background = 'pur' | 'aurora' | 'duene' | 'abend' | 'meer'
+export type Background = 'himmel' | 'pur' | 'aurora' | 'duene' | 'abend' | 'meer'
 export const BACKGROUNDS: { id: Background; label: string }[] = [
+  { id: 'himmel', label: 'Himmel' },
   { id: 'pur', label: 'Pur' },
   { id: 'aurora', label: 'Aurora' },
   { id: 'duene', label: 'Düne' },
@@ -44,11 +49,25 @@ export const BACKGROUNDS: { id: Background; label: string }[] = [
   { id: 'meer', label: 'Meer' },
 ]
 const BG_KEY = 'livo-hintergrund'
-export const isBackground = (v: unknown): v is Background => v === 'pur' || v === 'aurora' || v === 'duene' || v === 'abend' || v === 'meer'
+/** Diese Hintergründe gibt es ohne Abo */
+export const FREIE_HINTERGRUENDE: Background[] = ['himmel', 'pur']
+export const isBackground = (v: unknown): v is Background => v === 'himmel' || v === 'pur' || v === 'aurora' || v === 'duene' || v === 'abend' || v === 'meer'
 
 export function loadBackground(): Background {
   try { const v = localStorage.getItem(BG_KEY); if (isBackground(v)) return v } catch { /* egal */ }
-  return 'pur'
+  return 'himmel' // Standard: Himmel, der mit der Tageszeit geht
+}
+
+/** Tageszeit für den Himmel: morgens, mittags, abends, nachts */
+export type Tageszeit = 'morgen' | 'mittag' | 'abend' | 'nacht'
+export function tageszeit(h = new Date().getHours()): Tageszeit {
+  if (h >= 5 && h < 11) return 'morgen'
+  if (h >= 11 && h < 17) return 'mittag'
+  if (h >= 17 && h < 21) return 'abend'
+  return 'nacht'
+}
+export function applyTageszeit() {
+  document.documentElement.setAttribute('data-tageszeit', tageszeit())
 }
 export function applyBackground(bg: Background) {
   document.documentElement.setAttribute('data-bg', bg)
@@ -60,8 +79,9 @@ export function saveBackground(bg: Background) {
 }
 
 // ---------- Akzentfarbe ----------
-export type Accent = 'nachtblau' | 'pink' | 'lila' | 'schwarz'
+export type Accent = 'koralle' | 'nachtblau' | 'pink' | 'lila' | 'schwarz'
 export const ACCENTS: { id: Accent; label: string; color: string }[] = [
+  { id: 'koralle', label: 'Koralle', color: 'linear-gradient(135deg, #f08a63, #d9552e)' },
   { id: 'nachtblau', label: 'Nachtblau', color: 'linear-gradient(135deg, #3d4c7c, #1b2340)' },
   { id: 'pink', label: 'Pink', color: 'linear-gradient(135deg, #d495ab, #a1566f)' },
   { id: 'lila', label: 'Lila', color: 'linear-gradient(135deg, #9d88d6, #553e8c)' },
@@ -70,9 +90,15 @@ export const ACCENTS: { id: Accent; label: string; color: string }[] = [
 const ACCENT_KEY = 'livo-accent'
 
 export function loadAccent(): Accent {
-  try { const v = localStorage.getItem(ACCENT_KEY); if (v === 'pink' || v === 'lila' || v === 'schwarz') return v; if (v === 'burgund') return 'lila' /* Burgunder gibt es nicht mehr */ } catch { /* egal */ }
-  return 'nachtblau' // Standard (früher Grün – wer Grün hatte, bekommt jetzt Nachtblau)
+  try {
+    const v = localStorage.getItem(ACCENT_KEY)
+    if (v === 'nachtblau' || v === 'pink' || v === 'lila' || v === 'schwarz') return v
+    if (v === 'burgund') return 'lila' // Burgunder gibt es nicht mehr
+  } catch { /* egal */ }
+  return 'koralle' // Standard: warme Koralle für „heute wichtig“
 }
+/** Diese Farben gibt es ohne Abo */
+export const FREIE_FARBEN: Accent[] = ['koralle', 'nachtblau', 'schwarz']
 export function applyAccent(a: Accent) {
   if (a === 'nachtblau') document.documentElement.removeAttribute('data-accent')
   else document.documentElement.setAttribute('data-accent', a)
@@ -88,4 +114,17 @@ export function saveAccent(a: Accent) {
 export function applyLook() {
   document.documentElement.setAttribute('data-look', 'sanft')
   applyTheme(loadTheme()) // Farbe der Statusleiste passt sich an
+}
+
+/** Einmalig: Wer noch den alten Standard hatte (Nachtblau, Pur), bekommt die neuen Farben (Koralle, Himmel). */
+function farbenUmstellen() {
+  try {
+    if (localStorage.getItem('livo-farben-v2')) return
+    let geaendert = false
+    if (localStorage.getItem(ACCENT_KEY) === 'nachtblau') { localStorage.removeItem(ACCENT_KEY); geaendert = true }
+    if (localStorage.getItem(BG_KEY) === 'pur') { localStorage.removeItem(BG_KEY); geaendert = true }
+    localStorage.setItem('livo-farben-v2', '1')
+    // Nur wenn wirklich etwas umgestellt wurde – ein neues Gerät soll das Konto nicht überschreiben
+    if (geaendert) setTimeout(markSettingsChanged, 0)
+  } catch { /* egal */ }
 }
