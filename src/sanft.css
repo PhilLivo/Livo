@@ -1872,3 +1872,24 @@ html:root[data-look="sanft"] {
   --sf-orange: var(--mint);
   --art-alltag: var(--mint); --art-alltag-soft: color-mix(in srgb, var(--sf-acc) 14%, var(--sf-card));
 }
+
+/* ---------- Profil: Familie & Sicherheit vorne, Einstellungen in Gruppen ---------- */
+[data-look="sanft"] .pf-av { position: relative; display: inline-block; box-shadow: 0 0 0 4px var(--sf-card); }
+.pf-av-edit { position: absolute; right: 0; bottom: 2px; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--sf-card); color: var(--sf-ink); box-shadow: 0 1px 4px rgba(0,0,0,.15); }
+.pf-sicher { display: flex; align-items: center; gap: 8px; margin: 16px 0 4px; padding: 12px 14px; border-radius: 16px; font-size: 14px; font-weight: 600; text-decoration: none;
+  background: var(--art-vertrag-soft); color: var(--art-vertrag); }
+.pf-sicher.warn { background: var(--sf-warn-soft); color: var(--sf-warn); }
+[data-look="sanft"] .pf-page .set-section { margin-top: 14px; }
+[data-look="sanft"] .card.pf-fam { display: flex !important; align-items: center; gap: 12px; padding: 12px 14px; color: var(--sf-ink); text-decoration: none; }
+.pf-fam-av { display: flex; flex: none; }
+.pf-fam-p { width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; margin-right: -12px; border: 3px solid var(--sf-card); font-weight: 700; color: #fff; font-size: 16px; overflow: hidden; background: var(--art-brief); }
+.pf-fam-p.f1 { background: var(--art-vertrag); } .pf-fam-p.f2 { background: var(--art-ausweis); }
+.pf-fam-p.ich .avatar { width: 100% !important; height: 100% !important; font-size: 16px !important; }
+.pf-fam-p.plus { background: var(--sf-fill); color: var(--sf-mut); }
+.pf-fam-txt { flex: 1; min-width: 0; margin-left: 16px; }
+.pf-fam-txt b { display: block; font-size: 15px; font-weight: 650; }
+.pf-fam-txt small { display: block; font-size: 13px; color: var(--sf-mut); margin-top: 1px; }
+[data-look="sanft"] .pf-page .set-icon[class*="art-"] { background: var(--art-soft) !important; color: var(--art) !important; }
+[data-look="sanft"] .art-koralle { --art: var(--sf-acc); --art-soft: var(--sf-acc-soft); }
+[data-look="sanft"] .pf-page .set-value { color: var(--sf-mut); }
+.pf-fam-p.ich .avatar { background: var(--sf-acc) !important; color: var(--on-accent, #fff) !important; font-weight: 800; }

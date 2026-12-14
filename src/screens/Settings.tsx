@@ -2,7 +2,8 @@ import { AUSWEIS_KEY, BELEG_KEY, VERTRAG_KEY, loadList, AUFGABE_KEY } from '../d
 import { useState, type ReactNode } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import {
-  BarChart3, Bell, Check, Crown, Palette, LayoutGrid, Pencil, ChevronRight, Download, Loader2, LogOut, ShieldCheck, Trash2, Users,
+  BarChart3, Bell, Check, Crown, Palette, LayoutGrid, Pencil, ChevronRight, Download, Loader2, LogOut, ShieldCheck, Trash2,
+  HardDrive, Plus, MessageCircle, Info, Lock, FileText,
 } from 'lucide-react'
 import { AccountCard, Page, ThemeSettings } from './Screens'
 import { ProfileFields } from './Onboarding'
@@ -11,7 +12,7 @@ import { Avatar } from '../components/ui'
 import { cloudEnabled, useCloud } from '../data/cloud'
 import { useStore, type Profile } from '../data/store'
 import { loadPushSettings } from '../push'
-import { ACCENTS, loadAccent, loadTheme } from '../theme'
+import { ACCENTS, loadAccent } from '../theme'
 import { loadWidgets } from '../data/widgets'
 import { usePlan } from '../data/plan'
 import { DatenschutzScreen, FeedbackScreen, ImpressumScreen } from './Legal'
@@ -42,68 +43,85 @@ function Row({ to, onClick, icon, tone = 'green', label, value, danger }: {
   return to ? <Link to={to} className="set-row">{inner}</Link> : <button className="set-row" onClick={onClick}>{inner}</button>
 }
 
-/** Kachel im Profil: Symbol, Name und aktueller Stand */
-function Tile({ to, icon, label, value, warn }: { to: string; icon: ReactNode; label: string; value: string; warn?: boolean }) {
-  return (
-    <Link to={to} className="card pf-tile">
-      <span className="sf-ico sm">{icon}</span>
-      <b>{label}</b>
-      <small className={warn ? 'warn' : ''}>{value}</small>
-    </Link>
-  )
+/** „gerade eben“, „vor 5 Min.“, „um 14:20 Uhr“ */
+function seit(d: Date) {
+  const min = Math.round((Date.now() - d.getTime()) / 60000)
+  if (min < 1) return 'gerade eben'
+  if (min < 60) return `vor ${min} Min.`
+  return `um ${d.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })} Uhr`
 }
 
-const THEME_LABEL = { auto: 'Automatisch', light: 'Hell', dark: 'Dunkel' }
 const version = () => new Date(__BUILD_ID__).toLocaleString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })
 
 // ---------- Übersicht ----------
 
 export function ProfileScreen() {
-  const { profile, tasks, projects } = useStore()
+  const { profile } = useStore()
   const cloud = useCloud()
   const navigate = useNavigate()
   const [confirmOut, setConfirmOut] = useState(false)
-  const done = tasks.filter((t) => t.status === 'erledigt').length
   const plan = usePlan()
   const push = loadPushSettings()
-  const sharedCount = cloud.family.members.length
   const syncProblem = cloud.status === 'error' || cloud.status === 'offline'
   const tier = plan.isAdmin ? 'Admin' : plan.tier === 'free' ? 'Free' : plan.tier === 'plus' ? 'Plus' : 'Familie'
+  const leute = Object.entries(cloud.family.names ?? {}).filter(([id]) => id !== cloud.session?.user?.id)
   const since = profile?.createdAt ? new Date(profile.createdAt).toLocaleDateString('de-DE', { month: 'short', year: 'numeric' }) : ''
 
   return (
     <div className="screen pf-page">
       <div className="pf-head">
-        <Link to="/einstellungen/profil" className="pf-av" aria-label="Profilbild ändern"><Avatar profile={profile} size={88} /></Link>
+        <Link to="/einstellungen/profil" className="pf-av" aria-label="Profil bearbeiten">
+          <Avatar profile={profile} size={88} />
+          <span className="pf-av-edit"><Pencil size={13} /></span>
+        </Link>
         <h2 className="pf-name">{profile?.name}</h2>
-        <p className="pf-sub">{[profile?.city, since && `Mitglied seit ${since}`].filter(Boolean).join(' · ')}</p>
-        <Link to="/einstellungen/profil" className="pf-edit"><Pencil size={14} /> Profil bearbeiten</Link>
+        <p className="pf-sub">{[profile?.city, plan.tier === 'free' && !plan.isAdmin ? since && `Mitglied seit ${since}` : `Livoja ${tier}`].filter(Boolean).join(' · ')}</p>
       </div>
 
-      <div className="card pf-stats">
-        <Link to="/projekte"><b>{projects.length}</b><small>{projects.length === 1 ? 'Projekt' : 'Projekte'}</small></Link>
-        <Link to="/plan"><b>{done}<span>/{tasks.length}</span></b><small>geschafft</small></Link>
-        <Link to="/einstellungen/abo"><b>{tier}</b><small>Abo</small></Link>
-      </div>
+      {/* Sind meine Sachen sicher? */}
+      {cloudEnabled && cloud.session && !syncProblem
+        ? <Link to="/einstellungen/konto" className="pf-sicher"><ShieldCheck size={17} /> Alles in deinem Konto gesichert{cloud.lastSync ? ` · ${seit(cloud.lastSync)}` : ''}</Link>
+        : <Link to={cloudEnabled && cloud.session ? '/einstellungen/konto' : '/einstellungen/daten'} className="pf-sicher warn"><HardDrive size={17} /> {syncProblem ? 'Gerade nicht gesichert – tippen' : 'Nur auf diesem Handy gespeichert – jetzt sichern'}</Link>}
 
-      <div className="pf-grid">
-        <Tile to="/einstellungen/abo" icon={<Crown size={17} />} label={plan.tier === 'free' && !plan.isAdmin ? 'Livoja Plus' : 'Livoja Abo'}
-          value={plan.tier === 'free' && !plan.isAdmin ? 'Mehr freischalten' : plan.tier === 'plus' && plan.source === 'test' ? `${tier} · noch ${plan.daysLeft} Tage` : `${tier} · aktiv`} />
-        {!cloudEnabled && <Tile to="/einstellungen/erinnerungen" icon={<Bell size={17} />} label="Erinnerungen" value={push.enabled ? `${push.times}× am Tag` : 'Aus'} />}
-        <Tile to="/einstellungen/darstellung" icon={<Palette size={17} />} label="Darstellung" value={`${THEME_LABEL[loadTheme()]} · ${ACCENTS.find((x) => x.id === loadAccent())?.label ?? ''}`} />
-        <Tile to="/startseite" icon={<LayoutGrid size={17} />} label="Startseite" value={`${loadWidgets().length} Kacheln`} />
-        {cloudEnabled && <Tile to="/familie" icon={<Users size={17} />} label="Familie" value={sharedCount ? `${sharedCount} verbunden` : 'Teilen'} />}
-        {cloudEnabled && <Tile to="/einstellungen/konto" icon={<ShieldCheck size={17} />} label="Konto" value={syncProblem ? 'Nicht gespeichert' : `Erinnerungen ${push.enabled ? 'an' : 'aus'}`} warn={syncProblem} />}
-        {plan.isAdmin && <Tile to="/einstellungen/admin" icon={<BarChart3 size={17} />} label="Admin" value="Statistik & Codes" />}
-      </div>
+      {cloudEnabled && (
+        <section className="set-section">
+          <h2 className="set-title">Familie</h2>
+          <Link to="/familie" className="card pf-fam">
+            <span className="pf-fam-av">
+              <span className="pf-fam-p ich"><Avatar profile={profile} size={40} /></span>
+              {leute.slice(0, 3).map(([id, name], i) => <span key={id} className={`pf-fam-p f${i}`}>{(name || '?').charAt(0).toUpperCase()}</span>)}
+              <span className="pf-fam-p plus"><Plus size={18} /></span>
+            </span>
+            <span className="pf-fam-txt">
+              <b>{leute.length ? `${leute.map(([, n]) => n.split(' ')[0]).slice(0, 2).join(' und ')}${leute.length > 2 ? ` und ${leute.length - 2} weitere` : ''} ${leute.length === 1 ? 'ist' : 'sind'} dabei` : 'Familie einladen'}</b>
+              <small>{leute.length ? 'Fristen und Briefe geteilt' : 'Gemeinsam den Papierkram im Blick'}</small>
+            </span>
+            <ChevronRight size={18} className="set-chev" />
+          </Link>
+        </section>
+      )}
 
-      <nav className="pf-links" aria-label="Daten und Info">
-        <Link to="/einstellungen/daten">Meine Daten</Link>
-        <Link to="/einstellungen/feedback">Feedback</Link>
-        <Link to="/einstellungen/info">Über Livoja</Link>
-        <Link to="/einstellungen/datenschutz">Datenschutz</Link>
-        <Link to="/einstellungen/impressum">Impressum</Link>
-      </nav>
+      <Section title="App">
+        {!cloudEnabled && <Row to="/einstellungen/erinnerungen" icon={<Bell size={17} />} tone="x art-brief" label="Erinnerungen" value={push.enabled ? `${push.times}× am Tag` : 'Aus'} />}
+        {cloudEnabled && <Row to="/einstellungen/konto" icon={<Bell size={17} />} tone="x art-brief" label="Erinnerungen" value={push.enabled ? 'An' : 'Aus'} />}
+        <Row to="/einstellungen/darstellung" icon={<Palette size={17} />} tone="x art-ausweis" label="Darstellung" value={ACCENTS.find((x) => x.id === loadAccent())?.label ?? ''} />
+        <Row to="/startseite" icon={<LayoutGrid size={17} />} tone="x art-alltag" label="Startseite" value={`${loadWidgets().length} Kacheln`} />
+      </Section>
+
+      <Section title="Konto">
+        <Row to="/einstellungen/abo" icon={<Crown size={17} />} tone="x art-koralle" label={plan.tier === 'free' && !plan.isAdmin ? 'Livoja Plus' : 'Abo'}
+          value={plan.tier === 'free' && !plan.isAdmin ? 'Mehr freischalten' : plan.tier === 'plus' && plan.source === 'test' ? `${tier} · noch ${plan.daysLeft} Tage` : tier} />
+        {cloudEnabled && <Row to="/einstellungen/konto" icon={<ShieldCheck size={17} />} tone="x art-vertrag" label="Konto" value={syncProblem ? 'Nicht gespeichert' : ''} />}
+        <Row to="/einstellungen/daten" icon={<Download size={17} />} tone="x art-projekt" label="Meine Daten" />
+        {plan.isAdmin && <Row to="/einstellungen/admin" icon={<BarChart3 size={17} />} tone="x art-projekt" label="Admin" value="Statistik & Codes" />}
+      </Section>
+
+      <Section title="Hilfe">
+        <Row to="/einstellungen/feedback" icon={<MessageCircle size={17} />} tone="x art-projekt" label="Feedback" />
+        <Row to="/einstellungen/info" icon={<Info size={17} />} tone="x art-projekt" label="Über Livoja" />
+        <Row to="/einstellungen/datenschutz" icon={<Lock size={17} />} tone="x art-projekt" label="Datenschutz" />
+        <Row to="/einstellungen/impressum" icon={<FileText size={17} />} tone="x art-projekt" label="Impressum" />
+      </Section>
 
       {cloudEnabled && cloud.session && (
         <Section>
