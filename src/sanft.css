@@ -1893,3 +1893,76 @@ html:root[data-look="sanft"] {
 [data-look="sanft"] .art-koralle { --art: var(--sf-acc); --art-soft: var(--sf-acc-soft); }
 [data-look="sanft"] .pf-page .set-value { color: var(--sf-mut); }
 .pf-fam-p.ich .avatar { background: var(--sf-acc) !important; color: var(--on-accent, #fff) !important; font-weight: 800; }
+
+/* =====================================================================
+   ANMELDEN, WILLKOMMEN, EINRICHTEN: Himmel, Hauptfarbe, Karten wie in der App
+   ===================================================================== */
+[data-look="sanft"] :is(.onboarding, .intro) { background: transparent !important; }
+[data-look="sanft"] :is(.onboarding, .intro) .btn:not(.ghost):not(.danger) {
+  background: var(--sf-acc) !important; color: var(--on-accent, #fff) !important; border: 0 !important;
+  box-shadow: 0 8px 20px color-mix(in srgb, var(--sf-acc) 28%, transparent) !important; }
+[data-look="sanft"] :is(.onboarding, .intro) .btn.ghost { background: color-mix(in srgb, var(--sf-card) 80%, transparent) !important; }
+[data-look="sanft"] .onboarding .seg { background: color-mix(in srgb, var(--sf-card) 55%, transparent) !important; border: 0 !important; }
+[data-look="sanft"] .onboarding .seg button.on { background: var(--sf-card) !important; color: var(--sf-ink) !important; box-shadow: 0 1px 4px rgba(0,0,0,.08) !important; }
+[data-look="sanft"] .onboarding :is(.ob-body input, .profile-fields input) { border: 1px solid color-mix(in srgb, var(--sf-ink) 6%, transparent) !important; }
+[data-look="sanft"] .onboarding .ob-body input:focus { border-color: var(--sf-acc) !important; box-shadow: 0 0 0 3px var(--sf-acc-soft) !important; }
+[data-look="sanft"] .onboarding .consent input { accent-color: var(--sf-acc); }
+[data-look="sanft"] .onboarding :is(.forgot-link, .ob-back) { color: var(--mint) !important; }
+[data-look="sanft"] .ob-trust { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 2px auto 0; padding: 8px 14px; border-radius: 99px; width: fit-content;
+  background: var(--art-vertrag-soft); color: var(--art-vertrag) !important; font-size: 13px; font-weight: 600; }
+[data-look="sanft"] .ob-steps span.on { background: var(--sf-acc) !important; }
+[data-look="sanft"] .onboarding .reset-steps svg { color: var(--sf-acc); }
+[data-look="sanft"] .intro-dots button.on::before { background: var(--sf-acc); }
+[data-look="sanft"] .intro-top .link-btn, [data-look="sanft"] .intro-actions .link-btn { color: var(--sf-ink); opacity: .7; }
+
+/* Kleine Bilder auf den Willkommens-Seiten */
+[data-look="sanft"] .intro-art { width: min(82vw, 300px) !important; aspect-ratio: auto; height: min(250px, 32dvh); border-radius: 0; background: none !important; box-shadow: none !important; color: var(--sf-ink); }
+.ia { position: relative; width: 100%; height: 100%; }
+.ia-karte, .ia-held, .ia-tage span, .ia-o, .ia-papier { background: var(--sf-card); border-radius: 16px; box-shadow: 0 10px 28px rgba(60, 40, 30, .12); }
+.ia-papier { position: absolute; left: 50%; top: 4%; width: 46%; height: 80%; margin-left: -23%; transform: rotate(-5deg); padding: 18px 14px; display: flex; flex-direction: column; gap: 9px; border-radius: 10px; }
+.ia-papier i { display: block; height: 6px; border-radius: 3px; background: var(--sf-line); }
+.ia-papier i:first-child { width: 55%; background: color-mix(in srgb, var(--sf-ink) 22%, transparent); }
+.ia-papier i.hl { background: color-mix(in srgb, var(--sf-acc) 45%, transparent); }
+.ia-karte { position: absolute; display: flex; align-items: center; gap: 10px; padding: 10px 14px 10px 10px; text-align: left; white-space: nowrap; }
+.ia-karte small { display: block; font-size: 11px; color: var(--sf-mut); } .ia-karte b { display: block; font-size: 13.5px; color: var(--sf-ink); }
+.ia-k1 { left: 0; top: 30%; animation: ia-schweben 5s ease-in-out infinite; }
+.ia-k2 { right: 0; bottom: 6%; animation: ia-schweben 5s ease-in-out -2.5s infinite; }
+.ia-ico { width: 32px; height: 32px; border-radius: 10px; display: grid; place-items: center; background: var(--art-soft); color: var(--art); flex: none; }
+.ia-ico.ia-acc { background: var(--sf-acc-soft); color: var(--sf-acc); }
+@keyframes ia-schweben { 50% { transform: translateY(-6px); } }
+@media (prefers-reduced-motion: reduce) { .ia-k1, .ia-k2 { animation: none; } }
+.ia-woche { display: flex; flex-direction: column; justify-content: center; gap: 14px; }
+.ia-tage { display: flex; gap: 7px; justify-content: center; }
+.ia-tage span { width: 48px; padding: 8px 0 9px; font-size: 11.5px; color: var(--sf-mut); text-align: center; border-radius: 14px; }
+.ia-tage b { display: block; font-size: 18px; color: var(--sf-ink); margin: 1px 0 4px; }
+.ia-tage i { display: block; width: 6px; height: 6px; border-radius: 50%; margin: 0 auto; background: var(--art, transparent); }
+.ia-tage span.on { background: var(--sf-acc); color: var(--on-accent, #fff); } .ia-tage span.on b { color: var(--on-accent, #fff); }
+.ia-held { padding: 14px 16px; text-align: left; border-radius: 20px;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--sf-acc) 15%, var(--sf-card)), color-mix(in srgb, var(--sf-acc) 6%, var(--sf-card))); }
+.ia-held small { font-size: 11px; font-weight: 700; letter-spacing: .6px; text-transform: uppercase; color: var(--sf-acc); }
+.ia-held b { display: block; font-size: 16.5px; color: var(--sf-ink); margin: 3px 0 10px; }
+.ia-btns { display: flex; gap: 6px; } .ia-btns em { font-style: normal; font-size: 12.5px; font-weight: 650; padding: 6px 11px; border-radius: 10px; background: var(--sf-acc); color: var(--on-accent, #fff); }
+.ia-btns em.soft { background: color-mix(in srgb, var(--sf-acc) 13%, transparent); color: var(--mint); }
+.ia-ordner { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-content: center; }
+.ia-o { display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start; height: 96px; padding: 12px; border-radius: 18px; background: var(--art-soft); color: var(--art); box-shadow: none; }
+.ia-o b { font-size: 15px; color: var(--art); }
+.ia-o svg { background: color-mix(in srgb, var(--sf-card) 75%, transparent); padding: 7px; width: 32px; height: 32px; border-radius: 10px; box-sizing: border-box; }
+[data-look="sanft"] .ob-trust { white-space: nowrap; max-width: 100%; }
+[data-look="sanft"] .onboarding .consent input[type=checkbox] { width: 22px; height: 22px; min-height: 0 !important; padding: 0 !important; box-shadow: none !important; border: 0 !important; }
+
+/* Einrichten: keine schwarzen Flächen mehr – Hauptfarbe und Farben je Art */
+html[data-look="sanft"] .event-chip.on { background: var(--sf-acc) !important; color: var(--on-accent, #fff) !important; box-shadow: 0 8px 20px color-mix(in srgb, var(--sf-acc) 28%, transparent) !important; }
+html[data-look="sanft"] .event-chip.on .event-emoji { background: rgba(255, 255, 255, .22) !important; color: #fff !important; }
+html[data-look="sanft"] .onboarding .obp-focus { background: linear-gradient(135deg, color-mix(in srgb, var(--sf-acc) 15%, var(--sf-card)), color-mix(in srgb, var(--sf-acc) 6%, var(--sf-card))) !important;
+  color: var(--sf-ink) !important; border: 1px solid color-mix(in srgb, var(--sf-acc) 22%, transparent); box-shadow: none !important; }
+html[data-look="sanft"] .onboarding .obp-focus :is(small, .obp-tag) { color: var(--sf-acc) !important; opacity: 1; }
+html[data-look="sanft"] .onboarding .obp-btn { background: var(--sf-acc) !important; color: var(--on-accent, #fff) !important; }
+html[data-look="sanft"] .onboarding .ob-points li:nth-child(1) .sf-ico { background: var(--sf-acc-soft) !important; color: var(--sf-acc) !important; }
+html[data-look="sanft"] .onboarding .ob-points li:nth-child(2) .sf-ico { background: var(--art-brief-soft) !important; color: var(--art-brief) !important; }
+html[data-look="sanft"] .onboarding .ob-points li:nth-child(3) .sf-ico { background: var(--art-vertrag-soft) !important; color: var(--art-vertrag) !important; }
+html[data-look="sanft"] .onboarding .ob-body label.ob-brief-cam { flex-direction: column; text-align: center; color: var(--sf-ink) !important;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--sf-acc) 15%, var(--sf-card)), color-mix(in srgb, var(--sf-acc) 6%, var(--sf-card))) !important;
+  border: 1.5px dashed color-mix(in srgb, var(--sf-acc) 40%, transparent) !important; box-shadow: none !important; }
+html[data-look="sanft"] .ob-brief-cam .scan-cam { background: var(--sf-acc) !important; color: var(--on-accent, #fff) !important; box-shadow: 0 8px 20px color-mix(in srgb, var(--sf-acc) 30%, transparent); }
+html[data-look="sanft"] .ob-brief-cam .scan-txt b { color: var(--sf-ink) !important; }
+html[data-look="sanft"] .ob-brief-cam .scan-txt small { color: var(--sf-mut) !important; opacity: 1 !important; }

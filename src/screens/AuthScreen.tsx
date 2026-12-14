@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ArrowLeft, Check, Eye, EyeOff, KeyRound, Loader2, Lock, LogIn, Mail, UserPlus } from 'lucide-react'
+import { ArrowLeft, Check, Eye, EyeOff, KeyRound, Loader2, LogIn, Mail, ShieldCheck, UserPlus } from 'lucide-react'
 import { LogoMark } from '../components/Logo'
 import { authErrorText, sendPasswordReset, supabase, useCloud } from '../data/cloud'
 import { useStore } from '../data/store'
@@ -67,7 +67,7 @@ export default function AuthScreen({ startMode = 'signup' }: { startMode?: 'sign
             ? 'Melde dich mit deiner E-Mail-Adresse und deinem Passwort an.'
             : hasLocalData
               ? 'Erstelle ein Konto, damit deine Projekte und Aufgaben sicher online gespeichert sind. Alles, was du schon eingetragen hast, wird übernommen.'
-              : 'Dein Begleiter für die großen Momente im Leben – vom Umzug bis zur Rente. Erstelle ein Konto, damit deine Daten auf allen Geräten sicher sind.'}
+              : 'Fotografier deinen Papierkram – Livoja versteht ihn, merkt sich die Fristen und erinnert dich rechtzeitig. Mit einem Konto ist alles auf jedem Gerät sicher.'}
         </p>
 
         <div className="seg">
@@ -101,7 +101,7 @@ export default function AuthScreen({ startMode = 'signup' }: { startMode?: 'sign
           {busy ? <Loader2 size={20} className="spin" /> : mode === 'signup' ? <UserPlus size={20} /> : <LogIn size={20} />}
           {mode === 'signup' ? ' Konto erstellen' : ' Anmelden'}
         </button>
-        <p className="ob-small"><Lock size={13} /> Deine Daten werden verschlüsselt übertragen und in der EU gespeichert.</p>
+        <p className="ob-small ob-trust"><ShieldCheck size={15} /> Verschlüsselt · in der EU gespeichert</p>
         <p className="legal-links">
           <button type="button" className="legal-link" onClick={() => setLegal('datenschutz')}>Datenschutz</button>
           <button type="button" className="legal-link" onClick={() => setLegal('impressum')}>Impressum</button>
