@@ -5,12 +5,15 @@ import { setPendingDocs } from './data/pendingDocs'
 import { UnterlagenScreen } from './screens/Unterlagen'
 import Home, { ProjectsScreen } from './screens/Home'
 import { CalendarScreen, PlanScreen, ProjectScreen } from './screens/Screens'
-import { PlanProvider } from './data/plan'
+import { PlanProvider, usePlan } from './data/plan'
+import { einladungVergessen, gemerkteEinladung } from './data/einladen'
+import { RueckblickScreen } from './screens/Rueckblick'
+import { showToast } from './components/Toast'
 import { SheetProvider } from './components/Sheets'
 import { useStore } from './data/store'
 import { Avatar } from './components/ui'
 import { PushProvider } from './components/Reminders'
-import { CloudProvider, cloudEnabled, useCloud } from './data/cloud'
+import { CloudProvider, cloudEnabled, supabase, useCloud } from './data/cloud'
 import { useSettingsSync } from './data/settings'
 import { HomeSkeleton, PageSkeleton } from './components/Skeleton'
 import { ToastHost } from './components/Toast'
@@ -55,6 +58,7 @@ const SteuerScreen = lazy(() => import('./screens/Alltag').then((m) => ({ defaul
 const AlltagScreen = lazy(() => import('./screens/Alltag').then((m) => ({ default: m.AlltagScreen })))
 const BereichScreen = lazy(() => import('./screens/Alltag').then((m) => ({ default: m.BereichScreen })))
 const MitteilenScreen = lazy(() => import('./screens/Mitteilen').then((m) => ({ default: m.MitteilenScreen })))
+const EinladenScreen = lazy(() => import('./screens/Einladen').then((m) => ({ default: m.EinladenScreen })))
 const StartseiteScreen = lazy(() => import('./screens/Startseite').then((m) => ({ default: m.StartseiteScreen })))
 const ScanScreen = lazy(() => import('./screens/Scannen').then((m) => ({ default: m.ScanScreen })))
 const SearchScreen = lazy(() => import('./screens/Search').then((m) => ({ default: m.SearchScreen })))
@@ -169,6 +173,30 @@ function TabBar() {
   )
 }
 
+/** Wer über einen Einladungs-Link kam: nach der Anmeldung einmal einlösen (beide bekommen 1 Monat Plus). */
+function EinladungEinloesen() {
+  const cloud = useCloud()
+  const plan = usePlan()
+  const userId = cloud.session?.user.id
+  useEffect(() => {
+    const code = gemerkteEinladung()
+    if (!code || !userId || !supabase) return
+    supabase.rpc('redeem_invite', { p_code: code }).then(({ error }) => {
+      if (!error) {
+        einladungVergessen()
+        plan.refresh()
+        showToast('Geschenkt: 1 Monat Livoja Plus 🎁')
+        return
+      }
+      // Funktion noch nicht eingerichtet: später nochmal versuchen. Sonst (ungültig, schon genutzt …) vergessen.
+      if (/redeem_invite|schema cache|does not exist/i.test(error.message)) return
+      einladungVergessen()
+      if (/invite_too_old/.test(error.message)) showToast('Einladungen gelten nur für neue Konten')
+    })
+  }, [userId]) // eslint-disable-line react-hooks/exhaustive-deps
+  return null
+}
+
 /** Beim Abmelden Erinnerungen für dieses Gerät abbestellen, damit keine fremden Fristen ankommen. */
 async function turnOffPush() {
   const settings = loadPushSettings()
@@ -215,6 +243,7 @@ function Gate() {
       <div className="app">
         <ScrollToTop />
         <ToastHost />
+        <EinladungEinloesen />
         <main>
           <PageTransition>
           <Suspense fallback={<PageSkeleton />}>
@@ -246,6 +275,8 @@ function Gate() {
             <Route path="/vertraege" element={<VertraegeScreen />} />
             <Route path="/steuer" element={<SteuerScreen />} />
             <Route path="/startseite" element={<StartseiteScreen />} />
+            <Route path="/rueckblick" element={<RueckblickScreen />} />
+            <Route path="/einladen" element={<EinladenScreen />} />
             <Route path="/briefe/:id" element={<LetterScreen />} />
             <Route path="/rechner/elterngeld" element={<ElterngeldScreen />} />
             <Route path="/einstellungen/abo" element={<AboScreen />} />

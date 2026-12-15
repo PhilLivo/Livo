@@ -538,3 +538,56 @@ test('Alte Standardfarbe Nachtblau wird einmalig auf Koralle umgestellt, Hinterg
   await page.reload()
   await expect(page.locator('html')).not.toHaveAttribute('data-accent', /./)
 })
+
+test('Brief in deiner Sprache: Übersetzung wird angezeigt und gemerkt', async ({ page }) => {
+  let anfragen = 0
+  await page.route('**/api/ai', async (route) => {
+    anfragen++
+    const body = route.request().postDataJSON() as { action: string; lang: string }
+    expect(body.action).toBe('translate')
+    expect(body.lang).toBe('tr')
+    const antwort = { titel: 'Çocuk parası kararı', zusammenfassung: 'Çocuk parası alıyorsunuz.', wichtigePunkte: ['Ayda 255 €'], fristen: [{ titel: 'İtiraz et (Widerspruch)', beschreibung: 'Bir ay içinde' }], naechsteSchritte: ['Kararı saklayın.'] }
+    await route.fulfill({ status: 200, contentType: 'application/x-ndjson', body: JSON.stringify({ t: 'delta', text: JSON.stringify(antwort) }) + '\n' + JSON.stringify({ t: 'done' }) + '\n' })
+  })
+  await onboard(page)
+  await page.evaluate(() => {
+    const s = JSON.parse(localStorage.getItem('livo-state-v2') ?? '{}')
+    s.documents = [{ id: 'd1', createdAt: new Date().toISOString(), fileName: 'a.png', titel: 'Bescheid über Kindergeld', absender: 'Familienkasse', zusammenfassung: 'Du bekommst Kindergeld.',
+      wichtigePunkte: ['255 € im Monat'], fristen: [{ titel: 'Widerspruch einlegen', datum: null, beschreibung: 'Ein Monat ab Erhalt' }], naechsteSchritte: ['Bescheid aufheben.'], dringlichkeit: 'mittel' }]
+    localStorage.setItem('livo-state-v2', JSON.stringify(s))
+  })
+  await gehe(page, '/dokumente/d1')
+  await expect(page.locator('.doc-summary')).toHaveText('Du bekommst Kindergeld.')
+  await page.locator('.doc-sprache-chips .chip', { hasText: 'Türkçe' }).click()
+  await expect(page.locator('.doc-summary')).toHaveText('Çocuk parası alıyorsunuz.')
+  await expect(page.locator('.steps')).toContainText('Kararı saklayın.')
+  // Frist-Titel bleibt deutsch (für die Aufgabe), die Übersetzung steht darunter
+  await expect(page.locator('.pick h4')).toHaveText('Widerspruch einlegen')
+  await expect(page.locator('.pick .doc-ueb')).toHaveText('İtiraz et (Widerspruch)')
+  // gemerkt: beim nächsten Öffnen keine neue Anfrage, Sprache bleibt gewählt
+  await page.reload(); await gehe(page, '/dokumente/d1')
+  await expect(page.locator('.doc-summary')).toHaveText('Çocuk parası alıyorsunuz.')
+  expect(anfragen).toBe(1)
+  await page.locator('.doc-sprache-chips .chip', { hasText: 'Deutsch' }).click()
+  await expect(page.locator('.doc-summary')).toHaveText('Du bekommst Kindergeld.')
+})
+
+test('Dein Jahr mit Livoja und Freunde einladen', async ({ page }) => {
+  const errors = watchErrors(page)
+  await onboard(page)
+  await goHome(page)
+  // Startseite: Hinweis im Dezember/Januar
+  const monat = new Date().getMonth()
+  if (monat === 11 || monat === 0) {
+    await expect(page.locator('.rb-banner')).toBeVisible()
+    await page.locator('.rb-banner-link').click()
+  } else await gehe(page, '/rueckblick')
+  await expect(page.locator('h1', { hasText: 'Dein Jahr' })).toBeVisible()
+  await expect(page.locator('.rb-karte').first()).toBeVisible() // Lebensprojekt zählt
+  await expect(page.getByRole('button', { name: 'Als Bild teilen' })).toBeVisible()
+  await gehe(page, '/profil')
+  await page.locator('a[href="/einladen"]').click()
+  await expect(page.locator('h1', { hasText: 'Freunde einladen' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Einladung teilen' })).toBeVisible()
+  expect(errors).toEqual([])
+})

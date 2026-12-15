@@ -2011,3 +2011,67 @@ html[data-look="sanft"] .empty-art[class*="art-"] .empty-dot {
 
 /* Erinnerungen-Anleitung: Symbole und Nummern in der Hauptfarbe */
 html[data-look="sanft"] .rem-ios-ico { color: var(--mint); background: var(--sf-acc-soft); }
+
+/* Briefe in deiner Sprache */
+.doc-sprache { margin: 0 0 12px; }
+.doc-sprache-kopf { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; color: var(--sf-mut); margin: 0 2px 8px; }
+.doc-sprache-chips { display: flex; gap: 7px; overflow-x: auto; scrollbar-width: none; margin: 0 -16px; padding: 0 16px 2px; }
+.doc-sprache-chips::-webkit-scrollbar { display: none; }
+.doc-sprache-chips .chip { flex: none; white-space: nowrap; }
+.doc-sprache-info { display: flex; align-items: center; gap: 6px; font-size: 13.5px; color: var(--sf-mut); margin: 8px 2px 0; }
+.doc-sprache-info.warn { color: var(--sf-warn); }
+.doc-ueb-titel { font-size: 18px; margin-top: 10px; }
+.doc-ueb { font-weight: 600; color: var(--sf-ink) !important; }
+.doc-vorlesen { display: inline-flex; align-items: center; gap: 7px; margin-top: 12px; padding: 9px 15px; border-radius: 99px; font-size: 14.5px; font-weight: 600;
+  background: var(--sf-acc-soft); color: var(--mint); border: 0; }
+.doc-vorlesen.an { background: var(--sf-acc); color: var(--on-accent, #fff); }
+
+/* Dein Jahr mit Livoja */
+.rb-hero { display: flex; align-items: center; gap: 12px; margin: 0 0 16px; font-size: 16px; font-weight: 600; color: var(--sf-ink); }
+.rb-hero p { margin: 0; line-height: 1.35; }
+.rb-hero-ico { flex: none; width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center; background: var(--sf-acc); color: var(--on-accent, #fff); }
+.rb-liste { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.rb-karte { position: relative; overflow: hidden; background: var(--sf-card); border-radius: 22px; padding: 16px; box-shadow: var(--sf-shadow);
+  animation: rb-rein .5s cubic-bezier(.2,.8,.2,1) both; }
+.rb-karte:first-child { grid-column: 1 / -1; }
+.rb-karte::after { content: ""; position: absolute; right: -30px; top: -30px; width: 110px; height: 110px; border-radius: 50%; background: var(--art-soft); z-index: 0; }
+.rb-karte > * { position: relative; z-index: 1; }
+.rb-ico { width: 36px; height: 36px; border-radius: 12px; display: grid; place-items: center; background: var(--art-soft); color: var(--art); }
+.rb-wert { display: block; font-size: 38px; font-weight: 800; letter-spacing: -.03em; line-height: 1; margin: 14px 0 6px; color: var(--art); }
+.rb-karte:first-child .rb-wert { font-size: 52px; }
+.rb-text { margin: 0; font-size: 14px; color: var(--sf-mut); line-height: 1.35; }
+.rb-teilen { margin-top: 18px; }
+.rb-hinweis { text-align: center; margin-top: 10px; }
+.rb-leer h3 { margin-bottom: 6px; }
+.rb-leer .btn { margin-top: 14px; }
+@keyframes rb-rein { from { opacity: 0; transform: translateY(14px) scale(.97); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .rb-karte { animation: none; } }
+.rb-banner { position: relative; display: flex; align-items: center; margin: 4px 0 14px; border-radius: 20px; overflow: hidden;
+  background: linear-gradient(120deg, var(--sf-acc-soft), color-mix(in srgb, var(--art-ausweis-soft) 80%, transparent)); }
+.rb-banner-link { flex: 1; display: flex; align-items: center; gap: 12px; padding: 13px 14px; color: var(--sf-ink); text-decoration: none; }
+.rb-banner-link b { display: block; font-size: 15.5px; }
+.rb-banner-link small { display: block; font-size: 13px; color: var(--sf-mut); margin-top: 1px; }
+.rb-banner-ico { flex: none; width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; background: var(--sf-acc); color: var(--on-accent, #fff); }
+.rb-banner-x { flex: none; width: 40px; height: 40px; margin-right: 4px; display: grid; place-items: center; color: var(--sf-mut); background: none; border: 0; }
+
+/* Freunde einladen */
+.ei-hero { text-align: center; padding: 8px 6px 18px; }
+.ei-hero h2 { font-size: 22px; font-weight: 750; letter-spacing: -.02em; margin: 14px 0 8px; }
+.ei-hero p { color: var(--sf-mut); font-size: 15px; line-height: 1.45; margin: 0; }
+.ei-geschenk { width: 76px; height: 76px; margin: 0 auto; border-radius: 24px; display: grid; place-items: center; background: var(--sf-acc); color: var(--on-accent, #fff);
+  box-shadow: 0 14px 30px color-mix(in srgb, var(--sf-acc) 35%, transparent); transform: rotate(-6deg); }
+.ei-code { text-align: center; margin-bottom: 14px; border: 1.5px dashed color-mix(in srgb, var(--sf-acc) 45%, transparent); background: var(--sf-acc-soft) !important; box-shadow: none !important; }
+.ei-code small { display: block; color: var(--sf-mut); font-size: 13px; }
+.ei-code b { display: block; font-size: 34px; font-weight: 800; letter-spacing: .18em; margin: 4px 0 8px; color: var(--mint); }
+.ei-kopieren { display: inline-flex; align-items: center; gap: 6px; background: var(--sf-card); color: var(--sf-ink); border: 0; border-radius: 99px; padding: 8px 14px; font-weight: 600; font-size: 14px; }
+.ei-wa { margin-top: 10px; }
+.ei-stand { display: flex; gap: 12px; align-items: center; margin-top: 16px; }
+.ei-stand-ico { flex: none; width: 40px; height: 40px; border-radius: 13px; display: grid; place-items: center; background: var(--art-vertrag-soft); color: var(--art-vertrag); }
+.ei-stand b { display: block; font-size: 15px; }
+.ei-stand small { display: block; color: var(--sf-mut); font-size: 13px; margin-top: 2px; }
+.ei-hinweis { text-align: center; margin-top: 12px; }
+[data-look="sanft"] .ob-geschenk { display: flex; align-items: center; gap: 8px; padding: 10px 14px; border-radius: 14px; margin: 4px 0 14px;
+  background: var(--sf-acc-soft); color: var(--mint); font-weight: 600; font-size: 14px; }
+.rb-wert.lang { font-size: 30px; white-space: nowrap; }
+.rb-karte:first-child .rb-wert.lang { font-size: 44px; }
+.doc-vorlesen { width: auto !important; display: inline-flex !important; }

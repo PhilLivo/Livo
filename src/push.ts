@@ -88,7 +88,7 @@ export async function enablePush(settings: PushSettings, reminders: ReturnType<t
   let sub = await reg.pushManager.getSubscription()
   if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: base64ToBytes(publicKey) })
 
-  const res = await post('subscribe', { deviceId: settings.deviceId, subscription: sub.toJSON(), times: settings.times, weekly: settings.weekly !== false, tz: tz(), reminders })
+  const res = await post('subscribe', { deviceId: settings.deviceId, subscription: sub.toJSON(), times: settings.times, weekly: settings.weekly !== false, tz: tz(), reminders, erledigtAm })
   if (!res.ok) throw new Error(((await res.json().catch(() => ({}))) as { error?: string }).error ?? 'Anmeldung fehlgeschlagen.')
   const next = { ...settings, enabled: true }
   savePushSettings(next)
@@ -107,8 +107,12 @@ export async function disablePush(settings: PushSettings): Promise<PushSettings>
 }
 
 /** Fristen und Uhrzeit an den Dienst schicken. Meldet false, wenn das Gerät neu angemeldet werden muss. */
+/** Tage, an denen zuletzt etwas erledigt wurde (für „Diese Woche geschafft“ im Wochenüberblick) */
+let erledigtAm: string[] = []
+export function setErledigtAm(tage: string[]) { erledigtAm = tage.slice(0, 200) }
+
 export async function syncPush(settings: PushSettings, reminders: ReturnType<typeof remindersFrom>) {
-  const res = await post('sync', { deviceId: settings.deviceId, times: settings.times, weekly: settings.weekly !== false, tz: tz(), reminders })
+  const res = await post('sync', { deviceId: settings.deviceId, times: settings.times, weekly: settings.weekly !== false, tz: tz(), reminders, erledigtAm })
   return res.status !== 404
 }
 

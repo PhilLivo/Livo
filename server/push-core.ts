@@ -30,6 +30,7 @@ export interface Device {
   lastSlot?: string // „yyyy-mm-dd@hh“ der zuletzt verschickten Erinnerung
   weekly?: boolean // Wochenüberblick am Sonntag (Standard: an)
   lastWeekly?: string // lokales Datum des letzten Wochenüberblicks
+  erledigtAm?: string[] // Tage (yyyy-mm-dd), an denen zuletzt etwas erledigt wurde – für „geschafft“ im Wochenüberblick
   userId?: string | null // Konto, zu dem das Gerät gehört
   updatedAt: string
 }
@@ -181,8 +182,11 @@ const TAG = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa']
 const wochentag = (iso: string) => TAG[new Date(`${iso}T12:00:00Z`).getUTCDay()]
 
 /** Wochenüberblick am Sonntag: was in den nächsten 7 Tagen ansteht. */
-export function buildWeekly(reminders: Reminder[], today: string): Payload {
+export function buildWeekly(reminders: Reminder[], today: string, erledigtAm: string[] = []): Payload {
   const end = addDays(today, 7)
+  const start = addDays(today, -6)
+  const geschafft = erledigtAm.filter((d) => d >= start && d <= today).length
+  const geschafftText = geschafft ? `Diese Woche geschafft: ${geschafft === 1 ? '1 Sache' : `${geschafft} Sachen`} ✓` : ''
   const tag = `woche-${today}`
   const plain = reminders.filter((r) => !(r.art && r.am))
   const offen = plain.filter((r) => r.due <= today)
@@ -193,6 +197,7 @@ export function buildWeekly(reminders: Reminder[], today: string): Payload {
   ].sort((a, b) => a.datum.localeCompare(b.datum))
   const n = woche.length + offen.length
 
+  if (!n && geschafft) return { title: 'Alles erledigt 👍', body: `Du hast diese Woche ${geschafft === 1 ? '1 Sache' : `${geschafft} Sachen`} geschafft. Nächste Woche steht nichts Dringendes an. Schönen Sonntag!`, badge: 0, tag, url: '/' }
   if (!n) return { title: 'Ruhige Woche 🌿', body: 'In den nächsten 7 Tagen steht nichts Dringendes an. Schönen Sonntag!', badge: 0, tag, url: '/' }
 
   const lines: string[] = []
@@ -203,6 +208,7 @@ export function buildWeekly(reminders: Reminder[], today: string): Payload {
   const platz = offen.length ? 3 : 4
   lines.push(...tagZeilen.slice(0, platz))
   if (tagZeilen.length > platz) lines.push(`… und an ${tagZeilen.length - platz} weiteren Tagen`)
+  if (geschafftText) lines.push(geschafftText)
 
   const title = `Deine Woche: ${n === 1 ? '1 Sache steht' : `${n} Dinge stehen`} an`
   const urls = new Set([...offen, ...woche].map((r) => r.url || '/'))
@@ -232,7 +238,10 @@ function cleanSettings(body: Record<string, unknown>) {
   const tz = typeof body.tz === 'string' ? body.tz : 'Europe/Berlin'
   try { new Intl.DateTimeFormat('de-DE', { timeZone: tz }) } catch { throw new BadRequest('Unbekannte Zeitzone.') }
   if (!(times in SCHEDULE)) throw new BadRequest('Ungültige Häufigkeit.')
-  return { times: times as Frequency, tz, hour: undefined, weekly: body.weekly !== false }
+  const erledigtAm = Array.isArray(body.erledigtAm)
+    ? body.erledigtAm.filter((d): d is string => typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d)).slice(0, 200)
+    : undefined
+  return { times: times as Frequency, tz, hour: undefined, weekly: body.weekly !== false, ...(erledigtAm ? { erledigtAm } : {}) }
 }
 
 function deviceKey(body: Record<string, unknown>) {
@@ -323,7 +332,7 @@ export async function runDigest(kv: KV, makeSender: (v: Vapid) => Sender, now = 
     // Sonntags um 18 Uhr: Wochenüberblick statt der normalen Erinnerung
     if (device.weekly !== false && weekday === 0 && hour === WEEKLY_HOUR && device.lastWeekly !== date) {
       try {
-        const result = await send(device.subscription, buildWeekly(device.reminders, date))
+        const result = await send(device.subscription, buildWeekly(device.reminders, date, device.erledigtAm))
         if (result === 'gone') { await kv.delete(key); stats.removed++; continue }
         stats.sent++
         await kv.set(key, { ...device, lastWeekly: date, lastSlot: slot })

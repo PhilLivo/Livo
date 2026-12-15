@@ -92,6 +92,7 @@ export function AboScreen() {
           {plan.tier === 'free' ? `${Math.max(0, FREE.kiPerMonth - kiUsedThisMonth())} von ${FREE.kiPerMonth} KI-Fragen diesen Monat übrig`
             : plan.source === 'test' ? `Testzeitraum · noch ${plan.daysLeft} Tag${plan.daysLeft === 1 ? '' : 'e'}`
               : stripe ? `Verlängert sich automatisch${plan.until ? ` · nächste Abbuchung um den ${new Date(Date.parse(plan.until) - 3 * 86400000).toLocaleDateString('de-DE', { day: 'numeric', month: 'long' })}` : ''}`
+              : plan.source === 'einladung' ? `Geschenkt durch eine Einladung · noch ${plan.daysLeft} Tag${plan.daysLeft === 1 ? '' : 'e'}`
               : plan.source === 'code' ? 'Per Code freigeschaltet' : plan.source === 'admin' ? 'Admin · alle Funktionen' : 'Aktiv'}
         </span>
         {stripe && <button className="btn ghost block abo-manage" onClick={manage} disabled={busy}><CreditCard size={18} /> Abo verwalten</button>}

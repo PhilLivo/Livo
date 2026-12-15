@@ -40,6 +40,30 @@ type AiRequest =
   | { action: 'costs'; context: AppContext; projectId: string; situation: string; existing?: string[] }
   | { action: 'places'; context: AppContext; city: string; office: string }
   | { action: 'scan'; context: AppContext; what: 'ausweis' | 'vertrag' | 'auto'; files: { mediaType: string; data: string }[] }
+  | { action: 'translate'; lang: string; doc: TranslateDoc }
+
+interface TranslateDoc { titel: string; zusammenfassung: string; wichtigePunkte: string[]; fristen: { titel: string; beschreibung: string }[]; naechsteSchritte: string[] }
+
+/** Sprachen, in die Livoja einen erklärten Brief übersetzen kann */
+const SPRACHEN: Record<string, string> = { en: 'Englisch', tr: 'Türkisch', ar: 'Arabisch', uk: 'Ukrainisch', ru: 'Russisch', pl: 'Polnisch' }
+
+const TRANSLATE = `Du übersetzt die Erklärung eines deutschen Briefs (Behörde, Versicherung, Vermieter …) für eine Person, die Deutsch nicht gut versteht.
+- Übersetze in einfache, freundliche Alltagssprache, keine Fachsprache.
+- Behalte Beträge, Daten, Aktenzeichen und Namen von Ämtern genau bei. Deutsche Amtsbegriffe (z. B. „Widerspruch“, „Bürgeramt“) setzt du einmal in Klammern dahinter, damit die Person sie wiedererkennt.
+- Gleiche Anzahl und Reihenfolge der Listeneinträge wie im Original.`
+
+const TRANSLATE_SCHEMA = {
+  type: 'object',
+  additionalProperties: false,
+  required: ['titel', 'zusammenfassung', 'wichtigePunkte', 'fristen', 'naechsteSchritte'],
+  properties: {
+    titel: { type: 'string' },
+    zusammenfassung: { type: 'string' },
+    wichtigePunkte: { type: 'array', items: { type: 'string' } },
+    fristen: { type: 'array', items: { type: 'object', additionalProperties: false, required: ['titel', 'beschreibung'], properties: { titel: { type: 'string' }, beschreibung: { type: 'string' } } } },
+    naechsteSchritte: { type: 'array', items: { type: 'string' } },
+  },
+}
 
 // ---------- Prompts ----------
 
@@ -379,6 +403,24 @@ ${existing || '(noch nichts)'}`
     }
   }
 
+  if (req.action === 'translate') {
+    const sprache = SPRACHEN[req.lang]
+    if (!sprache || !req.doc?.zusammenfassung) throw new UserError('Diese Sprache gibt es leider noch nicht.')
+    const d = req.doc
+    const kurz = (t: unknown, n = 2000) => String(t ?? '').slice(0, n)
+    const doc = {
+      titel: kurz(d.titel, 200), zusammenfassung: kurz(d.zusammenfassung),
+      wichtigePunkte: (d.wichtigePunkte ?? []).slice(0, 20).map((x) => kurz(x, 500)),
+      fristen: (d.fristen ?? []).slice(0, 15).map((f) => ({ titel: kurz(f.titel, 200), beschreibung: kurz(f.beschreibung, 500) })),
+      naechsteSchritte: (d.naechsteSchritte ?? []).slice(0, 15).map((x) => kurz(x, 500)),
+    }
+    return {
+      system: TRANSLATE,
+      messages: [{ role: 'user', content: `Übersetze auf ${sprache}:\n${JSON.stringify(doc)}` }] as Anthropic.Beta.BetaMessageParam[],
+      output_config: { effort: 'low' as const, format: { type: 'json_schema' as const, schema: TRANSLATE_SCHEMA } },
+    }
+  }
+
   if (req.action === 'document') {
     const files = (req.files ?? []).slice(0, 5)
     if (!files.length) throw new UserError('Bitte wähle ein Foto oder eine PDF-Datei aus.')
@@ -438,7 +480,8 @@ export async function handleAi(request: Request, env: { apiKey?: string; baseURL
   // Grenzen je nach Abo (auf dem Server, damit sie sich nicht umgehen lassen)
   if (auth.token && env.supabase) {
     const kind = body.action === 'scan' ? 'chat' : body.action
-    const use = await aiUse(env.supabase, auth.token, kind)
+    // Übersetzen eines schon erklärten Briefs zählt nicht zum Monatskontingent (nur Tagesgrenze)
+    const use = kind === 'translate' ? null : await aiUse(env.supabase, auth.token, kind)
     if (use && !use.allowed) {
       if (use.reason === 'daily') return json(429, { error: `Du hast heute schon ${DAILY_AI_LIMIT} KI-Anfragen gestellt. Morgen geht es weiter.` })
       const grund = PLAN_FEATURE[kind] ?? 'ki'

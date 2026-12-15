@@ -4,6 +4,8 @@ import { LogoMark } from '../components/Logo'
 import { authErrorText, sendPasswordReset, supabase, useCloud } from '../data/cloud'
 import { useStore } from '../data/store'
 import { LegalOverlay, type LegalPage } from './Legal'
+import { gemerkteEinladung } from '../data/einladen'
+import { Gift } from 'lucide-react'
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 import { MIN_PASSWORD } from '../data/cloud'
@@ -69,6 +71,7 @@ export default function AuthScreen({ startMode = 'signup' }: { startMode?: 'sign
               ? 'Erstelle ein Konto, damit deine Projekte und Aufgaben sicher online gespeichert sind. Alles, was du schon eingetragen hast, wird übernommen.'
               : 'Fotografier deinen Papierkram – Livoja versteht ihn, merkt sich die Fristen und erinnert dich rechtzeitig. Mit einem Konto ist alles auf jedem Gerät sicher.'}
         </p>
+        {mode === 'signup' && gemerkteEinladung() && <p className="ob-geschenk"><Gift size={16} /> Du wurdest eingeladen: 1 Monat Livoja Plus geschenkt</p>}
 
         <div className="seg">
           <button type="button" className={mode === 'signup' ? 'on' : ''} onClick={() => switchMode('signup')}>Konto erstellen</button>

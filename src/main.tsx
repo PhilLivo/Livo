@@ -13,8 +13,10 @@ import './sanft.css'
 import { startAutoUpdate } from './updater'
 import { initTheme } from './theme'
 import { halloAus } from './hallo'
+import { einladungMerken } from './data/einladen'
 
 initTheme()
+einladungMerken()
 
 // Rechtstexte nur laden, wenn jemand sie direkt aufruft (macht den normalen Start schneller)
 const PublicLegal = lazy(() => import('./screens/PublicLegal'))

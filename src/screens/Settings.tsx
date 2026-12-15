@@ -3,8 +3,9 @@ import { useState, type ReactNode } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import {
   BarChart3, Bell, Check, Crown, Palette, LayoutGrid, Pencil, ChevronRight, Download, Loader2, LogOut, ShieldCheck, Trash2,
-  HardDrive, Plus, MessageCircle, Info, Lock, FileText,
+  HardDrive, Plus, MessageCircle, Info, Lock, FileText, Sparkles, Gift,
 } from 'lucide-react'
+import { rueckblickJahr } from './Rueckblick'
 import { AccountCard, Page, ThemeSettings } from './Screens'
 import { ProfileFields } from './Onboarding'
 import { ReminderSettings } from '../components/Reminders'
@@ -102,6 +103,8 @@ export function ProfileScreen() {
       )}
 
       <Section title="App">
+        <Row to="/rueckblick" icon={<Sparkles size={17} />} tone="x art-koralle" label={`Dein Jahr ${rueckblickJahr()}`} value="Rückblick" />
+        <Row to="/einladen" icon={<Gift size={17} />} tone="x art-vertrag" label="Freunde einladen" value={cloudEnabled ? '1 Monat Plus' : ''} />
         {!cloudEnabled && <Row to="/einstellungen/erinnerungen" icon={<Bell size={17} />} tone="x art-brief" label="Erinnerungen" value={push.enabled ? `${push.times}× am Tag` : 'Aus'} />}
         {cloudEnabled && <Row to="/einstellungen/erinnerungen" icon={<Bell size={17} />} tone="x art-brief" label="Erinnerungen" value={push.enabled ? 'An' : 'Aus'} />}
         <Row to="/einstellungen/darstellung" icon={<Palette size={17} />} tone="x art-ausweis" label="Darstellung" value={ACCENTS.find((x) => x.id === loadAccent())?.label ?? ''} />
@@ -110,7 +113,7 @@ export function ProfileScreen() {
 
       <Section title="Konto">
         <Row to="/einstellungen/abo" icon={<Crown size={17} />} tone="x art-koralle" label={plan.tier === 'free' && !plan.isAdmin ? 'Livoja Plus' : 'Abo'}
-          value={plan.tier === 'free' && !plan.isAdmin ? 'Mehr freischalten' : plan.tier === 'plus' && plan.source === 'test' ? `${tier} · noch ${plan.daysLeft} Tage` : tier} />
+          value={plan.tier === 'free' && !plan.isAdmin ? 'Mehr freischalten' : plan.tier === 'plus' && (plan.source === 'test' || plan.source === 'einladung') ? `${tier} · noch ${plan.daysLeft} Tage` : tier} />
         {cloudEnabled && <Row to="/einstellungen/konto" icon={<ShieldCheck size={17} />} tone="x art-vertrag" label="Konto" value={syncProblem ? 'Nicht gespeichert' : ''} />}
         <Row to="/einstellungen/daten" icon={<Download size={17} />} tone="x art-projekt" label="Meine Daten" />
         {plan.isAdmin && <Row to="/einstellungen/admin" icon={<BarChart3 size={17} />} tone="x art-projekt" label="Admin" value="Statistik & Codes" />}

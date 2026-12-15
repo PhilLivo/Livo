@@ -1,11 +1,11 @@
-import { useAlltagVersion } from '../data/alltag'
+import { AUFGABE_KEY, loadList, useAlltagVersion, type AlltagAufgabe } from '../data/alltag'
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
 import { Bell, BellOff, Check, Loader2, Share, SquarePlus, Smartphone, X } from 'lucide-react'
 import { useStore } from '../data/store'
 import { useCloud } from '../data/cloud'
 import { usePlan } from '../data/plan'
 import {
-  FREQUENCIES, disablePush, enablePush, loadPushSettings, pushSupport, remindersFrom, savePushSettings, sendTestPush, syncPush, updateAppBadge,
+  FREQUENCIES, disablePush, enablePush, loadPushSettings, pushSupport, remindersFrom, savePushSettings, sendTestPush, setErledigtAm, syncPush, updateAppBadge,
   type PushSettings,
 } from '../push'
 
@@ -29,7 +29,14 @@ export function PushProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (!settings.enabled) return
     const reminders = remindersFrom(tasks, projects, myId)
-    const sig = JSON.stringify([reminders, settings.times, settings.weekly])
+    // Was zuletzt erledigt wurde (nur das Datum) – für „Diese Woche geschafft“ am Sonntag
+    const seit = new Date(Date.now() - 14 * 864e5).toISOString().slice(0, 10)
+    const erledigt = [
+      ...tasks.filter((t) => t.status === 'erledigt' && t.updatedAt).map((t) => t.updatedAt!.slice(0, 10)),
+      ...loadList<AlltagAufgabe>(AUFGABE_KEY).flatMap((a) => (a.done ? [a.done.slice(0, 10)] : [])),
+    ].filter((d) => d >= seit).sort().reverse()
+    setErledigtAm(erledigt)
+    const sig = JSON.stringify([reminders, settings.times, settings.weekly, erledigt])
     if (sig === last.current) return
     const t = setTimeout(async () => {
       try {
@@ -98,7 +105,7 @@ export function ReminderSettings() {
           </div>
           <label className="calc-toggle rem-weekly">
             <input type="checkbox" checked={settings.weekly !== false} disabled={busy} onChange={(e) => setSettings({ ...settings, weekly: e.target.checked })} />
-            <span><b>Wochenüberblick</b><small>Sonntags um 18 Uhr: Was steht nächste Woche an?</small></span>
+            <span><b>Sonntags-Überblick</b><small>Sonntags um 18 Uhr: Was nächste Woche ansteht – und was du geschafft hast</small></span>
           </label>
           {settings.enabled ? (
             <div className="rem-actions">

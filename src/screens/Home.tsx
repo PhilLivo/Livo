@@ -24,6 +24,7 @@ import { WidgetGrid } from '../components/WidgetGrid'
 import { showToast } from '../components/Toast'
 import { letterForTask } from '../data/letters'
 import { EventIcon } from '../components/Icons'
+import { RueckblickBanner } from './Rueckblick'
 
 function greeting() {
   const h = new Date().getHours()
@@ -482,6 +483,7 @@ function SanftHome() {
       {!bearbeiten && <PullRefresh />}
       <Kopf name={firstName} />
       <p className="wg-sum">{satz}</p>
+      {!bearbeiten && <RueckblickBanner />}
       <BackOnTrack />
 
       <WidgetGrid ids={widgets} tiles={tiles} save={saveWidgets} edit={bearbeiten} setEdit={startBearbeiten} />

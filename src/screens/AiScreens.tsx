@@ -1,7 +1,7 @@
 import { AUFGABE_KEY, BEREICHE, bereichFuer, loadList, saveList, type AlltagAufgabe, type Bereich } from '../data/alltag'
 import { Fragment, useEffect, useRef, useState, type ReactNode } from 'react'
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
-import { Hand, MapPin, AlertTriangle, Camera, Check, ChevronRight, FileText, Loader2, RotateCcw, Send, Sparkles, Trash2 } from 'lucide-react'
+import { Hand, MapPin, Languages, Volume2, Square, AlertTriangle, Camera, Check, ChevronRight, FileText, Loader2, RotateCcw, Send, Sparkles, Trash2 } from 'lucide-react'
 import { Page } from './Screens'
 import { takePendingDocs } from '../data/pendingDocs'
 import { EmptyArt } from '../components/EmptyState'
@@ -9,6 +9,7 @@ import { KIND_LABEL, useStore, type SavedDocument } from '../data/store'
 import { AiError, askAi, buildContext, prepareFile, type DocumentResult, type PlanResult } from '../data/ai'
 import { addDays, dueText, formatDate, todayISO } from '../data/templates'
 import { FREE, usePlan } from '../data/plan'
+import { SPRACHEN, gespeicherteUebersetzung, kannVorlesen, loadSprache, saveSprache, uebersetzen, vorlesen, vorlesenStopp, type Sprache, type UebersetzterBrief } from '../data/sprache'
 
 // ---------- kleine Bausteine ----------
 
@@ -366,6 +367,25 @@ export function DocumentDetailScreen() {
   const [picked, setPicked] = useState<boolean[]>(() => (doc?.fristen ?? []).map(() => true))
   const [added, setAdded] = useState(false)
   const [confirmDelete, setConfirmDelete] = useState(false)
+  // Briefe in deiner Sprache
+  const [sprache, setSprache] = useState<Sprache>(() => loadSprache())
+  const [uebersetzt, setUebersetzt] = useState<UebersetzterBrief | null>(() => (doc && sprache !== 'de' ? gespeicherteUebersetzung(doc.id, sprache) : null))
+  const [uebLaedt, setUebLaedt] = useState(false)
+  const [uebFehler, setUebFehler] = useState('')
+  const [liest, setLiest] = useState(false)
+  useEffect(() => () => vorlesenStopp(), [])
+  useEffect(() => {
+    if (!doc || sprache === 'de') { setUebersetzt(null); setUebFehler(''); return }
+    const fertig = gespeicherteUebersetzung(doc.id, sprache)
+    if (fertig) { setUebersetzt(fertig); return }
+    let aktiv = true
+    setUebLaedt(true); setUebFehler(''); setUebersetzt(null)
+    uebersetzen(doc.id, sprache, doc)
+      .then((u) => { if (aktiv) setUebersetzt(u) })
+      .catch((e) => { if (aktiv) setUebFehler(e instanceof AiError ? e.message : 'Die Übersetzung hat nicht geklappt. Bitte versuche es noch einmal.') })
+      .finally(() => { if (aktiv) setUebLaedt(false) })
+    return () => { aktiv = false }
+  }, [doc?.id, sprache]) // eslint-disable-line react-hooks/exhaustive-deps
 
   if (!doc) return <Page title="Dokument"><p className="muted">Dieses Dokument gibt es nicht mehr.</p></Page>
 
@@ -392,9 +412,32 @@ export function DocumentDetailScreen() {
     setAdded(true)
   }
 
+  // Angezeigte Texte: übersetzt, wenn eine andere Sprache gewählt ist
+  const t = uebersetzt ?? doc
+  const rtl = sprache === 'ar' && !!uebersetzt
+  const fristText = (i: number) => uebersetzt?.fristen[i] ?? doc.fristen[i]
+  const waehleSprache = (s: Sprache) => { vorlesenStopp(); setLiest(false); setSprache(s); saveSprache(s) }
+  const lies = () => {
+    if (liest) { vorlesenStopp(); setLiest(false); return }
+    const teile = [t.titel, t.zusammenfassung, ...t.naechsteSchritte]
+    setLiest(true)
+    vorlesen(teile.join('. \n'), uebersetzt ? sprache : 'de', () => setLiest(false))
+  }
+
   return (
     <Page title={doc.titel}>
-      <div className="card pad">
+      <div className="doc-sprache">
+        <div className="doc-sprache-kopf"><Languages size={16} /> In deiner Sprache</div>
+        <div className="doc-sprache-chips" role="radiogroup" aria-label="Sprache">
+          {SPRACHEN.map((x) => (
+            <button key={x.id} role="radio" aria-checked={sprache === x.id} className={`chip${sprache === x.id ? ' on' : ''}`} lang={x.id} onClick={() => waehleSprache(x.id)}>{x.label}</button>
+          ))}
+        </div>
+        {uebLaedt && <p className="doc-sprache-info"><Loader2 size={15} className="spin" /> Wird übersetzt …</p>}
+        {uebFehler && <p className="doc-sprache-info warn"><AlertTriangle size={15} /> {uebFehler}</p>}
+      </div>
+
+      <div className="card pad" dir={rtl ? 'rtl' : undefined} lang={uebersetzt ? sprache : 'de'}>
         <div className="doc-head">
           {doc.thumb && <img className="doc-thumb big" src={doc.thumb} alt="" />}
           <div>
@@ -402,8 +445,14 @@ export function DocumentDetailScreen() {
             <span className={`pill ${URGENCY[doc.dringlichkeit].cls}`}>{URGENCY[doc.dringlichkeit].label}</span>
           </div>
         </div>
-        <h3>Worum geht es?</h3>
-        <p className="doc-summary">{doc.zusammenfassung}</p>
+        {uebersetzt && <h3 className="doc-ueb-titel">{uebersetzt.titel}</h3>}
+        {!uebersetzt && <h3>Worum geht es?</h3>}
+        <p className="doc-summary">{t.zusammenfassung}</p>
+        {kannVorlesen() && (
+          <button className={`doc-vorlesen${liest ? ' an' : ''}`} onClick={lies}>
+            {liest ? <><Square size={15} /> Stopp</> : <><Volume2 size={16} /> Vorlesen</>}
+          </button>
+        )}
         {doc.aktenzeichen && <p className="muted small doc-ref">Aktenzeichen / Nummer: <strong>{doc.aktenzeichen}</strong></p>}
       </div>
 
@@ -440,7 +489,8 @@ export function DocumentDetailScreen() {
                 <div className="task-body">
                   <h4>{f.titel}</h4>
                   <p>{f.datum ? dueText(f.datum) : 'Ohne festes Datum'}{!choosable[i] ? ' · schon in deinen Aufgaben' : ''}</p>
-                  {f.beschreibung && <p className="note">{f.beschreibung}</p>}
+                  {uebersetzt && fristText(i).titel !== f.titel && <p className="note doc-ueb" dir={rtl ? 'rtl' : undefined} lang={sprache}>{fristText(i).titel}</p>}
+                  {(uebersetzt ? fristText(i).beschreibung : f.beschreibung) && <p className="note" dir={rtl ? 'rtl' : undefined}>{uebersetzt ? fristText(i).beschreibung : f.beschreibung}</p>}
                 </div>
               </label>
             ))}
@@ -469,17 +519,17 @@ export function DocumentDetailScreen() {
         </>
       )}
 
-      {doc.naechsteSchritte.length > 0 && (
+      {t.naechsteSchritte.length > 0 && (
         <>
           <h2 className="section-title small">Was du jetzt tun solltest</h2>
-          <ol className="card pad steps">{doc.naechsteSchritte.map((s, i) => <li key={i}>{s}</li>)}</ol>
+          <ol className="card pad steps" dir={rtl ? 'rtl' : undefined} lang={uebersetzt ? sprache : 'de'}>{t.naechsteSchritte.map((s, i) => <li key={i}>{s}</li>)}</ol>
         </>
       )}
 
-      {doc.wichtigePunkte.length > 0 && (
+      {t.wichtigePunkte.length > 0 && (
         <>
           <h2 className="section-title small">Das Wichtigste im Detail</h2>
-          <ul className="card pad points">{doc.wichtigePunkte.map((s, i) => <li key={i}>{s}</li>)}</ul>
+          <ul className="card pad points" dir={rtl ? 'rtl' : undefined} lang={uebersetzt ? sprache : 'de'}>{t.wichtigePunkte.map((s, i) => <li key={i}>{s}</li>)}</ul>
         </>
       )}
 
