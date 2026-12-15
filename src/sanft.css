@@ -1989,3 +1989,25 @@ html[data-look="sanft"] .scan-karte .scan-txt b { color: var(--sf-ink) !importan
 html[data-look="sanft"] .scan-karte .scan-txt small { color: var(--sf-mut) !important; opacity: 1 !important; }
 /* Gespeichert = grün, nicht Hauptfarbe */
 html[data-look="sanft"] .sync-row:not(.warn) { background: var(--art-vertrag-soft); color: var(--art-vertrag); }
+
+/* Leere Seiten: kleines farbiges Bild statt grauem Kästchen (Farbe je Art) */
+html[data-look="sanft"] :is(.al-empty > .sf-ico, .fin-start > .sf-ico, .card.empty > .task-icon, .empty-art)[class*="art-"] {
+  position: relative; width: 70px !important; height: 70px !important; border-radius: 22px !important; margin: 10px auto 14px !important;
+  background: var(--sf-card) !important; color: var(--art) !important; isolation: isolate;
+  box-shadow: 0 10px 26px color-mix(in srgb, var(--art) 22%, transparent), inset 0 0 0 1.5px color-mix(in srgb, var(--art) 22%, transparent) !important;
+}
+html[data-look="sanft"] :is(.al-empty > .sf-ico, .fin-start > .sf-ico, .card.empty > .task-icon, .empty-art)[class*="art-"] svg { width: 30px !important; height: 30px !important; stroke-width: 1.9; }
+/* zweite Karte schräg dahinter */
+html[data-look="sanft"] :is(.al-empty > .sf-ico, .fin-start > .sf-ico, .card.empty > .task-icon, .empty-art)[class*="art-"]::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; border-radius: 22px; background: var(--art-soft);
+  transform: translate(14px, -8px) rotate(12deg);
+}
+/* kleiner Punkt in der Farbe */
+html[data-look="sanft"] :is(.al-empty > .sf-ico, .fin-start > .sf-ico, .card.empty > .task-icon)[class*="art-"]::after,
+html[data-look="sanft"] .empty-art[class*="art-"] .empty-dot {
+  content: ""; position: absolute; top: auto !important; right: auto !important; bottom: -4px; left: -6px; width: 14px !important; height: 14px !important; border-radius: 50%;
+  background: var(--art) !important; box-shadow: 0 0 0 3px var(--sf-card) !important;
+}
+
+/* Erinnerungen-Anleitung: Symbole und Nummern in der Hauptfarbe */
+html[data-look="sanft"] .rem-ios-ico { color: var(--mint); background: var(--sf-acc-soft); }

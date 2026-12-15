@@ -44,10 +44,10 @@ function Row({ icon: Icon, title, sub, right, ampel, onClick }: { icon: LucideIc
   )
 }
 
-function Empty({ icon: Icon, title, text, children }: { icon: LucideIcon; title: string; text: string; children?: ReactNode }) {
+function Empty({ icon: Icon, art, title, text, children }: { icon: LucideIcon; art: string; title: string; text: string; children?: ReactNode }) {
   return (
     <section className="sf-card al-empty">
-      <span className="sf-ico"><Icon size={22} /></span>
+      <span className={`sf-ico art-${art}`}><Icon size={22} /></span>
       <h3>{title}</h3>
       <p>{text}</p>
       {children}
@@ -133,7 +133,7 @@ export function AusweiseScreen() {
           <button className="sf-btn soft al-add" onClick={() => setEdit(neu())}><Plus size={18} /> Ausweis hinzufügen</button>
         </>
       ) : (
-        <Empty icon={IdCard} title="Nie wieder mit abgelaufenem Ausweis dastehen" text="Trag ein, bis wann deine Ausweise gültig sind. Livoja meldet sich rechtzeitig – beim Reisepass sogar 4 Monate vorher.">
+        <Empty icon={IdCard} art="ausweis" title="Nie wieder mit abgelaufenem Ausweis dastehen" text="Trag ein, bis wann deine Ausweise gültig sind. Livoja meldet sich rechtzeitig – beim Reisepass sogar 4 Monate vorher.">
           <div className="al-quick">
             {(['personalausweis', 'reisepass', 'fuehrerschein', 'gesundheitskarte'] as AusweisArt[]).map((k) => (
               <button key={k} onClick={() => setEdit(neu(k))}><Plus size={15} /> {AUSWEIS_ARTEN[k].label}</button>
@@ -255,7 +255,7 @@ export function VertraegeScreen() {
           <p className="al-help center"><Sparkles size={14} /> Tipp: Strom, Gas und Internet jedes Jahr vergleichen – wer wechselt, spart oft über 100 €.</p>
         </>
       ) : (
-        <Empty icon={FileSignature} title="Nie wieder eine Kündigungsfrist verpassen" text="Trag deine Verträge ein. Livoja zeigt, was sie im Monat kosten, und erinnert dich rechtzeitig, wenn du kündigen oder wechseln kannst.">
+        <Empty icon={FileSignature} art="vertrag" title="Nie wieder eine Kündigungsfrist verpassen" text="Trag deine Verträge ein. Livoja zeigt, was sie im Monat kosten, und erinnert dich rechtzeitig, wenn du kündigen oder wechseln kannst.">
           <div className="al-quick">
             {(['strom', 'internet', 'handy', 'versicherung', 'fitness', 'streaming'] as VertragArt[]).map((k) => (
               <button key={k} onClick={() => setEdit(neu(k))}><Plus size={15} /> {VERTRAG_ARTEN[k]}</button>
@@ -391,7 +391,7 @@ export function SteuerScreen() {
           </div>
         </>
       ) : (
-        <Empty icon={Receipt} title={`Noch keine Belege für ${jahr}`} text="Handwerker, Umzugsfirma, Brille, Arbeitsmittel: Mach einfach ein Foto, sobald du eine Rechnung bekommst. Am Jahresende hast du alles beisammen.">
+        <Empty icon={Receipt} art="steuer" title={`Noch keine Belege für ${jahr}`} text="Handwerker, Umzugsfirma, Brille, Arbeitsmittel: Mach einfach ein Foto, sobald du eine Rechnung bekommst. Am Jahresende hast du alles beisammen.">
           <button className="sf-btn" onClick={() => setEdit(neu())}><Camera size={18} /> Ersten Beleg hinzufügen</button>
         </Empty>
       ))}

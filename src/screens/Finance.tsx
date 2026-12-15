@@ -68,7 +68,7 @@ export function FinanceScreen() {
     <Page title="Finanzen">
       {fresh ? (
         <div className="card fin-start">
-          <span className="sf-ico"><Wallet size={24} /></span>
+          <span className="sf-ico art-steuer"><Wallet size={24} /></span>
           <h3>Behalte deine Kosten im Blick</h3>
           <p>Leg ein Budget fest oder trag die ersten Kosten ein – dann siehst du hier, wie viel schon ausgegeben ist und was noch übrig bleibt.</p>
           <div className="fin-start-acts">
@@ -139,7 +139,7 @@ export function ProjectFinanceScreen() {
     <Page title={`Finanzen: ${p.title}`}>
       {p.budget == null && list.length === 0 && !editBudget ? (
         <div className="card fin-start">
-          <span className="sf-ico"><Wallet size={24} /></span>
+          <span className="sf-ico art-steuer"><Wallet size={24} /></span>
           <h3>Wie viel darf {p.title} kosten?</h3>
           <p>Leg ein Budget fest – Livoja zeigt dir dann, was schon verplant ist und was noch übrig bleibt. Unsicher? Lass die KI die Kosten schätzen.</p>
           <div className="fin-start-acts">

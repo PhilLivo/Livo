@@ -18,7 +18,7 @@ export function FamilyScreen() {
 
   if (!cloudEnabled) return (
     <Page title="Familie">
-      <div className="card empty"><span className="task-icon tone-green"><Users /></span><h3>Gemeinsam planen</h3>
+      <div className="card empty"><span className="task-icon art-koralle"><Users /></span><h3>Gemeinsam planen</h3>
         <p className="muted">Zum Teilen von Projekten brauchst du ein Livoja-Konto.</p></div>
     </Page>
   )

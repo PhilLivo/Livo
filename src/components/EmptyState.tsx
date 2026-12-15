@@ -3,12 +3,13 @@ import { BookUser, FileSearch, ListChecks, Wallet, type LucideIcon } from 'lucid
 
 /** Symbole für leere Bereiche: ruhiges Kästchen im neuen Stil, mit goldenem Punkt wie im Logo */
 const ICON: Record<string, LucideIcon> = { brief: FileSearch, kontakte: BookUser, finanzen: Wallet, aufgaben: ListChecks }
+const ART: Record<string, string> = { brief: 'brief', kontakte: 'ausweis', finanzen: 'steuer', aufgaben: 'koralle' }
 
 export function EmptyArt({ name, size = 132 }: { name: string; size?: number }) {
   const Icon = ICON[name] ?? ListChecks
   const box = size >= 100 ? 58 : Math.round(size * 0.5)
   return (
-    <div className="empty-art" style={{ width: box, height: box }} aria-hidden="true">
+    <div className={`empty-art art-${ART[name] ?? 'koralle'}`} style={{ width: box, height: box }} aria-hidden="true">
       <Icon size={Math.round(box * 0.46)} strokeWidth={1.8} />
       <i className="empty-dot" />
     </div>

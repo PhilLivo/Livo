@@ -100,7 +100,8 @@ function PageTransition({ children }: { children: React.ReactNode }) {
 /** Welcher Tab gehört zur aktuellen Seite? (Unterseiten zählen zu ihrem Bereich) */
 function activeTab(path: string) {
   if (path.startsWith('/scannen')) return -1 // gehört zur Kamera in der Mitte
-  if (['/unterlagen', '/plan', '/kalender', '/suche', '/dokumente', '/vertraege', '/ausweise', '/steuer', '/alltag', '/projekte', '/briefe', '/finanzen', '/familie', '/rechner', '/kontakte'].some((p) => path.startsWith(p))) return 1
+  if (['/plan', '/kalender', '/suche'].some((p) => path.startsWith(p))) return -1 // Fristen & Suche: eigener Bereich, kein Reiter markiert
+  if (['/unterlagen', '/dokumente', '/vertraege', '/ausweise', '/steuer', '/alltag', '/projekte', '/briefe', '/finanzen', '/familie', '/rechner', '/kontakte'].some((p) => path.startsWith(p))) return 1
   if (path.startsWith('/assistent')) return 2
   if (path.startsWith('/profil') || path.startsWith('/einstellungen')) return 3
   return 0

@@ -103,7 +103,7 @@ export function ProfileScreen() {
 
       <Section title="App">
         {!cloudEnabled && <Row to="/einstellungen/erinnerungen" icon={<Bell size={17} />} tone="x art-brief" label="Erinnerungen" value={push.enabled ? `${push.times}× am Tag` : 'Aus'} />}
-        {cloudEnabled && <Row to="/einstellungen/konto" icon={<Bell size={17} />} tone="x art-brief" label="Erinnerungen" value={push.enabled ? 'An' : 'Aus'} />}
+        {cloudEnabled && <Row to="/einstellungen/erinnerungen" icon={<Bell size={17} />} tone="x art-brief" label="Erinnerungen" value={push.enabled ? 'An' : 'Aus'} />}
         <Row to="/einstellungen/darstellung" icon={<Palette size={17} />} tone="x art-ausweis" label="Darstellung" value={ACCENTS.find((x) => x.id === loadAccent())?.label ?? ''} />
         <Row to="/startseite" icon={<LayoutGrid size={17} />} tone="x art-alltag" label="Startseite" value={`${loadWidgets().length} Kacheln`} />
       </Section>
@@ -175,9 +175,8 @@ export function SettingsPage() {
   switch (section) {
     case 'profil': return <EditProfile />
     case 'konto': return (
-      <Page title="Konto & Erinnerungen">
+      <Page title="Konto">
         <AccountCard />
-        <div style={{ marginTop: 14 }}><ReminderSettings /></div>
       </Page>
     )
     case 'erinnerungen': return <Page title="Erinnerungen"><ReminderSettings /></Page>
@@ -256,7 +255,7 @@ function DataPage() {
         <div className="card pad">
           <h3>Konto löschen</h3>
           <p className="muted">Unter „Konto & Sicherheit“ kannst du dein Konto samt allen Daten endgültig löschen.</p>
-          <Link to="/einstellungen/konto" className="btn ghost block">Zu Konto & Sicherheit</Link>
+          <Link to="/einstellungen/konto" className="btn ghost block">Zum Konto</Link>
         </div>
       ) : (
         <div className="card pad">
