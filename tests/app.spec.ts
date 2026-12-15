@@ -148,8 +148,12 @@ test('Geld-Radar zeigt eine Summe, wenn Fragen beantwortet sind', async ({ page 
   await onboard(page)
   await goHome(page)
   await page.locator('.wg-kz a', { hasText: 'Geld-Radar' }).click()
-  for (const q of ['Hast du Kinder', 'Wohnst du zur Miete', 'Einkommen eher knapp']) {
-    await page.getByRole('group', { name: new RegExp(q) }).getByText('Ja').click()
+  // Fragen kommen einzeln: bei Kindern, Miete und knappem Einkommen „Ja“, sonst „Nein“
+  await expect(page.locator('.gz-frage')).toBeVisible()
+  for (let i = 0; i < 12 && await page.locator('.gz-frage').count(); i++) {
+    const frage = (await page.locator('.gz-frage h2').textContent()) ?? ''
+    await page.locator(/Hast du Kinder|Wohnst du zur Miete|Einkommen eher knapp/.test(frage) ? '.gz-ja' : '.gz-nein').click()
+    await expect(page.locator('.gz-frage h2')).not.toHaveText(frage).catch(() => {})
   }
   await expect(page.locator('.radar-sum')).toContainText('€')
   await goHome(page)
@@ -590,4 +594,23 @@ test('Dein Jahr mit Livoja und Freunde einladen', async ({ page }) => {
   await expect(page.locator('h1', { hasText: 'Freunde einladen' })).toBeVisible()
   await expect(page.getByRole('button', { name: 'Einladung teilen' })).toBeVisible()
   expect(errors).toEqual([])
+})
+
+test('Geld, das dir zusteht: Fragen einzeln mit Fortschritt, dann Ergebnis', async ({ page }) => {
+  await onboard(page)
+  await gehe(page, '/leistungen')
+  await expect(page.locator('.gz-zahl')).toHaveText(/Frage 1 von 9/)
+  await page.locator('.gz-ja').click() // Kinder: ja → „alleinerziehend“ kommt dazu
+  await expect(page.locator('.gz-zahl')).toHaveText(/Frage 2 von 10/)
+  await expect(page.locator('.gz-live')).toContainText('€')
+  await page.locator('.gz-zurueck').click()
+  await expect(page.locator('.gz-ja')).toHaveClass(/on/)
+  for (let i = 0; i < 10; i++) {
+    if (await page.locator('.gz-frage').count() === 0) break
+    await page.locator('.gz-nein').click()
+  }
+  await expect(page.locator('.radar-hero, .money-head').first()).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Antworten ändern' })).toBeVisible()
+  await page.reload(); await gehe(page, '/leistungen')
+  await expect(page.locator('.gz-frage')).toHaveCount(0) // schon beantwortet: gleich das Ergebnis
 })
