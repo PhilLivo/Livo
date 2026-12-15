@@ -2,7 +2,7 @@
 import { initials } from './components/ui'
 
 const KEY = 'livo-boot'
-const MIN_MS = 900 // so lange bleibt das Bild mindestens stehen, damit es nicht nur aufblitzt
+const MIN_MS = 500 // so lange bleibt das Bild mindestens stehen, damit es nicht nur aufblitzt
 let fertig = false
 
 /** Profilbild für den nächsten Start merken (oder vergessen, wenn niemand angemeldet ist). */
