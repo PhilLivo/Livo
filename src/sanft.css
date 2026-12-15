@@ -1966,3 +1966,26 @@ html[data-look="sanft"] .onboarding .ob-body label.ob-brief-cam { flex-direction
 html[data-look="sanft"] .ob-brief-cam .scan-cam { background: var(--sf-acc) !important; color: var(--on-accent, #fff) !important; box-shadow: 0 8px 20px color-mix(in srgb, var(--sf-acc) 30%, transparent); }
 html[data-look="sanft"] .ob-brief-cam .scan-txt b { color: var(--sf-ink) !important; }
 html[data-look="sanft"] .ob-brief-cam .scan-txt small { color: var(--sf-mut) !important; opacity: 1 !important; }
+
+/* =====================================================================
+   STIMMIG: Hauptknöpfe und Auswahl überall in der Hauptfarbe (statt Schwarz)
+   ===================================================================== */
+html[data-look="sanft"] .btn:not(.ghost):not(.danger),
+html[data-look="sanft"] :is(.ai-cta, .chat-input button, .wg-focus .wg-btn, .hs-btn, .wg-fertig, .obp-btn),
+html[data-look="sanft"] .sf-btn:not(.soft) {
+  background: var(--sf-acc) !important; color: var(--on-accent, #fff) !important;
+}
+html[data-look="sanft"] .chat-input button:disabled { opacity: .45; }
+html[data-look="sanft"] :is(.chip.on, .freq-opt.on, .event-chip.on) { background: var(--sf-acc) !important; border-color: var(--sf-acc) !important; color: var(--on-accent, #fff) !important; }
+html[data-look="sanft"] :is(.check.on, .g-check.on) { background: var(--sf-acc) !important; border-color: var(--sf-acc) !important; color: var(--on-accent, #fff) !important; }
+html[data-look="sanft"] :is(.sf-week button.on, .cal-day.sel, .zs-woche > div.on) { background: var(--sf-acc) !important; color: var(--on-accent, #fff) !important; }
+html[data-look="sanft"] :is(.sf-week button.on, .cal-day.sel, .zs-woche > div.on) * { color: inherit !important; }
+html[data-look="sanft"] .al-badge, html[data-look="sanft"] .ob-steps span.on { background: var(--sf-acc); color: var(--on-accent, #fff); }
+html[data-look="sanft"] .rem-ios-ico::after { background: var(--sf-acc); color: var(--on-accent, #fff); }
+/* Große Foto-Fläche: hell mit Hauptfarbe statt schwarzer Block */
+html[data-look="sanft"] .scan-karte { background: var(--sf-acc-soft) !important; color: var(--sf-ink) !important; border: 1.5px dashed color-mix(in srgb, var(--sf-acc) 45%, transparent); }
+html[data-look="sanft"] .scan-karte .scan-cam { background: var(--sf-acc) !important; color: var(--on-accent, #fff) !important; box-shadow: 0 8px 20px color-mix(in srgb, var(--sf-acc) 30%, transparent); }
+html[data-look="sanft"] .scan-karte .scan-txt b { color: var(--sf-ink) !important; }
+html[data-look="sanft"] .scan-karte .scan-txt small { color: var(--sf-mut) !important; opacity: 1 !important; }
+/* Gespeichert = grün, nicht Hauptfarbe */
+html[data-look="sanft"] .sync-row:not(.warn) { background: var(--art-vertrag-soft); color: var(--art-vertrag); }
