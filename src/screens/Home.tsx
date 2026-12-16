@@ -233,6 +233,9 @@ function Zeitstrahl({ tasks }: { tasks: Task[] }) {
     { name: 'Später', list: liste.filter((e) => e.date > wocheBis).slice(0, 3) },
   ]
   const spaeter = liste.filter((e) => e.date > wocheBis).length
+  // Leere „Diese Woche“/„Später“ weglassen – „Nichts geplant“ sagt nichts. „Heute“ bleibt (ohne Held: „Heute ist nichts dran“)
+  const sichtbar = gruppen.filter((g) => (g.name === 'Heute' ? !held || g.list.length : g.list.length))
+  const notizVor = sichtbar.find((g) => g.name !== 'Heute')?.name
   const tage = new Map<string, Art>()
   for (const e of liste) if (!tage.has(e.date)) tage.set(e.date, e.art)
 
@@ -257,9 +260,9 @@ function Zeitstrahl({ tasks }: { tasks: Task[] }) {
           </div>
         </div>
       )}
-      {liste.length > 0 && gruppen.filter((g) => g.name !== 'Heute' || !held || g.list.length).map((g) => (
+      {liste.length > 0 && sichtbar.map((g) => (
         <Fragment key={g.name}>
-        {g.name === 'Diese Woche' && <Notieren />}
+        {g.name === notizVor && <Notieren />}
         <section className="zs-gruppe">
           <p className="zs-titel">{g.name === 'Heute' && held ? 'Auch heute' : g.name}{g.name === 'Später' && spaeter > 3 && <Link to="/plan">Alle {spaeter}</Link>}</p>
           {g.list.length === 0
@@ -288,7 +291,7 @@ function Zeitstrahl({ tasks }: { tasks: Task[] }) {
         </section>
         </Fragment>
       ))}
-      {liste.length > 0 && !gruppen.some((g) => g.name === 'Diese Woche') && <Notieren />}
+      {liste.length > 0 && !notizVor && <Notieren />}
     </div>
   )
 }
@@ -561,7 +564,6 @@ function SanftHome() {
       {!bearbeiten && <RueckblickBanner />}
 
       {!bearbeiten && <button className="wg-edit" onClick={() => { startBearbeiten(true); window.scrollTo({ top: 0, behavior: 'smooth' }) }}>Kacheln anpassen</button>}
-      {!bearbeiten && !tippGesehen && <p className="wg-edit-tipp">Tipp: Kachel lange drücken</p>}
 
       {!firstOpen && <ReminderPrompt onOpen={() => navigate('/einstellungen/erinnerungen')} />}
       {!bearbeiten && <FortschrittErfolg />}

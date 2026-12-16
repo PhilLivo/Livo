@@ -2207,3 +2207,5 @@ html[data-look="sanft"] .rem-ios-ico { color: var(--mint); background: var(--sf-
 .zs-notieren-x { position: relative; z-index: 2; width: 20px; height: 20px; margin-right: -6px; border: 0; border-radius: 50%; display: grid; place-items: center; padding: 0; background: var(--sf-acc); color: var(--on-accent, #fff); cursor: pointer; }
 .zs-notieren-wahl .zs-notieren-x svg { color: inherit; }
 .zs-notieren-abbruch { display: block; margin: 4px 0 0 4px; padding: 4px 2px; border: 0; background: none; font: inherit; font-size: 13px; color: var(--sf-mut); cursor: pointer; }
+/* Etwas Luft zwischen dem Satz oben und der ersten Karte */
+[data-look="sanft"] .wg-home > .wg-grid { margin-top: 16px; }
