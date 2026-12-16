@@ -25,6 +25,7 @@ import { showToast } from '../components/Toast'
 import { letterForTask } from '../data/letters'
 import { EventIcon } from '../components/Icons'
 import { RueckblickBanner } from './Rueckblick'
+import { FortschrittErfolg, FortschrittKachel } from '../components/Fortschritt'
 
 function greeting() {
   const h = new Date().getHours()
@@ -340,6 +341,7 @@ function SanftHome() {
   const belege = loadList<Beleg>(BELEG_KEY).filter((b) => b.datum.startsWith(jahr))
 
   const tiles: Record<WidgetId, ReactNode> = {
+    fortschritt: <FortschrittKachel />,
     fristen: <Zeitstrahl tasks={tasks} />,
     aufgabe: focus ? <WidgetFocus key={focus.id} t={focus} /> : (
       <div className="wg wg-wide wg-focus">
@@ -494,6 +496,7 @@ function SanftHome() {
       {!bearbeiten && !tippGesehen && <p className="wg-edit-tipp">Tipp: Kachel lange drücken</p>}
 
       {!firstOpen && <ReminderPrompt onOpen={() => navigate('/einstellungen/erinnerungen')} />}
+      {!bearbeiten && <FortschrittErfolg />}
     </div>
   )
 }

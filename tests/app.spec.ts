@@ -53,6 +53,7 @@ test('Startseite: Zeitstrahl mit Heute, Diese Woche, Später – auch Ausweise',
   await page.evaluate(() => {
     const morgen = new Date(Date.now() + 864e5).toISOString().slice(0, 10)
     localStorage.setItem('livo-ausweise', JSON.stringify([{ id: 'a1', art: 'reisepass', ablauf: morgen }]))
+    localStorage.removeItem('livo-fortschritt-gesehen') // kein Erfolgs-Fenster in diesem Test
   })
   await page.reload()
   await goHome(page)
@@ -389,8 +390,8 @@ test('Alte Kacheln: Kennzahlen-Leiste und Zeitstrahl kommen bei allen an', async
   await page.reload()
   await goHome(page)
   const order = await page.locator('.wg-slot').evaluateAll((els) => els.map((e) => (e as HTMLElement).dataset.id))
-  // Beim ersten Start nach dem Update: Zeitstrahl oben, doppelte Kacheln fallen weg
-  expect(order).toEqual(['fristen', 'kennzahlen'])
+  // Beim ersten Start nach dem Update: Fortschritt und Zeitstrahl oben, doppelte Kacheln fallen weg
+  expect(order).toEqual(['fortschritt', 'fristen', 'kennzahlen'])
   await expect(page.locator('.wg-kz')).toBeVisible()
   // Später selbst gewählte Kacheln bleiben – Zeitstrahl immer oben, Kennzahlen unter der wichtigsten Aufgabe
   await page.evaluate(() => localStorage.setItem('livo-widgets', JSON.stringify(['aufgabe', 'naechstes', 'projekte'])))
@@ -613,4 +614,30 @@ test('Geld, das dir zusteht: Fragen einzeln mit Fortschritt, dann Ergebnis', asy
   await expect(page.getByRole('button', { name: 'Antworten ändern' })).toBeVisible()
   await page.reload(); await gehe(page, '/leistungen')
   await expect(page.locator('.gz-frage')).toHaveCount(0) // schon beantwortet: gleich das Ergebnis
+})
+
+test('Fortschritt: Ring, Heute für dich, Detailseite und Erfolg', async ({ page }) => {
+  const errors = watchErrors(page)
+  await onboard(page)
+  await goHome(page)
+  const karte = page.locator('.fs-karte')
+  await expect(karte).toContainText('im Griff')
+  await expect(karte.locator('.fs-heute')).toBeVisible()
+  // „Heute nicht“ zeigt einen anderen Vorschlag
+  const erst = await karte.locator('.fs-heute-txt b').textContent()
+  await karte.locator('.fs-heute-weg').click()
+  await expect(karte.locator('.fs-heute-txt b')).not.toHaveText(erst!)
+  // Detailseite mit allen Bereichen
+  await karte.locator('.fs-kopf').click()
+  await expect(page.locator('.fs-zeile')).toHaveCount(6)
+  // Über den Link öffnet sich direkt das Formular
+  await page.locator('.fs-zeile', { hasText: 'Ausweise' }).click()
+  await expect(page.getByText('Ausweis hinzufügen').or(page.locator('form')).first()).toBeVisible()
+  // Etwas eintragen → zurück auf der Startseite gibt es ein kleines Erfolgs-Fenster
+  await page.evaluate(() => localStorage.setItem('livo-belege', JSON.stringify([{ id: 'b', datum: new Date().toISOString().slice(0, 10), titel: 'Brille', betrag: 9900, art: 'gesundheit' }])))
+  await goHome(page)
+  await expect(page.locator('.fs-erfolg')).toContainText('stark')
+  await page.locator('.fs-weiter').click()
+  await expect(page.locator('.fs-erfolg')).toHaveCount(0)
+  expect(errors).toEqual([])
 })

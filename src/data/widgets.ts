@@ -5,9 +5,10 @@
 import { useEffect, useState } from 'react'
 import { markSettingsChanged } from './settingsEvents'
 
-export type WidgetId = 'fristen' | 'aufgabe' | 'countdown' | 'geld' | 'naechstes' | 'geschafft' | 'frist' | 'projekte' | 'werkzeuge' | 'dokumente' | 'ausgaben' | 'papierkram' | 'alltag' | 'vertraege' | 'steuer' | 'kennzahlen'
+export type WidgetId = 'fortschritt' | 'fristen' | 'aufgabe' | 'countdown' | 'geld' | 'naechstes' | 'geschafft' | 'frist' | 'projekte' | 'werkzeuge' | 'dokumente' | 'ausgaben' | 'papierkram' | 'alltag' | 'vertraege' | 'steuer' | 'kennzahlen'
 
 export const WIDGETS: { id: WidgetId; label: string; desc: string }[] = [
+  { id: 'fortschritt', label: 'Fortschritt', desc: 'Wie viel von deinem Papierkram im Griff ist – mit einer kleinen Aufgabe für heute' },
   { id: 'fristen', label: 'Zeitstrahl', desc: 'Heute, diese Woche, später – alle Fristen an einem Ort' },
   { id: 'aufgabe', label: 'Wichtigste Aufgabe', desc: 'Große Kachel mit dem, was jetzt dran ist' },
   { id: 'kennzahlen', label: 'Kennzahlen', desc: 'Countdown, Gespart und Geld-Radar in einer Leiste' },
@@ -26,7 +27,7 @@ export const WIDGETS: { id: WidgetId; label: string; desc: string }[] = [
   { id: 'steuer', label: 'Steuer-Belege', desc: 'Was du dieses Jahr gesammelt hast' },
 ]
 
-export const DEFAULT_WIDGETS: WidgetId[] = ['fristen', 'kennzahlen', 'projekte']
+export const DEFAULT_WIDGETS: WidgetId[] = ['fortschritt', 'fristen', 'kennzahlen', 'projekte']
 /** Frühere Standard-Auswahl: wer sie nie geändert hat, bekommt die neue */
 const ALTE_STANDARDS = [
   ['aufgabe', 'countdown', 'geld', 'naechstes', 'geschafft', 'frist', 'projekte', 'werkzeuge'],
@@ -44,6 +45,7 @@ export const FEST: WidgetId = 'kennzahlen'
 /** Diese Kacheln lassen sich nicht entfernen */
 export const FESTE = new Set<WidgetId>(['kennzahlen', 'fristen'])
 const ZEITSTRAHL_KEY = 'livo-widgets-zeitstrahl'
+const FORTSCHRITT_KEY = 'livo-widgets-fortschritt'
 export const NICHT_WAEHLBAR = new Set<WidgetId>(['alltag', 'werkzeuge', ...IN_KENNZAHLEN])
 
 export function isWidgetList(v: unknown): v is WidgetId[] {
@@ -79,6 +81,17 @@ export function loadWidgets(): WidgetId[] {
         }
       } catch { /* egal */ }
       if (!neu.includes('fristen')) neu = ['fristen', ...neu]
+      // Fortschritts-Ring (Dez. 2026): einmalig ganz nach oben – wer ihn danach entfernt, behält das so
+      try {
+        if (!localStorage.getItem(FORTSCHRITT_KEY)) {
+          localStorage.setItem(FORTSCHRITT_KEY, '1')
+          if (!neu.includes('fortschritt')) {
+            neu = ['fortschritt', ...neu]
+            localStorage.setItem(WIDGET_KEY, JSON.stringify(neu))
+            setTimeout(markSettingsChanged, 0)
+          }
+        }
+      } catch { /* egal */ }
       return neu
     }
   } catch { /* egal */ }

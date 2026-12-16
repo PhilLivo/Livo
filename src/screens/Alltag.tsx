@@ -97,11 +97,13 @@ export function AusweisForm({ start, onSave, onCancel, onDelete, titel, ohneFoto
 export function AusweiseScreen() {
   const [list, save] = useList<Ausweis>(AUSWEIS_KEY)
   const { profile } = useStore()
-  const [edit, setEdit] = useState<Ausweis | null>(null)
+  const neu = (art: AusweisArt = 'personalausweis'): Ausweis => ({ id: uid(), art, ablauf: '' })
+  // ?neu=reisepass öffnet direkt das Formular (z. B. von „Heute für dich“)
+  const [params] = useSearchParams()
+  const [edit, setEdit] = useState<Ausweis | null>(() => { const k = params.get('neu'); return k && k in AUSWEIS_ARTEN ? neu(k as AusweisArt) : null })
   const remove = useRemove(list, save, 'Ausweis')
   const sorted = [...list].sort((a, b) => a.ablauf.localeCompare(b.ablauf))
   const urgent = sorted.find((a) => ausweisStatus(a).ampel !== 'ok')
-  const neu = (art: AusweisArt = 'personalausweis'): Ausweis => ({ id: uid(), art, ablauf: '' })
   const put = (a: Ausweis) => { save(list.some((x) => x.id === a.id) ? list.map((x) => (x.id === a.id ? a : x)) : [...list, a]); setEdit(null); showToast('Gespeichert – Livoja erinnert dich rechtzeitig') }
   const amtLink = (amt: string) => `https://www.google.com/search?q=${encodeURIComponent(`${amt} Termin ${profile?.city ?? ''}`.trim())}`
 
@@ -198,13 +200,14 @@ export function VertragForm({ start, onSave, onCancel, onDelete, titel, ohneFoto
 export function VertraegeScreen() {
   const [list, save] = useList<Vertrag>(VERTRAG_KEY)
   const navigate = useNavigate()
-  const [edit, setEdit] = useState<Vertrag | null>(null)
+  const neu = (art: VertragArt = 'strom'): Vertrag => ({ id: uid(), art, name: VERTRAG_ARTEN[art], turnus: 'monat', frist: art === 'versicherung' ? 3 : 1 })
+  const [params] = useSearchParams()
+  const [edit, setEdit] = useState<Vertrag | null>(() => { const k = params.get('neu'); return k && k in VERTRAG_ARTEN ? neu(k as VertragArt) : null })
   const [open, setOpen] = useState<string | null>(null)
   const remove = useRemove(list, save, 'Vertrag')
   const aktiv = list.filter((v) => !v.gekuendigt)
   const monat = aktiv.reduce((s, v) => s + monatlich(v), 0)
   const sorted = [...list].sort((a, b) => Number(!!a.gekuendigt) - Number(!!b.gekuendigt) || (kuendigenBis(a) ?? '9').localeCompare(kuendigenBis(b) ?? '9'))
-  const neu = (art: VertragArt = 'strom'): Vertrag => ({ id: uid(), art, name: VERTRAG_ARTEN[art], turnus: 'monat', frist: art === 'versicherung' ? 3 : 1 })
   const put = (v: Vertrag) => { save(list.some((x) => x.id === v.id) ? list.map((x) => (x.id === v.id ? v : x)) : [...list, v]); setEdit(null); showToast('Gespeichert') }
 
   const kuendigen = (v: Vertrag) => {
@@ -337,14 +340,15 @@ function steuerListe(jahr: number, belege: Beleg[]) {
 
 export function SteuerScreen() {
   const [list, save] = useList<Beleg>(BELEG_KEY)
-  const [edit, setEdit] = useState<Beleg | null>(null)
+  const neu = (): Beleg => ({ id: uid(), datum: todayISO(), titel: '', betrag: 0, art: 'handwerker' })
+  const [params] = useSearchParams()
+  const [edit, setEdit] = useState<Beleg | null>(() => (params.get('neu') ? neu() : null))
   const [jahr, setJahr] = useState(new Date().getFullYear())
   const remove = useRemove(list, save, 'Beleg')
   const jahre = [new Date().getFullYear(), new Date().getFullYear() - 1]
   const belege = list.filter((b) => b.datum.startsWith(String(jahr))).sort((a, b) => b.datum.localeCompare(a.datum))
   const summe = belege.reduce((s, b) => s + b.betrag, 0)
   const proArt = (Object.keys(BELEG_ARTEN) as BelegArt[]).map((art) => ({ art, sum: belege.filter((b) => b.art === art).reduce((s, b) => s + b.betrag, 0) })).filter((x) => x.sum)
-  const neu = (): Beleg => ({ id: uid(), datum: todayISO(), titel: '', betrag: 0, art: 'handwerker' })
   const put = (b: Beleg) => {
     const ok = save(list.some((x) => x.id === b.id) ? list.map((x) => (x.id === b.id ? b : x)) : [...list, b])
     if (!ok) { showToast('Der Speicher ist voll – bitte bei älteren Belegen das Foto entfernen.'); return }

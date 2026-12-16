@@ -46,6 +46,7 @@ export async function alteStartseite(page: Page) {
   await page.evaluate(() => {
     localStorage.setItem('livo-widgets', JSON.stringify(['aufgabe', 'naechstes', 'kennzahlen', 'projekte']))
     localStorage.setItem('livo-widgets-zeitstrahl', '1') // Umstellung auf den Zeitstrahl schon erledigt
+    localStorage.setItem('livo-widgets-fortschritt', '1') // Fortschritts-Ring auch
   })
   await page.reload()
 }

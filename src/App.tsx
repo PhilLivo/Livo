@@ -8,6 +8,7 @@ import { CalendarScreen, PlanScreen, ProjectScreen } from './screens/Screens'
 import { PlanProvider, usePlan } from './data/plan'
 import { einladungVergessen, gemerkteEinladung } from './data/einladen'
 import { RueckblickScreen } from './screens/Rueckblick'
+import { FortschrittScreen } from './components/Fortschritt'
 import { showToast } from './components/Toast'
 import { SheetProvider } from './components/Sheets'
 import { useStore } from './data/store'
@@ -276,6 +277,7 @@ function Gate() {
             <Route path="/steuer" element={<SteuerScreen />} />
             <Route path="/startseite" element={<StartseiteScreen />} />
             <Route path="/rueckblick" element={<RueckblickScreen />} />
+            <Route path="/fortschritt" element={<FortschrittScreen />} />
             <Route path="/einladen" element={<EinladenScreen />} />
             <Route path="/briefe/:id" element={<LetterScreen />} />
             <Route path="/rechner/elterngeld" element={<ElterngeldScreen />} />

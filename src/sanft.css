@@ -2097,3 +2097,69 @@ html[data-look="sanft"] .rem-ios-ico { color: var(--mint); background: var(--sf-
 @media (prefers-reduced-motion: reduce) { .card.gz-frage { animation: none; } }
 .gz-frage .gz-skip { display: block; width: 100%; }
 .gz-knoepfe button { display: flex !important; align-items: center; justify-content: center; text-align: center; }
+
+/* =====================================================================
+   FORTSCHRITT: Ring, „Heute für dich“, Wochen-Serie, Erfolgs-Fenster
+   ===================================================================== */
+.fs-ring { position: relative; display: inline-grid; place-items: center; flex: none; }
+.fs-ring svg { position: absolute; inset: 0; }
+.fs-ring-bg { fill: none; stroke: var(--sf-fill); }
+.fs-ring-fg { fill: none; stroke: var(--sf-acc); stroke-linecap: round; transition: stroke-dashoffset .9s cubic-bezier(.2,.8,.2,1); }
+.fs-ring > b { position: relative; display: flex; align-items: baseline; font-weight: 800; letter-spacing: -.03em; color: var(--sf-ink); line-height: 1; }
+.fs-ring > b small { display: inline; color: inherit; font-size: .5em; font-weight: 700; margin-left: 1px; }
+[data-look="sanft"] .wg.fs-karte { padding: 14px; min-height: 0; }
+[data-look="sanft"] .wg.fs-karte:active { transform: none; }
+.fs-kopf { display: flex; align-items: center; gap: 14px; color: var(--sf-ink); text-decoration: none; }
+.fs-kopf > span:not(.fs-ring) { flex: 1; min-width: 0; }
+.fs-kopf > span:not(.fs-ring) b { display: block; font-size: 16.5px; font-weight: 700; line-height: 1.25; letter-spacing: -.01em; }
+.fs-kopf > span:not(.fs-ring) small { display: block; margin-top: 4px; font-size: 13.5px; color: var(--sf-mut); }
+.fs-kopf .chev { color: var(--sf-check); flex: none; }
+.fs-heute { position: relative; display: flex; align-items: center; margin-top: 12px; border-radius: 16px; background: var(--sf-acc-soft); }
+.fs-heute-go { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; padding: 11px 6px 11px 11px; text-align: left; color: var(--sf-ink); background: none; }
+.fs-heute-go:active { opacity: .7; }
+.fs-heute-ico { width: 36px; height: 36px; border-radius: 11px; display: grid; place-items: center; flex: none; background: var(--art); color: #fff; }
+.fs-heute-txt { flex: 1; min-width: 0; }
+.fs-heute-txt b { display: block; font-size: 14.5px; font-weight: 600; line-height: 1.25; }
+.fs-heute-txt small { display: block; margin-top: 2px; font-size: 12.5px; color: var(--sf-mut); }
+.fs-plus { flex: none; font-size: 14px; font-weight: 800; color: var(--mint); }
+.fs-heute-weg { flex: none; width: 34px; height: 44px; display: grid; place-items: center; color: var(--sf-mut); background: none; }
+.fs-serie { display: flex; align-items: center; gap: 11px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--sf-line); color: var(--sf-ink); text-decoration: none; }
+.fs-serie > span:nth-child(2) { flex: 1; min-width: 0; }
+.fs-serie b { display: block; font-size: 14.5px; font-weight: 650; }
+.fs-serie small { display: block; margin-top: 1px; font-size: 12.5px; color: var(--sf-mut); }
+.fs-blatt { font-size: 21px; flex: none; }
+.fs-punkte { display: flex; gap: 5px; flex: none; }
+.fs-punkte i { width: 11px; height: 11px; border-radius: 50%; background: color-mix(in srgb, var(--sf-ink) 13%, transparent); }
+.fs-punkte i.an { background: var(--art-vertrag); }
+.fs-punkte i.jetzt { background: transparent; box-shadow: inset 0 0 0 2px var(--art-vertrag); }
+/* Seite „Dein Papierkram“ */
+.fs-gross { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 4px 0 18px; }
+.fs-gross p { max-width: 310px; margin-top: 12px; font-size: 14.5px; line-height: 1.45; color: var(--sf-mut); }
+.fs-liste { display: flex; flex-direction: column; gap: 8px; }
+.fs-zeile { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 18px; background: var(--sf-card); box-shadow: var(--sf-shadow); color: var(--sf-ink); text-decoration: none; }
+.fs-zeile:active { transform: scale(.98); }
+.fs-zeile-ico { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; flex: none; background: var(--art-soft); color: var(--art); }
+.fs-zeile-txt { flex: 1; min-width: 0; }
+.fs-zeile-txt b { display: block; font-size: 15px; font-weight: 650; }
+.fs-zeile-txt small { display: block; font-size: 12.5px; color: var(--sf-mut); margin-top: 1px; }
+.fs-bar { display: block; height: 6px; margin-top: 7px; border-radius: 9px; background: var(--sf-fill); overflow: hidden; }
+.fs-bar i { display: block; height: 100%; border-radius: 9px; background: var(--art); }
+.fs-ok { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; flex: none; background: var(--art-vertrag-soft); color: var(--art-vertrag); }
+.fs-add { flex: none; padding: 6px 11px; border-radius: 99px; font-size: 13px; font-weight: 700; white-space: nowrap; background: var(--sf-acc-soft); color: var(--mint); }
+.fs-serie-gross { margin-top: 14px; padding: 14px; border-top: 0; }
+/* Erfolgs-Fenster */
+.fs-erfolg-back { z-index: 60; animation: fs-ein .25s ease; }
+.fs-erfolg { position: relative; width: 100%; max-width: 520px; display: flex; flex-direction: column; align-items: center; text-align: center;
+  padding: 14px 22px calc(26px + env(safe-area-inset-bottom)); border-radius: 30px 30px 0 0; background: var(--sf-card); color: var(--sf-ink);
+  animation: fs-hoch .4s cubic-bezier(.2,.9,.25,1.1); }
+.fs-griff { width: 40px; height: 5px; border-radius: 9px; background: var(--sf-line); margin-bottom: 18px; }
+.fs-erfolg h2 { margin-top: 14px; font-size: 24px; font-weight: 800; letter-spacing: -.02em; }
+.fs-erfolg p { margin-top: 6px; max-width: 330px; font-size: 15px; line-height: 1.45; color: var(--sf-mut); }
+.fs-pille { display: inline-flex; align-items: center; gap: 6px; margin-top: 12px; padding: 7px 13px; border-radius: 99px; font-size: 13.5px; font-weight: 700; background: var(--art-vertrag-soft); color: var(--art-vertrag); }
+.fs-weiter { flex: none; width: 100%; height: 50px; margin-top: 20px; font-size: 16px; }
+.fs-konfetti { position: fixed; inset: 0; pointer-events: none; overflow: hidden; }
+.fs-konfetti i { position: absolute; top: -20px; width: 9px; height: 14px; border-radius: 3px; animation: fs-fall 2.2s cubic-bezier(.3,.6,.5,1) forwards; }
+@keyframes fs-fall { from { transform: translateY(0) rotate(0); opacity: 1; } to { transform: translateY(65vh) rotate(var(--r, 180deg)); opacity: 0; } }
+@keyframes fs-hoch { from { transform: translateY(100%); } to { transform: none; } }
+@keyframes fs-ein { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .fs-ring-fg, .fs-erfolg, .fs-erfolg-back { transition: none; animation: none; } .fs-konfetti { display: none; } }
