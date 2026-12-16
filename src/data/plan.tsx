@@ -33,7 +33,7 @@ export const FEATURE_TEXT: Record<Feature, { title: string; text: string; tier: 
   aemter: { title: 'Ämtersuche vor Ort', text: 'Zuständige Stellen mit Adresse, Öffnungszeiten und Terminbuchung – mit Plus.', tier: 'plus' },
   kosten: { title: 'Kosten mit KI schätzen', text: 'Livoja schätzt typische Kosten für deine Situation – mit Plus.', tier: 'plus' },
   familie: { title: 'Gemeinsam planen', text: 'Lade bis zu 5 Personen ein und teilt Projekte, Aufgaben und Finanzen – mit Livoja Familie.', tier: 'familie' },
-  erinnerungen: { title: 'Häufigere Erinnerungen', text: 'Kostenlos erinnert dich Livoja 2× am Tag. Mit Plus wählst du 5× oder 7×.', tier: 'plus' },
+  erinnerungen: { title: 'Erinnerungen', text: 'Livoja erinnert dich jeden Morgen um 9 Uhr – für alle kostenlos.', tier: 'free' },
   design: { title: 'Alle Farben & Hintergründe', text: 'Mit Plus wählst du zusätzlich Blau oder Pink und jeden Hintergrund für deine App.', tier: 'plus' },
 }
 

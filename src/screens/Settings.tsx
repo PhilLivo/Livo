@@ -105,7 +105,7 @@ export function ProfileScreen() {
       <Section title="App">
         <Row to="/rueckblick" icon={<Sparkles size={17} />} tone="x art-koralle" label={`Dein Jahr ${rueckblickJahr()}`} value="Rückblick" />
         <Row to="/einladen" icon={<Gift size={17} />} tone="x art-vertrag" label="Freunde einladen" value={cloudEnabled ? '1 Monat Plus' : ''} />
-        {!cloudEnabled && <Row to="/einstellungen/erinnerungen" icon={<Bell size={17} />} tone="x art-brief" label="Erinnerungen" value={push.enabled ? `${push.times}× am Tag` : 'Aus'} />}
+        {!cloudEnabled && <Row to="/einstellungen/erinnerungen" icon={<Bell size={17} />} tone="x art-brief" label="Erinnerungen" value={push.enabled ? 'Um 9 Uhr' : 'Aus'} />}
         {cloudEnabled && <Row to="/einstellungen/erinnerungen" icon={<Bell size={17} />} tone="x art-brief" label="Erinnerungen" value={push.enabled ? 'An' : 'Aus'} />}
         <Row to="/einstellungen/darstellung" icon={<Palette size={17} />} tone="x art-ausweis" label="Darstellung" value={ACCENTS.find((x) => x.id === loadAccent())?.label ?? ''} />
         <Row to="/startseite" icon={<LayoutGrid size={17} />} tone="x art-alltag" label="Startseite" value={`${loadWidgets().length} Kacheln`} />

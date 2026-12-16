@@ -35,14 +35,12 @@ export interface Device {
   updatedAt: string
 }
 
-/** Wie oft am Tag erinnert wird, und zu welchen Uhrzeiten (lokal, über den Tag verteilt) */
-export type Frequency = 2 | 5 | 7
-export const SCHEDULE: Record<Frequency, number[]> = {
-  2: [8, 18],
-  5: [8, 11, 14, 17, 20],
-  7: [8, 10, 12, 14, 16, 18, 20],
-}
-export const slotsOf = (d: Pick<Device, 'times' | 'hour'>) => (d.times ? SCHEDULE[d.times] : [d.hour ?? 8])
+/** Erinnert wird einmal am Tag: jeden Morgen um 9 Uhr (lokale Zeit des Geräts) */
+export const MORGEN = 9
+/** Früher ließ sich 2×, 5× oder 7× am Tag wählen – ältere Apps schicken das noch mit, es zählt aber nicht mehr */
+export type Frequency = 1 | 2 | 5 | 7
+const FREQ = new Set([1, 2, 5, 7])
+export const slotsOf = (_d?: Pick<Device, 'times' | 'hour'>) => [MORGEN]
 
 export interface KV {
   get<T>(key: string): Promise<T | null>
@@ -97,8 +95,8 @@ export function localNow(tz: string, now: Date) {
   return { date, hour: Number(parts.hour), weekday: new Date(`${date}T12:00:00Z`).getUTCDay() /* 0 = Sonntag */ }
 }
 
-/** Wochenüberblick: sonntags um diese Uhrzeit (lokal) */
-export const WEEKLY_HOUR = 18
+/** Wochenüberblick: sonntags um 9 Uhr – statt der normalen Morgen-Erinnerung, also trotzdem nur eine am Tag */
+export const WEEKLY_HOUR = MORGEN
 
 function addDays(iso: string, days: number) {
   const d = new Date(`${iso}T12:00:00Z`)
@@ -237,11 +235,11 @@ function cleanSettings(body: Record<string, unknown>) {
   const times = Number(body.times)
   const tz = typeof body.tz === 'string' ? body.tz : 'Europe/Berlin'
   try { new Intl.DateTimeFormat('de-DE', { timeZone: tz }) } catch { throw new BadRequest('Unbekannte Zeitzone.') }
-  if (!(times in SCHEDULE)) throw new BadRequest('Ungültige Häufigkeit.')
+  if (!FREQ.has(times)) throw new BadRequest('Ungültige Häufigkeit.')
   const erledigtAm = Array.isArray(body.erledigtAm)
     ? body.erledigtAm.filter((d): d is string => typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d)).slice(0, 200)
     : undefined
-  return { times: times as Frequency, tz, hour: undefined, weekly: body.weekly !== false, ...(erledigtAm ? { erledigtAm } : {}) }
+  return { times: 1 as Frequency, tz, hour: undefined, weekly: true, ...(erledigtAm ? { erledigtAm } : {}) }
 }
 
 function deviceKey(body: Record<string, unknown>) {
@@ -302,7 +300,7 @@ export async function handlePush(request: Request, kv: KV, makeSender: (v: Vapid
       const send = makeSender(await getVapid(kv))
       const result = await send(device.subscription, {
         title: 'Livoja-Erinnerungen sind aktiv ✅',
-        body: `So sieht es aus, wenn Livoja dich an Fristen erinnert. Du wirst ${slotsOf(device).length}× am Tag erinnert, wenn etwas fällig ist (${slotsOf(device).join(', ')} Uhr).`,
+        body: `So sieht es aus, wenn Livoja dich erinnert. Jeden Morgen um ${MORGEN} Uhr kommt eine Mitteilung, wenn etwas zu erledigen ist.`,
         badge: 0, tag: 'test',
       })
       if (result === 'gone') { await kv.delete(key); return json(410, { error: 'Benachrichtigungen sind auf diesem Gerät abgeschaltet.' }) }
@@ -329,8 +327,8 @@ export async function runDigest(kv: KV, makeSender: (v: Vapid) => Sender, now = 
     if (!device) continue
     const { date, hour, weekday } = localNow(device.tz, now)
     const slot = `${date}@${hour}`
-    // Sonntags um 18 Uhr: Wochenüberblick statt der normalen Erinnerung
-    if (device.weekly !== false && weekday === 0 && hour === WEEKLY_HOUR && device.lastWeekly !== date) {
+    // Sonntags um 9 Uhr: Wochenüberblick statt der normalen Erinnerung
+    if (weekday === 0 && hour === WEEKLY_HOUR && device.lastWeekly !== date) {
       try {
         const result = await send(device.subscription, buildWeekly(device.reminders, date, device.erledigtAm))
         if (result === 'gone') { await kv.delete(key); stats.removed++; continue }

@@ -3,9 +3,8 @@ import { createContext, useContext, useEffect, useRef, useState, type ReactNode 
 import { Bell, BellOff, Check, Loader2, Share, SquarePlus, Smartphone, X } from 'lucide-react'
 import { useStore } from '../data/store'
 import { useCloud } from '../data/cloud'
-import { usePlan } from '../data/plan'
 import {
-  FREQUENCIES, disablePush, enablePush, loadPushSettings, pushSupport, remindersFrom, savePushSettings, sendTestPush, setErledigtAm, syncPush, updateAppBadge,
+  MORGEN_UHR, disablePush, enablePush, loadPushSettings, pushSupport, remindersFrom, savePushSettings, sendTestPush, setErledigtAm, syncPush, updateAppBadge,
   type PushSettings,
 } from '../push'
 
@@ -36,7 +35,7 @@ export function PushProvider({ children }: { children: ReactNode }) {
       ...loadList<AlltagAufgabe>(AUFGABE_KEY).flatMap((a) => (a.done ? [a.done.slice(0, 10)] : [])),
     ].filter((d) => d >= seit).sort().reverse()
     setErledigtAm(erledigt)
-    const sig = JSON.stringify([reminders, settings.times, settings.weekly, erledigt])
+    const sig = JSON.stringify([reminders, erledigt])
     if (sig === last.current) return
     const t = setTimeout(async () => {
       try {
@@ -55,9 +54,8 @@ export function PushProvider({ children }: { children: ReactNode }) {
 }
 
 
-/** Karte im Profil: Erinnerungen ein-/ausschalten, Uhrzeit, Test. */
+/** Karte im Profil: Erinnerungen nur ein- oder ausschalten (jeden Morgen um 9 Uhr), Test. */
 export function ReminderSettings() {
-  const plan = usePlan()
   const { tasks, projects } = useStore()
   const { settings, setSettings } = usePush()
   const [busy, setBusy] = useState(false)
@@ -71,7 +69,7 @@ export function ReminderSettings() {
   }
   const turnOn = () => run(async () => {
     setSettings(await enablePush(settings, remindersFrom(tasks, projects)))
-    setMsg({ ok: true, text: `Erinnerungen sind an: ${settings.times}× am Tag, wenn etwas fällig ist.` })
+    setMsg({ ok: true, text: `Erinnerungen sind an: jeden Morgen um ${MORGEN_UHR} Uhr.` })
   })
   const turnOff = () => run(async () => { setSettings(await disablePush(settings)); setMsg({ ok: true, text: 'Erinnerungen sind aus.' }) })
   const test = () => run(async () => { await sendTestPush(settings); setMsg({ ok: true, text: 'Test gesendet. Die Mitteilung sollte gleich erscheinen.' }) })
@@ -82,7 +80,7 @@ export function ReminderSettings() {
         <span className={`task-icon ${settings.enabled ? 'tone-green' : 'tone-orange'}`}>{settings.enabled ? <Bell size={22} /> : <BellOff size={22} />}</span>
         <div className="grow">
           <h3>Erinnerungen</h3>
-          <p className="muted">{settings.enabled ? `An · ${settings.times}× am Tag` : 'Aus'}</p>
+          <p className="muted">{settings.enabled ? `An · jeden Morgen um ${MORGEN_UHR} Uhr` : 'Aus'}</p>
         </div>
       </div>
 
@@ -94,19 +92,7 @@ export function ReminderSettings() {
 
       {support === 'ok' && (
         <>
-          <p className="muted">Livoja meldet sich, wenn Aufgaben überfällig, heute oder morgen fällig sind. Die erste Erinnerung des Tages zeigt alles, spätere nur noch, was heute offen ist. Ohne Fristen bleibt es still – nur sonntags kommt auf Wunsch ein kurzer Wochenüberblick.</p>
-          <div className="freq">
-            {FREQUENCIES.map((f) => (
-              <button key={f.times} type="button" className={`freq-opt${settings.times === f.times ? ' on' : ''}`} disabled={busy}
-                onClick={() => { if (f.times > 2 && !plan.require('erinnerungen')) return; setSettings({ ...settings, times: f.times }) }}>
-                <strong>{f.label}</strong><span>{f.hours}</span>
-              </button>
-            ))}
-          </div>
-          <label className="calc-toggle rem-weekly">
-            <input type="checkbox" checked={settings.weekly !== false} disabled={busy} onChange={(e) => setSettings({ ...settings, weekly: e.target.checked })} />
-            <span><b>Sonntags-Überblick</b><small>Sonntags um 18 Uhr: Was nächste Woche ansteht – und was du geschafft hast</small></span>
-          </label>
+          <p className="muted">Jeden Morgen um {MORGEN_UHR} Uhr erinnert dich Livoja an alles, was überfällig, heute oder morgen dran ist. Ist nichts zu tun, bleibt es still. Sonntags kommt stattdessen ein kurzer Überblick über die Woche.</p>
           {settings.enabled ? (
             <div className="rem-actions">
               <button className="btn ghost" onClick={test} disabled={busy}>Test senden</button>
