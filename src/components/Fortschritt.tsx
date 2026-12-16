@@ -64,7 +64,7 @@ export function FortschrittKachel() {
   return (
     <div className="wg wg-wide fs-karte">
       <Link to="/fortschritt" className="fs-kopf">
-        <Ring p={p} />
+        <Ring p={p} size={50} stroke={6} />
         <span>
           <b>{p >= 100 ? 'Dein Papierkram ist komplett im Griff' : `Dein Papierkram ist zu ${p} % im Griff`}</b>
           <small>{ziel ? `Noch ${ziel.dinge} ${ziel.dinge === 1 ? 'Ding' : 'Dinge'} bis ${ziel.ziel} %` : 'Livoja passt jetzt auf alles auf'}</small>
@@ -81,11 +81,14 @@ export function FortschrittKachel() {
           <button className="fs-heute-weg" aria-label="Heute nicht" onClick={() => { heuteUeberspringen(heute.id); setN((x) => x + 1) }}><X size={15} /></button>
         </div>
       )}
-      <Link to="/fortschritt" className="fs-serie">
-        <span className="fs-blatt" aria-hidden="true">🌿</span>
-        <span><b>{st.t}</b><small>{st.s}</small></span>
-        <Punkte punkte={serie.punkte} />
-      </Link>
+      {/* Die Serie erscheint erst, wenn es eine gibt – vorher wäre es nur eine leere Zeile */}
+      {serie.n > 0 && (
+        <Link to="/fortschritt" className="fs-serie">
+          <span className="fs-blatt" aria-hidden="true">🌿</span>
+          <span><b>{st.t}</b><small>{st.s}</small></span>
+          <Punkte punkte={serie.punkte} />
+        </Link>
+      )}
     </div>
   )
 }

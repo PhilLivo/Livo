@@ -18,7 +18,7 @@ import { PullRefresh } from '../components/PullRefresh'
 import { addDays, daysUntil, dueText, formatDate, todayISO } from '../data/templates'
 import { Hourglass, Receipt, ScrollText, Mail, IdCard, ListChecks } from 'lucide-react'
 import { aufgabeErledigen, AUFGABE_KEY, BELEG_KEY, demnaechst, eur, loadList, monatlich, saveList, useAlltagVersion, verstehe, VERTRAG_KEY, type AlltagAufgabe, type Beleg, type Vertrag } from '../data/alltag'
-import { PiggyBank } from 'lucide-react'
+import { PiggyBank, Camera, Bell, X } from 'lucide-react'
 import { useWidgets, type WidgetId } from '../data/widgets'
 import { WidgetGrid } from '../components/WidgetGrid'
 import { showToast } from '../components/Toast'
@@ -392,7 +392,7 @@ function SanftHome() {
   const belege = loadList<Beleg>(BELEG_KEY).filter((b) => b.datum.startsWith(jahr))
 
   const tiles: Record<WidgetId, ReactNode> = {
-    fortschritt: <FortschrittKachel />,
+    fortschritt: firstOpen ? <ErsteSchritteKachel /> : <FortschrittKachel />,
     fristen: <Zeitstrahl tasks={tasks} />,
     aufgabe: focus ? <WidgetFocus key={focus.id} t={focus} /> : (
       <div className="wg wg-wide wg-focus">
@@ -403,17 +403,6 @@ function SanftHome() {
     ),
     kennzahlen: (
       <div className="wg wg-wide wg-kz">
-        {cp
-          ? <Link to={`/projekt/${cp.id}`}>
-            <small>{LIFE_EVENTS[cp.type].label}</small>
-            {cpTasks.length
-              ? <><b>{cpDone}<span>/{cpTasks.length}</span></b><em>erledigt</em></>
-              : <><b className="kz-go">Planen<ChevronRight size={18} strokeWidth={2.4} /></b><em>Schritte anlegen</em></>}
-          </Link>
-          : <Link to="/projekte">
-            <small>Großes Vorhaben?</small>
-            <b className="kz-go">Planen<ChevronRight size={18} strokeWidth={2.4} /></b><em>Umzug, Baby …</em>
-          </Link>}
         <Link to="/vertraege">
           {gespart > 0
             ? <><small><PiggyBank size={13} /> Gespart</small><b>{euro(Math.round(gespart / 100)).replace(/\s?€/, '')}<span>€</span></b><em>pro Jahr</em></>
@@ -536,12 +525,13 @@ function SanftHome() {
       {!bearbeiten && <PullRefresh />}
       <Kopf name={firstName} />
       <p className="wg-sum">{satz}</p>
-      {!bearbeiten && <RueckblickBanner />}
       <BackOnTrack />
 
       <WidgetGrid ids={widgets} tiles={tiles} save={saveWidgets} edit={bearbeiten} setEdit={startBearbeiten} />
 
-      <FirstSteps />
+      {/* Wer die Fortschritts-Kachel entfernt hat, sieht die ersten Schritte wie früher als Liste */}
+      {!widgets.includes('fortschritt') && <FirstSteps />}
+      {!bearbeiten && <RueckblickBanner />}
 
       {!bearbeiten && <button className="wg-edit" onClick={() => { startBearbeiten(true); window.scrollTo({ top: 0, behavior: 'smooth' }) }}>Kacheln anpassen</button>}
       {!bearbeiten && !tippGesehen && <p className="wg-edit-tipp">Tipp: Kachel lange drücken</p>}
@@ -622,6 +612,34 @@ function useFirstSteps() {
   const n = steps.filter((x) => x.done).length
   const close = () => { setHidden(true); try { localStorage.setItem(FIRST_KEY, 'aus') } catch { /* egal */ } }
   return { steps, n, open: !hidden && n < steps.length, close }
+}
+
+const SCHRITT_ICON = [FolderOpen, Check, Camera, Bell]
+
+/** Schmale Karte oben für neue Nutzer: wie weit die Einrichtung ist und genau ein nächster Schritt */
+function ErsteSchritteKachel() {
+  const { steps, n, open, close } = useFirstSteps()
+  const i = steps.findIndex((x) => !x.done)
+  const next = steps[i]
+  // Ausgeblendet oder alles erledigt: gleich den Fortschritts-Ring zeigen
+  if (!open || !next) return <FortschrittKachel />
+  const Icon = SCHRITT_ICON[i] ?? Check
+  return (
+    <div className="wg wg-wide fs-karte fs-schritte">
+      <div className="fs-kopf">
+        <span className="fs-ring fs-schritte-ring" style={{ ['--p' as string]: `${(n / steps.length) * 100}%` }} role="img" aria-label={`${n} von ${steps.length} erledigt`}><i>{n}/{steps.length}</i></span>
+        <span><b>Erste Schritte</b><small>Noch {steps.length - n} {steps.length - n === 1 ? 'kleines Ding' : 'kleine Dinge'}, dann ist alles eingerichtet</small></span>
+        <button className="fs-schritte-weg" onClick={close} aria-label="Erste Schritte ausblenden"><X size={16} /></button>
+      </div>
+      <div className="fs-heute">
+        <button className="fs-heute-go" onClick={next.go}>
+          <span className="fs-heute-ico fs-heute-akzent"><Icon size={17} /></span>
+          <span className="fs-heute-txt"><b>{next.title}</b><small>Als Nächstes · {next.sub}</small></span>
+          <ChevronRight size={18} className="chev" />
+        </button>
+      </div>
+    </div>
+  )
 }
 
 function FirstSteps() {

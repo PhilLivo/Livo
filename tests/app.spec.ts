@@ -9,8 +9,10 @@ test('Neuer Nutzer: Profil und Umzug anlegen, Plan wird erstellt', async ({ page
   await expect(page.locator('.wg-chip', { hasText: 'Mein Umzug' })).toBeVisible()
   await expect(page.locator('.scan-karte')).toHaveCount(0) // keine große Foto-Karte – die Kamera ist unten
   await expect(page.locator('.wg-fristen .zs-item').first()).toBeVisible()
-  await expect(page.locator('.wg-kz')).toContainText('erledigt')
-  await expect(page.locator('.sf-steps')).toBeVisible() // Erste Schritte
+  await expect(page.locator('.wg-kz')).toContainText('Geld-Radar')
+  // Erste Schritte: schmale Karte oben mit genau einem nächsten Schritt
+  await expect(page.locator('.fs-schritte')).toContainText('1/4')
+  await expect(page.locator('.fs-schritte .fs-heute')).toHaveCount(1)
   expect(errors).toEqual([])
 })
 
@@ -619,7 +621,10 @@ test('Geld, das dir zusteht: Fragen einzeln mit Fortschritt, dann Ergebnis', asy
 test('Fortschritt: Ring, Heute für dich, Detailseite und Erfolg', async ({ page }) => {
   const errors = watchErrors(page)
   await onboard(page)
+  // Neue Nutzer sehen erst „Erste Schritte“ – das × blendet sie aus, dann kommt der Ring
   await goHome(page)
+  await page.locator('.fs-schritte-weg').click()
+  await expect(page.locator('.fs-schritte')).toHaveCount(0)
   const karte = page.locator('.fs-karte')
   await expect(karte).toContainText('im Griff')
   await expect(karte.locator('.fs-heute')).toBeVisible()

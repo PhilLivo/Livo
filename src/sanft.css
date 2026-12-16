@@ -1480,7 +1480,7 @@ a[href^="mailto:"] { overflow-wrap: anywhere; }
 [data-look="sanft"] .wg-bar i, [data-look="sanft"] .bar-fill { background: var(--sf-gold) !important; }
 [data-look="sanft"] .bar, [data-look="sanft"] .wg-bar { background: var(--sf-fill) !important; }
 /* Countdown: goldener Ziel-Punkt wie im Logo */
-[data-look="sanft"] .wg-kz > a:first-child small::before {
+[data-look="sanft"] .wg-kz > a.kz-ziel small::before {
   content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--sf-gold);
   margin-right: 6px; vertical-align: 1px;
 }
@@ -2178,3 +2178,23 @@ html[data-look="sanft"] .rem-ios-ico { color: var(--mint); background: var(--sf-
 .zs-item.zs-notiz { cursor: default; padding-right: 12px; }
 .zs-notiz-txt { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; border: 0; background: none; padding: 0; font: inherit; color: inherit; text-align: left; cursor: pointer; }
 .zs-notiz .g-check { flex: none; }
+
+/* =====================================================================
+   STARTSEITE AUFGERÄUMT: schmale Karte oben, Kennzahlen mit 2 Spalten
+   ===================================================================== */
+[data-look="sanft"] .wg.fs-karte { padding: 12px 14px; }
+.fs-karte .fs-kopf { gap: 12px; }
+.fs-karte .fs-kopf > span:not(.fs-ring) b { font-size: 15px; }
+.fs-karte .fs-kopf > span:not(.fs-ring) small { font-size: 12.5px; margin-top: 2px; }
+.fs-karte .fs-heute { margin-top: 10px; }
+.fs-karte .fs-heute-go { padding: 8px 6px 8px 9px; }
+.fs-karte .fs-heute-ico { width: 32px; height: 32px; border-radius: 10px; }
+.fs-karte .fs-serie { margin-top: 10px; padding-top: 10px; }
+.fs-heute-ico.fs-heute-akzent { background: var(--sf-acc); color: var(--on-accent, #fff); }
+.fs-heute-go .chev { flex: none; color: var(--sf-check); margin-right: 4px; }
+.fs-schritte-ring { width: 50px; height: 50px; border-radius: 50%; background: conic-gradient(var(--sf-acc) var(--p, 0%), var(--sf-fill) 0); }
+.fs-schritte-ring::before { content: ""; position: absolute; inset: 6px; border-radius: 50%; background: var(--sf-card); }
+.fs-schritte-ring i { position: relative; font-style: normal; font-size: 13px; font-weight: 800; color: var(--sf-ink); }
+.fs-schritte-weg { flex: none; align-self: flex-start; width: 30px; height: 30px; margin: -4px -6px 0 0; border: 0; border-radius: 50%; display: grid; place-items: center; background: none; color: var(--sf-mut); cursor: pointer; }
+[data-look="sanft"] .wg-kz { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+[data-look="sanft"] .wg-home .rb-banner { margin: 16px 0 4px; }
