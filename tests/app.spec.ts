@@ -59,7 +59,7 @@ test('Startseite: Zeitstrahl mit Heute, Diese Woche, Später – auch Ausweise',
   })
   await page.reload()
   await goHome(page)
-  await expect(page.locator('.zs-woche > div')).toHaveCount(7)
+  await expect(page.locator('.zs-woche > button')).toHaveCount(7)
   // Heute: entweder die Karte „Heute dran“ oder „Heute ist nichts dran“
   await expect(page.locator('.zs-held, .zs-titel:text-is("Heute")').first()).toBeVisible()
   const woche = page.locator('.zs-gruppe', { has: page.locator('.zs-titel', { hasText: 'Diese Woche' }) })
@@ -687,5 +687,19 @@ test('Notieren im Zeitstrahl: ohne Datum für heute, abhaken, mit „bis Freitag
   const gespeichert = await page.evaluate(() => JSON.parse(localStorage.getItem('livo-alltag-aufgaben') ?? '[]').find((a: { title: string }) => a.title === 'Zahnreinigung'))
   expect(gespeichert.alle).toBe(12)
   expect(gespeichert.due > new Date().toISOString().slice(0, 10)).toBe(true)
+  // Wochenleiste: Tag antippen zeigt, was an diesem Tag dran ist
+  await page.locator('.zs-woche > button').nth(1).click()
+  await expect(page.locator('.zs-tag .zs-titel')).toContainText('Morgen')
+  await expect(page.locator('.zs-tag .zs-item', { hasText: 'Arzt anrufen' })).toBeVisible()
+  await page.locator('.zs-woche > button').nth(5).click()
+  await expect(page.locator('.zs-tag .zs-item', { hasText: 'Arzt anrufen' })).toHaveCount(0)
+  // Für diesen Tag notieren: das Datum ist schon gewählt
+  await page.locator('.zs-notieren').click()
+  await page.locator('.zs-notieren-feld input').fill('Geschenk kaufen')
+  await page.locator('.zs-notieren-ok').click()
+  await expect(page.locator('.zs-tag .zs-item', { hasText: 'Geschenk kaufen' })).toBeVisible()
+  await page.getByRole('button', { name: 'Zurück zu heute' }).click()
+  await expect(page.locator('.zs-tag')).toHaveCount(0)
+  await expect(page.locator('.zs-held, .zs-gruppe').first()).toBeVisible()
   expect(errors).toEqual([])
 })

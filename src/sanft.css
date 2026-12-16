@@ -1649,15 +1649,15 @@ a[href^="mailto:"] { overflow-wrap: anywhere; }
 /* ===== Startseite: Zeitstrahl (Heute · Diese Woche · Später) ===== */
 [data-look="sanft"] .wg-home .wg.zs { background: none; box-shadow: none; border: 0; padding: 0; border-radius: 0; min-height: 0; overflow: visible; }
 .zs-woche { display: flex; gap: 6px; margin: 2px 0 6px; }
-.zs-woche > div { flex: 1; min-width: 0; background: var(--sf-card); box-shadow: var(--sf-shadow); border-radius: 14px; text-align: center; padding: 7px 0 8px; }
+.zs-woche > button { flex: 1; min-width: 0; background: var(--sf-card); box-shadow: var(--sf-shadow); border-radius: 14px; text-align: center; padding: 7px 0 8px; }
 .zs-woche small { display: block; font-size: 11.5px; color: var(--sf-mut); }
 .zs-woche b { display: block; font-size: 17px; font-weight: 700; margin: 1px 0 4px; color: var(--sf-ink); }
 .zs-woche i { display: block; width: 6px; height: 6px; border-radius: 50%; margin: 0 auto; }
 .zs-woche i.dot { background: var(--sf-warn, #b5651d); }
-.zs-woche > div.on { background: var(--sf-ink); }
-.zs-woche > div.on small { color: var(--sf-bg); opacity: .75; }
-.zs-woche > div.on b { color: var(--sf-bg); }
-.zs-woche > div.on i.dot { background: var(--sf-gold, #f2a93b); }
+.zs-woche > button.on { background: var(--sf-ink); }
+.zs-woche > button.on small { color: var(--sf-bg); opacity: .75; }
+.zs-woche > button.on b { color: var(--sf-bg); }
+.zs-woche > button.on i.dot { background: var(--sf-gold, #f2a93b); }
 .zs-titel { display: flex; justify-content: space-between; align-items: baseline; margin: 18px 4px 8px; font-size: 12.5px; font-weight: 700; letter-spacing: .6px; text-transform: uppercase; color: var(--sf-mut); }
 .zs-titel a { text-transform: none; letter-spacing: 0; font-weight: 500; font-size: 14px; color: var(--sf-mut); }
 .zs-ruhig { margin: 0 4px; font-size: 14.5px; color: var(--sf-mut); }
@@ -1741,8 +1741,8 @@ a[href^="mailto:"] { overflow-wrap: anywhere; }
 .ob-brief-cam .scan-cam { color: var(--sf-bg); }
 /* Zeitstrahl selbst ohne Rahmen; die neuen Karten wie der Rest der App: feiner Rand statt Schatten */
 [data-look="sanft"] .wg-home .wg.zs { border: 0 !important; }
-[data-look="sanft"] :is(.zs-item, .zs-woche > div, .ul-suche, .ul-fristen, .ul-ordner, .ul-chip, .sc-q:not(.warn), .sc-foto) { box-shadow: none; border: 1px solid var(--sf-line); }
-[data-look="sanft"] .zs-woche > div.on { border-color: var(--sf-ink); }
+[data-look="sanft"] :is(.zs-item, .zs-woche > button, .ul-suche, .ul-fristen, .ul-ordner, .ul-chip, .sc-q:not(.warn), .sc-foto) { box-shadow: none; border: 1px solid var(--sf-line); }
+[data-look="sanft"] .zs-woche > button.on { border-color: var(--sf-ink); }
 
 /* =====================================================================
    FARBEN 2: Koralle als Hauptfarbe, Farben je Art, Himmel nach Tageszeit
@@ -1798,9 +1798,9 @@ a[href^="mailto:"] { overflow-wrap: anywhere; }
 [data-look="sanft"] .zs-wann { color: var(--art, var(--sf-mut)); }
 [data-look="sanft"] .zs-item.jetzt .zs-wann { color: var(--sf-acc); }
 [data-look="sanft"] .zs-woche i.dot { background: var(--art, var(--sf-acc)); }
-[data-look="sanft"] .zs-woche > div.on { background: var(--sf-acc); border-color: var(--sf-acc) !important; }
-[data-look="sanft"] .zs-woche > div.on :is(small, b) { color: var(--on-accent, #fff); opacity: 1; }
-[data-look="sanft"] .zs-woche > div.on i.dot { background: var(--on-accent, #fff); }
+[data-look="sanft"] .zs-woche > button.on { background: var(--sf-acc); border-color: var(--sf-acc) !important; }
+[data-look="sanft"] .zs-woche > button.on :is(small, b) { color: var(--on-accent, #fff); opacity: 1; }
+[data-look="sanft"] .zs-woche > button.on i.dot { background: var(--on-accent, #fff); }
 .zs-held { position: relative; overflow: hidden; margin-top: 12px; padding: 14px 16px 16px; border-radius: 22px;
   background: linear-gradient(135deg, color-mix(in srgb, var(--sf-acc) 15%, var(--sf-card)), color-mix(in srgb, var(--sf-acc) 7%, var(--sf-card)));
   border: 1px solid color-mix(in srgb, var(--sf-acc) 22%, transparent); transition: opacity .4s, transform .4s; }
@@ -1862,7 +1862,7 @@ html[data-look="sanft"][data-theme="dark"][data-bg="himmel"][data-tageszeit="nac
 [data-look="sanft"][data-theme="dark"] .bg-tile[data-bg="himmel"] { background: radial-gradient(60% 30% at 88% 4%, rgba(120, 180, 255, .2), transparent 70%), linear-gradient(180deg, #172a40 0%, #132233 20%, #0f1720 40%, #0c0d0e 64%), #0c0d0e !important; }
 html[data-look="sanft"][data-bg="himmel"] body { background: transparent !important; }
 /* Auf dem Himmel: Wochentage leicht durchscheinend, Kopfzeile beim Scrollen weich */
-html[data-look="sanft"][data-bg="himmel"] .zs-woche > div:not(.on) { background: color-mix(in srgb, var(--sf-card) 68%, transparent); border-color: transparent !important; }
+html[data-look="sanft"][data-bg="himmel"] .zs-woche > button:not(.on) { background: color-mix(in srgb, var(--sf-card) 68%, transparent); border-color: transparent !important; }
 html[data-look="sanft"][data-bg="himmel"] .ul-suche { background: color-mix(in srgb, var(--sf-card) 75%, transparent); border-color: transparent !important; }
 
 /* Alles, was vorher orange/gold war, folgt jetzt der gewählten Farbe (Koralle, Lila, Pink, …) */
@@ -1978,8 +1978,8 @@ html[data-look="sanft"] .sf-btn:not(.soft) {
 html[data-look="sanft"] .chat-input button:disabled { opacity: .45; }
 html[data-look="sanft"] :is(.chip.on, .freq-opt.on, .event-chip.on) { background: var(--sf-acc) !important; border-color: var(--sf-acc) !important; color: var(--on-accent, #fff) !important; }
 html[data-look="sanft"] :is(.check.on, .g-check.on) { background: var(--sf-acc) !important; border-color: var(--sf-acc) !important; color: var(--on-accent, #fff) !important; }
-html[data-look="sanft"] :is(.sf-week button.on, .cal-day.sel, .zs-woche > div.on) { background: var(--sf-acc) !important; color: var(--on-accent, #fff) !important; }
-html[data-look="sanft"] :is(.sf-week button.on, .cal-day.sel, .zs-woche > div.on) * { color: inherit !important; }
+html[data-look="sanft"] :is(.sf-week button.on, .cal-day.sel, .zs-woche > button.on) { background: var(--sf-acc) !important; color: var(--on-accent, #fff) !important; }
+html[data-look="sanft"] :is(.sf-week button.on, .cal-day.sel, .zs-woche > button.on) * { color: inherit !important; }
 html[data-look="sanft"] .al-badge, html[data-look="sanft"] .ob-steps span.on { background: var(--sf-acc); color: var(--on-accent, #fff); }
 html[data-look="sanft"] .rem-ios-ico::after { background: var(--sf-acc); color: var(--on-accent, #fff); }
 /* Große Foto-Fläche: hell mit Hauptfarbe statt schwarzer Block */
@@ -2213,3 +2213,11 @@ html[data-look="sanft"] .rem-ios-ico { color: var(--mint); background: var(--sf-
 /* ---------- App verschlankt: nur noch Plus im Abo ---------- */
 .abo-row.abo-2 { grid-template-columns: minmax(0, 2fr) repeat(2, minmax(0, 1fr)); }
 .abo-plans:has(> .abo-plan:only-child) { grid-template-columns: 1fr; }
+
+/* ---------- Wochenleiste: Tage antippen ---------- */
+.zs-woche > button { font: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: transform .15s ease, background .2s ease; }
+.zs-woche > button:active { transform: scale(.94); }
+html[data-look="sanft"] .zs-woche > button.heute { border: 1.5px solid var(--sf-acc) !important; }
+html[data-look="sanft"] .zs-woche > button.heute b { color: var(--sf-acc); }
+.zs-tag .zs-titel { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.zs-tag .zs-titel button { font: inherit; font-size: 12.5px; font-weight: 600; text-transform: none; letter-spacing: 0; color: var(--sf-acc); background: none; border: 0; padding: 0; cursor: pointer; }

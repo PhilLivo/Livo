@@ -177,20 +177,21 @@ function ArtIcon({ art }: { art: Art }) {
 }
 
 /** Wochenleiste: die nächsten 7 Tage, Punkt in der Farbe dessen, was an dem Tag dran ist */
-function Woche({ tage }: { tage: Map<string, Art> }) {
+function Woche({ tage, tag, waehle }: { tage: Map<string, Art>; tag: string; waehle: (iso: string) => void }) {
   const heute = todayISO()
   return (
-    <div className="zs-woche" aria-label="Die nächsten 7 Tage">
+    <div className="zs-woche" role="tablist" aria-label="Die nächsten 7 Tage – tippe auf einen Tag">
       {Array.from({ length: 7 }, (_, n) => {
         const iso = addDays(heute, n)
         const d = new Date(`${iso}T12:00:00`)
         const art = tage.get(iso)
         return (
-          <div key={iso} className={n === 0 ? 'on' : ''}>
+          <button key={iso} type="button" role="tab" aria-selected={iso === tag} className={`${iso === tag ? 'on' : ''}${n === 0 && iso !== tag ? ' heute' : ''}`}
+            onClick={() => waehle(iso)} aria-label={d.toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' })}>
             <small>{d.toLocaleDateString('de-DE', { weekday: 'short' }).replace('.', '')}</small>
             <b>{d.getDate()}</b>
             <i className={art ? `dot art-${art}` : ''} />
-          </div>
+          </button>
         )
       })}
     </div>
@@ -205,6 +206,7 @@ function Zeitstrahl({ tasks }: { tasks: Task[] }) {
   const navigate = useNavigate()
   const heute = todayISO()
   const wocheBis = addDays(heute, 6)
+  const [tag, setTag] = useState(heute) // in der Wochenleiste gewählter Tag
   type Eintrag = { key: string; date: string; ueber: boolean; title: string; sub: string; art: Art; brief?: SavedDocument; task?: Task; notiz?: AlltagAufgabe; go: () => void }
   const liste: Eintrag[] = [
     ...tasks.filter((t) => t.status !== 'erledigt' && t.due).map((t): Eintrag => {
@@ -238,9 +240,46 @@ function Zeitstrahl({ tasks }: { tasks: Task[] }) {
   const tage = new Map<string, Art>()
   for (const e of liste) if (!tage.has(e.date)) tage.set(e.date, e.art)
 
+  /** Eine Zeile im Zeitstrahl – Notizen mit Haken, alles andere als Knopf */
+  const zeile = (e: Eintrag, jetzt: boolean) => e.notiz ? (
+    <div key={e.key} className={`zs-item zs-notiz${jetzt ? ' jetzt' : ''}`}>
+      <button className="zs-notiz-txt" onClick={e.go}>
+        <ArtIcon art={e.art} />
+        <span className="zs-txt"><b>{e.title}</b>{e.sub && <small>{e.ueber ? 'Von dir notiert · von gestern' : e.sub}</small>}</span>
+      </button>
+      {jetzt
+        ? <button className="g-check" onClick={() => notizErledigt(e.notiz!)} aria-label="Als erledigt markieren" />
+        : <span className={`zs-wann art-${e.art}`}>{wann(e.date)}</span>}
+    </div>
+  ) : (
+    <button key={e.key} className={`zs-item${jetzt ? ' jetzt' : ''}`} onClick={e.go}>
+      <ArtIcon art={e.art} />
+      <span className="zs-txt"><b>{e.title}</b>{e.sub && <small>{e.sub}</small>}</span>
+      <span className={`zs-wann art-${e.art}`}>{wann(e.date)}</span>
+    </button>
+  )
+
+  // Anderer Tag gewählt: nur zeigen, was an diesem Tag dran ist
+  if (tag !== heute) {
+    const amTag = liste.filter((e) => e.date === tag)
+    const name = tag === addDays(heute, 1) ? 'Morgen' : formatDate(tag, { weekday: 'long' })
+    return (
+      <div className="wg wg-wide wg-fristen zs">
+        <Woche tage={tage} tag={tag} waehle={setTag} />
+        <section className="zs-gruppe zs-tag">
+          <p className="zs-titel">{name}, {formatDate(tag, { day: 'numeric', month: 'long' })}<button type="button" onClick={() => setTag(heute)}>Zurück zu heute</button></p>
+          {amTag.length
+            ? <div className="zs-liste">{amTag.map((e) => zeile(e, true))}</div>
+            : <p className="zs-ruhig">An diesem Tag ist nichts dran. 🌿</p>}
+        </section>
+        <Notieren key={tag} fuer={tag} />
+      </div>
+    )
+  }
+
   return (
     <div className="wg wg-wide wg-fristen zs">
-      <Woche tage={tage} />
+      <Woche tage={tage} tag={tag} waehle={setTag} />
       {liste.length === 0 && <p className="wg-leer">Keine Fristen in Sicht. Fotografier einen Brief oder Vertrag – Livoja findet die Fristen für dich.</p>}
       {liste.length === 0 && <Notieren />}
       {held && (
@@ -267,25 +306,7 @@ function Zeitstrahl({ tasks }: { tasks: Task[] }) {
           {g.list.length === 0
             ? <p className="zs-ruhig">{g.name === 'Heute' ? 'Heute ist nichts dran. 🌿' : 'Nichts geplant.'}</p>
             : (
-              <div className="zs-liste">
-                {g.list.map((e) => e.notiz ? (
-                  <div key={e.key} className={`zs-item zs-notiz${g.name === 'Heute' ? ' jetzt' : ''}`}>
-                    <button className="zs-notiz-txt" onClick={e.go}>
-                      <ArtIcon art={e.art} />
-                      <span className="zs-txt"><b>{e.title}</b>{e.sub && <small>{e.ueber ? 'Von dir notiert · von gestern' : e.sub}</small>}</span>
-                    </button>
-                    {g.name === 'Heute'
-                      ? <button className="g-check" onClick={() => notizErledigt(e.notiz!)} aria-label="Als erledigt markieren" />
-                      : <span className={`zs-wann art-${e.art}`}>{wann(e.date)}</span>}
-                  </div>
-                ) : (
-                  <button key={e.key} className={`zs-item${g.name === 'Heute' ? ' jetzt' : ''}`} onClick={e.go}>
-                    <ArtIcon art={e.art} />
-                    <span className="zs-txt"><b>{e.title}</b>{e.sub && <small>{e.sub}</small>}</span>
-                    <span className={`zs-wann art-${e.art}`}>{wann(e.date)}</span>
-                  </button>
-                ))}
-              </div>
+              <div className="zs-liste">{g.list.map((e) => zeile(e, g.name === 'Heute'))}</div>
             )}
         </section>
         </Fragment>
@@ -310,10 +331,10 @@ function uhrAusText(text: string): string | undefined {
 const ohneUhr = (t: string) => t.replace(/(^|\s)(um\s+)?([01]?\d|2[0-3])([:.][0-5]\d)?\s*uhr\b/gi, ' ').replace(/(^|\s)(um\s+)?([01]?\d|2[0-3])[:.][0-5]\d(?=\s|$)/g, ' ').replace(/\s{2,}/g, ' ').trim()
 
 /** Dezent im Zeitstrahl: „+ Notieren“ – ein Satz reicht. Datum und Uhrzeit per Knopf oder im Satz („bis Freitag“, „um 14 Uhr“) */
-function Notieren() {
+function Notieren({ fuer }: { fuer?: string }) {
   const [offen, setOffen] = useState(false)
   const [text, setText] = useState('')
-  const [tag, setTag] = useState<string | null>(null) // selbst gewählt; sonst aus dem Satz oder heute
+  const [tag, setTag] = useState<string | null>(fuer ?? null) // selbst gewählt; sonst aus dem Satz oder heute
   const [uhr, setUhr] = useState<string | null>(null)
   const [wdh, setWdh] = useState<number | null>(null) // 0 = einmal, 1 = jeden Monat, 12 = jedes Jahr; null = aus dem Satz
   const heute = todayISO()
@@ -326,7 +347,7 @@ function Notieren() {
   const alle = wdh ?? v?.alle ?? 0
   const wdhText = alle === 12 ? 'Jedes Jahr' : alle === 1 ? 'Jeden Monat' : alle ? (alle % 12 === 0 ? `Alle ${alle / 12} Jahre` : `Alle ${alle} Monate`) : ''
   const wannText = due === heute ? 'Heute' : due === morgen ? 'Morgen' : formatDate(due, { weekday: 'short', day: 'numeric', month: 'short' })
-  const zu = () => { setText(''); setTag(null); setUhr(null); setWdh(null); setOffen(false) }
+  const zu = () => { setText(''); setTag(fuer ?? null); setUhr(null); setWdh(null); setOffen(false) }
   const speichern = () => {
     if (titel.length < 2) return
     const neu: AlltagAufgabe = { id: crypto.randomUUID?.() ?? String(Date.now()), bereich: v?.bereich ?? 'wohnung', title: titel, due, notiz: true, ...(zeit ? { uhr: zeit } : {}), ...(alle ? { alle } : {}) }
