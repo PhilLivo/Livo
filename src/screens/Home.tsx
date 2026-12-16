@@ -1,7 +1,7 @@
 import { LogoMark } from '../components/Logo'
 import { euro, geldRadar, readAntworten } from '../data/leistungen'
 import { vorausFor } from '../data/voraus'
-import { useState, type ReactNode } from 'react'
+import { Fragment, useState, type ReactNode } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { Coins, Baby, Briefcase, ChevronRight, CalendarDays, FileText, Gem, Handshake, Home, FolderOpen, Users, FileSignature, Landmark, Plus, Sparkle, Wallet, Check, KeyRound, GraduationCap, Sunset, HeartHandshake, Flower2 } from 'lucide-react'
 import { ReminderPrompt, usePushEnabled } from '../components/Reminders'
@@ -17,7 +17,7 @@ import { BackOnTrack } from '../components/BackOnTrack'
 import { PullRefresh } from '../components/PullRefresh'
 import { addDays, daysUntil, dueText, formatDate, todayISO } from '../data/templates'
 import { Hourglass, Receipt, ScrollText, Mail, IdCard, ListChecks } from 'lucide-react'
-import { BELEG_KEY, demnaechst, eur, loadList, monatlich, useAlltagVersion, VERTRAG_KEY, type Beleg, type Vertrag } from '../data/alltag'
+import { aufgabeErledigen, AUFGABE_KEY, BELEG_KEY, demnaechst, eur, loadList, monatlich, saveList, useAlltagVersion, verstehe, VERTRAG_KEY, type AlltagAufgabe, type Beleg, type Vertrag } from '../data/alltag'
 import { PiggyBank } from 'lucide-react'
 import { useWidgets, type WidgetId } from '../data/widgets'
 import { WidgetGrid } from '../components/WidgetGrid'
@@ -206,7 +206,7 @@ function Zeitstrahl({ tasks }: { tasks: Task[] }) {
   const navigate = useNavigate()
   const heute = todayISO()
   const wocheBis = addDays(heute, 6)
-  type Eintrag = { key: string; date: string; ueber: boolean; title: string; sub: string; art: Art; brief?: SavedDocument; task?: Task; go: () => void }
+  type Eintrag = { key: string; date: string; ueber: boolean; title: string; sub: string; art: Art; brief?: SavedDocument; task?: Task; notiz?: AlltagAufgabe; go: () => void }
   const liste: Eintrag[] = [
     ...tasks.filter((t) => t.status !== 'erledigt' && t.due).map((t): Eintrag => {
       const brief = briefZu(t.note, documents)
@@ -221,7 +221,7 @@ function Zeitstrahl({ tasks }: { tasks: Task[] }) {
       const titel = d.aufgabe?.note?.match(/Aus dem Brief: (.+)$/)?.[1]
       const brief = titel ? documents.find((x) => x.titel === titel) : undefined
       const art: Art = brief ? 'brief' : d.art === 'ausweis' || d.art === 'vertrag' ? d.art : 'alltag'
-      return { key: d.key, date: d.date < heute ? heute : d.date, ueber: d.date < heute, title: d.title, sub: brief ? herkunft(brief) : d.sub ?? '', brief, art, go: () => navigate(d.to) }
+      return { key: d.key, date: d.date < heute ? heute : d.date, ueber: d.date < heute, title: d.title, sub: brief ? herkunft(brief) : d.sub ?? '', brief, art, notiz: d.aufgabe?.notiz ? d.aufgabe : undefined, go: () => navigate(d.to) }
     }),
   ].sort((a, b) => a.date.localeCompare(b.date))
 
@@ -240,6 +240,7 @@ function Zeitstrahl({ tasks }: { tasks: Task[] }) {
     <div className="wg wg-wide wg-fristen zs">
       <Woche tage={tage} />
       {liste.length === 0 && <p className="wg-leer">Keine Fristen in Sicht. Fotografier einen Brief oder Vertrag – Livoja findet die Fristen für dich.</p>}
+      {liste.length === 0 && <Notieren />}
       {held && (
         <div className={`zs-held${held.task && leaving === held.task.id ? ' leaving' : ''}`}>
           <small className="zs-held-label">{held.ueber ? 'Überfällig' : 'Heute dran'}</small>
@@ -252,17 +253,30 @@ function Zeitstrahl({ tasks }: { tasks: Task[] }) {
               ? <button className="zs-btn" onClick={() => navigate(`/dokumente/${held.brief!.id}`)}>Brief öffnen</button>
               : <button className="zs-btn" onClick={held.go}>Ansehen</button>}
             {held.task && <button className="zs-btn soft" onClick={() => complete(held.task!)}><Check size={15} strokeWidth={2.6} /> Erledigt</button>}
+            {held.notiz && <button className="zs-btn soft" onClick={() => notizErledigt(held.notiz!)}><Check size={15} strokeWidth={2.6} /> Erledigt</button>}
           </div>
         </div>
       )}
       {liste.length > 0 && gruppen.filter((g) => g.name !== 'Heute' || !held || g.list.length).map((g) => (
-        <section key={g.name} className="zs-gruppe">
+        <Fragment key={g.name}>
+        {g.name === 'Diese Woche' && <Notieren />}
+        <section className="zs-gruppe">
           <p className="zs-titel">{g.name === 'Heute' && held ? 'Auch heute' : g.name}{g.name === 'Später' && spaeter > 3 && <Link to="/plan">Alle {spaeter}</Link>}</p>
           {g.list.length === 0
             ? <p className="zs-ruhig">{g.name === 'Heute' ? 'Heute ist nichts dran. 🌿' : 'Nichts geplant.'}</p>
             : (
               <div className="zs-liste">
-                {g.list.map((e) => (
+                {g.list.map((e) => e.notiz ? (
+                  <div key={e.key} className={`zs-item zs-notiz${g.name === 'Heute' ? ' jetzt' : ''}`}>
+                    <button className="zs-notiz-txt" onClick={e.go}>
+                      <ArtIcon art={e.art} />
+                      <span className="zs-txt"><b>{e.title}</b>{e.sub && <small>{e.ueber ? 'Von dir notiert · von gestern' : e.sub}</small>}</span>
+                    </button>
+                    {g.name === 'Heute'
+                      ? <button className="g-check" onClick={() => notizErledigt(e.notiz!)} aria-label="Als erledigt markieren" />
+                      : <span className={`zs-wann art-${e.art}`}>{wann(e.date)}</span>}
+                  </div>
+                ) : (
                   <button key={e.key} className={`zs-item${g.name === 'Heute' ? ' jetzt' : ''}`} onClick={e.go}>
                     <ArtIcon art={e.art} />
                     <span className="zs-txt"><b>{e.title}</b>{e.sub && <small>{e.sub}</small>}</span>
@@ -272,8 +286,45 @@ function Zeitstrahl({ tasks }: { tasks: Task[] }) {
               </div>
             )}
         </section>
+        </Fragment>
       ))}
+      {liste.length > 0 && !gruppen.some((g) => g.name === 'Diese Woche') && <Notieren />}
     </div>
+  )
+}
+
+/** Notiz abhaken (mit Rückgängig) */
+function notizErledigt(n: AlltagAufgabe) {
+  const alt = loadList<AlltagAufgabe>(AUFGABE_KEY)
+  saveList(AUFGABE_KEY, alt.map((a) => (a.id === n.id ? aufgabeErledigen(a) : a)))
+  showToast('Erledigt ✓', { label: 'Rückgängig', run: () => saveList(AUFGABE_KEY, alt) })
+}
+
+/** Dezent im Zeitstrahl: „+ Notieren“ – ein Satz reicht, ohne Datum gilt es für heute */
+function Notieren() {
+  const [offen, setOffen] = useState(false)
+  const [text, setText] = useState('')
+  const v = text.trim().length >= 2 ? verstehe(text, true) : null
+  const due = v?.sicher ? v.due : todayISO()
+  const titel = v?.title ?? text.trim()
+  const wannText = due === todayISO() ? 'Für heute' : due === addDays(todayISO(), 1) ? 'Für morgen' : `Für ${formatDate(due, { weekday: 'long', day: 'numeric', month: 'long' })}`
+  const speichern = () => {
+    if (titel.length < 2) return
+    const neu: AlltagAufgabe = { id: crypto.randomUUID?.() ?? String(Date.now()), bereich: v?.bereich ?? 'wohnung', title: titel, due, notiz: true }
+    saveList(AUFGABE_KEY, [...loadList<AlltagAufgabe>(AUFGABE_KEY), neu])
+    setText(''); setOffen(false)
+    showToast(due === todayISO() ? 'Notiert – steht unter „Heute“' : `Notiert – ${wannText.replace('Für ', 'für ')}`)
+  }
+  if (!offen) return <button className="zs-notieren" onClick={() => setOffen(true)}><Plus size={15} strokeWidth={2.4} /> Notieren</button>
+  return (
+    <form className="zs-notieren-form" onSubmit={(e) => { e.preventDefault(); speichern() }}>
+      <div className="zs-notieren-feld">
+        <input autoFocus value={text} onChange={(e) => setText(e.target.value)} onBlur={() => { if (!text.trim()) setOffen(false) }}
+          placeholder="Was steht an?" enterKeyHint="done" autoComplete="off" aria-label="Notieren" />
+        <button type="submit" className="zs-notieren-ok" disabled={titel.length < 2} aria-label="Speichern"><Check size={17} strokeWidth={2.8} /></button>
+      </div>
+      <small>{titel.length >= 2 ? `${wannText} · kommt in die Erinnerung um 9 Uhr` : 'Ohne Datum gilt es für heute – oder z. B. „bis Freitag“'}</small>
+    </form>
   )
 }
 

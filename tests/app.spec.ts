@@ -641,3 +641,26 @@ test('Fortschritt: Ring, Heute für dich, Detailseite und Erfolg', async ({ page
   await expect(page.locator('.fs-erfolg')).toHaveCount(0)
   expect(errors).toEqual([])
 })
+
+test('Notieren im Zeitstrahl: ohne Datum für heute, abhaken, mit „bis Freitag“', async ({ page }) => {
+  const errors = watchErrors(page)
+  await onboard(page)
+  await goHome(page)
+  await page.locator('.zs-notieren').click()
+  await page.locator('.zs-notieren-feld input').fill('Krankenkasse anrufen')
+  await expect(page.locator('.zs-notieren-form small')).toContainText('Für heute')
+  await page.keyboard.press('Enter')
+  const notiz = page.locator('.zs-notiz', { hasText: 'Krankenkasse anrufen' })
+  await expect(notiz).toContainText('Von dir notiert')
+  // Abhaken – verschwindet
+  await notiz.locator('.g-check').click()
+  await expect(notiz).toHaveCount(0)
+  // Mit Wochentag: landet nicht unter heute
+  await page.locator('.zs-notieren').click()
+  await page.locator('.zs-notieren-feld input').fill('Kita-Formular abgeben bis Freitag')
+  await expect(page.locator('.zs-notieren-form small')).toContainText('Für Freitag')
+  await page.keyboard.press('Enter')
+  await expect(page.locator('.zs-item', { hasText: 'Kita-Formular abgeben' }).first()).toBeVisible()
+  await expect(page.locator('.zs-item', { hasText: 'bis Freitag' })).toHaveCount(0)
+  expect(errors).toEqual([])
+})

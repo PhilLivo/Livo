@@ -2163,3 +2163,18 @@ html[data-look="sanft"] .rem-ios-ico { color: var(--mint); background: var(--sf-
 @keyframes fs-hoch { from { transform: translateY(100%); } to { transform: none; } }
 @keyframes fs-ein { from { opacity: 0; } to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .fs-ring-fg, .fs-erfolg, .fs-erfolg-back { transition: none; animation: none; } .fs-konfetti { display: none; } }
+
+/* =====================================================================
+   NOTIEREN: dezent im Zeitstrahl, Notizen mit Abhak-Kreis
+   ===================================================================== */
+.zs-notieren { display: inline-flex; align-items: center; gap: 5px; margin: 12px 4px 0; padding: 4px 2px; border: 0; background: none; font: inherit; font-size: 14px; font-weight: 600; color: var(--mint); cursor: pointer; }
+.zs-notieren:active { opacity: .6; }
+.zs-notieren-form { margin-top: 12px; }
+.zs-notieren-feld { display: flex; align-items: center; gap: 8px; padding: 5px 5px 5px 14px; border-radius: 16px; background: var(--sf-card); box-shadow: var(--sf-shadow), inset 0 0 0 1.5px var(--sf-acc-soft); }
+.zs-notieren-feld input { flex: 1; min-width: 0; border: 0; outline: 0; background: none; font: inherit; font-size: 16px; color: var(--sf-ink); padding: 8px 0; }
+.zs-notieren-ok { flex: none; width: 36px; height: 36px; border: 0; border-radius: 12px; display: grid; place-items: center; background: var(--sf-acc); color: var(--on-accent, #fff); cursor: pointer; }
+.zs-notieren-ok:disabled { background: var(--sf-fill); color: var(--sf-mut); }
+.zs-notieren-form small { display: block; margin: 6px 6px 0; font-size: 12.5px; color: var(--sf-mut); }
+.zs-item.zs-notiz { cursor: default; padding-right: 12px; }
+.zs-notiz-txt { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; border: 0; background: none; padding: 0; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+.zs-notiz .g-check { flex: none; }

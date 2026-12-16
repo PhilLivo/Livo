@@ -95,6 +95,7 @@ export interface AlltagAufgabe {
   wer?: string // wer kümmert sich darum
   kosten?: number // Cent pro Mal
   foto?: string // verkleinertes Foto (z. B. Bonusheft, TÜV-Bericht)
+  notiz?: boolean // schnell auf der Startseite notiert („+ Notieren“)
 }
 
 export const BEREICHE: Record<Bereich, { label: string; leer: string }> = {
@@ -256,7 +257,7 @@ export function alltagItems(): AlltagItem[] {
   for (const a of loadList<AlltagAufgabe>(AUFGABE_KEY)) {
     if (a.done || !a.due) continue
     const t = daysUntil(a.due)
-    out.push({ live: true, title: a.title, sub: t < 0 ? 'überfällig' : `fällig ${wannText(a.due)}`, date: addDays(a.due, -7), to: `/alltag/${a.bereich}`, ampel: t < 0 ? 'weg' : t <= 14 ? 'bald' : 'ok', aufgabe: a })
+    out.push({ live: true, title: a.title, sub: t < 0 ? 'überfällig' : `fällig ${wannText(a.due)}`, date: a.notiz ? a.due : addDays(a.due, -7), to: `/alltag/${a.bereich}`, ampel: t < 0 ? 'weg' : t <= 14 ? 'bald' : 'ok', aufgabe: a })
   }
   return out.sort((a, b) => a.date.localeCompare(b.date))
 }
@@ -285,7 +286,7 @@ export function alltagReminders(limit: string) {
   }
   for (const x of alltagItems()) {
     if (!x.aufgabe || x.date > limit) continue
-    out.push({ title: `${x.title} – ${x.sub}`, due: x.date < today ? today : x.date, project: 'Mein Alltag', url: `/alltag/${x.aufgabe.bereich}?a=${x.aufgabe.id}` })
+    out.push({ title: x.aufgabe.notiz ? x.title : `${x.title} – ${x.sub}`, due: x.date < today ? today : x.date, project: 'Mein Alltag', url: `/alltag/${x.aufgabe.bereich}?a=${x.aufgabe.id}` })
   }
   return out
 }
@@ -385,11 +386,13 @@ export function bereichFuer(text: string): Bereich | undefined {
 
 /* ---------- Satz-Eingabe: „TÜV läuft im März ab“ ---------- */
 const MONATE = ['januar', 'februar', 'maerz', 'april', 'mai', 'juni', 'juli', 'august', 'september', 'oktober', 'november', 'dezember']
+const WOCHENTAGE = ['sonntag', 'montag', 'dienstag', 'mittwoch', 'donnerstag', 'freitag', 'samstag']
 const MONATE_KURZ = ['jan', 'feb', 'maer', 'apr', 'mai', 'jun', 'jul', 'aug', 'sep', 'okt', 'nov', 'dez']
 
 export interface Verstanden { title: string; bereich: Bereich; due: string; alle?: number; vorlage?: string; sicher: boolean }
 
-export function verstehe(text: string): Verstanden | null {
+/** nurSatz: keine Vorlagen (TÜV, Zahnarzt …) erkennen – nur Datum und Titel aus dem Satz holen */
+export function verstehe(text: string, nurSatz = false): Verstanden | null {
   const roh = text.trim()
   if (roh.length < 3) return null
   const t = norm(roh)
@@ -399,7 +402,7 @@ export function verstehe(text: string): Verstanden | null {
   // 1. Passende Vorlage?
   let vorlage: Vorlage | undefined
   let bereich: Bereich | undefined
-  for (const b of Object.keys(VORLAGEN) as Bereich[]) {
+  for (const b of (nurSatz ? [] : Object.keys(VORLAGEN)) as Bereich[]) {
     for (const v of VORLAGEN[b]) {
       if ((v.worte ?? '').split(' ').some((w) => w.length > 2 && new RegExp(`(^|[^a-z])${w.replace('-', '[- ]?')}`).test(t))) { vorlage = v; bereich = b; break }
     }
@@ -437,8 +440,14 @@ export function verstehe(text: string): Verstanden | null {
     const d = new Date(jahr ? Number(jahr[1]) : now.getFullYear(), monat, 1)
     if (!jahr && toISO(d).slice(0, 7) < today.slice(0, 7)) d.setFullYear(d.getFullYear() + 1)
     due = toISO(d) < today ? today : toISO(d)
+  } else if (WOCHENTAGE.some((w) => new RegExp(`(^|[^a-z])${w}([^a-z]|$)`).test(t))) {
+    // „bis Freitag“: der nächste Freitag (heute zählt nicht – dann ist es nächste Woche)
+    const ziel = WOCHENTAGE.findIndex((w) => new RegExp(`(^|[^a-z])${w}([^a-z]|$)`).test(t))
+    const diff = (ziel - now.getDay() + 7) % 7 || 7
+    due = addDays(today, diff)
   } else if (/naechste woche/.test(t)) due = addDays(today, 7)
   else if (/naechsten monat/.test(t)) due = plusMonths(today, 1)
+  else if (/uebermorgen/.test(t)) due = addDays(today, 2)
   else if (/morgen/.test(t)) due = addDays(today, 1)
   else if (/heute/.test(t)) due = today
   else if (jahr) due = `${jahr[1]}-01-01` < today ? today : `${jahr[1]}-01-01`
@@ -451,7 +460,8 @@ export function verstehe(text: string): Verstanden | null {
       .replace(/\b(am |bis |ab |im |zum )?\d{1,2}\.\s?\d{1,2}\.?(\s?\d{2,4})?/g, '')
       .replace(/\bin (\d+|einem|einer|zwei|drei|vier|sechs) (Tag|Tagen|Woche|Wochen|Monat|Monaten|Jahr|Jahren)\b/gi, '')
       .replace(new RegExp(`\\b(im |bis |ab |zum |Anfang |Ende )?(${['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'].join('|')})( 20\\d{2})?\\b`, 'gi'), '')
-      .replace(/\b(nächste Woche|nächsten Monat|morgen|heute)\b/gi, '')
+      .replace(/(^|\s)(am |bis |zum |ab )?(Sonntag|Montag|Dienstag|Mittwoch|Donnerstag|Freitag|Samstag)\b/gi, ' ')
+      .replace(/(^|\s)(bis )?(übermorgen|nächste Woche|nächsten Monat|morgen|heute)\b/gi, ' ')
       .replace(/\s+(läuft|ist|wird|muss|fällig|ab|aus)?\s*$/i, '')
       .replace(/\s{2,}/g, ' ').trim()
     title = title.charAt(0).toUpperCase() + title.slice(1)
@@ -476,7 +486,7 @@ export function demnaechst(): Termin[] {
   for (const a of loadList<AlltagAufgabe>(AUFGABE_KEY)) {
     if (a.done || !a.due || a.due > bis) continue
     const aus = a.note?.match(/Aus dem Brief: (.+)$/)?.[1]
-    const sub = aus ? `aus dem Brief „${aus}“` : a.alle ? (a.alle === 12 ? 'kommt jedes Jahr wieder' : a.alle % 12 === 0 ? `alle ${a.alle / 12} Jahre` : `alle ${a.alle} Monate`) : BEREICHE[a.bereich].label
+    const sub = aus ? `aus dem Brief „${aus}“` : a.notiz ? 'Von dir notiert' : a.alle ? (a.alle === 12 ? 'kommt jedes Jahr wieder' : a.alle % 12 === 0 ? `alle ${a.alle / 12} Jahre` : `alle ${a.alle} Monate`) : BEREICHE[a.bereich].label
     out.push({ key: a.id, title: a.title, date: a.due, to: `/alltag/${a.bereich}?a=${a.id}`, bald: daysUntil(a.due) <= 14, aufgabe: a, art: 'aufgabe', sub })
   }
   for (const a of loadList<Ausweis>(AUSWEIS_KEY)) {
