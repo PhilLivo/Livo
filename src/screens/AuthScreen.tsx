@@ -33,7 +33,7 @@ export default function AuthScreen({ startMode = 'signup' }: { startMode?: 'sign
     if (mode === 'signup' && !consent) { setError('Bitte stimme der Datenschutzerklärung zu.'); return }
     setBusy(true); setError(''); setInfo('')
     if (mode === 'signup') {
-      const { data, error: err } = await supabase!.auth.signUp({ email: mail, password })
+      const { data, error: err } = await supabase!.auth.signUp({ email: mail, password, options: { emailRedirectTo: `${location.origin}/` } }) // Link in der Mail führt zurück zu Livoja
       setBusy(false)
       if (err) { setError(authErrorText(err)); return }
       // Supabase meldet bei bereits vorhandener E-Mail (aus Datenschutzgründen) keinen Fehler, aber ein Konto ohne Identitäten
