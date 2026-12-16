@@ -18,7 +18,7 @@ import { PullRefresh } from '../components/PullRefresh'
 import { addDays, daysUntil, dueText, formatDate, todayISO } from '../data/templates'
 import { Hourglass, Receipt, ScrollText, Mail, IdCard, ListChecks } from 'lucide-react'
 import { aufgabeErledigen, AUFGABE_KEY, BELEG_KEY, demnaechst, eur, loadList, monatlich, saveList, useAlltagVersion, verstehe, VERTRAG_KEY, type AlltagAufgabe, type Beleg, type Vertrag } from '../data/alltag'
-import { PiggyBank, Camera, Bell, X } from 'lucide-react'
+import { PiggyBank, Camera, Bell, X, Clock } from 'lucide-react'
 import { useWidgets, type WidgetId } from '../data/widgets'
 import { WidgetGrid } from '../components/WidgetGrid'
 import { showToast } from '../components/Toast'
@@ -300,30 +300,57 @@ function notizErledigt(n: AlltagAufgabe) {
   showToast('Erledigt ✓', { label: 'Rückgängig', run: () => saveList(AUFGABE_KEY, alt) })
 }
 
-/** Dezent im Zeitstrahl: „+ Notieren“ – ein Satz reicht, ohne Datum gilt es für heute */
+/** Uhrzeit aus dem Satz: „um 14 Uhr“, „14:30“, „um 9.15“ */
+function uhrAusText(text: string): string | undefined {
+  const m = text.match(/(?:^|\s)(?:um\s+)?([01]?\d|2[0-3])(?:[:.]([0-5]\d))?\s*uhr\b/i) ?? text.match(/(?:^|\s)(?:um\s+)?([01]?\d|2[0-3])[:.]([0-5]\d)(?=\s|$)/)
+  return m ? `${m[1].padStart(2, '0')}:${m[2] ?? '00'}` : undefined
+}
+const ohneUhr = (t: string) => t.replace(/(^|\s)(um\s+)?([01]?\d|2[0-3])([:.][0-5]\d)?\s*uhr\b/gi, ' ').replace(/(^|\s)(um\s+)?([01]?\d|2[0-3])[:.][0-5]\d(?=\s|$)/g, ' ').replace(/\s{2,}/g, ' ').trim()
+
+/** Dezent im Zeitstrahl: „+ Notieren“ – ein Satz reicht. Datum und Uhrzeit per Knopf oder im Satz („bis Freitag“, „um 14 Uhr“) */
 function Notieren() {
   const [offen, setOffen] = useState(false)
   const [text, setText] = useState('')
-  const v = text.trim().length >= 2 ? verstehe(text, true) : null
-  const due = v?.sicher ? v.due : todayISO()
-  const titel = v?.title ?? text.trim()
-  const wannText = due === todayISO() ? 'Für heute' : due === addDays(todayISO(), 1) ? 'Für morgen' : `Für ${formatDate(due, { weekday: 'long', day: 'numeric', month: 'long' })}`
+  const [tag, setTag] = useState<string | null>(null) // selbst gewählt; sonst aus dem Satz oder heute
+  const [uhr, setUhr] = useState<string | null>(null)
+  const heute = todayISO()
+  const morgen = addDays(heute, 1)
+  const roh = ohneUhr(text)
+  const v = roh.trim().length >= 2 ? verstehe(roh, true) : null
+  const due = tag ?? (v?.sicher ? v.due : heute)
+  const zeit = uhr ?? uhrAusText(text) ?? ''
+  const titel = v?.title ?? roh.trim()
+  const wannText = due === heute ? 'Heute' : due === morgen ? 'Morgen' : formatDate(due, { weekday: 'short', day: 'numeric', month: 'short' })
+  const zu = () => { setText(''); setTag(null); setUhr(null); setOffen(false) }
   const speichern = () => {
     if (titel.length < 2) return
-    const neu: AlltagAufgabe = { id: crypto.randomUUID?.() ?? String(Date.now()), bereich: v?.bereich ?? 'wohnung', title: titel, due, notiz: true }
+    const neu: AlltagAufgabe = { id: crypto.randomUUID?.() ?? String(Date.now()), bereich: v?.bereich ?? 'wohnung', title: titel, due, notiz: true, ...(zeit ? { uhr: zeit } : {}) }
     saveList(AUFGABE_KEY, [...loadList<AlltagAufgabe>(AUFGABE_KEY), neu])
-    setText(''); setOffen(false)
-    showToast(due === todayISO() ? 'Notiert – steht unter „Heute“' : `Notiert – ${wannText.replace('Für ', 'für ')}`)
+    zu()
+    showToast(zeit ? `Notiert – Erinnerung ${due === heute ? 'heute' : due === morgen ? 'morgen' : `am ${formatDate(due, { day: 'numeric', month: 'short' })}`} um ${zeit} Uhr` : due === heute ? 'Notiert – steht unter „Heute“' : `Notiert für ${wannText}`)
   }
   if (!offen) return <button className="zs-notieren" onClick={() => setOffen(true)}><Plus size={15} strokeWidth={2.4} /> Notieren</button>
   return (
     <form className="zs-notieren-form" onSubmit={(e) => { e.preventDefault(); speichern() }}>
       <div className="zs-notieren-feld">
-        <input autoFocus value={text} onChange={(e) => setText(e.target.value)} onBlur={() => { if (!text.trim()) setOffen(false) }}
-          placeholder="Was steht an?" enterKeyHint="done" autoComplete="off" aria-label="Notieren" />
+        <input autoFocus value={text} onChange={(e) => setText(e.target.value)} placeholder="Was steht an?" enterKeyHint="done" autoComplete="off" aria-label="Notieren" />
         <button type="submit" className="zs-notieren-ok" disabled={titel.length < 2} aria-label="Speichern"><Check size={17} strokeWidth={2.8} /></button>
       </div>
-      <small>{titel.length >= 2 ? `${wannText} · kommt in die Erinnerung um 9 Uhr` : 'Ohne Datum gilt es für heute – oder z. B. „bis Freitag“'}</small>
+      <div className="zs-notieren-wahl">
+        <button type="button" className={due === heute ? 'on' : ''} onClick={() => setTag(heute)}>Heute</button>
+        <button type="button" className={due === morgen ? 'on' : ''} onClick={() => setTag(morgen)}>Morgen</button>
+        <label className={due !== heute && due !== morgen ? 'on' : ''}>
+          <CalendarDays size={14} /> {due !== heute && due !== morgen ? wannText : 'Datum'}
+          <input type="date" value={due} min={heute} onChange={(e) => e.target.value && setTag(e.target.value)} aria-label="Datum wählen" />
+        </label>
+        <label className={zeit ? 'on' : ''}>
+          <Clock size={14} /> {zeit ? zeit : 'Uhrzeit'}
+          <input type="time" value={zeit} onChange={(e) => setUhr(e.target.value)} aria-label="Uhrzeit wählen" />
+          {zeit && <button type="button" className="zs-notieren-x" onClick={(e) => { e.preventDefault(); setUhr('') }} aria-label="Uhrzeit entfernen"><X size={12} strokeWidth={2.6} /></button>}
+        </label>
+      </div>
+      <small>{zeit ? `Livoja erinnert dich ${due === heute ? 'heute' : due === morgen ? 'morgen' : `am ${wannText}`} um ${zeit} Uhr.` : 'Kommt in die Erinnerung um 9 Uhr. Mit Uhrzeit erinnert Livoja dich genau dann.'}</small>
+      <button type="button" className="zs-notieren-abbruch" onClick={zu}>Abbrechen</button>
     </form>
   )
 }

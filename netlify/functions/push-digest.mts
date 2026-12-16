@@ -1,4 +1,4 @@
-// Geplante Netlify Function: läuft stündlich und verschickt fällige Tageszusammenfassungen.
+// Geplante Netlify Function: läuft alle 15 Minuten – Morgen-Erinnerung um 9 Uhr und Notizen mit Uhrzeit.
 import { runDigest, webPushSender } from '../../server/push-core'
 import { netlifyKV, pushSubject } from '../../server/netlify-kv'
 
@@ -7,4 +7,4 @@ export default async () => {
   console.log('Livoja Erinnerungen:', JSON.stringify(stats))
 }
 
-export const config = { schedule: '@hourly' }
+export const config = { schedule: '*/15 * * * *' }

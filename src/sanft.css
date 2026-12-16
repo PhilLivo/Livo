@@ -2198,3 +2198,12 @@ html[data-look="sanft"] .rem-ios-ico { color: var(--mint); background: var(--sf-
 .fs-schritte-weg { flex: none; align-self: flex-start; width: 30px; height: 30px; margin: -4px -6px 0 0; border: 0; border-radius: 50%; display: grid; place-items: center; background: none; color: var(--sf-mut); cursor: pointer; }
 [data-look="sanft"] .wg-kz { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 [data-look="sanft"] .wg-home .rb-banner { margin: 16px 0 4px; }
+/* Notieren: Heute / Morgen / Datum / Uhrzeit */
+.zs-notieren-wahl { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 9px 2px 0; }
+.zs-notieren-wahl > button, .zs-notieren-wahl > label { position: relative; display: inline-flex; align-items: center; gap: 5px; height: 32px; padding: 0 11px; border: 0; border-radius: 99px; font: inherit; font-size: 13.5px; font-weight: 600; background: var(--sf-card); box-shadow: var(--sf-shadow); color: var(--sf-ink); cursor: pointer; white-space: nowrap; }
+.zs-notieren-wahl > .on { background: var(--sf-acc-soft); color: var(--mint); box-shadow: inset 0 0 0 1.5px var(--sf-acc); }
+.zs-notieren-wahl svg { color: var(--mint); }
+.zs-notieren-wahl label input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; border: 0; padding: 0; cursor: pointer; }
+.zs-notieren-x { position: relative; z-index: 2; width: 20px; height: 20px; margin-right: -6px; border: 0; border-radius: 50%; display: grid; place-items: center; padding: 0; background: var(--sf-acc); color: var(--on-accent, #fff); cursor: pointer; }
+.zs-notieren-wahl .zs-notieren-x svg { color: inherit; }
+.zs-notieren-abbruch { display: block; margin: 4px 0 0 4px; padding: 4px 2px; border: 0; background: none; font: inherit; font-size: 13px; color: var(--sf-mut); cursor: pointer; }

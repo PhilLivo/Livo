@@ -96,6 +96,7 @@ export interface AlltagAufgabe {
   kosten?: number // Cent pro Mal
   foto?: string // verkleinertes Foto (z. B. Bonusheft, TÜV-Bericht)
   notiz?: boolean // schnell auf der Startseite notiert („+ Notieren“)
+  uhr?: string // Uhrzeit „14:30“ – dann kommt zu dieser Zeit eine Mitteilung
 }
 
 export const BEREICHE: Record<Bereich, { label: string; leer: string }> = {
@@ -266,7 +267,7 @@ export function alltagItems(): AlltagItem[] {
  *  Ausweise und Verträge bekommen das echte Datum mit, damit der Dienst ganze Sätze bilden kann („Morgen läuft dein Personalausweis ab“). */
 export function alltagReminders(limit: string) {
   const today = todayISO()
-  const out: { title: string; due: string; project?: string; url?: string; art?: 'ausweis' | 'vertrag'; am?: string; name?: string }[] = []
+  const out: { title: string; due: string; project?: string; url?: string; art?: 'ausweis' | 'vertrag'; am?: string; name?: string; uhr?: string }[] = []
   for (const a of loadList<Ausweis>(AUSWEIS_KEY)) {
     const s = ausweisStatus(a)
     const start = addDays(a.ablauf, -AUSWEIS_ARTEN[a.art].vorlauf)
@@ -286,7 +287,7 @@ export function alltagReminders(limit: string) {
   }
   for (const x of alltagItems()) {
     if (!x.aufgabe || x.date > limit) continue
-    out.push({ title: x.aufgabe.notiz ? x.title : `${x.title} – ${x.sub}`, due: x.date < today ? today : x.date, project: 'Mein Alltag', url: `/alltag/${x.aufgabe.bereich}?a=${x.aufgabe.id}` })
+    out.push({ title: x.aufgabe.notiz ? x.title : `${x.title} – ${x.sub}`, due: x.date < today ? today : x.date, project: 'Mein Alltag', url: `/alltag/${x.aufgabe.bereich}?a=${x.aufgabe.id}`, ...(x.aufgabe.uhr && x.date >= today ? { uhr: x.aufgabe.uhr } : {}) })
   }
   return out
 }
@@ -486,7 +487,7 @@ export function demnaechst(): Termin[] {
   for (const a of loadList<AlltagAufgabe>(AUFGABE_KEY)) {
     if (a.done || !a.due || a.due > bis) continue
     const aus = a.note?.match(/Aus dem Brief: (.+)$/)?.[1]
-    const sub = aus ? `aus dem Brief „${aus}“` : a.notiz ? 'Von dir notiert' : a.alle ? (a.alle === 12 ? 'kommt jedes Jahr wieder' : a.alle % 12 === 0 ? `alle ${a.alle / 12} Jahre` : `alle ${a.alle} Monate`) : BEREICHE[a.bereich].label
+    const sub = aus ? `aus dem Brief „${aus}“` : a.notiz ? `Von dir notiert${a.uhr ? ` · ${a.uhr} Uhr` : ''}` : a.alle ? (a.alle === 12 ? 'kommt jedes Jahr wieder' : a.alle % 12 === 0 ? `alle ${a.alle / 12} Jahre` : `alle ${a.alle} Monate`) : BEREICHE[a.bereich].label
     out.push({ key: a.id, title: a.title, date: a.due, to: `/alltag/${a.bereich}?a=${a.id}`, bald: daysUntil(a.due) <= 14, aufgabe: a, art: 'aufgabe', sub })
   }
   for (const a of loadList<Ausweis>(AUSWEIS_KEY)) {

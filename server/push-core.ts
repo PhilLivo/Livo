@@ -2,7 +2,7 @@
  * Livoja Erinnerungen (Web Push).
  *
  * - Die App meldet ihr Gerät an und schickt bei jeder Änderung die anstehenden Fristen.
- * - Ein stündlicher Job (netlify/functions/push-digest.mts) prüft je Gerät, ob dort gerade
+ * - Ein Job alle 15 Minuten (netlify/functions/push-digest.mts) prüft je Gerät, ob dort gerade
  *   die gewünschte Uhrzeit ist, und schickt dann eine Zusammenfassung des Tages.
  *
  * Speicher und Versand sind austauschbar, damit sich das auch lokal testen lässt.
@@ -18,6 +18,8 @@ export interface Reminder {
   url?: string
   /** Ausweis läuft ab / Vertrag kündigen: das eigentliche Datum und ein Name mit Artikel („dein Personalausweis“) */
   art?: 'ausweis' | 'vertrag'; am?: string; name?: string
+  /** Eigene Notiz mit Uhrzeit („14:30“): zu dieser Zeit am Fälligkeitstag kommt eine eigene Mitteilung */
+  uhr?: string
 }
 
 export interface Device {
@@ -31,6 +33,7 @@ export interface Device {
   weekly?: boolean // Wochenüberblick am Sonntag (Standard: an)
   lastWeekly?: string // lokales Datum des letzten Wochenüberblicks
   erledigtAm?: string[] // Tage (yyyy-mm-dd), an denen zuletzt etwas erledigt wurde – für „geschafft“ im Wochenüberblick
+  uhrGesendet?: string[] // schon verschickte Uhrzeit-Erinnerungen („2026-12-16@14:30@Titel“)
   userId?: string | null // Konto, zu dem das Gerät gehört
   updatedAt: string
 }
@@ -92,7 +95,8 @@ export function localNow(tz: string, now: Date) {
       .formatToParts(now).map((p) => [p.type, p.value]),
   )
   const date = `${parts.year}-${parts.month}-${parts.day}`
-  return { date, hour: Number(parts.hour), weekday: new Date(`${date}T12:00:00Z`).getUTCDay() /* 0 = Sonntag */ }
+  const minute = new Intl.DateTimeFormat('en-CA', { timeZone: tz, minute: '2-digit' }).format(now).padStart(2, '0')
+  return { date, hour: Number(parts.hour), zeit: `${parts.hour}:${minute}`, weekday: new Date(`${date}T12:00:00Z`).getUTCDay() /* 0 = Sonntag */ }
 }
 
 /** Wochenüberblick: sonntags um 9 Uhr – statt der normalen Morgen-Erinnerung, also trotzdem nur eine am Tag */
@@ -227,7 +231,8 @@ function cleanReminders(input: unknown): Reminder[] {
     const text = (v: unknown, n: number) => (typeof v === 'string' ? v.slice(0, n) : undefined)
     const url = typeof r.url === 'string' && /^\/[\w\-/?=&%.]{0,199}$/.test(r.url) ? r.url : undefined
     const art = r.art === 'ausweis' || r.art === 'vertrag' ? r.art : undefined
-    return [{ title: r.title.slice(0, 140), due: r.due, project: text(r.project, 80), url, ...(art && datum(r.am) ? { art, am: datum(r.am), name: text(r.name, 100) } : {}) }]
+    const uhr = typeof r.uhr === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(r.uhr) ? r.uhr : undefined
+    return [{ title: r.title.slice(0, 140), due: r.due, project: text(r.project, 80), url, ...(uhr ? { uhr } : {}), ...(art && datum(r.am) ? { art, am: datum(r.am), name: text(r.name, 100) } : {}) }]
   })
 }
 
@@ -315,7 +320,19 @@ export async function handlePush(request: Request, kv: KV, makeSender: (v: Vapid
   }
 }
 
-// ---------- Stündlicher Job ----------
+// ---------- Uhrzeit-Erinnerungen ----------
+
+const minuten = (hhmm: string) => Number(hhmm.slice(0, 2)) * 60 + Number(hhmm.slice(3, 5))
+
+/** Notizen, deren Uhrzeit heute gerade erreicht ist (bis 45 Minuten danach) und die noch nicht verschickt wurden */
+export function uhrzeitFaellig(device: Pick<Device, 'reminders' | 'uhrGesendet'>, date: string, zeit: string) {
+  const jetzt = minuten(zeit)
+  return device.reminders.filter((r) => r.uhr && r.due === date
+    && jetzt >= minuten(r.uhr) && jetzt - minuten(r.uhr) <= 45
+    && !(device.uhrGesendet ?? []).includes(`${date}@${r.uhr}@${r.title}`))
+}
+
+// ---------- Job (alle 15 Minuten) ----------
 
 export async function runDigest(kv: KV, makeSender: (v: Vapid) => Sender, now = new Date()) {
   const send = makeSender(await getVapid(kv))
@@ -325,8 +342,25 @@ export async function runDigest(kv: KV, makeSender: (v: Vapid) => Sender, now = 
     stats.devices++
     const device = await kv.get<Device>(key)
     if (!device) continue
-    const { date, hour, weekday } = localNow(device.tz, now)
+    const { date, hour, zeit, weekday } = localNow(device.tz, now)
     const slot = `${date}@${hour}`
+    // Notizen mit Uhrzeit: eigene Mitteilung, sobald die Zeit da ist (höchstens 45 Min. zu spät, jede nur einmal)
+    const faellig = uhrzeitFaellig(device, date, zeit)
+    if (faellig.length) {
+      const gesendet = [...(device.uhrGesendet ?? [])]
+      let weg = false
+      for (const r of faellig) {
+        try {
+          const result = await send(device.subscription, { title: r.title, body: `Erinnerung für ${r.uhr} Uhr – tippe hier, um es abzuhaken.`, badge: 1, tag: `uhr-${date}-${r.uhr}-${r.title.slice(0, 40)}`, url: '/' })
+          if (result === 'gone') { weg = true; break }
+          stats.sent++
+        } catch (err) { stats.failed++; console.error('Livoja: Uhrzeit-Erinnerung fehlgeschlagen', err) }
+        gesendet.push(`${date}@${r.uhr}@${r.title}`)
+      }
+      if (weg) { await kv.delete(key); stats.removed++; continue }
+      device.uhrGesendet = gesendet.filter((g) => g.slice(0, 10) >= addDays(date, -2)).slice(-100)
+      await kv.set(key, device)
+    }
     // Sonntags um 9 Uhr: Wochenüberblick statt der normalen Erinnerung
     if (weekday === 0 && hour === WEEKLY_HOUR && device.lastWeekly !== date) {
       try {
