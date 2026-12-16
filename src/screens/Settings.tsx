@@ -3,9 +3,8 @@ import { useState, type ReactNode } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import {
   BarChart3, Bell, Check, Crown, Palette, LayoutGrid, Pencil, ChevronRight, Download, Loader2, LogOut, ShieldCheck, Trash2,
-  HardDrive, Plus, MessageCircle, Info, Lock, FileText, Sparkles, Gift,
+  HardDrive, MessageCircle, Info, Lock, FileText, Gift,
 } from 'lucide-react'
-import { rueckblickJahr } from './Rueckblick'
 import { AccountCard, Page, ThemeSettings } from './Screens'
 import { ProfileFields } from './Onboarding'
 import { ReminderSettings } from '../components/Reminders'
@@ -65,7 +64,6 @@ export function ProfileScreen() {
   const push = loadPushSettings()
   const syncProblem = cloud.status === 'error' || cloud.status === 'offline'
   const tier = plan.isAdmin ? 'Admin' : plan.tier === 'free' ? 'Free' : plan.tier === 'plus' ? 'Plus' : 'Familie'
-  const leute = Object.entries(cloud.family.names ?? {}).filter(([id]) => id !== cloud.session?.user?.id)
   const since = profile?.createdAt ? new Date(profile.createdAt).toLocaleDateString('de-DE', { month: 'short', year: 'numeric' }) : ''
 
   return (
@@ -84,26 +82,7 @@ export function ProfileScreen() {
         ? <Link to="/einstellungen/konto" className="pf-sicher"><ShieldCheck size={17} /> Alles in deinem Konto gesichert{cloud.lastSync ? ` · ${seit(cloud.lastSync)}` : ''}</Link>
         : <Link to={cloudEnabled && cloud.session ? '/einstellungen/konto' : '/einstellungen/daten'} className="pf-sicher warn"><HardDrive size={17} /> {syncProblem ? 'Gerade nicht gesichert – tippen' : 'Nur auf diesem Handy gespeichert – jetzt sichern'}</Link>}
 
-      {cloudEnabled && (
-        <section className="set-section">
-          <h2 className="set-title">Familie</h2>
-          <Link to="/familie" className="card pf-fam">
-            <span className="pf-fam-av">
-              <span className="pf-fam-p ich"><Avatar profile={profile} size={40} /></span>
-              {leute.slice(0, 3).map(([id, name], i) => <span key={id} className={`pf-fam-p f${i}`}>{(name || '?').charAt(0).toUpperCase()}</span>)}
-              <span className="pf-fam-p plus"><Plus size={18} /></span>
-            </span>
-            <span className="pf-fam-txt">
-              <b>{leute.length ? `${leute.map(([, n]) => n.split(' ')[0]).slice(0, 2).join(' und ')}${leute.length > 2 ? ` und ${leute.length - 2} weitere` : ''} ${leute.length === 1 ? 'ist' : 'sind'} dabei` : 'Familie einladen'}</b>
-              <small>{leute.length ? 'Fristen und Briefe geteilt' : 'Gemeinsam den Papierkram im Blick'}</small>
-            </span>
-            <ChevronRight size={18} className="set-chev" />
-          </Link>
-        </section>
-      )}
-
       <Section title="App">
-        <Row to="/rueckblick" icon={<Sparkles size={17} />} tone="x art-koralle" label={`Dein Jahr ${rueckblickJahr()}`} value="Rückblick" />
         <Row to="/einladen" icon={<Gift size={17} />} tone="x art-vertrag" label="Freunde einladen" value={cloudEnabled ? '1 Monat Plus' : ''} />
         {!cloudEnabled && <Row to="/einstellungen/erinnerungen" icon={<Bell size={17} />} tone="x art-brief" label="Erinnerungen" value={push.enabled ? 'Um 9 Uhr' : 'Aus'} />}
         {cloudEnabled && <Row to="/einstellungen/erinnerungen" icon={<Bell size={17} />} tone="x art-brief" label="Erinnerungen" value={push.enabled ? 'An' : 'Aus'} />}

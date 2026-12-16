@@ -46,7 +46,7 @@ export const FEST: WidgetId = 'kennzahlen'
 export const FESTE = new Set<WidgetId>(['kennzahlen', 'fristen'])
 const ZEITSTRAHL_KEY = 'livo-widgets-zeitstrahl'
 const FORTSCHRITT_KEY = 'livo-widgets-fortschritt'
-export const NICHT_WAEHLBAR = new Set<WidgetId>(['alltag', 'werkzeuge', ...IN_KENNZAHLEN])
+export const NICHT_WAEHLBAR = new Set<WidgetId>(['alltag', 'werkzeuge', 'ausgaben', ...IN_KENNZAHLEN])
 
 export function isWidgetList(v: unknown): v is WidgetId[] {
   return Array.isArray(v) && v.every((x) => typeof x === 'string' && valid.has(x))
@@ -58,7 +58,7 @@ export function loadWidgets(): WidgetId[] {
     if (isWidgetList(v)) {
       // „Mein Alltag“ hat jetzt eine eigene Ansicht auf der Startseite (Umschalter oben)
       if (ALTE_STANDARDS.includes(v.join())) return DEFAULT_WIDGETS
-      const list = [...new Set(v)].filter((x) => x !== 'alltag')
+      const list = [...new Set(v)].filter((x) => x !== 'alltag' && x !== 'ausgaben') // Ausgaben: Finanzen sind ausgeblendet
       // Countdown, Geld-Radar und Geschafft sind jetzt eine Kennzahlen-Leiste – sie steht an der Stelle der ersten davon
       const out: WidgetId[] = []
       for (const x of list) {

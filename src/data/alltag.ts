@@ -487,7 +487,7 @@ export function demnaechst(): Termin[] {
   for (const a of loadList<AlltagAufgabe>(AUFGABE_KEY)) {
     if (a.done || !a.due || a.due > bis) continue
     const aus = a.note?.match(/Aus dem Brief: (.+)$/)?.[1]
-    const sub = aus ? `aus dem Brief „${aus}“` : a.notiz ? `Von dir notiert${a.uhr ? ` · ${a.uhr} Uhr` : ''}` : a.alle ? (a.alle === 12 ? 'kommt jedes Jahr wieder' : a.alle % 12 === 0 ? `alle ${a.alle / 12} Jahre` : `alle ${a.alle} Monate`) : BEREICHE[a.bereich].label
+    const sub = aus ? `aus dem Brief „${aus}“` : a.notiz ? `Von dir notiert${a.uhr ? ` · ${a.uhr} Uhr` : ''}${a.alle === 12 ? ' · jedes Jahr' : a.alle === 1 ? ' · jeden Monat' : a.alle ? ' · wiederkehrend' : ''}` : a.alle ? (a.alle === 12 ? 'kommt jedes Jahr wieder' : a.alle % 12 === 0 ? `alle ${a.alle / 12} Jahre` : `alle ${a.alle} Monate`) : BEREICHE[a.bereich].label
     out.push({ key: a.id, title: a.title, date: a.due, to: `/alltag/${a.bereich}?a=${a.id}`, bald: daysUntil(a.due) <= 14, aufgabe: a, art: 'aufgabe', sub })
   }
   for (const a of loadList<Ausweis>(AUSWEIS_KEY)) {

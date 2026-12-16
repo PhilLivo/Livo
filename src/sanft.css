@@ -2209,3 +2209,7 @@ html[data-look="sanft"] .rem-ios-ico { color: var(--mint); background: var(--sf-
 .zs-notieren-abbruch { display: block; margin: 4px 0 0 4px; padding: 4px 2px; border: 0; background: none; font: inherit; font-size: 13px; color: var(--sf-mut); cursor: pointer; }
 /* Etwas Luft zwischen dem Satz oben und der ersten Karte */
 [data-look="sanft"] .wg-home > .wg-grid { margin-top: 16px; }
+
+/* ---------- App verschlankt: nur noch Plus im Abo ---------- */
+.abo-row.abo-2 { grid-template-columns: minmax(0, 2fr) repeat(2, minmax(0, 1fr)); }
+.abo-plans:has(> .abo-plan:only-child) { grid-template-columns: 1fr; }

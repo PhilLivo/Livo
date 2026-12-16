@@ -104,7 +104,7 @@ export function AboScreen() {
 
       {/* Pakete */}
       <div className="abo-plans">
-        {(['plus', 'familie'] as const).map((t) => {
+        {(plan.tier === 'familie' ? ['plus', 'familie'] as const : ['plus'] as const).map((t) => {
           const current = plan.tier === t
           return (
             <div key={t} className={`card pad abo-plan${t === 'plus' ? ' featured' : ''}${current ? ' current' : ''}`}>
@@ -143,9 +143,10 @@ export function AboScreen() {
       {/* Vergleich */}
       <h2 className="section-title small">Was ist enthalten?</h2>
       <div className="card abo-table">
-        <div className="abo-row head"><span /><span>Free</span><span>Plus</span><span>Familie</span></div>
-        {FEATURES.map((f) => (
-          <div key={f.text} className="abo-row"><span className="abo-feat">{f.text}</span><Cell v={f.free} /><Cell v={f.plus} /><Cell v={f.familie} /></div>
+        <div className="abo-row head abo-2"><span /><span>Free</span><span>Plus</span></div>
+        {/* Familie und Finanzen sind ausgeblendet (App verschlankt) – die Zeilen bleiben für später im Code */}
+        {FEATURES.filter((f) => f.plus !== false && !f.text.startsWith('Kosten')).map((f) => (
+          <div key={f.text} className="abo-row abo-2"><span className="abo-feat">{f.text}</span><Cell v={f.free} /><Cell v={f.plus} /></div>
         ))}
       </div>
 

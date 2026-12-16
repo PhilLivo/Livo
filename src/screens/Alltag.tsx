@@ -342,7 +342,7 @@ export function SteuerScreen() {
   const [list, save] = useList<Beleg>(BELEG_KEY)
   const neu = (): Beleg => ({ id: uid(), datum: todayISO(), titel: '', betrag: 0, art: 'handwerker' })
   const [params] = useSearchParams()
-  const [edit, setEdit] = useState<Beleg | null>(() => (params.get('neu') ? neu() : null))
+  const [edit, setEdit] = useState<Beleg | null>(() => (params.get('neu') ? { ...neu(), titel: params.get('titel') ?? '' } : null))
   const [jahr, setJahr] = useState(new Date().getFullYear())
   const remove = useRemove(list, save, 'Beleg')
   const jahre = [new Date().getFullYear(), new Date().getFullYear() - 1]

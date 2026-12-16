@@ -59,9 +59,9 @@ export async function gehe(page: Page, pfad: string) {
   await page.evaluate((p) => (window as unknown as { __go: (p: string) => void }).__go(p), pfad)
 }
 
-/** Zu „Mein Alltag“ (Reiter „Unterlagen“ → „Mein Alltag“) */
+/** Zu „Mein Alltag“ (direkt, ohne Menü) */
 export async function goAlltag(page: Page) {
-  await page.locator('.lg-tab', { hasText: 'Unterlagen' }).click()
-  await page.locator('a[href="/alltag"]').click()
+  // „Mein Alltag“ steht nicht mehr im Menü (steckt jetzt in „Notieren“) – die Seite gibt es aber noch
+  await gehe(page, '/alltag')
   await expect(page.locator('h1', { hasText: 'Mein Alltag' })).toBeVisible()
 }

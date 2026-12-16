@@ -81,18 +81,21 @@ test('Plus oben im Projekt legt die Aufgabe in diesem Projekt an', async ({ page
   await expect(page.locator('#task-project option:checked')).toHaveText('Mein Umzug')
 })
 
-test('Finanzen: Budget festlegen zeigt danach den Ring', async ({ page }) => {
+test('Verschlankt: ausgeblendete Bereiche tauchen nirgends mehr auf', async ({ page }) => {
   const errors = watchErrors(page)
   await onboard(page)
+  await goHome(page)
+  await expect(page.locator('.rb-banner')).toHaveCount(0)
+  await expect(page.locator('.fs-serie')).toHaveCount(0)
   await page.locator('.lg-tab', { hasText: 'Unterlagen' }).click()
-  await page.locator('.ul-row[href="/finanzen"]').click()
-  await expect(page.locator('.fin-start')).toBeVisible()
-  await page.locator('.fin-start .btn').click()
-  await page.locator('.fin-start .btn', { hasText: 'Budget festlegen' }).click()
-  await page.fill('#budget-input', '3000')
-  await page.keyboard.press('Enter')
-  await expect(page.locator('.fin-ring')).toBeVisible()
-  await expect(page.locator('.fin-big')).toContainText('3.000')
+  for (const weg of ['/finanzen', '/familie', '/rechner', '/kontakte', '/alltag', '/briefe']) await expect(page.locator(`a[href="${weg}"]`)).toHaveCount(0)
+  await expect(page.locator('.ul-row[href="/leistungen"]')).toBeVisible()
+  await page.locator('.lg-tab', { hasText: 'Profil' }).click()
+  await expect(page.locator('a[href="/rueckblick"]')).toHaveCount(0)
+  await expect(page.locator('a[href="/familie"]')).toHaveCount(0)
+  await page.locator('a[href="/einstellungen/abo"]').click()
+  await expect(page.locator('.abo-plan')).toHaveCount(1)
+  await expect(page.locator('.abo-table')).not.toContainText('Familie')
   expect(errors).toEqual([])
 })
 
@@ -124,7 +127,7 @@ test('Alle Hauptseiten öffnen ohne Fehler und ohne seitliches Scrollen', async 
     expect(overflow, `seitliches Scrollen auf „${tab}“`).toBeLessThanOrEqual(1)
   }
   // Alle Ordner und Werkzeuge stecken im Reiter „Unterlagen“
-  for (const to of ['/plan', '/dokumente', '/vertraege', '/ausweise', '/projekte', '/alltag', '/steuer', '/briefe', '/finanzen', '/familie', '/rechner', '/kontakte']) {
+  for (const to of ['/plan', '/dokumente', '/vertraege', '/ausweise', '/projekte', '/leistungen', '/steuer']) {
     await page.locator('.lg-tab', { hasText: 'Unterlagen' }).click()
     await page.locator(`.ul-row[href="${to}"]`).click()
     await expect(page.locator('h1').first()).toBeVisible()
@@ -209,10 +212,10 @@ test('Startseite anpassen: lange drücken, Kacheln entfernen, hinzufügen und ve
   await expect(page.getByRole('button', { name: /Kennzahlen.* entfernen/ })).toHaveCount(0)
   // Der Zeitstrahl ist das Herz der Startseite: auch er bleibt immer
   await expect(page.getByRole('button', { name: /Zeitstrahl.* entfernen/ })).toHaveCount(0)
-  await page.getByRole('button', { name: 'Ausgaben hinzufügen' }).click()
-  // Ausgaben nach vorne ziehen: steht dann weit oben
-  await page.locator('.wg-slot[data-id=ausgaben]').scrollIntoViewIfNeeded()
-  const von = (await page.locator('.wg-slot[data-id=ausgaben]').boundingBox())!
+  await page.getByRole('button', { name: 'Verträge hinzufügen' }).click()
+  // Verträge nach vorne ziehen: steht dann weit oben
+  await page.locator('.wg-slot[data-id=vertraege]').scrollIntoViewIfNeeded()
+  const von = (await page.locator('.wg-slot[data-id=vertraege]').boundingBox())!
   const nach = (await page.locator('.wg-slot[data-id=projekte]').boundingBox())!
   await page.mouse.move(von.x + 30, von.y + 30)
   await page.mouse.down(); await page.waitForTimeout(350) // kurz halten, dann ziehen
@@ -222,15 +225,15 @@ test('Startseite anpassen: lange drücken, Kacheln entfernen, hinzufügen und ve
   await expect(page.locator('.wg-grid.editing')).toHaveCount(0)
   await expect(page.locator('.wg-slot[data-id=fristen]')).toHaveCount(1)
   const order = await page.locator('.wg-slot').evaluateAll((els) => els.map((e) => (e as HTMLElement).dataset.id))
-  // Ausgaben stand ganz am Ende und liegt jetzt weit vorne
-  expect(order.indexOf('ausgaben')).toBeLessThan(order.length - 1)
+  // Verträge stand ganz am Ende und liegt jetzt weit vorne
+  expect(order.indexOf('vertraege')).toBeLessThan(order.length - 1)
   await page.reload()
   await goHome(page)
-  await expect(page.locator('.wg', { hasText: 'Ausgaben' })).toBeVisible()
+  await expect(page.locator('.wg-slot[data-id=vertraege]')).toBeVisible()
   // „Wie am Anfang“ stellt die ursprünglichen Kacheln wieder her
   await page.getByText('Kacheln anpassen').click()
   await page.getByRole('button', { name: 'Wie am Anfang' }).click()
-  await expect(page.locator('.wg-slot[data-id=ausgaben]')).toHaveCount(0)
+  await expect(page.locator('.wg-slot[data-id=vertraege]')).toHaveCount(0)
   await expect(page.locator('.wg-slot[data-id=kennzahlen]')).toHaveCount(1)
   await expect(page.getByRole('button', { name: 'Wie am Anfang' })).toHaveCount(0)
   expect(errors).toEqual([])
@@ -579,16 +582,11 @@ test('Brief in deiner Sprache: Übersetzung wird angezeigt und gemerkt', async (
   await expect(page.locator('.doc-summary')).toHaveText('Du bekommst Kindergeld.')
 })
 
-test('Dein Jahr mit Livoja und Freunde einladen', async ({ page }) => {
+test('Dein Jahr (nur noch direkt erreichbar) und Freunde einladen', async ({ page }) => {
   const errors = watchErrors(page)
   await onboard(page)
   await goHome(page)
-  // Startseite: Hinweis im Dezember/Januar
-  const monat = new Date().getMonth()
-  if (monat === 11 || monat === 0) {
-    await expect(page.locator('.rb-banner')).toBeVisible()
-    await page.locator('.rb-banner-link').click()
-  } else await gehe(page, '/rueckblick')
+  await gehe(page, '/rueckblick')
   await expect(page.locator('h1', { hasText: 'Dein Jahr' })).toBeVisible()
   await expect(page.locator('.rb-karte').first()).toBeVisible() // Lebensprojekt zählt
   await expect(page.getByRole('button', { name: 'Als Bild teilen' })).toBeVisible()
@@ -674,5 +672,20 @@ test('Notieren im Zeitstrahl: ohne Datum für heute, abhaken, mit „bis Freitag
   await expect(page.locator('.zs-notieren-form small')).toContainText('Morgen um 14:30 Uhr – Livoja erinnert dich eine Stunde vorher')
   await page.locator('.zs-notieren-ok').click()
   await expect(page.locator('.zs-item', { hasText: 'Arzt anrufen' }).first()).toContainText('14:30 Uhr')
+  // Wiederholen (früher „Mein Alltag“): jedes Jahr – nach dem Abhaken kommt es nächstes Jahr wieder
+  await page.locator('.zs-notieren').click()
+  await page.locator('.zs-notieren-feld input').fill('Zahnreinigung')
+  await page.getByRole('button', { name: 'Wiederholen' }).click()
+  await expect(page.getByRole('button', { name: 'Wiederholen' })).toContainText('Jeden Monat')
+  await page.getByRole('button', { name: 'Wiederholen' }).click()
+  await expect(page.locator('.zs-notieren-form small')).toContainText('Jedes Jahr wieder')
+  await page.locator('.zs-notieren-ok').click()
+  const zahn = page.locator('.zs-notiz', { hasText: 'Zahnreinigung' })
+  await expect(zahn).toContainText('jedes Jahr')
+  await zahn.locator('.g-check').click()
+  await expect(zahn).toHaveCount(0)
+  const gespeichert = await page.evaluate(() => JSON.parse(localStorage.getItem('livo-alltag-aufgaben') ?? '[]').find((a: { title: string }) => a.title === 'Zahnreinigung'))
+  expect(gespeichert.alle).toBe(12)
+  expect(gespeichert.due > new Date().toISOString().slice(0, 10)).toBe(true)
   expect(errors).toEqual([])
 })

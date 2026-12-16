@@ -28,12 +28,7 @@ function Ordner({ to, titel, sub, pill, ton, art }: { to: string; titel: string;
 
 const MEHR: { to: string; label: string; art?: string }[] = [
   { to: '/projekte', label: 'Lebensprojekte' },
-  { to: '/alltag', label: 'Mein Alltag', art: 'alltag' },
-  { to: '/briefe', label: 'Musterbriefe' },
-  { to: '/finanzen', label: 'Finanzen' },
-  { to: '/familie', label: 'Familie' },
-  { to: '/rechner', label: 'Rechner' },
-  { to: '/kontakte', label: 'Kontakte & Ämter' },
+  { to: '/leistungen', label: 'Geld, das dir zusteht', art: 'alltag' },
 ]
 
 export function UnterlagenScreen() {

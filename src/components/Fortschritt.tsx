@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { BadgeCheck, Check, ChevronRight, Coins, IdCard, Receipt, ScrollText, Shield, Sparkles, Timer, X, type LucideIcon } from 'lucide-react'
+import { Check, ChevronRight, Coins, IdCard, Receipt, ScrollText, Shield, Sparkles, Timer, X, type LucideIcon } from 'lucide-react'
 import { useStore } from '../data/store'
 import { useAlltagVersion } from '../data/alltag'
 import {
-  bereiche, bisZiel, ERFOLG_TEXT, gesehen, heuteFuerDich, heuteUeberspringen, merkeGesehen, prozent, wocheMerken, wochenSerie,
+  bereiche, bisZiel, ERFOLG_TEXT, gesehen, heuteFuerDich, heuteUeberspringen, merkeGesehen, prozent,
   type Bereich, type BereichId,
 } from '../data/fortschritt'
 import { Page } from '../screens/Screens'
@@ -38,29 +38,16 @@ export function useFortschritt() {
   const { tasks } = useStore()
   useAlltagVersion()
   const b = bereiche(tasks)
-  return { b, p: prozent(b), serie: wochenSerie(tasks) }
+  return { b, p: prozent(b) }
 }
 
-function Punkte({ punkte }: { punkte: ('an' | 'aus' | 'jetzt')[] }) {
-  return <span className="fs-punkte" aria-hidden="true">{punkte.map((x, i) => <i key={i} className={x} />)}</span>
-}
-
-function serieText(serie: ReturnType<typeof wochenSerie>) {
-  if (!serie.n) return { t: 'Deine Wochen-Serie', s: 'Erledige diese Woche eine Sache – dann geht’s los' }
-  return {
-    t: `${serie.n} ${serie.n === 1 ? 'Woche' : 'Wochen'} in Folge`,
-    s: serie.pausiert ? 'pausiert – erledige diese Woche etwas' : serie.punkte[6] === 'an' ? 'jede Woche etwas geschafft' : 'diese Woche noch offen',
-  }
-}
-
-/** Kachel auf der Startseite: Ring, „Heute für dich“, Wochen-Serie */
+/** Kachel auf der Startseite: Ring und „Heute für dich“ */
 export function FortschrittKachel() {
-  const { b, p, serie } = useFortschritt()
+  const { b, p } = useFortschritt()
   const navigate = useNavigate()
   const [, setN] = useState(0)
   const heute = heuteFuerDich(b)
   const ziel = bisZiel(b)
-  const st = serieText(serie)
   return (
     <div className="wg wg-wide fs-karte">
       <Link to="/fortschritt" className="fs-kopf">
@@ -80,14 +67,6 @@ export function FortschrittKachel() {
           </button>
           <button className="fs-heute-weg" aria-label="Heute nicht" onClick={() => { heuteUeberspringen(heute.id); setN((x) => x + 1) }}><X size={15} /></button>
         </div>
-      )}
-      {/* Die Serie erscheint erst, wenn es eine gibt – vorher wäre es nur eine leere Zeile */}
-      {serie.n > 0 && (
-        <Link to="/fortschritt" className="fs-serie">
-          <span className="fs-blatt" aria-hidden="true">🌿</span>
-          <span><b>{st.t}</b><small>{st.s}</small></span>
-          <Punkte punkte={serie.punkte} />
-        </Link>
       )}
     </div>
   )
@@ -112,8 +91,7 @@ function Zeile({ x }: { x: Bereich }) {
 
 /** Seite „Dein Papierkram“: woraus sich die Prozent zusammensetzen */
 export function FortschrittScreen() {
-  const { b, p, serie } = useFortschritt()
-  const st = serieText(serie)
+  const { b, p } = useFortschritt()
   return (
     <Page title="Dein Papierkram">
       <div className="fs-gross">
@@ -121,12 +99,6 @@ export function FortschrittScreen() {
         <p>Je mehr Livoja kennt, desto besser kann es dich erinnern. Tipp einfach auf das, was noch fehlt.</p>
       </div>
       <div className="fs-liste">{b.map((x) => <Zeile key={x.id} x={x} />)}</div>
-      <div className="sf-card fs-serie fs-serie-gross">
-        <span className="fs-blatt" aria-hidden="true">🌿</span>
-        <span><b>{st.t}</b><small>{st.s}</small></span>
-        <Punkte punkte={serie.punkte} />
-      </div>
-      <p className="privacy">Mal eine Woche aussetzen? Kein Problem – die Serie pausiert nur. Erst nach zwei leeren Wochen fängt sie neu an.</p>
     </Page>
   )
 }
@@ -135,7 +107,7 @@ const FARBEN = ['var(--sf-acc)', 'var(--art-vertrag)', 'var(--art-ausweis)', 'va
 
 /** Kleines Erfolgs-Fenster, wenn der Ring gewachsen ist */
 export function FortschrittErfolg() {
-  const { b, p, serie } = useFortschritt()
+  const { b, p } = useFortschritt()
   const [zeige, setZeige] = useState<{ von: number; nach: number; text: string } | null>(null)
   useEffect(() => {
     const alt = gesehen()
@@ -143,7 +115,6 @@ export function FortschrittErfolg() {
     if (alt && p > alt.p && p - alt.p <= 40) {
       const besser = b.find((x) => x.wert > (alt.werte[x.id] ?? 0))
       setZeige({ von: alt.p, nach: p, text: besser ? ERFOLG_TEXT[besser.id] : 'Livoja kann dich jetzt noch besser erinnern.' })
-      wocheMerken()
     }
     merkeGesehen(b)
   }, [p]) // eslint-disable-line react-hooks/exhaustive-deps
@@ -159,7 +130,6 @@ export function FortschrittErfolg() {
         <Ring p={zeige.nach} size={120} stroke={12} />
         <h2>+{zeige.nach - zeige.von} % – stark! 🎉</h2>
         <p>{zeige.text}</p>
-        {serie.n > 0 && <span className="fs-pille"><BadgeCheck size={16} /> Wochen-Serie: {serie.n} {serie.n === 1 ? 'Woche' : 'Wochen'}</span>}
         {zeige.nach >= 100 && <span className="fs-pille"><Sparkles size={16} /> Alles im Griff!</span>}
         <button className="sf-btn fs-weiter" onClick={zu}>Weiter</button>
       </div>

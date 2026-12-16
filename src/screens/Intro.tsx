@@ -31,7 +31,7 @@ const ART: ReactElement[] = [
 const SLIDES = [
   { title: 'Fotografier deinen Papierkram', text: 'Brief, Vertrag oder Ausweis: Livoja erkennt, was es ist, und erklärt dir in einfachen Worten, was zu tun ist.' },
   { title: 'Keine Frist mehr verpassen', text: 'Livoja merkt sich jede Frist und erinnert dich rechtzeitig. Was heute dran ist, siehst du sofort.' },
-  { title: 'Alles an einem Ort', text: 'Briefe, Verträge, Ausweise und Steuer – ordentlich sortiert und sicher gespeichert. Auf Wunsch gemeinsam mit deiner Familie.' },
+  { title: 'Alles an einem Ort', text: 'Briefe, Verträge, Ausweise und Steuer – ordentlich sortiert und sicher gespeichert.' },
 ]
 
 /** Willkommens-Bildschirme vor der Anmeldung (zum Wischen) */

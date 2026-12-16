@@ -5,7 +5,7 @@
  */
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Camera, Check, FileText, IdCard, Loader2, Plus, ScrollText, Sparkles } from 'lucide-react'
+import { Camera, Check, FileText, IdCard, Loader2, Plus, Receipt, ScrollText, Sparkles } from 'lucide-react'
 import { Page } from './Screens'
 import { AusweisForm, VertragForm } from './Alltag'
 import { showToast } from '../components/Toast'
@@ -111,6 +111,15 @@ export function ScanScreen() {
             ? <><button className="btn ghost" onClick={() => speichern(false)}>Nur ablegen</button><button className="btn" onClick={() => speichern(true)}><Check size={18} /> Frist merken</button></>
             : <button className="btn" onClick={() => speichern(false)}><Check size={18} /> Ablegen</button>}
         </div>
+        {/* Rechnungen gehören oft in die Steuer – Belege sind eine Art Unterlage wie Briefe */}
+        {b.art === 'rechnung' && (
+          <button className="sc-mehr" onClick={() => {
+            addDocument({ ...b, fileName: ergebnis.name, thumb: ergebnis.thumb })
+            if (mitDatum.length) fristenAnlegen(b)
+            showToast('Brief abgelegt – jetzt noch den Betrag eintragen')
+            navigate(`/steuer?neu=1&titel=${encodeURIComponent((b.absender || b.titel || '').slice(0, 80))}`, { replace: true })
+          }}><Receipt size={16} /> Für die Steuer merken</button>
+        )}
         <button className="sc-mehr" onClick={() => mehr.current?.click()} disabled={seiten.length >= 4}><Plus size={16} /> Seite fehlt? Weitere Seite hinzufügen</button>
         <p className="privacy">Stimmt etwas nicht? Du kannst alles danach noch ändern. Livoja ersetzt keine Rechtsberatung.</p>
       </Page>

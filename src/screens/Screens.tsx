@@ -5,13 +5,12 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { FileText } from 'lucide-react'
 import { checklistFor, loadChecks, saveChecks } from '../data/checklists'
-import { ArrowLeft, Baby, Moon, Sun, Check, ChevronLeft, ChevronRight, Pencil, Plus, Search, Sparkles, Users } from 'lucide-react'
+import { ArrowLeft, Baby, Moon, Sun, Check, ChevronLeft, ChevronRight, Pencil, Plus, Search, Sparkles } from 'lucide-react'
 import { useSheets } from '../components/Sheets'
 import { LIFE_EVENTS, useStore, type Task } from '../data/store'
 import { daysUntil, formatDate } from '../data/templates'
 import { byUrgency } from './Home'
 import { ACCENTS, FREIE_FARBEN, loadAccent, saveAccent, type Accent, loadTheme, saveTheme, type ThemeMode } from '../theme'
-import { ProjectFinanceCard } from '../components/ProjectFinanceCard'
 import { useComplete, useScrollProgress } from '../components/motion'
 import { SituationCard } from '../components/Situation'
 import { CalendarExport } from '../components/CalendarExport'
@@ -22,8 +21,8 @@ import { Tip } from '../components/Tip'
 import { ChecklistBadge } from '../components/ChecklistBadge'
 import { PullRefresh } from '../components/PullRefresh'
 import { usePlan } from '../data/plan'
-import { AssigneeChip, People } from '../components/People'
-import { authErrorText, cloudEnabled, MIN_PASSWORD, supabase, useCloud } from '../data/cloud'
+import { AssigneeChip } from '../components/People'
+import { authErrorText, MIN_PASSWORD, supabase, useCloud } from '../data/cloud'
 import { AlertTriangle, Cloud, CloudOff, KeyRound, Loader2, LogOut, RefreshCw } from 'lucide-react'
 import { EventIcon } from '../components/Icons'
 import { DueChip, SanftTaskGroups, WeekStrip } from '../components/SanftParts'
@@ -313,22 +312,6 @@ function PasswordChange() {
   )
 }
 
-function ProjectPeople({ project }: { project: import('../data/store').Project }) {
-  const { participants } = useCloud()
-  const navigate = useNavigate()
-  const people = participants(project)
-  const owner = people.find((x) => x.isOwner)
-  return (
-    <button className="card fin-mini" onClick={() => navigate('/familie')}>
-      <span className="task-icon tone-orange"><Users size={22} /></span>
-      <div className="task-body">
-        <h4>{people.length > 1 ? 'Gemeinsam geplant' : 'Gemeinsam planen'}</h4>
-        <p>{project.ownerId ? `Geteilt von ${owner?.name ?? 'jemandem'}` : people.length > 1 ? `Mit ${people.filter((x) => !x.isMe).map((x) => x.name).join(', ')}` : 'Partner:in oder Familie einladen'}</p>
-      </div>
-      {people.length > 1 ? <People people={people} /> : <ChevronRight className="chev" size={20} />}
-    </button>
-  )
-}
 
 export function ThemeSettings() {
   const [mode, setMode] = useState<ThemeMode>(loadTheme)
@@ -436,8 +419,7 @@ function SanftProject({ p }: { p: import('../data/store').Project }) {
           <ChevronRight size={18} />
         </button>
       )}
-      <ProjectFinanceCard project={p} />
-      {cloudEnabled && <ProjectPeople project={p} />}
+      {/* Finanzen und Familie sind ausgeblendet (App verschlankt, Dez. 2026) – der Code bleibt für später */}
       </>}
     </Page>
   )

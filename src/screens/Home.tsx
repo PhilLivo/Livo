@@ -18,13 +18,12 @@ import { PullRefresh } from '../components/PullRefresh'
 import { addDays, daysUntil, dueText, formatDate, todayISO } from '../data/templates'
 import { Hourglass, Receipt, ScrollText, Mail, IdCard, ListChecks } from 'lucide-react'
 import { aufgabeErledigen, AUFGABE_KEY, BELEG_KEY, demnaechst, eur, loadList, monatlich, saveList, useAlltagVersion, verstehe, VERTRAG_KEY, type AlltagAufgabe, type Beleg, type Vertrag } from '../data/alltag'
-import { PiggyBank, Camera, Bell, X, Clock } from 'lucide-react'
+import { PiggyBank, Camera, Bell, X, Clock, Repeat } from 'lucide-react'
 import { useWidgets, type WidgetId } from '../data/widgets'
 import { WidgetGrid } from '../components/WidgetGrid'
 import { showToast } from '../components/Toast'
 import { letterForTask } from '../data/letters'
 import { EventIcon } from '../components/Icons'
-import { RueckblickBanner } from './Rueckblick'
 import { FortschrittErfolg, FortschrittKachel } from '../components/Fortschritt'
 
 function greeting() {
@@ -316,6 +315,7 @@ function Notieren() {
   const [text, setText] = useState('')
   const [tag, setTag] = useState<string | null>(null) // selbst gewählt; sonst aus dem Satz oder heute
   const [uhr, setUhr] = useState<string | null>(null)
+  const [wdh, setWdh] = useState<number | null>(null) // 0 = einmal, 1 = jeden Monat, 12 = jedes Jahr; null = aus dem Satz
   const heute = todayISO()
   const morgen = addDays(heute, 1)
   const roh = ohneUhr(text)
@@ -323,11 +323,13 @@ function Notieren() {
   const due = tag ?? (v?.sicher ? v.due : heute)
   const zeit = uhr ?? uhrAusText(text) ?? ''
   const titel = v?.title ?? roh.trim()
+  const alle = wdh ?? v?.alle ?? 0
+  const wdhText = alle === 12 ? 'Jedes Jahr' : alle === 1 ? 'Jeden Monat' : alle ? (alle % 12 === 0 ? `Alle ${alle / 12} Jahre` : `Alle ${alle} Monate`) : ''
   const wannText = due === heute ? 'Heute' : due === morgen ? 'Morgen' : formatDate(due, { weekday: 'short', day: 'numeric', month: 'short' })
-  const zu = () => { setText(''); setTag(null); setUhr(null); setOffen(false) }
+  const zu = () => { setText(''); setTag(null); setUhr(null); setWdh(null); setOffen(false) }
   const speichern = () => {
     if (titel.length < 2) return
-    const neu: AlltagAufgabe = { id: crypto.randomUUID?.() ?? String(Date.now()), bereich: v?.bereich ?? 'wohnung', title: titel, due, notiz: true, ...(zeit ? { uhr: zeit } : {}) }
+    const neu: AlltagAufgabe = { id: crypto.randomUUID?.() ?? String(Date.now()), bereich: v?.bereich ?? 'wohnung', title: titel, due, notiz: true, ...(zeit ? { uhr: zeit } : {}), ...(alle ? { alle } : {}) }
     saveList(AUFGABE_KEY, [...loadList<AlltagAufgabe>(AUFGABE_KEY), neu])
     zu()
     showToast(zeit ? `Notiert – Erinnerung ${due === heute ? 'heute' : due === morgen ? 'morgen' : `am ${formatDate(due, { day: 'numeric', month: 'short' })}`} um ${zeit} Uhr` : due === heute ? 'Notiert – steht unter „Heute“' : `Notiert für ${wannText}`)
@@ -351,8 +353,11 @@ function Notieren() {
           <input type="time" value={zeit} onChange={(e) => setUhr(e.target.value)} aria-label="Uhrzeit wählen" />
           {zeit && <button type="button" className="zs-notieren-x" onClick={(e) => { e.preventDefault(); setUhr('') }} aria-label="Uhrzeit entfernen"><X size={12} strokeWidth={2.6} /></button>}
         </label>
+        <button type="button" className={alle ? 'on' : ''} onClick={() => setWdh(alle === 0 ? 1 : alle === 1 ? 12 : 0)} aria-label="Wiederholen">
+          <Repeat size={14} /> {wdhText || 'Wiederholen'}
+        </button>
       </div>
-      <small>{zeit ? `${due === heute ? 'Heute' : due === morgen ? 'Morgen' : `Am ${wannText}`} um ${zeit} Uhr – Livoja erinnert dich eine Stunde vorher.` : 'Kommt in die Erinnerung um 9 Uhr. Mit Uhrzeit erinnert Livoja dich eine Stunde vorher.'}</small>
+      <small>{zeit ? `${due === heute ? 'Heute' : due === morgen ? 'Morgen' : `Am ${wannText}`} um ${zeit} Uhr – Livoja erinnert dich eine Stunde vorher.${alle ? ` ${wdhText} wieder.` : ''}` : alle ? `${wdhText} wieder – Livoja erinnert dich morgens um 9 Uhr.` : 'Kommt in die Erinnerung um 9 Uhr. Mit Uhrzeit erinnert Livoja dich eine Stunde vorher.'}</small>
       <button type="button" className="zs-notieren-abbruch" onClick={zu}>Abbrechen</button>
     </form>
   )
@@ -561,7 +566,6 @@ function SanftHome() {
 
       {/* Wer die Fortschritts-Kachel entfernt hat, sieht die ersten Schritte wie früher als Liste */}
       {!widgets.includes('fortschritt') && <FirstSteps />}
-      {!bearbeiten && <RueckblickBanner />}
 
       {!bearbeiten && <button className="wg-edit" onClick={() => { startBearbeiten(true); window.scrollTo({ top: 0, behavior: 'smooth' }) }}>Kacheln anpassen</button>}
 

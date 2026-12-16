@@ -48,10 +48,6 @@ function matcher(query: string) {
 
 const PLACES = [
   { label: 'Elterngeld-Rechner', to: '/rechner/elterngeld', words: 'elterngeld rechner geld baby' },
-  { label: 'Rechner', to: '/rechner', words: 'rechner berechnen' },
-  { label: 'Finanzen', to: '/finanzen', words: 'finanzen budget kosten geld zuschuss' },
-  { label: 'Kontakte & Anlaufstellen', to: '/kontakte', words: 'kontakte amt behoerde buergeramt standesamt anlaufstellen' },
-  { label: 'Mein Alltag', to: '/alltag', words: 'alltag wiederkehrend regelmaessig erinnerung jaehrlich' },
   { label: 'Auto', to: '/alltag/auto', words: 'auto tuev hauptuntersuchung reifen winterreifen sommerreifen kfz versicherung inspektion oelwechsel' },
   { label: 'Gesundheit', to: '/alltag/gesundheit', words: 'gesundheit zahnarzt bonusheft zahnreinigung check-up vorsorge hautkrebs impfung impfpass' },
   { label: 'Wohnung & Haushalt', to: '/alltag/wohnung', words: 'wohnung rauchmelder nebenkosten nebenkostenabrechnung zaehler zaehlerstand heizung entlueften' },
@@ -63,7 +59,7 @@ const PLACES = [
   { label: 'Verträge', to: '/vertraege', words: 'vertraege vertrag kuendigen kuendigung strom gas handy internet versicherung fitness kosten' },
   { label: 'Steuer-Belege', to: '/steuer', words: 'steuer belege beleg rechnung quittung handwerker steuererklaerung absetzen' },
   { label: 'Dokumente', to: '/dokumente', words: 'dokumente brief erklaeren foto' },
-  { label: 'Familie & Teilen', to: '/familie', words: 'familie teilen partner einladen' },
+  { label: 'Geld, das dir zusteht', to: '/leistungen', words: 'geld zuschuss leistungen foerderung kindergeld wohngeld finanzen' },
   { label: 'Erinnerungen', to: '/einstellungen/erinnerungen', words: 'erinnerungen mitteilungen push' },
   { label: 'Darstellung', to: '/einstellungen/darstellung', words: 'darstellung farbe dunkel hell hintergrund' },
   { label: 'Livoja Abo', to: '/einstellungen/abo', words: 'abo plus familie code' },
@@ -76,8 +72,7 @@ const BELIEBT = ['Kündigung', 'Ummeldung', 'Elterngeld', 'Kindergeld', 'Reisepa
 const SCHNELL = [
   { label: 'Ausweise', sub: 'Ablaufdaten im Blick', to: '/ausweise', icon: <IdCard size={18} /> },
   { label: 'Verträge', sub: 'Kosten und Kündigungsfristen', to: '/vertraege', icon: <FileSignature size={18} /> },
-  { label: 'Musterbriefe', sub: 'Kündigung, Widerspruch, Antrag', to: '/briefe', icon: <FileText size={18} /> },
-  { label: 'Rechner', sub: 'Elterngeld und mehr', to: '/rechner', icon: <Calculator size={18} /> },
+  { label: 'Geld, das dir zusteht', sub: 'Welche Leistungen kannst du beantragen?', to: '/leistungen', icon: <Coins size={18} /> },
   { label: 'Steuer-Belege', sub: 'Rechnungen sammeln', to: '/steuer', icon: <Receipt size={18} /> },
 ]
 const ZULETZT_KEY = 'livo-suche-zuletzt'
@@ -125,7 +120,7 @@ export function SearchScreen() {
         ...LEISTUNGEN.filter((l) => has(l.title, l.value, l.how)).map((l) => ({
           key: `l-${l.id}`, title: l.title, sub: l.value, icon: <Coins size={18} />, go: () => navigate('/leistungen') })),
         ...Object.values(BENEFITS).flat().filter((b) => has(b.title, b.value, b.how)).map((b) => ({
-          key: `b-${b.id}`, title: b.title, sub: b.value, icon: <Coins size={18} />, go: () => navigate('/finanzen') })),
+          key: `b-${b.id}`, title: b.title, sub: b.value, icon: <Coins size={18} />, go: () => navigate('/leistungen') })),
       ].filter((h, i, all) => all.findIndex((x) => x.title === h.title) === i).slice(0, 8) },
       { title: 'Vorschläge aus Livoja', hits: (Object.entries(TEMPLATES) as [LifeEventType, (typeof TEMPLATES)[LifeEventType]][])
         .flatMap(([type, list]) => list.map((t) => ({ type, t })))
