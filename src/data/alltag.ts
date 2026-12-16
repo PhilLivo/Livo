@@ -96,7 +96,7 @@ export interface AlltagAufgabe {
   kosten?: number // Cent pro Mal
   foto?: string // verkleinertes Foto (z. B. Bonusheft, TÜV-Bericht)
   notiz?: boolean // schnell auf der Startseite notiert („+ Notieren“)
-  uhr?: string // Uhrzeit „14:30“ – dann kommt zu dieser Zeit eine Mitteilung
+  uhr?: string // Uhrzeit „14:30“ – eine Stunde vorher kommt eine Mitteilung
 }
 
 export const BEREICHE: Record<Bereich, { label: string; leer: string }> = {

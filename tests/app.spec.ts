@@ -671,7 +671,7 @@ test('Notieren im Zeitstrahl: ohne Datum für heute, abhaken, mit „bis Freitag
   await page.locator('.zs-notieren').click()
   await page.locator('.zs-notieren-feld input').fill('Arzt anrufen um 14:30')
   await page.locator('.zs-notieren-wahl button', { hasText: 'Morgen' }).click()
-  await expect(page.locator('.zs-notieren-form small')).toContainText('morgen um 14:30')
+  await expect(page.locator('.zs-notieren-form small')).toContainText('Morgen um 14:30 Uhr – Livoja erinnert dich eine Stunde vorher')
   await page.locator('.zs-notieren-ok').click()
   await expect(page.locator('.zs-item', { hasText: 'Arzt anrufen' }).first()).toContainText('14:30 Uhr')
   expect(errors).toEqual([])

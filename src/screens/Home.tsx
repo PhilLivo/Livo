@@ -352,7 +352,7 @@ function Notieren() {
           {zeit && <button type="button" className="zs-notieren-x" onClick={(e) => { e.preventDefault(); setUhr('') }} aria-label="Uhrzeit entfernen"><X size={12} strokeWidth={2.6} /></button>}
         </label>
       </div>
-      <small>{zeit ? `Livoja erinnert dich ${due === heute ? 'heute' : due === morgen ? 'morgen' : `am ${wannText}`} um ${zeit} Uhr.` : 'Kommt in die Erinnerung um 9 Uhr. Mit Uhrzeit erinnert Livoja dich genau dann.'}</small>
+      <small>{zeit ? `${due === heute ? 'Heute' : due === morgen ? 'Morgen' : `Am ${wannText}`} um ${zeit} Uhr – Livoja erinnert dich eine Stunde vorher.` : 'Kommt in die Erinnerung um 9 Uhr. Mit Uhrzeit erinnert Livoja dich eine Stunde vorher.'}</small>
       <button type="button" className="zs-notieren-abbruch" onClick={zu}>Abbrechen</button>
     </form>
   )

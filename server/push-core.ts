@@ -324,12 +324,25 @@ export async function handlePush(request: Request, kv: KV, makeSender: (v: Vapid
 
 const minuten = (hhmm: string) => Number(hhmm.slice(0, 2)) * 60 + Number(hhmm.slice(3, 5))
 
-/** Notizen, deren Uhrzeit heute gerade erreicht ist (bis 45 Minuten danach) und die noch nicht verschickt wurden */
+/** Minuten von jetzt bis zur Uhrzeit der Notiz (auch über Mitternacht: Termin morgen um 0:30) */
+export function minutenBis(r: Pick<Reminder, 'due' | 'uhr'>, date: string, zeit: string) {
+  if (!r.uhr) return NaN
+  const tage = r.due === date ? 0 : r.due === addDays(date, 1) ? 1 : NaN
+  return tage * 1440 + minuten(r.uhr) - minuten(zeit)
+}
+
+/** Notizen mit Uhrzeit, deren Termin in der nächsten Stunde ist und die noch nicht verschickt wurden.
+ *  Die Mitteilung kommt also eine Stunde vorher – wer kurzfristig notiert, bekommt sie sofort. */
 export function uhrzeitFaellig(device: Pick<Device, 'reminders' | 'uhrGesendet'>, date: string, zeit: string) {
-  const jetzt = minuten(zeit)
-  return device.reminders.filter((r) => r.uhr && r.due === date
-    && jetzt >= minuten(r.uhr) && jetzt - minuten(r.uhr) <= 45
-    && !(device.uhrGesendet ?? []).includes(`${date}@${r.uhr}@${r.title}`))
+  return device.reminders.filter((r) => {
+    const bis = minutenBis(r, date, zeit)
+    return bis > 0 && bis <= 60 && !(device.uhrGesendet ?? []).includes(`${r.due}@${r.uhr}@${r.title}`)
+  })
+}
+
+/** „In einer Stunde“ / „In 20 Minuten“ */
+export function vorlaufText(bis: number) {
+  return bis >= 50 ? 'In einer Stunde' : `In ${Math.max(1, Math.round(bis))} Minuten`
 }
 
 // ---------- Job (alle 15 Minuten) ----------
@@ -344,18 +357,19 @@ export async function runDigest(kv: KV, makeSender: (v: Vapid) => Sender, now = 
     if (!device) continue
     const { date, hour, zeit, weekday } = localNow(device.tz, now)
     const slot = `${date}@${hour}`
-    // Notizen mit Uhrzeit: eigene Mitteilung, sobald die Zeit da ist (höchstens 45 Min. zu spät, jede nur einmal)
+    // Notizen mit Uhrzeit: eigene Mitteilung eine Stunde vorher (jede nur einmal)
     const faellig = uhrzeitFaellig(device, date, zeit)
     if (faellig.length) {
       const gesendet = [...(device.uhrGesendet ?? [])]
       let weg = false
       for (const r of faellig) {
         try {
-          const result = await send(device.subscription, { title: r.title, body: `Erinnerung für ${r.uhr} Uhr – tippe hier, um es abzuhaken.`, badge: 1, tag: `uhr-${date}-${r.uhr}-${r.title.slice(0, 40)}`, url: '/' })
+          const bis = minutenBis(r, date, zeit)
+          const result = await send(device.subscription, { title: r.title, body: `${vorlaufText(bis)}, um ${r.uhr} Uhr – tippe hier, um es abzuhaken.`, badge: 1, tag: `uhr-${r.due}-${r.uhr}-${r.title.slice(0, 40)}`, url: '/' })
           if (result === 'gone') { weg = true; break }
           stats.sent++
         } catch (err) { stats.failed++; console.error('Livoja: Uhrzeit-Erinnerung fehlgeschlagen', err) }
-        gesendet.push(`${date}@${r.uhr}@${r.title}`)
+        gesendet.push(`${r.due}@${r.uhr}@${r.title}`)
       }
       if (weg) { await kv.delete(key); stats.removed++; continue }
       device.uhrGesendet = gesendet.filter((g) => g.slice(0, 10) >= addDays(date, -2)).slice(-100)
